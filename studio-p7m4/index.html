@@ -42,6 +42,7 @@ nav{display:flex;flex-wrap:wrap;gap:10px;padding:14px 0 6px;position:sticky;top:
 .links a b{font-size:20px;display:block;margin-bottom:4px}.links a span{color:var(--soft);font-size:16px}
 .note{color:var(--soft);font-size:16px;margin:6px 0 16px}
 table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 0}}
 .big{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px}
 .big div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.big b{display:block;font-size:34px;line-height:1.1;color:var(--honey)}
 .lock{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 26px;text-align:center}
@@ -77,7 +78,7 @@ async function decrypt(o,pw){
     const ks=new Uint8Array(await S.sign('HMAC',ke,m));for(let x=0;x<32&&i*32+x<ct.length;x++)out[i*32+x]=ct[i*32+x]^ks[x]}))}
   return JSON.parse(new TextDecoder().decode(out));
 }
-let D=null,sub={},qcat={},lst={},CP={},cpn=0;
+let D=null,sub={},qcat={},lst={},stl={},CP={},cpn=0;
 const cp=v=>{const id='c'+(cpn++);CP[id]=v;return id},copyBtn=v=>`<button class="btn ghost" data-copy="${cp(v)}">คัดลอก</button>`;
 const OTHER=[['https://claude.ai/artifact/PqytNzDGy59y93wYoFh1ho','💌 Mini Letter No.001','จดหมายฉบับเล็ก แตะซองแล้วเปิดอ่าน'],['https://claude.ai/artifact/7d6FrSSCk5cH2YwznhhJZY','🎁 ชุดกล่องของขวัญ','ซอง · สติกเกอร์ · การ์ด · ที่คั่น · บัตรห้องสมุด'],['https://claude.ai/artifact/1WX32fuEVPWSBrnT3BLuTx','📣 แผนการตลาด','ไอเดียต่างประเทศ + ไทย · เช็กลิสต์ 30 วัน'],['https://akpdigital.com','🌐 akpdigital.com','หน้าเว็บที่ลูกค้าเห็น']];
 function tabs(){return [...D.books.map(b=>[b.key,b.name]),['sales','📊 ยอดขาย'],['other','💌 งานอื่น']]}
@@ -86,8 +87,17 @@ function book(b){
   const items=[...(b.th?[{flag:'🇹🇭',th:'ไทย (ต้นฉบับ)',title:b.th.title,cover:b.th.cover,read:b.th.read}]:[]),...b.langs];
   let h=`<section class="hero"><img src="${img((b.th&&b.th.cover)||en.cover)}" alt=""><div><h2>${esc(b.title_th||en.title)}</h2><div class="en">${esc(en.title)}</div>
   <p>${esc((b.positioning||{}).usp_th||'')}</p><div class="facts"><div class="fact"><b>${items.length}</b>ภาษา</div><div class="fact"><b>${b.quotes.length}</b>คำคม</div><div class="fact"><b>${b.cards.length}</b>การ์ด</div><div class="fact"><b>${b.sales.reduce((t,r)=>t+(+r.units||0),0)}</b>เล่มที่ขายได้</div></div></div></section>
-  <div class="sub">${[['read','📖 อ่านทุกภาษา'],['list','✍️ คำโปรยร้านค้า'],['quote','💬 คำคม & การ์ด']].map(([k,l])=>`<button class="pill s" aria-pressed="${s===k}" data-sub="${k}">${l}</button>`).join('')}</div>`;
+  <div class="sub">${[['read','📖 อ่านทุกภาษา'],['stores','🛒 ร้านขาย'],['mk','📣 การตลาด & โพสต์'],['list','✍️ คำโปรยร้านค้า'],['quote','💬 คำคม & การ์ด']].map(([k,l])=>`<button class="pill s" aria-pressed="${s===k}" data-sub="${k}">${l}</button>`).join('')}</div>`;
   if(s==='read')h+=`<div class="shelf">`+items.map((l,i)=>`<button class="bk" data-read="${i}">${l.cover?`<img loading="lazy" src="${img(l.cover)}" alt="">`:'<div class="ph"></div>'}<div class="nm">${esc(l.flag)} ${esc(l.th)}</div><div class="nt">${esc(l.title)}</div></button>`).join('')+`</div>`;
+  else if(s==='stores'){const S=b.stores||[];if(!S.length)return h+'<p class="note">ยังไม่มีข้อมูลร้าน</p>';
+    const k=stl[b.key]||S[0].lang,cur=S.find(x=>x.lang===k)||S[0],n=x=>x.rows.filter(r=>r.listed).length;
+    h+=`<p class="note">แตะภาษา แล้วกด ↗ หน้าขาย เพื่อดูหน้าร้านของเล่มนั้น หรือ ⚙ หลังร้าน เพื่อดูยอด/สถิติของร้าน</p><div class="sub">${S.map(x=>`<button class="pill s" aria-pressed="${x.lang===cur.lang}" data-stl="${esc(x.lang)}">${esc(x.flag)} ${esc(x.th)}${n(x)?` · ✓${n(x)}`:''}</button>`).join('')}</div>`;
+    h+=`<div class="card"><h3>${esc(cur.flag)} ${esc(cur.th)} · ลงขายแล้ว ${n(cur)} จาก ${cur.rows.length} ร้าน</h3><table class="stack"><thead><tr><th>ร้าน</th><th>สถานะ</th><th>ลิงก์</th></tr></thead><tbody>${cur.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.listed?'✅ ลงขายแล้ว':'— ยังไม่ลง'}</td><td>${r.url?`<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">↗ หน้าขาย</a>`:''}${r.seller?`<a class="btn ghost" href="${esc(r.seller)}" target="_blank" rel="noopener">⚙ หลังร้าน</a>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+  else if(s==='mk'){const M=b.marketing||{channels:[],accounts:{},posts:[],plan:[]},P=M.posts||[],done=P.filter(x=>x.posted).length,pd=M.plan.flatMap(g=>g.items),CH={};M.channels.forEach(c=>CH[c.id]=c);
+    h+=`<div class="big"><div><b>${done}/${P.length}</b>โพสต์แล้ว</div><div><b>${pd.filter(i=>i.done).length}/${pd.length}</b>แผนเปิดตัวเสร็จ</div><div><b>${Object.values(M.accounts||{}).filter(Boolean).length}/${M.channels.length}</b>ช่องที่มีลิงก์บัญชี</div></div>`;
+    h+=`<div class="card"><h3>บัญชีโซเชียลของเล่มนี้</h3><div class="chips">${M.channels.map(c=>{const u=(M.accounts||{})[c.id];return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(c.icon||'')} ${esc(c.name)}</a>`:`<span class="chip">${esc(c.icon||'')} ${esc(c.name)} · ยังไม่ใส่ลิงก์</span>`}).join('')}</div></div>`;
+    h+=P.map(x=>{const c=CH[x.ch]||{};return `<div class="card"><h3>${esc(c.icon||'')} ${esc(c.name||x.ch)} · ${esc(x.lang||'')} · ${esc(x.title||'')} ${x.posted?'· ✅ โพสต์แล้ว'+(x.date?' '+esc(x.date):''):'· ⏳ ยังไม่โพสต์'}</h3><div class="v">${esc(x.caption||'')}</div>${x.caption?copyBtn(x.caption):''}${x.link?`<a class="btn ghost" href="${esc(x.link)}" target="_blank" rel="noopener">↗ ดูโพสต์</a>`:''}</div>`}).join('')||'<p class="note">ยังไม่มีโพสต์</p>';
+    h+=`<details class="card"><summary><b>🚀 แผนเปิดตัว</b></summary>${M.plan.map(g=>`<h3 style="margin-top:12px">${esc(g.stage)}</h3>${g.items.map(i=>`<div>${i.done?'✅':'⬜'} ${esc(i.t)}</div>`).join('')}`).join('')}</details>`}
   else if(s==='list'){const k=lst[b.key]||'en',L=(b.listing||{})[k]||{};
     h+=`<div class="sub">${Object.keys(b.listing||{}).map(x=>`<button class="pill s" aria-pressed="${k===x}" data-lst="${x}">${x==='th'?'🇹🇭 ไทย':'🇺🇸 อังกฤษ'}</button>`).join('')}</div>`;
     h+=[['ชื่อเรื่อง','title'],['ชื่อรอง','subtitle'],['ผู้เขียน','author'],['คำโปรยสั้น','short'],['คำอธิบายสินค้า','description']].filter(([,x])=>L[x]).map(([n,x])=>`<div class="card"><h3>${n}</h3><div class="v">${esc(L[x])}</div>${copyBtn(L[x])}</div>`).join('');
@@ -98,6 +108,9 @@ function book(b){
     h+=qs.map(q=>`<div class="card q"><div><div class="lb">EN · ${esc(q.src||'')}</div><p>${esc(q.en)}</p>${copyBtn(q.en)}</div><div><div class="lb">ไทย</div><p>${q.th?esc(q.th):'<span class="note">ยังไม่ได้ใส่</span>'}</p>${q.th?copyBtn(q.th):''}</div></div>`).join('')}
   return h}
 function sales(){
+  const SL=(D.sellers||[]).length?`<div class="card"><h3>เปิดหลังร้านเพื่อดูยอดวันนี้</h3><div class="chips">${D.sellers.map(x=>`<a class="btn" href="${esc(x.seller)}" target="_blank" rel="noopener">⚙ ${esc(x.name)}</a>`).join('')}</div></div>`:'';
+  return SL+sales0()}
+function sales0(){
   const R=D.books.flatMap(b=>b.sales.map(r=>({...r,book:b.title_th||b.name})));
   if(!R.length)return`<div class="card"><h3>ยังไม่มียอดขาย</h3><p>พอพลอยบันทึกยอดในโปรแกรม (แท็บ 📊 ยอดขายรวม) แล้วกด 📤 อัปเดตเว็บ ตัวเลขจะขึ้นที่นี่</p></div>`;
   const d30=new Date();d30.setDate(d30.getDate()-30);const k30=d30.toISOString().slice(0,10);
@@ -114,8 +127,8 @@ function render(){
 async function open(pw,remember){const o=await (await fetch('data.enc',{cache:'no-store'})).json();D=await decrypt(o,pw);try{remember?localStorage.setItem('akp-pw',pw):localStorage.removeItem('akp-pw')}catch(e){}render()}
 document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('lm');m.textContent='กำลังเปิด…';
   try{await open(document.getElementById('pw').value,document.getElementById('rem').checked)}catch(x){m.textContent=x.message==='pw'?'รหัสผ่านไม่ถูก ลองใหม่อีกครั้ง':'เปิดไม่สำเร็จ ลองรีเฟรช'}});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-sub],[data-cat],[data-lst],[data-read],[data-copy],.cards img');if(!el||!D)return;const bk=(document.getElementById('main')||{}).dataset?.b;
-  if(el.dataset.t){location.hash=el.dataset.t;return}if(el.dataset.sub){sub[bk]=el.dataset.sub;render();return}if(el.dataset.cat!==undefined){qcat[bk]=el.dataset.cat;render();return}if(el.dataset.lst){lst[bk]=el.dataset.lst;render();return}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-sub],[data-cat],[data-lst],[data-stl],[data-read],[data-copy],.cards img');if(!el||!D)return;const bk=(document.getElementById('main')||{}).dataset?.b;
+  if(el.dataset.t){location.hash=el.dataset.t;return}if(el.dataset.sub){sub[bk]=el.dataset.sub;render();return}if(el.dataset.cat!==undefined){qcat[bk]=el.dataset.cat;render();return}if(el.dataset.lst){lst[bk]=el.dataset.lst;render();return}if(el.dataset.stl){stl[bk]=el.dataset.stl;render();return}
   if(el.dataset.read){const b=D.books.find(x=>x.key===bk),items=[...(b.th?[{flag:'🇹🇭',th:'ไทย',title:b.th.title,read:b.th.read}]:[]),...b.langs],l=items[+el.dataset.read];document.getElementById('rdt').textContent=`${l.flag} ${l.th} · ${l.title}`;document.getElementById('rdf').src=l.read;document.getElementById('rd').classList.add('on');return}
   if(el.dataset.copy){navigator.clipboard.writeText(CP[el.dataset.copy]).then(()=>{el.textContent='คัดลอกแล้ว ✓';setTimeout(()=>el.textContent='คัดลอก',1500)}).catch(()=>{el.textContent='คัดลอกไม่ได้'});return}
   if(el.matches('.cards img')){const z=document.getElementById('zoom');z.querySelector('img').src=el.src;z.classList.add('on')}});
