@@ -41,10 +41,7 @@ h1{font:600 clamp(34px,5.4vw,56px)/1.05 'Cormorant Garamond',serif;margin:10px 0
     <h1>Choose your book &amp; language</h1>
     <p class="sub">Thank you for your book. Pick it below, then tap the cover in your language to start reading.<br>ขอบคุณที่อุดหนุนนะคะ เลือกเล่ม แล้วแตะปกภาษาที่ต้องการเพื่อเริ่มอ่าน</p>
   </div>
-  <div class="tabs" id="tabs">
-    <button class="tab" data-b="rb">🌈 A Letter from the Rainbow Bridge</button>
-    <button class="tab" data-b="qh">🐶 Letters from the Quiet Heart</button>
-  </div>
+  <div class="tabs" id="tabs"></div>
   <div id="book"></div>
   <p class="foot">AKP Digital · <a href="https://akpdigital.com">akpdigital.com</a></p>
 </div>
@@ -54,10 +51,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let B=null;
 function render(){
   if(!B)return;
-  const key=(location.hash.slice(1)==='qh')?'qh':'rb';
-  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.b===key));
-  const b=B.find(x=>x.key===key), en=b.langs.find(l=>l.lang==='en')||b.langs[0];
-  const items=[{flag:'🇹🇭',native:'ไทย',title:b.th.title,cover:b.th.cover,read:b.th.read},...b.langs];
+  const h=decodeURIComponent(location.hash.slice(1)), b=B.find(x=>x.key===h)||B[0], key=b.key;
+  document.getElementById('tabs').innerHTML=B.map(x=>`<button class="tab" data-b="${esc(x.key)}" aria-pressed="${x.key===key}">${esc(x.name)}</button>`).join('');
+  const en=b.langs.find(l=>l.lang==='en')||b.langs[0];
+  const items=[...(b.th?[{flag:'🇹🇭',native:'ไทย',title:b.th.title,cover:b.th.cover,read:b.th.read}]:[]),...b.langs];
   document.getElementById('book').innerHTML=`<div class="bookhead"><h2>${esc(en.title)}</h2><p>${items.length} languages</p></div><div class="shelf">`+
     items.map(l=>`<a class="bk" href="${esc(l.read)}"><img loading="lazy" src="${esc(l.cover)}" alt=""><b>${esc(l.flag)} ${esc(l.native)}</b><span>${esc(l.title)}</span></a>`).join('')+`</div>`;
 }
