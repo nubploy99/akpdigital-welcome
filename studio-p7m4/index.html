@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 <body>
 <div id="app"><div class="lock"><h1>AKP Studio</h1><p class="note">หน้าดูงานของพลอย · ใส่รหัสผ่านเพื่อเปิด</p>
 <form id="lf"><input type="password" id="pw" autocomplete="current-password" placeholder="รหัสผ่าน"><label><input type="checkbox" id="rem" checked> จำไว้ในเครื่องนี้</label><button class="btn" style="width:100%;justify-content:center">เปิดหน้าดูงาน</button><p class="note" id="lm"></p></form></div></div>
-<div id="rd" role="dialog" aria-label="อ่านเล่ม"><div class="bar"><button class="btn" id="rdx">✕ ปิดเล่ม</button><span id="rdt"></span></div><iframe id="rdf" title="Flipbook"></iframe></div>
+<div id="rd" role="dialog" aria-label="อ่านเล่ม"><div class="bar"><button class="btn" id="rdx">✕ ปิดเล่ม</button><span id="rdt"></span></div><iframe id="rdf" title="Flipbook" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="zoom"><img alt=""></div>
 <script>
 {
@@ -138,6 +138,6 @@ addEventListener('hashchange',()=>D&&render());
 try{const p=localStorage.getItem('akp-pw');if(p)open(p,true).catch(()=>{})}catch(e){}
 }
 </script>
-<script id="vchk">{const V="019bdcfd2d";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const V="([0-9a-f]+)"/);if(m&&m[1]!==V&&!sessionStorage.getItem("akp-rl-"+m[1])){sessionStorage.setItem("akp-rl-"+m[1],1);location.reload()}}).catch(()=>{})}</script>
+<script id="vchk">{const V="c437f67643";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const V="([0-9a-f]+)"/);if(m&&m[1]!==V&&!sessionStorage.getItem("akp-rl-"+m[1])){sessionStorage.setItem("akp-rl-"+m[1],1);location.reload()}}).catch(()=>{})}</script>
 </body>
 </html>
