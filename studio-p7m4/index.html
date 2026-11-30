@@ -138,5 +138,6 @@ addEventListener('hashchange',()=>D&&render());
 try{const p=localStorage.getItem('akp-pw');if(p)open(p,true).catch(()=>{})}catch(e){}
 }
 </script>
+<script id="vchk">{const V="019bdcfd2d";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const V="([0-9a-f]+)"/);if(m&&m[1]!==V&&!sessionStorage.getItem("akp-rl-"+m[1])){sessionStorage.setItem("akp-rl-"+m[1],1);location.reload()}}).catch(()=>{})}</script>
 </body>
 </html>

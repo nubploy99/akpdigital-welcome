@@ -63,5 +63,6 @@ addEventListener('hashchange',render);
 fetch('books.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{B=j;render()}).catch(()=>{document.getElementById('book').innerHTML='<p class="bookhead">Please refresh the page.</p>'});
 }
 </script>
+<script id="vchk">{const V="c1949f91cb";fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const V="([0-9a-f]+)"/);if(m&&m[1]!==V&&!sessionStorage.getItem("akp-rl-"+m[1])){sessionStorage.setItem("akp-rl-"+m[1],1);location.reload()}}).catch(()=>{})}</script>
 </body>
 </html>
