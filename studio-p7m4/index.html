@@ -61,6 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 <div id="zoom"><img alt=""></div>
 <script>
 {
+const V=()=>D?('?v='+encodeURIComponent(D.updated)):'',img=u=>u?esc(u)+V():'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function decrypt(o,pw){
@@ -83,17 +84,17 @@ function tabs(){return [...D.books.map(b=>[b.key,b.name]),['sales','📊 ยอ�
 function book(b){
   const en=b.langs.find(l=>l.lang==='en')||b.langs[0],s=sub[b.key]||'read';
   const items=[...(b.th?[{flag:'🇹🇭',th:'ไทย (ต้นฉบับ)',title:b.th.title,cover:b.th.cover,read:b.th.read}]:[]),...b.langs];
-  let h=`<section class="hero"><img src="${esc((b.th&&b.th.cover)||en.cover)}" alt=""><div><h2>${esc(b.title_th||en.title)}</h2><div class="en">${esc(en.title)}</div>
+  let h=`<section class="hero"><img src="${img((b.th&&b.th.cover)||en.cover)}" alt=""><div><h2>${esc(b.title_th||en.title)}</h2><div class="en">${esc(en.title)}</div>
   <p>${esc((b.positioning||{}).usp_th||'')}</p><div class="facts"><div class="fact"><b>${items.length}</b>ภาษา</div><div class="fact"><b>${b.quotes.length}</b>คำคม</div><div class="fact"><b>${b.cards.length}</b>การ์ด</div><div class="fact"><b>${b.sales.reduce((t,r)=>t+(+r.units||0),0)}</b>เล่มที่ขายได้</div></div></div></section>
   <div class="sub">${[['read','📖 อ่านทุกภาษา'],['list','✍️ คำโปรยร้านค้า'],['quote','💬 คำคม & การ์ด']].map(([k,l])=>`<button class="pill s" aria-pressed="${s===k}" data-sub="${k}">${l}</button>`).join('')}</div>`;
-  if(s==='read')h+=`<div class="shelf">`+items.map((l,i)=>`<button class="bk" data-read="${i}">${l.cover?`<img loading="lazy" src="${esc(l.cover)}" alt="">`:'<div class="ph"></div>'}<div class="nm">${esc(l.flag)} ${esc(l.th)}</div><div class="nt">${esc(l.title)}</div></button>`).join('')+`</div>`;
+  if(s==='read')h+=`<div class="shelf">`+items.map((l,i)=>`<button class="bk" data-read="${i}">${l.cover?`<img loading="lazy" src="${img(l.cover)}" alt="">`:'<div class="ph"></div>'}<div class="nm">${esc(l.flag)} ${esc(l.th)}</div><div class="nt">${esc(l.title)}</div></button>`).join('')+`</div>`;
   else if(s==='list'){const k=lst[b.key]||'en',L=(b.listing||{})[k]||{};
     h+=`<div class="sub">${Object.keys(b.listing||{}).map(x=>`<button class="pill s" aria-pressed="${k===x}" data-lst="${x}">${x==='th'?'🇹🇭 ไทย':'🇺🇸 อังกฤษ'}</button>`).join('')}</div>`;
     h+=[['ชื่อเรื่อง','title'],['ชื่อรอง','subtitle'],['ผู้เขียน','author'],['คำโปรยสั้น','short'],['คำอธิบายสินค้า','description']].filter(([,x])=>L[x]).map(([n,x])=>`<div class="card"><h3>${n}</h3><div class="v">${esc(L[x])}</div>${copyBtn(L[x])}</div>`).join('');
     for(const[n,x]of[['คีย์เวิร์ด','keywords'],['หมวดหมู่','categories']])if(L[x]&&L[x].length){const a=[].concat(L[x]);h+=`<div class="card"><h3>${n}</h3><div class="chips">${a.map(v=>`<span class="chip">${esc(v)}</span>`).join('')}</div>${copyBtn(a.join('\n'))}</div>`}}
   else{const c=qcat[b.key]||'',qs=b.quotes.filter(q=>!c||q.cat===c),ids=new Set(qs.map(q=>q.id)),cs=b.cards.filter(x=>!c||ids.has(x.id));
     h+=`<div class="sub"><button class="pill s" aria-pressed="${!c}" data-cat="">ทั้งหมด</button>${Object.entries(b.categories||{}).map(([k,v])=>`<button class="pill s" aria-pressed="${c===k}" data-cat="${esc(k)}">${esc(v)}</button>`).join('')}</div>`;
-    if(cs.length)h+=`<div class="card"><h3>การ์ดคำคม (แตะเพื่อดูใหญ่)</h3><div class="cards">${cs.map(x=>`<img loading="lazy" src="${esc(x.f)}" alt="">`).join('')}</div></div>`;
+    if(cs.length)h+=`<div class="card"><h3>การ์ดคำคม (แตะเพื่อดูใหญ่)</h3><div class="cards">${cs.map(x=>`<img loading="lazy" src="${img(x.f)}" alt="">`).join('')}</div></div>`;
     h+=qs.map(q=>`<div class="card q"><div><div class="lb">EN · ${esc(q.src||'')}</div><p>${esc(q.en)}</p>${copyBtn(q.en)}</div><div><div class="lb">ไทย</div><p>${q.th?esc(q.th):'<span class="note">ยังไม่ได้ใส่</span>'}</p>${q.th?copyBtn(q.th):''}</div></div>`).join('')}
   return h}
 function sales(){

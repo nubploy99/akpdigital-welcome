@@ -56,11 +56,11 @@ function render(){
   const en=b.langs.find(l=>l.lang==='en')||b.langs[0];
   const items=[...(b.th?[{flag:'🇹🇭',native:'ไทย',title:b.th.title,cover:b.th.cover,read:b.th.read}]:[]),...b.langs];
   document.getElementById('book').innerHTML=`<div class="bookhead"><h2>${esc(en.title)}</h2><p>${items.length} languages</p></div><div class="shelf">`+
-    items.map(l=>`<a class="bk" href="${esc(l.read)}"><img loading="lazy" src="${esc(l.cover)}" alt=""><b>${esc(l.flag)} ${esc(l.native)}</b><span>${esc(l.title)}</span></a>`).join('')+`</div>`;
+    items.map(l=>`<a class="bk" href="${esc(l.read)}"><img loading="lazy" src="${esc(l.cover)}?v=${Math.floor(Date.now()/36e5)}" alt=""><b>${esc(l.flag)} ${esc(l.native)}</b><span>${esc(l.title)}</span></a>`).join('')+`</div>`;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(t)location.hash=t.dataset.b});
 addEventListener('hashchange',render);
-fetch('books.json').then(r=>r.json()).then(j=>{B=j;render()}).catch(()=>{document.getElementById('book').innerHTML='<p class="bookhead">Please refresh the page.</p>'});
+fetch('books.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{B=j;render()}).catch(()=>{document.getElementById('book').innerHTML='<p class="bookhead">Please refresh the page.</p>'});
 }
 </script>
 </body>
