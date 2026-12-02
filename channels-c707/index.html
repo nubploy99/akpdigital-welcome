@@ -51,6 +51,11 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 .lock h1{font:600 30px/1.1 'Playfair Display',serif;margin:0 0 6px}.lock input[type=password]{width:100%;font:18px 'IBM Plex Sans Thai';padding:13px 16px;border-radius:12px;border:1px solid var(--line);margin:16px 0 10px;background:#fff}
 .lock label{display:flex;gap:8px;justify-content:center;align-items:center;color:var(--soft);font-size:16px;margin-bottom:12px}
 .note{color:var(--soft);font-size:16px}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.rv:first-of-type{border-top:0}
+.rv .why{color:var(--soft);font-size:16px}.rv input{width:100%;font:16px 'IBM Plex Sans Thai';padding:8px 12px;border-radius:10px;border:1px solid var(--line);margin-top:6px}
+.btn.yes{background:var(--okbg);color:var(--ok)}.btn.no{background:var(--badbg);color:var(--bad)}.btn.on{outline:3px solid currentColor}
+.qbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;background:#3A2616;color:#FFF8EE;border-radius:999px;padding:8px 10px 8px 20px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(40,20,10,.35);font-weight:700;max-width:94vw;flex-wrap:wrap}
+.grp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .localbar{background:#3A2616;color:#F4EBDB;border-radius:0 0 16px 16px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px}
 .localbar a{color:#F3D9A8}
 @media(max-width:700px){.day{min-height:64px;padding:4px}.day .ln{font-size:12px;padding:0 3px}.it{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.grid{grid-template-columns:minmax(0,1fr)}}
@@ -65,6 +70,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const LOCAL=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 let D=null,SEL={},MON={},FIL={};
+let QC={},RG={};try{QC=JSON.parse(localStorage.getItem('akp-qc')||'{}')}catch(e){}
+const saveQC=()=>{try{localStorage.setItem('akp-qc',JSON.stringify(QC))}catch(e){}};
+const G={look:['👀','ระบบไม่แน่ใจ — ดูแล้วตัดสิน','warn'],bad:['❌','ไม่ผ่าน — ต้องทำใหม่','bad'],gen:['🖼️','รออนุมัติภาพ/วิดีโอจากตัวเจน (กดที่คอม)','sch'],ok:['✅','ผ่านแล้ว พร้อมอัป — ส่งต่อแชตลงโพสต์','ok']};
+const pend=c=>(c.review||[]).filter(x=>x.g==='look'||x.g==='bad'||x.g==='gen').length;
+function reviewSec(c){const R=c.review||[];if(!R.length)return'';const gs=Object.keys(G).filter(g=>R.some(x=>x.g===g));const cur=RG[c.slug]&&gs.includes(RG[c.slug])?RG[c.slug]:gs[0];
+  const xs=R.filter(x=>x.g===cur);
+  return `<div class="card"><span class="cap">👀 งานรอพลอยเช็ก</span><div class="grp">${gs.map(g=>`<button class="pill s" data-rg="${g}" aria-pressed="${g===cur}">${G[g][0]} ${G[g][1].split(' — ')[0]} ${R.filter(x=>x.g===g).length}</button>`).join('')}</div>
+  <p class="note">${esc(G[cur][1])}${cur==='look'||cur==='bad'?' · กด ▶ ดูใน Drive แล้วเลือก ✅ ผ่าน หรือ ❌ ทำใหม่':''}</p>
+  ${xs.slice(0,80).map(x=>{const d=QC[x.id]||{};return `<div class="rv"><div><b>${esc(x.code)} · ${esc(x.name)}</b>${x.redo?' <span class="tag bad">ตีกลับไว้แล้ว</span>':''}<div class="why">${esc(x.note)}</div>${d.d==='redo'?`<input data-qn="${esc(x.id)}" placeholder="บอกว่าต้องแก้อะไร (ไม่ใส่ก็ได้)" value="${esc(d.n||'')}">`:''}</div>
+   <div class="acts">${x.drive?`<a class="btn ghost" href="${esc(x.drive)}" target="_blank" rel="noopener">▶ ดูใน Drive</a>`:(x.file?'<span class="note">ไฟล์อยู่ในคอม</span>':'')}${x.id&&(x.g==='look'||x.g==='bad')?`<button class="btn yes${d.d==='ok'?' on':''}" data-qd="ok" data-qi="${esc(x.id)}">✅ ผ่าน</button><button class="btn no${d.d==='redo'?' on':''}" data-qd="redo" data-qi="${esc(x.id)}">❌ ทำใหม่</button>`:''}</div></div>`}).join('')}
+  ${xs.length>80?`<p class="note">…และอีก ${xs.length-80} ไฟล์</p>`:''}</div>`}
+function qcCode(){const a=Object.entries(QC).map(([k,v])=>[k,v.d,v.n||'']);const j=JSON.stringify(a);return 'AKPQC1:'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function qbar(){const n=Object.keys(QC).length;if(LOCAL||!n)return'';return `<div class="qbar">ตัดสินไว้ ${n} ไฟล์ <button class="btn" id="qcopy">📋 ก๊อปผลเช็ก</button><button class="btn ghost" id="qclear">ล้าง</button></div>`}
 async function decrypt(o,pw){
   const S=crypto.subtle,salt=b64(o.salt),nonce=b64(o.nonce),ct=b64(o.ct),tag=b64(o.tag);
   const base=await S.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
@@ -89,7 +107,7 @@ function leftTag(p){if(p.left==null)return'<span class="tag warn">ยังไ�
 function home(){
   const all=D.channels.flatMap(c=>(c.urgent||[]).map(u=>[c,u]));
   let h=`<div class="card"><span class="cap">⚠️ งานด่วนทุกช่อง</span>${all.length?`<ul class="sum">${all.map(([c,u])=>`<li><b>${esc(c.name)}</b> — ${esc(u)}</li>`).join('')}</ul>`:'<div class="box okb">ไม่มีงานด่วน ทุกช่องมีคิวลงพอ 👍</div>'}</div>`;
-  h+=`<div class="grid">${D.channels.map(c=>{const s=c.stats||{};return `<div class="card ch" data-t="${esc(c.slug)}"><h3><span>${esc(c.name)}</span>${(c.urgent||[]).length?`<span class="urg">ด่วน ${c.urgent.length}</span>`:''}</h3>
+  h+=`<div class="grid">${D.channels.map(c=>{const s=c.stats||{};return `<div class="card ch" data-t="${esc(c.slug)}"><h3><span>${esc(c.name)}</span><span>${pend(c)?`<span class="urg" style="background:var(--prepbg);color:var(--prep)">👀 รอเช็ก ${pend(c)}</span> `:''}${(c.urgent||[]).length?`<span class="urg">ด่วน ${c.urgent.length}</span>`:''}</span></h3>
     ${(c.plats||[]).map(p=>`<div class="row"><span>${P[p.p][0]} ${P[p.p][1]}</span>${leftTag(p)}</div>`).join('')||'<div class="note">ยังไม่มีงานลงในระบบ</div>'}
     ${s.subs!=null||s.fb!=null?`<div class="row"><span>👥 ผู้ติดตาม</span><span>${s.subs!=null?'YouTube <b>'+s.subs.toLocaleString()+'</b>':''}${s.subs!=null&&s.fb!=null?' · ':''}${s.fb!=null?'FB <b>'+s.fb.toLocaleString()+'</b>':''}</span></div>`:''}</div>`}).join('')}</div>`;
   h+=`<p class="note">แตะการ์ดช่องเพื่อดูปฏิทินลงงาน · ลิงก์โฟลเดอร์ Drive พบ ${D.drive_found||0}/${D.drive_total||0} โฟลเดอร์ (ที่เหลือกดแล้วเป็นการค้นหาชื่อโฟลเดอร์ใน Drive)</p>`;
@@ -117,6 +135,7 @@ function channel(c){
   const s=c.stats||{};
   let h=`<div class="facts">${s.subs!=null?`<div class="fact"><b>${s.subs.toLocaleString()}</b><span>ผู้ติดตาม YouTube${s.gain?` · วันนี้ +${s.gain}`:''}</span></div>`:''}${s.hours!=null?`<div class="fact"><b>${s.hours.toLocaleString()}</b><span>ชั่วโมงรับชม</span></div>`:''}${s.fb!=null?`<div class="fact"><b>${s.fb.toLocaleString()}</b><span>ผู้ติดตามเพจ${s.fb7?` · 7 วัน +${s.fb7}`:''}</span></div>`:''}
     ${c.drive?`<a class="btn" href="${esc(c.drive)}" target="_blank" rel="noopener" style="align-self:center">📁 โฟลเดอร์ช่องใน Drive</a>`:''}</div>`;
+  h+=reviewSec(c);
   const ps=['all',...Object.keys(P).filter(p=>c.items.some(x=>x.p===p))];
   h+=`<div class="card"><span class="cap">🗓️ ปฏิทินลงงาน</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">${ps.map(p=>`<button class="pill s" data-fil="${p}" aria-pressed="${(FIL[c.slug]||'all')===p}">${p==='all'?'ทั้งหมด':P[p][0]+' '+P[p][1]}</button>`).join('')}</div>${calendar(c)}</div>`;
   h+=dayList(c);
@@ -126,21 +145,32 @@ function channel(c){
   return h}
 function render(){
   const t=location.hash.slice(1)||'home',app=document.getElementById('app'),c=D.channels.find(x=>x.slug===t);
-  const lb=D.local?`<div class="localbar">📱 หน้านี้ในแท็บเล็ต: <a href="${esc(D.local.url)}" target="_blank" rel="noopener">${esc(D.local.url)}</a> · <span id="lst">${esc(D.local.msg||'')}</span> <button class="btn" id="pub">⬆ อัปขึ้นเว็บตอนนี้</button> <a class="btn ghost" href="/dashboard">← กลับแดชบอร์ด</a></div>`:'';
+  const lb=D.local?`<div class="localbar">📱 หน้านี้ในแท็บเล็ต: <a href="${esc(D.local.url)}" target="_blank" rel="noopener">${esc(D.local.url)}</a> · <span id="lst">${esc(D.local.msg||'')}</span> <button class="btn" id="pub">⬆ อัปขึ้นเว็บตอนนี้</button> <button class="btn" id="imp">📥 นำผลเช็กจากแท็บเล็ต</button> <a class="btn ghost" href="/dashboard">← กลับแดชบอร์ด</a></div>`:'';
   app.innerHTML=`${lb}<div class="wrap"><header><h1>AKP <i>Channel Studio</i> · เช็กงาน</h1><p>ข้อมูล ณ ${esc(D.updated)} ${D.book?`· <a href="${esc(D.book)}" target="_blank" rel="noopener">📚 หน้าดูงานหนังสือ</a>`:''}</p></header>
-  <nav><button class="pill" data-t="home" aria-pressed="${!c}">🏠 ภาพรวม</button>${D.channels.map(x=>`<button class="pill" data-t="${esc(x.slug)}" aria-pressed="${x.slug===t}">${esc(x.name)}${(x.urgent||[]).length?' ⚠️':''}</button>`).join('')}</nav>
-  <main>${c?channel(c):home()}</main></div>`;
+  <nav><button class="pill" data-t="home" aria-pressed="${!c}">🏠 ภาพรวม</button>${D.channels.map(x=>`<button class="pill" data-t="${esc(x.slug)}" aria-pressed="${x.slug===t}">${esc(x.name)}${pend(x)?' 👀':''}${(x.urgent||[]).length?' ⚠️':''}</button>`).join('')}</nav>
+  <main>${c?channel(c):home()}</main></div>${qbar()}`;
+  const ib=document.getElementById('imp');if(ib)ib.onclick=()=>{const t=prompt('วางผลเช็กที่ก๊อปมาจากแท็บเล็ต (ขึ้นต้นด้วย AKPQC1:)');if(t)sendQC(t)};
+  const qc=document.getElementById('qcopy');if(qc)qc.onclick=()=>{const n=Object.keys(QC).length,t=`ผลเช็กงานจากแท็บเล็ต ${n} ไฟล์ — กลับบ้านแล้ววางที่ Studio › 📱 หน้าแท็บเล็ต › 📥 นำผลเช็กจากแท็บเล็ต\n`+qcCode();
+    navigator.clipboard.writeText(t).then(()=>{qc.textContent='ก๊อปแล้ว ✓ ส่งเก็บไว้ใน LINE/โน้ตได้เลย'}).catch(()=>{prompt('ก๊อปข้อความนี้เก็บไว้',t)})};
+  const qx=document.getElementById('qclear');if(qx)qx.onclick=()=>{if(confirm('ล้างผลเช็กที่ตัดสินไว้ทั้งหมดในเครื่องนี้? (ทำหลังนำเข้าที่บ้านแล้ว)')){QC={};saveQC();render()}};
   const pb=document.getElementById('pub');if(pb)pb.onclick=async()=>{pb.disabled=true;pb.textContent='กำลังอัป…';await fetch('/api/tablet/publish',{method:'POST',body:'{}'});poll(pb)}}
 async function poll(pb){for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,2000));const s=await (await fetch('/api/tablet')).json();const el=document.getElementById('lst');if(el)el.textContent=s.msg||'';if(!s.busy){pb.disabled=false;pb.textContent='⬆ อัปขึ้นเว็บตอนนี้';return}}}
 async function openWeb(pw,remember){const o=await (await fetch('data.enc?'+Date.now(),{cache:'no-store'})).json();D=await decrypt(o,pw);try{remember?localStorage.setItem('akp-pw',pw):localStorage.removeItem('akp-pw')}catch(e){}render()}
 document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('lm');m.textContent='กำลังเปิด…';
   try{await openWeb(document.getElementById('pw').value,document.getElementById('rem').checked)}catch(x){m.textContent=x.message==='pw'?'รหัสผ่านไม่ถูก ลองใหม่อีกครั้ง':'เปิดไม่สำเร็จ ลองรีเฟรช'}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-day],[data-mon],[data-fil]');if(!el||!D)return;const slug=location.hash.slice(1);
+  if(el.dataset.rg){RG[slug]=el.dataset.rg;render();return}
+  if(el.dataset.qd){const id=el.dataset.qi;if(LOCAL){el.textContent='กำลังบันทึก…';sendQC('AKPQC1:'+btoa(unescape(encodeURIComponent(JSON.stringify([[id,el.dataset.qd,'']])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),true);return}
+    if(QC[id]&&QC[id].d===el.dataset.qd)delete QC[id];else QC[id]={d:el.dataset.qd,n:(QC[id]||{}).n||''};saveQC();render();return}
   if(el.dataset.t){location.hash=el.dataset.t==='home'?'':el.dataset.t;if(el.dataset.t==='home')render();scrollTo(0,0);return}
   if(el.dataset.day){SEL[slug]=SEL[slug]===el.dataset.day?null:el.dataset.day;render();return}
   if(el.dataset.fil){FIL[slug]=el.dataset.fil;render();return}
   if(el.dataset.mon!==undefined){const v=+el.dataset.mon;if(!v)MON[slug]=TODAY.slice(0,7);else{const[y,m]=(MON[slug]||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);MON[slug]=d.getFullYear()+'-'+pad(d.getMonth()+1)}render()}});
 addEventListener('hashchange',()=>D&&render());
+document.addEventListener('change',e=>{const el=e.target.closest('[data-qn]');if(el&&QC[el.dataset.qn]){QC[el.dataset.qn].n=el.value;saveQC()}});
+async function sendQC(code,quiet){const r=await (await fetch('/api/tablet/import',{method:'POST',body:JSON.stringify({code})})).json();
+  if(!r.ok){alert(r.error||'นำเข้าไม่สำเร็จ');return}if(!quiet)alert('บันทึกผลเช็กแล้ว '+r.done.length+' ไฟล์'+(r.skip?` · ข้าม ${r.skip} ไฟล์ (ไฟล์ถูกทำใหม่ไปแล้ว หรือออกอากาศแล้ว)`:'')+'\n\n'+r.done.slice(0,30).join('\n'));
+  D=await (await fetch('/api/tablet/data')).json();render()}
 if(LOCAL){fetch('/api/tablet/data').then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{document.getElementById('lm').textContent='โหลดข้อมูลในเครื่องไม่ได้'})}
 else{try{const p=localStorage.getItem('akp-pw');if(p)openWeb(p,true).catch(()=>{})}catch(e){}}
 }
