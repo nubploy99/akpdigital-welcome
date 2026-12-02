@@ -82,7 +82,9 @@ function reviewSec(c){const R=c.review||[];if(!R.length)return'';const gs=Object
    <div class="acts">${x.drive?`<a class="btn ghost" href="${esc(x.drive)}" target="_blank" rel="noopener">▶ ดูใน Drive</a>`:(x.file?'<span class="note">ไฟล์อยู่ในคอม</span>':'')}${x.id&&(x.g==='look'||x.g==='bad')?`<button class="btn yes${d.d==='ok'?' on':''}" data-qd="ok" data-qi="${esc(x.id)}">✅ ผ่าน</button><button class="btn no${d.d==='redo'?' on':''}" data-qd="redo" data-qi="${esc(x.id)}">❌ ทำใหม่</button>`:''}</div></div>`}).join('')}
   ${xs.length>80?`<p class="note">…และอีก ${xs.length-80} ไฟล์</p>`:''}</div>`}
 function qcCode(){const a=Object.entries(QC).map(([k,v])=>[k,v.d,v.n||'']);const j=JSON.stringify(a);return 'AKPQC1:'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function qbar(){const n=Object.keys(QC).length;if(LOCAL||!n)return'';return `<div class="qbar">ตัดสินไว้ ${n} ไฟล์ <button class="btn" id="qcopy">📋 ก๊อปผลเช็ก</button><button class="btn ghost" id="qclear">ล้าง</button></div>`}
+function qbar(){const ks=Object.keys(QC).filter(k=>QC[k].d!=='clear'),n=ks.length;if(LOCAL||!n)return'';
+  if(D&&D.inbox){const u=ks.filter(k=>!QC[k].sent).length;return `<div class="qbar">${u?`⏳ กำลังส่งผลเช็ก ${u} ไฟล์… <button class="btn ghost" id="qre">ส่งอีกครั้ง</button>`:`📮 ส่งผลเช็กเข้าโปรแกรมแล้ว ${n} ไฟล์ · เปิดคอมเมื่อไร Studio รับเอง`} <button class="btn ghost" id="qclear">ล้างรายการ</button></div>`}
+  return `<div class="qbar">ตัดสินไว้ ${n} ไฟล์ <button class="btn" id="qcopy">📋 ก๊อปผลเช็ก</button><button class="btn ghost" id="qclear">ล้าง</button></div>`}
 async function decrypt(o,pw){
   const S=crypto.subtle,salt=b64(o.salt),nonce=b64(o.nonce),ct=b64(o.ct),tag=b64(o.tag);
   const base=await S.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
@@ -145,29 +147,40 @@ function channel(c){
   return h}
 function render(){
   const t=location.hash.slice(1)||'home',app=document.getElementById('app'),c=D.channels.find(x=>x.slug===t);
-  const lb=D.local?`<div class="localbar">📱 หน้านี้ในแท็บเล็ต: <a href="${esc(D.local.url)}" target="_blank" rel="noopener">${esc(D.local.url)}</a> · <span id="lst">${esc(D.local.msg||'')}</span> <button class="btn" id="pub">⬆ อัปขึ้นเว็บตอนนี้</button> <button class="btn" id="imp">📥 นำผลเช็กจากแท็บเล็ต</button> <a class="btn ghost" href="/dashboard">← กลับแดชบอร์ด</a></div>`:'';
+  const lb=D.local?`<div class="localbar">📱 หน้านี้ในแท็บเล็ต: <a href="${esc(D.local.url)}" target="_blank" rel="noopener">${esc(D.local.url)}</a> · <span id="lst">${esc(D.local.msg||'')}</span> <button class="btn" id="pub">⬆ อัปขึ้นเว็บตอนนี้</button> <button class="btn" id="imp">📥 นำผลเช็ก (แบบก๊อป)</button> <span>📮 กล่องรับผลเช็ก: <b>${esc(D.local.inbox||'ยังไม่ได้ตั้ง')}</b> ${esc(D.local.inbox_msg||'')}</span> <button class="btn" id="ibset">📮 ตั้งกล่อง</button>${D.local.inbox?' <button class="btn" id="ibpull">ดึงผลตอนนี้</button>':''} <a class="btn ghost" href="/dashboard">← กลับแดชบอร์ด</a></div>`:'';
   app.innerHTML=`${lb}<div class="wrap"><header><h1>AKP <i>Channel Studio</i> · เช็กงาน</h1><p>ข้อมูล ณ ${esc(D.updated)} ${D.book?`· <a href="${esc(D.book)}" target="_blank" rel="noopener">📚 หน้าดูงานหนังสือ</a>`:''}</p></header>
   <nav><button class="pill" data-t="home" aria-pressed="${!c}">🏠 ภาพรวม</button>${D.channels.map(x=>`<button class="pill" data-t="${esc(x.slug)}" aria-pressed="${x.slug===t}">${esc(x.name)}${pend(x)?' 👀':''}${(x.urgent||[]).length?' ⚠️':''}</button>`).join('')}</nav>
   <main>${c?channel(c):home()}</main></div>${qbar()}`;
+  const is=document.getElementById('ibset');if(is)is.onclick=async()=>{const repo=prompt('ชื่อกล่อง (ที่เก็บ GitHub แบบ Private)','akp-inbox');if(!repo)return;const token=prompt('วางกุญแจ (Fine-grained token) ที่ให้สิทธิ์กล่องนี้');if(!token)return;
+    const r=await (await fetch('/api/tablet/inbox',{method:'POST',body:JSON.stringify({repo,token})})).json();alert(r.ok?'ตั้งกล่อง '+r.repo+' แล้ว ✓ — หน้าเว็บจะอัปใหม่ให้แท็บเล็ตส่งผลได้':'ยังไม่ได้: '+r.error);D=await (await fetch('/api/tablet/data')).json();render()};
+  const ip=document.getElementById('ibpull');if(ip)ip.onclick=async()=>{ip.textContent='กำลังดึง…';const r=await (await fetch('/api/tablet/inbox',{method:'POST',body:JSON.stringify({pull:1})})).json();
+    alert(r.ok?('รับผลเช็ก '+r.done.length+' ไฟล์'+(r.skip?` · ข้าม ${r.skip}`:'')+'\n'+r.done.slice(0,30).join('\n')):'ดึงไม่ได้: '+r.error);D=await (await fetch('/api/tablet/data')).json();render()};
   const ib=document.getElementById('imp');if(ib)ib.onclick=()=>{const t=prompt('วางผลเช็กที่ก๊อปมาจากแท็บเล็ต (ขึ้นต้นด้วย AKPQC1:)');if(t)sendQC(t)};
   const qc=document.getElementById('qcopy');if(qc)qc.onclick=()=>{const n=Object.keys(QC).length,t=`ผลเช็กงานจากแท็บเล็ต ${n} ไฟล์ — กลับบ้านแล้ววางที่ Studio › 📱 หน้าแท็บเล็ต › 📥 นำผลเช็กจากแท็บเล็ต\n`+qcCode();
     navigator.clipboard.writeText(t).then(()=>{qc.textContent='ก๊อปแล้ว ✓ ส่งเก็บไว้ใน LINE/โน้ตได้เลย'}).catch(()=>{prompt('ก๊อปข้อความนี้เก็บไว้',t)})};
-  const qx=document.getElementById('qclear');if(qx)qx.onclick=()=>{if(confirm('ล้างผลเช็กที่ตัดสินไว้ทั้งหมดในเครื่องนี้? (ทำหลังนำเข้าที่บ้านแล้ว)')){QC={};saveQC();render()}};
+  const qr=document.getElementById('qre');if(qr)qr.onclick=resend;
+  const qx=document.getElementById('qclear');if(qx)qx.onclick=()=>{if(confirm(D&&D.inbox?'ล้างรายการในแท็บเล็ต? (ผลที่ส่งแล้วยังอยู่ในโปรแกรม)':'ล้างผลเช็กที่ตัดสินไว้ทั้งหมดในเครื่องนี้? (ทำหลังนำเข้าที่บ้านแล้ว)')){QC={};saveQC();render()}};
   const pb=document.getElementById('pub');if(pb)pb.onclick=async()=>{pb.disabled=true;pb.textContent='กำลังอัป…';await fetch('/api/tablet/publish',{method:'POST',body:'{}'});poll(pb)}}
 async function poll(pb){for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,2000));const s=await (await fetch('/api/tablet')).json();const el=document.getElementById('lst');if(el)el.textContent=s.msg||'';if(!s.busy){pb.disabled=false;pb.textContent='⬆ อัปขึ้นเว็บตอนนี้';return}}}
-async function openWeb(pw,remember){const o=await (await fetch('data.enc?'+Date.now(),{cache:'no-store'})).json();D=await decrypt(o,pw);try{remember?localStorage.setItem('akp-pw',pw):localStorage.removeItem('akp-pw')}catch(e){}render()}
+async function openWeb(pw,remember){const o=await (await fetch('data.enc?'+Date.now(),{cache:'no-store'})).json();D=await decrypt(o,pw);try{remember?localStorage.setItem('akp-pw',pw):localStorage.removeItem('akp-pw')}catch(e){}render();resend()}
 document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('lm');m.textContent='กำลังเปิด…';
   try{await openWeb(document.getElementById('pw').value,document.getElementById('rem').checked)}catch(x){m.textContent=x.message==='pw'?'รหัสผ่านไม่ถูก ลองใหม่อีกครั้ง':'เปิดไม่สำเร็จ ลองรีเฟรช'}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-day],[data-mon],[data-fil]');if(!el||!D)return;const slug=location.hash.slice(1);
   if(el.dataset.rg){RG[slug]=el.dataset.rg;render();return}
   if(el.dataset.qd){const id=el.dataset.qi;if(LOCAL){el.textContent='กำลังบันทึก…';sendQC('AKPQC1:'+btoa(unescape(encodeURIComponent(JSON.stringify([[id,el.dataset.qd,'']])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),true);return}
-    if(QC[id]&&QC[id].d===el.dataset.qd)delete QC[id];else QC[id]={d:el.dataset.qd,n:(QC[id]||{}).n||''};saveQC();render();return}
+    if(QC[id]&&QC[id].d===el.dataset.qd)QC[id]={d:'clear',n:'',at:Date.now(),sent:false};else QC[id]={d:el.dataset.qd,n:(QC[id]||{}).n||'',at:Date.now(),sent:false};saveQC();render();sendOne(id);return}
   if(el.dataset.t){location.hash=el.dataset.t==='home'?'':el.dataset.t;if(el.dataset.t==='home')render();scrollTo(0,0);return}
   if(el.dataset.day){SEL[slug]=SEL[slug]===el.dataset.day?null:el.dataset.day;render();return}
   if(el.dataset.fil){FIL[slug]=el.dataset.fil;render();return}
   if(el.dataset.mon!==undefined){const v=+el.dataset.mon;if(!v)MON[slug]=TODAY.slice(0,7);else{const[y,m]=(MON[slug]||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);MON[slug]=d.getFullYear()+'-'+pad(d.getMonth()+1)}render()}});
 addEventListener('hashchange',()=>D&&render());
-document.addEventListener('change',e=>{const el=e.target.closest('[data-qn]');if(el&&QC[el.dataset.qn]){QC[el.dataset.qn].n=el.value;saveQC()}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-qn]');if(el&&QC[el.dataset.qn]){const q=QC[el.dataset.qn];q.n=el.value;q.at=Date.now();q.sent=false;saveQC();sendOne(el.dataset.qn)}});
+async function sendOne(id){const ib=D&&D.inbox,q=QC[id];if(!ib||!q||LOCAL)return;
+  try{const body=JSON.stringify({id,d:q.d,n:q.n||'',at:q.at});
+    const r=await fetch(`https://api.github.com/repos/${ib.repo}/contents/qc/${id}-${q.at}.json`,{method:'PUT',headers:{Authorization:'Bearer '+ib.token,Accept:'application/vnd.github+json'},
+      body:JSON.stringify({message:'ผลเช็กจากแท็บเล็ต',content:btoa(unescape(encodeURIComponent(body)))})});
+    if(r.ok||r.status===422){if(QC[id]&&QC[id].at===q.at){QC[id].sent=true;if(q.d==='clear')delete QC[id];saveQC();const b=document.querySelector('.qbar');if(b)b.outerHTML=qbar();else render()}}}catch(e){}}
+function resend(){Object.keys(QC).forEach(k=>{if(!QC[k].sent)sendOne(k)})}
 async function sendQC(code,quiet){const r=await (await fetch('/api/tablet/import',{method:'POST',body:JSON.stringify({code})})).json();
   if(!r.ok){alert(r.error||'นำเข้าไม่สำเร็จ');return}if(!quiet)alert('บันทึกผลเช็กแล้ว '+r.done.length+' ไฟล์'+(r.skip?` · ข้าม ${r.skip} ไฟล์ (ไฟล์ถูกทำใหม่ไปแล้ว หรือออกอากาศแล้ว)`:'')+'\n\n'+r.done.slice(0,30).join('\n'));
   D=await (await fetch('/api/tablet/data')).json();render()}
