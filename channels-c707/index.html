@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AKP Channel Studio — เช็กงาน</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* หน้าเช็กงานช่องของพลอย: ตัวหนังสือใหญ่ เข้ม หัวข้อเป็นแคปซูล โทนครีม-น้ำตาลละมุน (ชุดเดียวกับหน้าดูงานหนังสือ) */
+*{box-sizing:border-box;min-width:0}
+:root{--bg:#FBF5EA;--card:#FFFDF8;--ink:#2E1D13;--soft:#5A4232;--line:#E6D6BE;--honey:#B87A3E;--pill:#EFE1CB;--on:#6B4E36;--onink:#FFF8EE;
+--ok:#4F6B45;--okbg:#E3EAD7;--sch:#4A5E78;--schbg:#E2E7EE;--prep:#7A5A22;--prepbg:#F3E6C6;--bad:#8A3B2E;--badbg:#F2DCD5}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px) 60px}
+header{padding:20px 0 6px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+header h1{margin:0;font:600 clamp(24px,4vw,34px)/1.1 'Playfair Display',serif}header h1 i{color:var(--honey)}
+header p{margin:0;color:var(--soft);font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
+.pill{appearance:none;border:0;cursor:pointer;font:700 17px/1 'IBM Plex Sans Thai',sans-serif;padding:13px 18px;border-radius:999px;background:var(--pill);color:var(--ink);min-height:46px}
+.pill[aria-pressed=true]{background:var(--on);color:var(--onink)}.pill.s{font-size:16px;padding:10px 15px;min-height:42px}
+.pill:focus-visible,.btn:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.btn{appearance:none;border:0;cursor:pointer;font:700 16px/1.2 'IBM Plex Sans Thai',sans-serif;background:var(--on);color:var(--onink);padding:10px 16px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn.ghost{background:var(--pill);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:20px}
+.cap{display:inline-block;background:var(--on);color:var(--onink);font-weight:700;border-radius:999px;padding:6px 16px;font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ch{cursor:pointer;transition:transform .12s}.ch:hover{transform:translateY(-2px)}
+.ch h3{margin:0 0 8px;font-size:21px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed var(--line);font-size:17px}.row:first-of-type{border-top:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--prepbg);color:var(--prep)}.bad{background:var(--badbg);color:var(--bad)}.sch{background:var(--schbg);color:var(--sch)}
+.urg{background:var(--badbg);color:var(--bad);border-radius:999px;padding:2px 12px;font-size:15px;font-weight:700}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px}
+.fact b{display:block;font-size:26px;line-height:1.15;color:var(--honey)}.fact span{font-size:15px;color:var(--soft)}
+.mon{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}.mon b{font-size:22px;min-width:150px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .hd{text-align:center;font-weight:700;color:var(--soft);font-size:15px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:96px;padding:6px 7px;cursor:pointer;font-size:14px;line-height:1.35}
+.day.empty{background:transparent;border:0;cursor:default}.day.today{border:3px solid var(--honey)}.day.sel{background:#F6E9D4;border-color:var(--on)}
+.day .n{font-weight:700;font-size:16px}.day .ln{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px;padding:0 5px;margin-top:2px;font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-size:15px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
+.it .tm{font-weight:700;font-size:20px}.it .tt{font-size:17px}.it .tt small{display:block;color:var(--soft);font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sum li{margin:4px 0}.sum ul{margin:0;padding-left:22px}
+.box{background:var(--badbg);color:var(--bad);border-radius:14px;padding:12px 16px;margin-bottom:12px}.box.okb{background:var(--okbg);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.lock{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 26px;text-align:center}
+.lock h1{font:600 30px/1.1 'Playfair Display',serif;margin:0 0 6px}.lock input[type=password]{width:100%;font:18px 'IBM Plex Sans Thai';padding:13px 16px;border-radius:12px;border:1px solid var(--line);margin:16px 0 10px;background:#fff}
+.lock label{display:flex;gap:8px;justify-content:center;align-items:center;color:var(--soft);font-size:16px;margin-bottom:12px}
+.note{color:var(--soft);font-size:16px}
+.localbar{background:#3A2616;color:#F4EBDB;border-radius:0 0 16px 16px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px}
+.localbar a{color:#F3D9A8}
+@media(max-width:700px){.day{min-height:64px;padding:4px}.day .ln{font-size:12px;padding:0 3px}.it{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"><div class="lock"><h1>AKP Channel Studio</h1><p class="note">หน้าเช็กงานช่องของพลอย · ใส่รหัสผ่านเดียวกับหน้าดูงานหนังสือ</p>
+<form id="lf"><input type="password" id="pw" autocomplete="current-password" placeholder="รหัสผ่าน"><label><input type="checkbox" id="rem" checked> จำไว้ในเครื่องนี้</label><button class="btn" style="width:100%;justify-content:center">เปิดหน้าเช็กงาน</button><p class="note" id="lm"></p></form></div></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const LOCAL=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+let D=null,SEL={},MON={},FIL={};
+async function decrypt(o,pw){
+  const S=crypto.subtle,salt=b64(o.salt),nonce=b64(o.nonce),ct=b64(o.ct),tag=b64(o.tag);
+  const base=await S.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const k=new Uint8Array(await S.deriveBits({name:'PBKDF2',salt,iterations:o.iter,hash:'SHA-256'},base,512));
+  const hk=b=>S.importKey('raw',b,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const ke=await hk(k.slice(0,32)),km=await hk(k.slice(32));
+  const mac=new Uint8Array(nonce.length+ct.length);mac.set(nonce);mac.set(ct,nonce.length);
+  const t=new Uint8Array(await S.sign('HMAC',km,mac));if(t.length!==tag.length||t.some((x,i)=>x!==tag[i]))throw new Error('pw');
+  const out=new Uint8Array(ct.length),n=Math.ceil(ct.length/32),B=512;
+  for(let s=0;s<n;s+=B){await Promise.all(Array.from({length:Math.min(B,n-s)},async(_,j)=>{const i=s+j,m=new Uint8Array(20);m.set(nonce);new DataView(m.buffer).setUint32(16,i);
+    const ks=new Uint8Array(await S.sign('HMAC',ke,m));for(let x=0;x<32&&i*32+x<ct.length;x++)out[i*32+x]=ct[i*32+x]^ks[x]}))}
+  return JSON.parse(new TextDecoder().decode(out));
+}
+const P={yt:['▶','คลิปเต็ม'],sh:['🎬','Shorts'],fb:['📘','Facebook'],tt:['🎵','TikTok']};
+const ST={done:['✅','ลงแล้ว','ok'],sched:['🕒','ตั้งเวลาแล้ว','sch'],prep:['📦','เตรียมไว้ ยังไม่ติ๊ก','warn'],late:['⚠️','เลยวัน ยังไม่ติ๊ก','bad']};
+const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=iso(new Date());
+const thd=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return (+d)+' '+TM[+m-1]};
+function leftTag(p){if(p.left==null)return'<span class="tag warn">ยังไม่มีคิว</span>';
+  return p.left<0?`<span class="tag bad">หมดคิว ${-p.left} วันแล้ว</span>`:`<span class="tag ${p.lvl}">ถึง ${thd(p.until)} · เหลือ ${p.left} วัน</span>`}
+function home(){
+  const all=D.channels.flatMap(c=>(c.urgent||[]).map(u=>[c,u]));
+  let h=`<div class="card"><span class="cap">⚠️ งานด่วนทุกช่อง</span>${all.length?`<ul class="sum">${all.map(([c,u])=>`<li><b>${esc(c.name)}</b> — ${esc(u)}</li>`).join('')}</ul>`:'<div class="box okb">ไม่มีงานด่วน ทุกช่องมีคิวลงพอ 👍</div>'}</div>`;
+  h+=`<div class="grid">${D.channels.map(c=>{const s=c.stats||{};return `<div class="card ch" data-t="${esc(c.slug)}"><h3><span>${esc(c.name)}</span>${(c.urgent||[]).length?`<span class="urg">ด่วน ${c.urgent.length}</span>`:''}</h3>
+    ${(c.plats||[]).map(p=>`<div class="row"><span>${P[p.p][0]} ${P[p.p][1]}</span>${leftTag(p)}</div>`).join('')||'<div class="note">ยังไม่มีงานลงในระบบ</div>'}
+    ${s.subs!=null||s.fb!=null?`<div class="row"><span>👥 ผู้ติดตาม</span><span>${s.subs!=null?'YouTube <b>'+s.subs.toLocaleString()+'</b>':''}${s.subs!=null&&s.fb!=null?' · ':''}${s.fb!=null?'FB <b>'+s.fb.toLocaleString()+'</b>':''}</span></div>`:''}</div>`}).join('')}</div>`;
+  h+=`<p class="note">แตะการ์ดช่องเพื่อดูปฏิทินลงงาน · ลิงก์โฟลเดอร์ Drive พบ ${D.drive_found||0}/${D.drive_total||0} โฟลเดอร์ (ที่เหลือกดแล้วเป็นการค้นหาชื่อโฟลเดอร์ใน Drive)</p>`;
+  return h}
+function calendar(c){
+  const fil=FIL[c.slug]||'all',items=c.items.filter(x=>fil==='all'||x.p===fil);
+  let m=MON[c.slug];if(!m){m=TODAY.slice(0,7)}MON[c.slug]=m;
+  const[y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate();
+  const by={};items.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x)});
+  let h=`<div class="mon"><button class="pill s" data-mon="-1">‹ เดือนก่อน</button><b>${TMF[mo-1]} ${y+543}</b><button class="pill s" data-mon="1">เดือนถัดไป ›</button><button class="pill s" data-mon="0">วันนี้</button></div>`;
+  h+=`<div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="hd">${d}</div>`).join('')}`;
+  for(let i=0;i<first.getDay();i++)h+='<div class="day empty"></div>';
+  for(let d=1;d<=days;d++){const k=`${y}-${pad(mo)}-${pad(d)}`,xs=by[k]||[];const g={};xs.forEach(x=>{const key=x.p;(g[key]=g[key]||[]).push(x)});
+    h+=`<div class="day${k===TODAY?' today':''}${SEL[c.slug]===k?' sel':''}" data-day="${k}"><span class="n">${d}</span>${Object.keys(P).filter(p=>g[p]).map(p=>{const a=g[p],worst=['late','prep','sched','done'].find(s=>a.some(x=>x.s===s));
+      const lab=p==='yt'?(a[0].ep||''):(a.length>1?a.length+' โพสต์':(a[0].ep||''));return `<span class="ln ${ST[worst][2]}">${P[p][0]}${ST[worst][0]} ${esc(lab)}</span>`}).join('')}</div>`}
+  h+='</div>';
+  h+=`<div class="lg">${Object.values(ST).map(s=>`<span class="tag ${s[2]}">${s[0]} ${s[1]}</span>`).join('')}</div>`;
+  return h}
+function dayList(c){const k=SEL[c.slug];if(!k)return'<p class="note">แตะวันในปฏิทินเพื่อดูว่าวันนั้นลงอะไร และกดเปิดโฟลเดอร์ใน Drive</p>';
+  const fil=FIL[c.slug]||'all',xs=c.items.filter(x=>x.d===k&&(fil==='all'||x.p===fil));
+  return `<div class="card"><span class="cap">📅 ${thd(k)} ${(+k.slice(0,4))+543}</span>${xs.length?xs.map(x=>`<div class="it"><div class="tm">${esc(x.t||'')}</div>
+    <div class="tt"><span class="tag ${ST[x.s][2]}">${P[x.p][0]} ${P[x.p][1]} · ${ST[x.s][0]} ${ST[x.s][1]}</span> <b>${esc(x.ep||'')}</b><small>${esc(x.title||'')}</small></div>
+    <div class="acts">${x.drive?`<a class="btn ghost" href="${esc(x.drive)}" target="_blank" rel="noopener">📁 Drive</a>`:''}${x.yt?`<a class="btn ghost" href="${esc(x.yt)}" target="_blank" rel="noopener">▶ เปิดคลิป</a>`:''}</div></div>`).join(''):'<p class="note">วันนี้ไม่มีงานลง</p>'}</div>`}
+function channel(c){
+  const s=c.stats||{};
+  let h=`<div class="facts">${s.subs!=null?`<div class="fact"><b>${s.subs.toLocaleString()}</b><span>ผู้ติดตาม YouTube${s.gain?` · วันนี้ +${s.gain}`:''}</span></div>`:''}${s.hours!=null?`<div class="fact"><b>${s.hours.toLocaleString()}</b><span>ชั่วโมงรับชม</span></div>`:''}${s.fb!=null?`<div class="fact"><b>${s.fb.toLocaleString()}</b><span>ผู้ติดตามเพจ${s.fb7?` · 7 วัน +${s.fb7}`:''}</span></div>`:''}
+    ${c.drive?`<a class="btn" href="${esc(c.drive)}" target="_blank" rel="noopener" style="align-self:center">📁 โฟลเดอร์ช่องใน Drive</a>`:''}</div>`;
+  const ps=['all',...Object.keys(P).filter(p=>c.items.some(x=>x.p===p))];
+  h+=`<div class="card"><span class="cap">🗓️ ปฏิทินลงงาน</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">${ps.map(p=>`<button class="pill s" data-fil="${p}" aria-pressed="${(FIL[c.slug]||'all')===p}">${p==='all'?'ทั้งหมด':P[p][0]+' '+P[p][1]}</button>`).join('')}</div>${calendar(c)}</div>`;
+  h+=dayList(c);
+  if(c.ready&&c.ready.length)h+=`<div class="card"><span class="cap">📦 คลิปเต็มพร้อมลง ยังไม่มีวันลง</span>${c.ready.map(x=>`<div class="it"><div class="tm">${esc(x.ep)}</div><div class="tt">${esc(x.title)}</div><div class="acts">${x.drive?`<a class="btn ghost" href="${esc(x.drive)}" target="_blank" rel="noopener">📁 Drive</a>`:''}</div></div>`).join('')}</div>`;
+  if(c.prod&&c.prod.rows&&c.prod.rows.length)h+=`<div class="card"><span class="cap">🏭 กำลังผลิต${c.prod.paused?' (พักอยู่)':''}</span><table><thead><tr><th>ตอน</th><th>อยู่ขั้น</th><th>ล่าสุด</th></tr></thead><tbody>${c.prod.rows.map(r=>`<tr><td><b>EP${r.ep}</b></td><td>${r.hold?'<span class="tag bad">ติดปัญหา</span> ':''}${esc(r.stage)}</td><td class="note">${esc(r.last)}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<div class="card sum"><span class="cap">📝 สรุปล่าสุดของช่องนี้</span>${(c.urgent||[]).length?`<div class="box"><b>ต้องทำด่วน</b><ul>${c.urgent.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>`:'<div class="box okb">ไม่มีงานด่วน</div>'}<ul>${(c.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note">ข้อมูล ณ ${esc(D.updated)}</p></div>`;
+  return h}
+function render(){
+  const t=location.hash.slice(1)||'home',app=document.getElementById('app'),c=D.channels.find(x=>x.slug===t);
+  const lb=D.local?`<div class="localbar">📱 หน้านี้ในแท็บเล็ต: <a href="${esc(D.local.url)}" target="_blank" rel="noopener">${esc(D.local.url)}</a> · <span id="lst">${esc(D.local.msg||'')}</span> <button class="btn" id="pub">⬆ อัปขึ้นเว็บตอนนี้</button> <a class="btn ghost" href="/dashboard">← กลับแดชบอร์ด</a></div>`:'';
+  app.innerHTML=`${lb}<div class="wrap"><header><h1>AKP <i>Channel Studio</i> · เช็กงาน</h1><p>ข้อมูล ณ ${esc(D.updated)} ${D.book?`· <a href="${esc(D.book)}" target="_blank" rel="noopener">📚 หน้าดูงานหนังสือ</a>`:''}</p></header>
+  <nav><button class="pill" data-t="home" aria-pressed="${!c}">🏠 ภาพรวม</button>${D.channels.map(x=>`<button class="pill" data-t="${esc(x.slug)}" aria-pressed="${x.slug===t}">${esc(x.name)}${(x.urgent||[]).length?' ⚠️':''}</button>`).join('')}</nav>
+  <main>${c?channel(c):home()}</main></div>`;
+  const pb=document.getElementById('pub');if(pb)pb.onclick=async()=>{pb.disabled=true;pb.textContent='กำลังอัป…';await fetch('/api/tablet/publish',{method:'POST',body:'{}'});poll(pb)}}
+async function poll(pb){for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,2000));const s=await (await fetch('/api/tablet')).json();const el=document.getElementById('lst');if(el)el.textContent=s.msg||'';if(!s.busy){pb.disabled=false;pb.textContent='⬆ อัปขึ้นเว็บตอนนี้';return}}}
+async function openWeb(pw,remember){const o=await (await fetch('data.enc?'+Date.now(),{cache:'no-store'})).json();D=await decrypt(o,pw);try{remember?localStorage.setItem('akp-pw',pw):localStorage.removeItem('akp-pw')}catch(e){}render()}
+document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('lm');m.textContent='กำลังเปิด…';
+  try{await openWeb(document.getElementById('pw').value,document.getElementById('rem').checked)}catch(x){m.textContent=x.message==='pw'?'รหัสผ่านไม่ถูก ลองใหม่อีกครั้ง':'เปิดไม่สำเร็จ ลองรีเฟรช'}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-day],[data-mon],[data-fil]');if(!el||!D)return;const slug=location.hash.slice(1);
+  if(el.dataset.t){location.hash=el.dataset.t==='home'?'':el.dataset.t;if(el.dataset.t==='home')render();scrollTo(0,0);return}
+  if(el.dataset.day){SEL[slug]=SEL[slug]===el.dataset.day?null:el.dataset.day;render();return}
+  if(el.dataset.fil){FIL[slug]=el.dataset.fil;render();return}
+  if(el.dataset.mon!==undefined){const v=+el.dataset.mon;if(!v)MON[slug]=TODAY.slice(0,7);else{const[y,m]=(MON[slug]||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);MON[slug]=d.getFullYear()+'-'+pad(d.getMonth()+1)}render()}});
+addEventListener('hashchange',()=>D&&render());
+if(LOCAL){fetch('/api/tablet/data').then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{document.getElementById('lm').textContent='โหลดข้อมูลในเครื่องไม่ได้'})}
+else{try{const p=localStorage.getItem('akp-pw');if(p)openWeb(p,true).catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
