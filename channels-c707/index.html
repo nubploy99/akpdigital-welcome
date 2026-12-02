@@ -98,6 +98,12 @@ function reviewSec(c){const R=c.review||[];if(!R.length)return'';const gs=Object
   ${xs.slice(0,80).map(x=>{const d=QC[x.id]||{};return `<div class="rv"><div><b>${esc(x.code)} · ${esc(x.name)}</b>${x.redo?' <span class="tag bad">ตีกลับไว้แล้ว</span>':''}<div class="why">${esc(x.note)}</div>${d.d==='redo'?`<input data-qn="${esc(x.id)}" placeholder="บอกว่าต้องแก้อะไร (ไม่ใส่ก็ได้)" value="${esc(d.n||'')}">`:''}</div>
    <div class="acts">${x.drive?`<a class="btn ghost" href="${esc(x.drive)}" target="_blank" rel="noopener">▶ ดูใน Drive</a>`:(x.file?'<span class="note">ไฟล์อยู่ในคอม</span>':'')}${x.id&&(x.g==='look'||x.g==='bad')?`<button class="btn yes${d.d==='ok'?' on':''}" data-qd="ok" data-qi="${esc(x.id)}">✅ ผ่าน</button><button class="btn no${d.d==='redo'?' on':''}" data-qd="redo" data-qi="${esc(x.id)}">❌ ทำใหม่</button>`:''}</div></div>`}).join('')}
   ${xs.length>80?`<p class="note">…และอีก ${xs.length-80} ไฟล์</p>`:''}</div>`}
+function nowBar(){const n=D.now||{};const age=(Date.now()-new Date((D.updated||'').replace(' ','T')).getTime())/60000;
+  const off=!LOCAL&&age>40;
+  return `<div class="card" style="padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center"><span class="cap" style="margin:0">⚙️ โปรแกรมตอนนี้</span>
+  ${off?`<span class="tag warn">💤 คอมน่าจะปิดอยู่ — ข้อมูลล่าสุด ${esc(D.updated)}</span>`:`<span class="tag ok">🟢 ออนไลน์ · ข้อมูล ${esc(D.updated)}</span>`}
+  ${n.task?`<span><b>กำลังทำ:</b> ${esc(n.task)}</span>`:'<span class="note">ไม่มีงานผลิตที่กำลังทำ</span>'}
+  ${n.paused?'<span class="tag warn">⏸ ผลิตอัตโนมัติพักอยู่</span>':''}${n.ext===false?'<span class="tag bad">🔌 ส่วนขยาย Story Auto ใน Chrome ไม่ได้ต่อ</span>':''}</div>`}
 function qcCode(){const a=Object.entries(QC).map(([k,v])=>[k,v.d,v.n||'']);const j=JSON.stringify(a);return 'AKPQC1:'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function qbar(){const ks=Object.keys(QC).filter(k=>QC[k].d!=='clear'),n=ks.length;if(LOCAL||!n)return'';
   if(D&&D.inbox){const u=ks.filter(k=>!QC[k].sent).length;return `<div class="qbar">${u?`⏳ กำลังส่งผลเช็ก ${u} ไฟล์… <button class="btn ghost" id="qre">ส่งอีกครั้ง</button>`:`📮 ส่งผลเช็กเข้าโปรแกรมแล้ว ${n} ไฟล์ · เปิดคอมเมื่อไร Studio รับเอง`} <button class="btn ghost" id="qclear">ล้างรายการ</button></div>`}
@@ -171,7 +177,7 @@ function render(){
   const lb=D.local?`<div class="localbar">📱 หน้านี้ในแท็บเล็ต: <a href="${esc(D.local.url)}" target="_blank" rel="noopener">${esc(D.local.url)}</a> · <span id="lst">${esc(D.local.msg||'')}</span> <button class="btn" id="pub">⬆ อัปขึ้นเว็บตอนนี้</button> <button class="btn" id="imp">📥 นำผลเช็ก (แบบก๊อป)</button> <span>📮 กล่องรับผลเช็ก: <b>${esc(D.local.inbox||'ยังไม่ได้ตั้ง')}</b> ${esc(D.local.inbox_msg||'')}</span> <button class="btn" id="ibset">📮 ตั้งกล่อง</button>${D.local.inbox?' <button class="btn" id="ibpull">ดึงผลตอนนี้</button>':''} <a class="btn ghost" href="/dashboard">← กลับแดชบอร์ด</a></div>`:'';
   app.innerHTML=`${lb}<div class="wrap"><header><h1>AKP <i>Channel Studio</i> · เช็กงาน</h1><p>ข้อมูล ณ ${esc(D.updated)} ${D.book?`· <a href="${esc(D.book)}" target="_blank" rel="noopener">📚 หน้าดูงานหนังสือ</a>`:''}</p></header>
   <nav><button class="pill" data-t="home" aria-pressed="${!c}">🏠 ภาพรวม</button>${D.channels.map(x=>`<button class="pill" data-t="${esc(x.slug)}" aria-pressed="${x.slug===t}">${esc(x.name)}${pend(x)?' 👀':''}${(x.urgent||[]).length?' ⚠️':''}</button>`).join('')}</nav>
-  <main>${c?channel(c):home()}</main></div>${qbar()}`;
+  ${nowBar()}<main>${c?channel(c):home()}</main></div>${qbar()}`;
   const is=document.getElementById('ibset');if(is)is.onclick=async()=>{const repo=prompt('ชื่อกล่อง (ที่เก็บ GitHub แบบ Private)','akp-inbox');if(!repo)return;const token=prompt('วางกุญแจ (Fine-grained token) ที่ให้สิทธิ์กล่องนี้');if(!token)return;
     const r=await (await fetch('/api/tablet/inbox',{method:'POST',body:JSON.stringify({repo,token})})).json();alert(r.ok?'ตั้งกล่อง '+r.repo+' แล้ว ✓ — หน้าเว็บจะอัปใหม่ให้แท็บเล็ตส่งผลได้':'ยังไม่ได้: '+r.error);D=await (await fetch('/api/tablet/data')).json();render()};
   const ip=document.getElementById('ibpull');if(ip)ip.onclick=async()=>{ip.textContent='กำลังดึง…';const r=await (await fetch('/api/tablet/inbox',{method:'POST',body:JSON.stringify({pull:1})})).json();
