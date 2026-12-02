@@ -56,6 +56,17 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 .btn.yes{background:var(--okbg);color:var(--ok)}.btn.no{background:var(--badbg);color:var(--bad)}.btn.on{outline:3px solid currentColor}
 .qbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;background:#3A2616;color:#FFF8EE;border-radius:999px;padding:8px 10px 8px 20px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(40,20,10,.35);font-weight:700;max-width:94vw;flex-wrap:wrap}
 .grp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.ch{padding:0;overflow:hidden}.ch .bn{height:120px;background:linear-gradient(135deg,#C9A57E,#6B4E36) center/cover no-repeat;position:relative}
+.ch .bn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(30,18,10,.55))}
+.ch .bd{padding:0 18px 14px}.ch .who{display:flex;align-items:flex-end;gap:12px;margin-top:-34px;position:relative;z-index:1}
+.av{border-radius:50%;object-fit:cover;background:var(--pill);border:4px solid var(--card);box-shadow:0 4px 12px rgba(60,35,15,.25);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--on);flex:none}
+.ch .who b{font-size:21px;line-height:1.2;padding-bottom:4px}
+.have{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}.hv{border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700}
+.hv.ok{background:var(--okbg);color:var(--ok)}.hv.warn{background:var(--prepbg);color:var(--prep)}.hv.none{background:#EDE6DC;color:#7A6A5C;text-decoration:none}
+.hero{position:relative;border-radius:18px;overflow:hidden;margin:6px 0 14px;background:linear-gradient(135deg,#C9A57E,#6B4E36) center/cover no-repeat;min-height:190px;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(30,18,10,.75))}
+.hero .in{position:relative;z-index:1;display:flex;gap:16px;align-items:center;padding:18px 20px;width:100%;flex-wrap:wrap}
+.hero h2{margin:0;color:#FFF8EE;font:600 clamp(24px,4vw,34px)/1.15 'Playfair Display','IBM Plex Sans Thai',serif;text-shadow:0 2px 8px rgba(0,0,0,.4)}
 .localbar{background:#3A2616;color:#F4EBDB;border-radius:0 0 16px 16px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:16px}
 .localbar a{color:#F3D9A8}
 @media(max-width:700px){.day{min-height:64px;padding:4px}.day .ln{font-size:12px;padding:0 3px}.it{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.grid{grid-template-columns:minmax(0,1fr)}}
@@ -73,6 +84,10 @@ let D=null,SEL={},MON={},FIL={};
 let QC={},RG={};try{QC=JSON.parse(localStorage.getItem('akp-qc')||'{}')}catch(e){}
 const saveQC=()=>{try{localStorage.setItem('akp-qc',JSON.stringify(QC))}catch(e){}};
 const G={look:['👀','ระบบไม่แน่ใจ — ดูแล้วตัดสิน','warn'],bad:['❌','ไม่ผ่าน — ต้องทำใหม่','bad'],gen:['🖼️','รออนุมัติภาพ/วิดีโอจากตัวเจน (กดที่คอม)','sch'],ok:['✅','ผ่านแล้ว พร้อมอัป — ส่งต่อแชตลงโพสต์','ok']};
+const IC={yt:'▶ ',fb:'📘 ',tt:'🎵 '},HM={ok:'✅',warn:'⚠️',none:'❌'};
+const av=(c,n)=>c.avatar?`<img class="av" src="${esc(c.avatar)}" alt="" style="width:${n}px;height:${n}px" referrerpolicy="no-referrer">`:`<span class="av" style="width:${n}px;height:${n}px;font-size:${Math.round(n/2.6)}px">${esc((c.name||'?').trim().slice(0,1))}</span>`;
+const have=c=>`<div class="have">${(c.have||[]).map(x=>`<span class="hv ${x.st}">${HM[x.st]} ${IC[x.p]}${esc(x.t)}</span>`).join('')}</div>`;
+const bg=c=>c.banner?`style="background-image:url('${esc(c.banner)}')"`:'';
 const pend=c=>(c.review||[]).filter(x=>x.g==='look'||x.g==='bad'||x.g==='gen').length;
 function reviewSec(c){const R=c.review||[];if(!R.length)return'';const gs=Object.keys(G).filter(g=>R.some(x=>x.g===g));const cur=RG[c.slug]&&gs.includes(RG[c.slug])?RG[c.slug]:gs[0];
   const xs=R.filter(x=>x.g===cur);
@@ -109,9 +124,11 @@ function leftTag(p){if(p.left==null)return'<span class="tag warn">ยังไ�
 function home(){
   const all=D.channels.flatMap(c=>(c.urgent||[]).map(u=>[c,u]));
   let h=`<div class="card"><span class="cap">⚠️ งานด่วนทุกช่อง</span>${all.length?`<ul class="sum">${all.map(([c,u])=>`<li><b>${esc(c.name)}</b> — ${esc(u)}</li>`).join('')}</ul>`:'<div class="box okb">ไม่มีงานด่วน ทุกช่องมีคิวลงพอ 👍</div>'}</div>`;
-  h+=`<div class="grid">${D.channels.map(c=>{const s=c.stats||{};return `<div class="card ch" data-t="${esc(c.slug)}"><h3><span>${esc(c.name)}</span><span>${pend(c)?`<span class="urg" style="background:var(--prepbg);color:var(--prep)">👀 รอเช็ก ${pend(c)}</span> `:''}${(c.urgent||[]).length?`<span class="urg">ด่วน ${c.urgent.length}</span>`:''}</span></h3>
+  const st=D.channels.filter(c=>(c.setup||[]).length);
+  if(st.length)h+=`<div class="card"><span class="cap">🧩 ช่องทางที่ยังต้องสร้าง / เชื่อม</span><ul class="sum">${st.map(c=>`<li><b>${esc(c.name)}</b> — ${c.setup.map(esc).join(' · ')}</li>`).join('')}</ul></div>`;
+  h+=`<div class="grid">${D.channels.map(c=>{const s=c.stats||{};return `<div class="card ch" data-t="${esc(c.slug)}"><div class="bn" ${bg(c)}></div><div class="bd"><div class="who">${av(c,72)}<b>${esc(c.name)}</b></div>${have(c)}<h3 style="margin:0"><span></span><span>${pend(c)?`<span class="urg" style="background:var(--prepbg);color:var(--prep)">👀 รอเช็ก ${pend(c)}</span> `:''}${(c.urgent||[]).length?`<span class="urg">ด่วน ${c.urgent.length}</span>`:''}</span></h3>
     ${(c.plats||[]).map(p=>`<div class="row"><span>${P[p.p][0]} ${P[p.p][1]}</span>${leftTag(p)}</div>`).join('')||'<div class="note">ยังไม่มีงานลงในระบบ</div>'}
-    ${s.subs!=null||s.fb!=null?`<div class="row"><span>👥 ผู้ติดตาม</span><span>${s.subs!=null?'YouTube <b>'+s.subs.toLocaleString()+'</b>':''}${s.subs!=null&&s.fb!=null?' · ':''}${s.fb!=null?'FB <b>'+s.fb.toLocaleString()+'</b>':''}</span></div>`:''}</div>`}).join('')}</div>`;
+    ${s.subs!=null||s.fb!=null?`<div class="row"><span>👥 ผู้ติดตาม</span><span>${s.subs!=null?'YouTube <b>'+s.subs.toLocaleString()+'</b>':''}${s.subs!=null&&s.fb!=null?' · ':''}${s.fb!=null?'FB <b>'+s.fb.toLocaleString()+'</b>':''}</span></div>`:''}</div></div>`}).join('')}</div>`;
   h+=`<p class="note">แตะการ์ดช่องเพื่อดูปฏิทินลงงาน · ลิงก์โฟลเดอร์ Drive พบ ${D.drive_found||0}/${D.drive_total||0} โฟลเดอร์ (ที่เหลือกดแล้วเป็นการค้นหาชื่อโฟลเดอร์ใน Drive)</p>`;
   return h}
 function calendar(c){
@@ -135,7 +152,9 @@ function dayList(c){const k=SEL[c.slug];if(!k)return'<p class="note">แตะ�
     <div class="acts">${x.drive?`<a class="btn ghost" href="${esc(x.drive)}" target="_blank" rel="noopener">📁 Drive</a>`:''}${x.yt?`<a class="btn ghost" href="${esc(x.yt)}" target="_blank" rel="noopener">▶ เปิดคลิป</a>`:''}</div></div>`).join(''):'<p class="note">วันนี้ไม่มีงานลง</p>'}</div>`}
 function channel(c){
   const s=c.stats||{};
-  let h=`<div class="facts">${s.subs!=null?`<div class="fact"><b>${s.subs.toLocaleString()}</b><span>ผู้ติดตาม YouTube${s.gain?` · วันนี้ +${s.gain}`:''}</span></div>`:''}${s.hours!=null?`<div class="fact"><b>${s.hours.toLocaleString()}</b><span>ชั่วโมงรับชม</span></div>`:''}${s.fb!=null?`<div class="fact"><b>${s.fb.toLocaleString()}</b><span>ผู้ติดตามเพจ${s.fb7?` · 7 วัน +${s.fb7}`:''}</span></div>`:''}
+  let h=`<div class="hero" ${bg(c)}><div class="in">${av(c,96)}<div><h2>${esc(c.name)}</h2>${have(c)}</div></div></div>`;
+  if((c.setup||[]).length)h+=`<div class="box" style="background:var(--prepbg);color:var(--prep)"><b>🧩 ยังต้องทำ:</b> ${c.setup.map(esc).join(' · ')}</div>`;
+  h+=`<div class="facts">${s.subs!=null?`<div class="fact"><b>${s.subs.toLocaleString()}</b><span>ผู้ติดตาม YouTube${s.gain?` · วันนี้ +${s.gain}`:''}</span></div>`:''}${s.hours!=null?`<div class="fact"><b>${s.hours.toLocaleString()}</b><span>ชั่วโมงรับชม</span></div>`:''}${s.fb!=null?`<div class="fact"><b>${s.fb.toLocaleString()}</b><span>ผู้ติดตามเพจ${s.fb7?` · 7 วัน +${s.fb7}`:''}</span></div>`:''}
     ${c.drive?`<a class="btn" href="${esc(c.drive)}" target="_blank" rel="noopener" style="align-self:center">📁 โฟลเดอร์ช่องใน Drive</a>`:''}</div>`;
   h+=reviewSec(c);
   const ps=['all',...Object.keys(P).filter(p=>c.items.some(x=>x.p===p))];
