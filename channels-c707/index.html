@@ -64,6 +64,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 .ch .who b{font-size:21px;line-height:1.2;padding-bottom:4px}
 .have{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}.hv{border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700}
 .hv.ok{background:var(--okbg);color:var(--ok)}.hv.warn{background:var(--prepbg);color:var(--prep)}.hv.none{background:#EDE6DC;color:#7A6A5C;text-decoration:none}
+a.hv.lk{text-decoration:none;box-shadow:0 2px 6px rgba(60,35,15,.18);cursor:pointer}a.hv.lk:hover{filter:brightness(.96)}
 .hero{position:relative;border-radius:18px;overflow:hidden;margin:6px 0 14px;background:linear-gradient(135deg,#C9A57E,#6B4E36) center/cover no-repeat;min-height:190px;display:flex;align-items:flex-end}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(30,18,10,.75))}
 .hero .in{position:relative;z-index:1;display:flex;gap:16px;align-items:center;padding:18px 20px;width:100%;flex-wrap:wrap}
@@ -87,7 +88,7 @@ const saveQC=()=>{try{localStorage.setItem('akp-qc',JSON.stringify(QC))}catch(e)
 const G={look:['👀','ระบบไม่แน่ใจ — ดูแล้วตัดสิน','warn'],bad:['❌','ไม่ผ่าน — ต้องทำใหม่','bad'],gen:['🖼️','รออนุมัติภาพ/วิดีโอจากตัวเจน (กดที่คอม)','sch'],ok:['✅','ผ่านแล้ว พร้อมอัป — ส่งต่อแชตลงโพสต์','ok']};
 const IC={yt:'▶ ',fb:'📘 ',tt:'🎵 '},HM={ok:'✅',warn:'⚠️',none:'❌'};
 const av=(c,n)=>c.avatar?`<img class="av" src="${esc(c.avatar)}" alt="" style="width:${n}px;height:${n}px" referrerpolicy="no-referrer">`:`<span class="av" style="width:${n}px;height:${n}px;font-size:${Math.round(n/2.6)}px">${esc((c.name||'?').trim().slice(0,1))}</span>`;
-const have=c=>`<div class="have">${(c.have||[]).map(x=>`<span class="hv ${x.st}">${HM[x.st]} ${IC[x.p]}${esc(x.t)}</span>`).join('')}</div>`;
+const have=c=>`<div class="have">${(c.have||[]).map(x=>x.url&&x.st!=='none'?`<a class="hv ${x.st} lk" href="${esc(x.url)}" target="_blank" rel="noopener">${HM[x.st]} ${IC[x.p]}${esc(x.t)} ↗</a>`:`<span class="hv ${x.st}">${HM[x.st]} ${IC[x.p]}${esc(x.t)}</span>`).join('')}</div>`;
 const bg=c=>c.banner?`style="background-image:url('${esc(c.banner)}')"`:'';
 const pend=c=>(c.review||[]).filter(x=>x.g==='look'||x.g==='bad'||x.g==='gen').length;
 function reviewSec(c){const R=c.review||[];if(!R.length)return'';const gs=Object.keys(G).filter(g=>R.some(x=>x.g===g));const cur=RG[c.slug]&&gs.includes(RG[c.slug])?RG[c.slug]:gs[0];
@@ -185,7 +186,7 @@ async function poll(pb){for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,
 async function openWeb(pw,remember){const o=await (await fetch('data.enc?'+Date.now(),{cache:'no-store'})).json();D=await decrypt(o,pw);try{remember?localStorage.setItem('akp-pw',pw):localStorage.removeItem('akp-pw')}catch(e){}render();resend()}
 document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('lm');m.textContent='กำลังเปิด…';
   try{await openWeb(document.getElementById('pw').value,document.getElementById('rem').checked)}catch(x){m.textContent=x.message==='pw'?'รหัสผ่านไม่ถูก ลองใหม่อีกครั้ง':'เปิดไม่สำเร็จ ลองรีเฟรช'}});
-document.addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-day],[data-mon],[data-fil]');if(!el||!D)return;const slug=location.hash.slice(1);
+document.addEventListener('click',e=>{if(e.target.closest('a[href]'))return;const el=e.target.closest('[data-t],[data-day],[data-mon],[data-fil]');if(!el||!D)return;const slug=location.hash.slice(1);
   if(el.dataset.rg){RG[slug]=el.dataset.rg;render();return}
   if(el.dataset.qd){const id=el.dataset.qi;if(LOCAL){el.textContent='กำลังบันทึก…';sendQC('AKPQC1:'+btoa(unescape(encodeURIComponent(JSON.stringify([[id,el.dataset.qd,'']])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),true);return}
     if(QC[id]&&QC[id].d===el.dataset.qd)QC[id]={d:'clear',n:'',at:Date.now(),sent:false};else QC[id]={d:el.dataset.qd,n:(QC[id]||{}).n||'',at:Date.now(),sent:false};saveQC();render();sendOne(id);return}
