@@ -6,6 +6,35 @@
 (function () {
   var D = window.AKP_I18N || {};
   var src = D.src || 'en';
+  var NAMES = { th: 'ไทย', en: 'EN', ja: '日本語', zh: '中文', ko: '한국어', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', it: 'IT', vi: 'VI', id: 'ID', ms: 'MS' };
+  if (D.keys) return keyed();
+  function keyed() {
+    var langs = Object.keys(D.keys);
+    var s = null; try { s = localStorage.getItem('akp_lang'); } catch (e) {}
+    var lg = (s && D.keys[s]) ? s : null;
+    if (!lg) {
+      var nl = navigator.languages || [navigator.language || ''];
+      for (var i = 0; i < nl.length && !lg; i++) { var c = (nl[i] || '').toLowerCase().split('-')[0]; if (D.keys[c]) lg = c; }
+    }
+    if (!lg) lg = D.keys.en ? 'en' : langs[0];
+    document.documentElement.lang = lg;
+    function go() {
+      var K = D.keys[lg] || {}, F = D.keys[D.src || 'en'] || {};
+      var els = document.querySelectorAll('[data-i]');
+      for (var i = 0; i < els.length; i++) { var k = els[i].getAttribute('data-i'); var v = K[k] != null ? K[k] : F[k]; if (v != null) els[i].innerHTML = v; }
+      if (D.titles && D.titles[lg]) document.title = D.titles[lg];
+      var b = document.getElementById('akp-lang');
+      if (!b) { b = document.createElement('div'); b.id = 'akp-lang'; b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99999;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(44,31,20,.85);box-shadow:0 4px 14px rgba(0,0,0,.25)'; document.body.appendChild(b); }
+      b.innerHTML = '';
+      langs.forEach(function (l) {
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = NAMES[l] || l.toUpperCase();
+        x.style.cssText = 'border:0;border-radius:999px;padding:7px 13px;cursor:pointer;font:600 13px/1 "Noto Sans Thai",sans-serif;' + (l === lg ? 'background:#F2D7A6;color:#2C1F14' : 'background:transparent;color:#F5E3C3');
+        x.onclick = function () { try { localStorage.setItem('akp_lang', l); } catch (e) {} location.reload(); };
+        b.appendChild(x);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
   function stored() { try { return localStorage.getItem('akp_lang'); } catch (e) { return null; } }
   function pick() {
     var s = stored();
