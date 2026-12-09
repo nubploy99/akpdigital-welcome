@@ -7,6 +7,7 @@
   var D = window.AKP_I18N || {};
   var src = D.src || 'en';
   var NAMES = { th: 'ไทย', en: 'EN', ja: '日本語', zh: '中文', ko: '한국어', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', it: 'IT', vi: 'VI', id: 'ID', ms: 'MS' };
+  (function () { var st = document.createElement('style'); st.textContent = '@media (max-width:860px){div#akp-lang,button#akp-lang{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important}}'; (document.head || document.documentElement).appendChild(st); })();
   if (D.keys) return keyed();
   function keyed() {
     var langs = Object.keys(D.keys);
