@@ -152,6 +152,43 @@ footer nav{gap:22px;font-weight:400;flex-wrap:wrap}footer nav a,.chip{white-spac
   .desk-band{display:none}
   .about{grid-template-columns:1fr;gap:20px}
 }
+
+/* readability boost */
+:root{--brown2:#35261A}
+body{font-size:18px}
+.lead{font-size:19px}
+.pill{font-size:15px;padding:6px 17px}
+.stat span{font-size:16px;color:#35261A}
+.card h3{font-size:24px}
+.card p{font-size:18px;color:#35261A;line-height:1.75}
+.card .btn{font-size:16px}
+.card .tag{font-size:15px}
+.book h3{font-size:25px}
+.book p{font-size:18px;color:#35261A}
+.chip{font-size:15px}
+.band p{font-size:17px}
+.about p{font-size:18px}
+footer{font-size:16px}
+@media (max-width:860px){
+  body{font-size:17px}
+  .lead{font-size:17px}
+  .card h3{font-size:20px}
+  .card p{font-size:16px;line-height:1.65}
+  .card .btn{font-size:14.5px}
+  .card .tag{font-size:13px}
+  .book h3{font-size:18px}
+  .chip{font-size:13px}
+  .stat b{font-size:17px}
+  .about p{font-size:17px}
+}
+
+@media (max-width:860px){
+  .card{flex-direction:column}
+  .card .ph{width:100%;aspect-ratio:2.6/1}
+  .card .bd{padding:18px 20px 22px}
+  .card .btn{align-self:flex-start}
+}
+@media (min-width:861px){ .card h3 .nw{white-space:nowrap} .card h3 span span+span::before{content:''} }
 </style>
 </head>
 <body>
@@ -201,7 +238,7 @@ footer nav{gap:22px;font-weight:400;flex-wrap:wrap}footer nav a,.chip{white-spac
 <p><span class="nw">รับทำเว็บไซต์และเพจ</span> <span class="nw">สำหรับร้านค้าและแบรนด์</span> <span class="nw">ดูน่าเชื่อถือ</span> <span class="nw">ใช้งานลื่น</span> <span class="nw">และรองรับการขายบนมือถือ</span></p>
 <a class="btn btn-ghost arr" href="#contact"><span class="nw">สนใจบริการนี้</span></a></div></div>
 <div class="card"><div class="ph"><img src="home/svc-ai.jpg" alt="ชิปประมวลผลเรืองแสง"><span class="tag"><span class="nw">เร็วๆ</span> <span class="nw">นี้</span></span></div><div class="bd">
-<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span><span class="nw">โปรแกรม</span> <span class="nw">และระบบอัตโนมัติ</span></span></h3>
+<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span><span class="nw">โปรแกรมและระบบอัตโนมัติ</span></span></h3>
 <p><span class="nw">โปรแกรมช่วยลดงานซ้ำ</span> <span class="nw">ประหยัดเวลา</span> <span class="nw">และจัดระเบียบการทำงาน</span> <span class="nw">ให้คนเดียว</span> <span class="nw">บริหารงานได้ลื่นขึ้น</span></p>
 <a class="btn btn-ghost arr" href="#contact"><span class="nw">สนใจบริการนี้</span></a></div></div>
 <div class="card"><div class="ph"><img src="home/svc-book.jpg" alt="หนังสือและแท็บเล็ต"><span class="tag ready"><span class="nw">พร้อมแล้ว</span></span></div><div class="bd">
