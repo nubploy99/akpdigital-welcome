@@ -1,480 +1,251 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AKP Digital</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Josefin+Sans:wght@100;200;300&display=swap" rel="stylesheet"/>
-  <style>
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKP Digital — สตูดิโอ Digital จากประเทศไทย</title>
+<meta name="description" content="AKP Digital สร้างระบบและสื่อ Digital ที่ช่วยให้คนตัวเล็กทำงานได้เหมือนมีทีม — เว็บไซต์ โปรแกรมช่วยทำงาน คอร์สเรียน และหนังสือ">
+<link rel="icon" href="home/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+Thai:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F2E0BF;--paper:#FBF1DF;--line:#E2C99E;--brown:#2C1F14;--brown2:#4A3726;--gold:#C9A96E;--gold2:#E8C99A;--goldd:#9C7A48}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--brown);font-family:'Noto Sans Thai',sans-serif;font-size:17px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.serif{font-family:'Noto Serif Thai',serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.pill{display:inline-block;padding:5px 15px;border-radius:999px;font-size:14px;font-weight:600;background:linear-gradient(180deg,#B8925A,#9C7A48);color:#FFF8EC}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;font-weight:600;font-size:16px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(90,60,25,.25)}
+.btn-gold{background:linear-gradient(180deg,#F2D7A6,#D9B57A);color:var(--brown)}
+.btn-line{border:1.5px solid var(--gold2);color:var(--gold2)}
+.btn-ghost{border:1.5px solid var(--gold);color:var(--brown2);background:var(--paper)}
+.nw{white-space:nowrap}
+.arr::after{content:'›';font-size:20px;line-height:1}
+h2{margin:14px 0 6px;font-family:'Noto Serif Thai',serif;font-weight:700;font-size:clamp(28px,3.4vw,38px);line-height:1.35}
+.lead{margin:0 0 34px;color:var(--brown2)}
 
-    :root {
-      --warm-cream: #f5ede0;
-      --warm-gold: #c9a96e;
-      --deep-brown: #2c1f14;
-      --soft-amber: #e8c99a;
-      --muted-text: rgba(245, 237, 224, 0.7);
-    }
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(242,224,191,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:28px;letter-spacing:.01em}
+.lg{display:flex;flex-direction:column;align-items:center;line-height:1}.logo img{height:52px;width:auto}.lg small{margin-top:5px;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;letter-spacing:.12em;color:#2C1F14;white-space:nowrap}
+nav{display:flex;align-items:center;gap:30px;font-weight:500}
+nav a:hover{color:var(--goldd)}
+.nav-read{background:linear-gradient(180deg,#F2D7A6,#D9B57A);padding:8px 20px;border-radius:999px;font-weight:600}
+#menu{display:none;background:none;border:0;font-size:28px;color:var(--brown);cursor:pointer}
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--deep-brown);
-      cursor: none;
-    }
+/* hero */
+.hero{position:relative;overflow:hidden;background:#1E140D;color:#FFF5E6}
+.hero .bgimg{position:absolute;right:0;top:0;height:100%;width:62%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%);mask-image:linear-gradient(90deg,transparent 0%,#000 32%)}
+.hero .wrap{position:relative;padding-top:90px;padding-bottom:96px}
+.hero h1{margin:0;font-family:'Noto Serif Thai',serif;font-weight:700;font-size:clamp(38px,5.2vw,62px);line-height:1.22;background:linear-gradient(180deg,#FFF1D6 10%,#E8C38A 90%);-webkit-background-clip:text;background-clip:text;color:transparent;max-width:none;padding-right:.1em}
+.hero p{margin:22px 0 34px;max-width:520px;font-size:19px;color:#EADCC6}
+.hero .cta{display:flex;flex-wrap:wrap;gap:14px}
 
-    /* Custom cursor */
-    .cursor {
-      position: fixed;
-      width: 8px;
-      height: 8px;
-      background: var(--warm-gold);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
-      mix-blend-mode: screen;
-    }
+/* stats */
+.stats{background:#F8EAD0;border-bottom:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{display:flex;align-items:center;justify-content:center;gap:16px;padding:26px 10px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat svg{width:44px;height:44px;flex:none;color:var(--goldd)}
+.stat b{display:block;font-family:'Noto Serif Thai',serif;font-size:30px;line-height:1.2}
+.stat span{font-size:15px;color:var(--brown2)}
 
-    .cursor-ring {
-      position: fixed;
-      width: 36px;
-      height: 36px;
-      border: 1px solid rgba(201, 169, 110, 0.5);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9998;
-      transform: translate(-50%, -50%);
-      transition: transform 0.15s ease, width 0.4s ease, height 0.4s ease, opacity 0.4s ease;
-    }
+section{padding:80px 0}
+/* services */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(120,85,40,.08);transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card .ph{position:relative;aspect-ratio:2.3/1}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .tag{position:absolute;top:14px;right:14px;padding:4px 14px;border-radius:999px;font-size:14px;font-weight:600;background:#F8E6C4;color:#6B4E26;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.card .tag.ready{background:linear-gradient(180deg,#F2D7A6,#D9B57A);color:var(--brown)}
+.card .bd{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:0 0 8px;display:flex;align-items:center;gap:10px;font-family:'Noto Serif Thai',serif;font-size:22px}
+.card h3 svg{width:28px;height:28px;color:var(--goldd);flex:none}
+.card p{margin:0 0 20px;color:var(--brown2);font-size:16px;flex:1}
+.card .btn{align-self:center;padding:9px 22px;font-size:15px}
 
-    /* Video background */
-    .video-wrapper {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-    }
+/* work */
+.head-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:28px}
+.link{font-weight:600;color:var(--goldd);border-bottom:1px solid var(--gold)}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.book{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(120,85,40,.08)}
+.book img{width:100%;aspect-ratio:2.4/1;object-fit:cover;object-position:center 40%}
+.book .bd{padding:20px 26px 24px}
+.book h3{margin:0 0 4px;font-family:'Noto Serif Thai',serif;font-size:23px}
+.book p{margin:0 0 14px;color:var(--brown2);font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:1px solid var(--gold);border-radius:999px;font-size:14px;font-weight:600;color:var(--brown2)}
 
-    #bg-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+/* reader band */
+.band{display:flex;align-items:center;gap:28px;background:linear-gradient(90deg,#2C1F14,#4A3220);color:#FFF5E6;border-radius:22px;overflow:hidden;padding-right:34px}
+.band img{width:230px;align-self:stretch;object-fit:cover}
+.band .tx{flex:1;padding:24px 0}
+.band h3{margin:0;font-family:'Noto Serif Thai',serif;font-size:26px}
+.band p{margin:4px 0 0;color:#EADCC6;font-size:16px}
 
-    /* Warm overlay layers */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background:
-        radial-gradient(ellipse at center, transparent 20%, rgba(20, 10, 5, 0.55) 100%),
-        linear-gradient(to bottom, rgba(20, 10, 5, 0.25) 0%, transparent 40%, transparent 60%, rgba(20, 10, 5, 0.5) 100%);
-    }
+/* about */
+.about{display:grid;grid-template-columns:1fr 1.1fr;gap:44px;align-items:center}
+.about img{width:100%;border-radius:22px;aspect-ratio:2.4/1;object-fit:cover}
+.about p{color:var(--brown2);margin:0 0 20px}
 
-    /* Warm tone color wash */
-    .color-wash {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      background: rgba(180, 100, 30, 0.08);
-      mix-blend-mode: multiply;
-    }
+/* contact */
+.contact{position:relative;color:#FFF5E6;text-align:center;padding:90px 0;background:#1E140D;overflow:hidden}
+.contact .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.contact .wrap{position:relative}
+.contact h2{color:#FFEBC8;margin:0 0 10px}
+.contact p{margin:0 auto 28px;max-width:560px;color:#EADCC6}
+footer{background:#1E140D;color:#CDBBA0;border-top:1px solid rgba(232,201,154,.2);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:24px;padding-bottom:24px}
+footer .logo{color:#FFF5E6;font-size:24px}
+footer nav{gap:22px;font-weight:400;flex-wrap:wrap}footer nav a,.chip{white-space:nowrap}
 
-    /* Grain texture */
-    .grain {
-      position: fixed;
-      inset: -50%;
-      z-index: 3;
-      width: 200%;
-      height: 200%;
-      opacity: 0.035;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      pointer-events: none;
-      animation: grain-move 8s steps(10) infinite;
-    }
+.m-band{display:none}
 
-    @keyframes grain-move {
-      0%, 100% { transform: translate(0, 0); }
-      10% { transform: translate(-2%, -3%); }
-      20% { transform: translate(3%, 1%); }
-      30% { transform: translate(-1%, 4%); }
-      40% { transform: translate(2%, -2%); }
-      50% { transform: translate(-3%, 2%); }
-      60% { transform: translate(1%, -3%); }
-      70% { transform: translate(-2%, 1%); }
-      80% { transform: translate(3%, 3%); }
-      90% { transform: translate(-1%, -1%); }
-    }
-
-    /* Main content */
-    .content {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
-      opacity: 0;
-      animation: content-reveal 2.5s ease forwards 0.8s;
-    }
-
-    @keyframes content-reveal {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Top deco line */
-    .deco-line {
-      width: 1px;
-      height: 60px;
-      background: linear-gradient(to bottom, transparent, var(--warm-gold));
-      margin-bottom: 32px;
-      opacity: 0;
-      animation: line-reveal 1.8s ease forwards 1.4s;
-    }
-
-    @keyframes line-reveal {
-      from { opacity: 0; transform: scaleY(0); transform-origin: top; }
-      to   { opacity: 0.6; transform: scaleY(1); transform-origin: top; }
-    }
-
-    /* Eyebrow text */
-    .eyebrow {
-      font-family: 'Josefin Sans', sans-serif;
-      font-weight: 100;
-      font-size: clamp(9px, 1.2vw, 11px);
-      letter-spacing: 0.35em;
-      color: var(--warm-gold);
-      text-transform: uppercase;
-      margin-bottom: 20px;
-      opacity: 0;
-      animation: fade-up 1.5s ease forwards 1.6s;
-    }
-
-    /* Main title */
-    .title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-size: clamp(48px, 8vw, 96px);
-      color: var(--warm-cream);
-      line-height: 0.95;
-      letter-spacing: -0.01em;
-      text-align: center;
-      opacity: 0;
-      animation: fade-up 1.8s ease forwards 1.8s;
-    }
-
-    .title em {
-      font-style: italic;
-      color: var(--soft-amber);
-    }
-
-    /* Tagline */
-    .tagline {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-style: italic;
-      font-size: clamp(13px, 1.8vw, 17px);
-      color: var(--muted-text);
-      margin-top: 18px;
-      letter-spacing: 0.05em;
-      opacity: 0;
-      animation: fade-up 1.5s ease forwards 2.2s;
-    }
-
-    /* Bottom deco line */
-    .deco-line-bottom {
-      width: 40px;
-      height: 1px;
-      background: linear-gradient(to right, transparent, var(--warm-gold), transparent);
-      margin-top: 36px;
-      margin-bottom: 36px;
-      opacity: 0;
-      animation: fade-up 1.5s ease forwards 2.4s;
-    }
-
-    /* Enter button */
-    .enter-btn {
-      font-family: 'Josefin Sans', sans-serif;
-      font-weight: 200;
-      font-size: clamp(10px, 1.3vw, 12px);
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      color: var(--warm-cream);
-      text-decoration: none;
-      border: none;
-      background: transparent;
-      cursor: none;
-      padding: 14px 36px;
-      position: relative;
-      opacity: 0;
-      animation: fade-up 1.5s ease forwards 2.6s;
-      transition: color 0.4s ease;
-    }
-
-    .enter-btn::before,
-    .enter-btn::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 1px solid var(--warm-gold);
-      opacity: 0.5;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-
-    .enter-btn::before {
-      transform: scale(1, 1);
-    }
-
-    .enter-btn::after {
-      transform: scale(0.92, 0.85);
-      opacity: 0.2;
-    }
-
-    .enter-btn:hover {
-      color: var(--soft-amber);
-    }
-
-    .enter-btn:hover::before {
-      opacity: 0.9;
-    }
-
-    .enter-btn:hover::after {
-      opacity: 0.4;
-      transform: scale(1.06, 1.15);
-    }
-
-    /* Bottom credit */
-    .bottom-text {
-      position: fixed;
-      bottom: 32px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      font-family: 'Josefin Sans', sans-serif;
-      font-weight: 100;
-      font-size: 9px;
-      letter-spacing: 0.3em;
-      color: rgba(245, 237, 224, 0.25);
-      text-transform: uppercase;
-      white-space: nowrap;
-      opacity: 0;
-      animation: fade-up 1.5s ease forwards 3s;
-    }
-
-    /* Sound toggle */
-    .sound-toggle {
-      position: fixed;
-      bottom: 32px;
-      right: 36px;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: none;
-      opacity: 0;
-      animation: fade-up 1.5s ease forwards 3s;
-    }
-
-    .sound-toggle span {
-      font-family: 'Josefin Sans', sans-serif;
-      font-weight: 100;
-      font-size: 9px;
-      letter-spacing: 0.3em;
-      color: rgba(245, 237, 224, 0.3);
-      text-transform: uppercase;
-      transition: color 0.3s ease;
-    }
-
-    .sound-toggle:hover span {
-      color: var(--warm-gold);
-    }
-
-    .sound-icon {
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-
-    .sound-bar {
-      width: 2px;
-      background: rgba(201, 169, 110, 0.4);
-      border-radius: 1px;
-      transition: background 0.3s ease;
-      animation: sound-wave 1.2s ease-in-out infinite;
-    }
-
-    .sound-bar:nth-child(1) { height: 40%; animation-delay: 0s; }
-    .sound-bar:nth-child(2) { height: 100%; animation-delay: 0.2s; }
-    .sound-bar:nth-child(3) { height: 60%; animation-delay: 0.4s; }
-    .sound-bar:nth-child(4) { height: 80%; animation-delay: 0.1s; }
-
-    @keyframes sound-wave {
-      0%, 100% { transform: scaleY(1); }
-      50% { transform: scaleY(0.3); }
-    }
-
-    .sound-bar.muted {
-      animation: none;
-      height: 2px !important;
-      transform: none;
-    }
-
-    .sound-toggle:hover .sound-bar {
-      background: var(--warm-gold);
-    }
-
-    /* Transition overlay on click */
-    .transition-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: var(--deep-brown);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1.2s ease;
-    }
-
-    .transition-overlay.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+/* mobile */
+@media (max-width:860px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  #menu{display:block}
+  header .wrap{height:70px}.logo img{height:42px}.lg small{font-size:11.5px}
+  header nav{top:70px!important}
+  header nav{display:none;position:absolute;top:84px;left:0;right:0;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--line)}
+  header nav.open{display:flex}
+  header nav a{padding:14px 20px;width:100%;text-align:center}
+  header nav .nav-read{border-radius:0}
+  .m-band{display:block;padding:16px 0 0;background:var(--cream)}
+  .m-band .band{padding-right:16px;gap:14px}
+  .m-band .band img{width:110px}
+  .m-band .band h3{font-size:19px}
+  .m-band .band p{font-size:14px}
+  .m-band .btn{padding:8px 16px;font-size:14px;margin-top:8px}
+  .hero{margin-top:16px}
+  .hero .bgimg{width:100%;opacity:.35;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 40%);mask-image:none}
+  .hero .wrap{padding-top:56px;padding-bottom:60px}
+  .hero p{font-size:16px}
+  .hero h1{font-size:clamp(24px,7.4vw,34px)}
+  .stat>div>span{display:none}
+  .stat{flex-direction:column;gap:4px;text-align:center;padding:18px 4px}
+  .stat svg{width:32px;height:32px}
+  .stat b{font-size:16px}
+  .stat span{font-size:13px}
+  section{padding:54px 0}
+  .cards{grid-template-columns:1fr}
+  .card{flex-direction:row}
+  .card .ph{width:38%;aspect-ratio:auto;flex:none}
+  .card .tag{top:8px;right:8px;font-size:12px;padding:2px 10px}
+  .card .bd{padding:14px 16px}
+  .card h3{font-size:18px}.card h3 svg{width:22px;height:22px}
+  .card p{font-size:14px;margin-bottom:10px}
+  .card .btn{align-self:flex-start;padding:6px 14px;font-size:13px}
+  .books{gap:14px}
+  .book img{aspect-ratio:1/1}
+  .book .bd{padding:14px}
+  .book h3{font-size:17px}
+  .chip{font-size:12px;padding:3px 10px}
+  .book p{display:none}
+  .desk-band{display:none}
+  .about{grid-template-columns:1fr;gap:20px}
+}
+</style>
 </head>
 <body>
 
-  <!-- Custom cursor -->
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-ring" id="cursor-ring"></div>
+<header>
+<div class="wrap">
+<a class="logo" href="#top" aria-label="AKP Digital หน้าแรก"><span class="lg"><img src="home/logo-dark.png" alt="AKP"><small>Ackarakitpokin Digital</small></span></a>
+<button id="menu" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+<nav id="nav" aria-label="เมนูหลัก">
+<a href="#services"><span class="nw">บริการ</span></a>
+<a href="#work"><span class="nw">ผลงาน</span></a>
+<a href="#about"><span class="nw">เกี่ยวกับเรา</span></a>
+<a class="nav-read" href="/reading-room-k7p2/"><span class="nw">เข้าห้องอ่าน</span></a>
+<a href="#contact"><span class="nw">ติดต่อเรา</span></a>
+</nav>
+</div>
+</header>
 
-  <!-- Video background -->
-  <div class="video-wrapper">
-    <video id="bg-video" autoplay muted loop playsinline>
-      <!--
-        วางไฟล์วิดีโอ .mp4 ไว้ในโฟลเดอร์เดียวกับ index.html
-        แล้วเปลี่ยน your-video.mp4 เป็นชื่อไฟล์ของพลอยค่ะ
-      -->
-      <source src="วีดีโอหน้าเพจ.mp4" type="video/mp4" />
-    </video>
-  </div>
+<!-- mobile: readers first -->
+<div class="m-band"><div class="wrap">
+<div class="band"><img src="home/open-book.jpg" alt=""><div class="tx"><h3><span class="nw">มีหนังสือ</span> <span class="nw">ของเราอยู่แล้ว?</span></h3><p><span class="nw">เปิดอ่านฉบับ</span> Online <span class="nw">ได้ทุกภาษา</span></p><a class="btn btn-gold arr" href="/reading-room-k7p2/"><span class="nw">เข้าห้องอ่าน</span></a></div></div>
+</div></div>
 
-  <!-- Overlays -->
-  <div class="overlay"></div>
-  <div class="color-wash"></div>
-  <div class="grain"></div>
+<div class="hero" id="top">
+<img class="bgimg" src="home/hero-globe.jpg" alt="">
+<div class="wrap">
+<span class="pill" style="margin-bottom:18px;background:rgba(232,201,154,.16);border:1px solid rgba(232,201,154,.45);color:#F2D7A6">AKP Digital · <span class="nw">สตูดิโอ</span> Digital <span class="nw">จากประเทศไทย</span></span>
+<h1><span class="nw">สร้างระบบและสื่อ</span> Digital <br><span class="nw">ที่ช่วยให้คนตัวเล็ก</span><br><span class="nw">ทำงานได้เหมือนมีทีม</span></h1>
+<p><span class="nw">วางระบบเว็บไซต์และเพจ</span> <span class="nw">โปรแกรมช่วยทำงาน</span> <span class="nw">คอร์สเรียน</span> <span class="nw">และหนังสือ</span> <span class="nw">ที่ออกแบบมาให้</span> <span class="nw">คนทำธุรกิจและคนเริ่มต้น</span> Online <span class="nw">นำไปใช้ได้จริง</span></p>
+<div class="cta"><a class="btn btn-gold arr" href="#services"><span class="nw">ดูบริการของเรา</span></a><a class="btn btn-line" href="/reading-room-k7p2/">📖 <span class="nw">เข้าห้องอ่าน</span></a></div>
+</div>
+</div>
 
-  <!-- Main content -->
-  <div class="content">
-    <div class="deco-line"></div>
-    <p class="eyebrow">Welcome to</p>
-    <h1 class="title">AKP <em>Digital</em></h1>
-    <p class="tagline">A quiet space for ideas, stories & digital things.</p>
-    <div class="deco-line-bottom"></div>
-    <button class="enter-btn" onclick="enterSite()">Enter the Library</button>
-  </div>
+<div class="stats"><div class="wrap">
+<div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/></svg><div><b><span class="nw">ครบวงจร</span></b><span><span class="nw">รวมงานระบบและสื่อ</span> Digital <span class="nw">ไว้ในที่เดียว</span></span></div></div>
+<div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4 6.2 4 9.5s-1.2 6.5-4 9.5c-2.8-3-4-6.2-4-9.5s1.2-6.5 4-9.5z"/></svg><div><b>27 <span class="nw">ภาษา</span></b><span><span class="nw">ขยายการสื่อสารสู่ผู้อ่านทั่วโลก</span></span></div></div>
+<div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><div><b><span class="nw">ระบบพร้อมใช้</span></b><span><span class="nw">ออกแบบมาให้ลดงานและต่อยอดได้จริง</span></span></div></div>
+</div></div>
 
-  <!-- Bottom text -->
-  <p class="bottom-text">akpdigital.com &nbsp;·&nbsp; est. 2024</p>
+<section id="services"><div class="wrap">
+<span class="pill"><span class="nw">บริการของเรา</span></span>
+<h2><span class="nw">งาน</span> Digital <span class="nw">ครบ</span> <span class="nw">จบในที่เดียว</span></h2>
+<p class="lead"><span class="nw">ตั้งแต่หน้าร้าน</span> Online <span class="nw">โปรแกรมช่วยทำงาน</span> <span class="nw">ไปจนถึงคอร์สเรียนและหนังสือ</span> Digital </p>
+<div class="cards">
+<div class="card"><div class="ph"><img src="home/svc-web.jpg" alt="แล็ปท็อปแสดงหน้าเว็บไซต์"><span class="tag"><span class="nw">เร็วๆ</span> <span class="nw">นี้</span></span></div><div class="bd">
+<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4 6.2 4 9.5s-1.2 6.5-4 9.5c-2.8-3-4-6.2-4-9.5s1.2-6.5 4-9.5z"/></svg><span><span class="nw">เว็บไซต์และเพจ</span></span></h3>
+<p><span class="nw">รับทำเว็บไซต์และเพจ</span> <span class="nw">สำหรับร้านค้าและแบรนด์</span> <span class="nw">ดูน่าเชื่อถือ</span> <span class="nw">ใช้งานลื่น</span> <span class="nw">และรองรับการขายบนมือถือ</span></p>
+<a class="btn btn-ghost arr" href="#contact"><span class="nw">สนใจบริการนี้</span></a></div></div>
+<div class="card"><div class="ph"><img src="home/svc-ai.jpg" alt="ชิปประมวลผลเรืองแสง"><span class="tag"><span class="nw">เร็วๆ</span> <span class="nw">นี้</span></span></div><div class="bd">
+<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span><span class="nw">โปรแกรม</span> <span class="nw">และระบบอัตโนมัติ</span></span></h3>
+<p><span class="nw">โปรแกรมช่วยลดงานซ้ำ</span> <span class="nw">ประหยัดเวลา</span> <span class="nw">และจัดระเบียบการทำงาน</span> <span class="nw">ให้คนเดียว</span> <span class="nw">บริหารงานได้ลื่นขึ้น</span></p>
+<a class="btn btn-ghost arr" href="#contact"><span class="nw">สนใจบริการนี้</span></a></div></div>
+<div class="card"><div class="ph"><img src="home/svc-book.jpg" alt="หนังสือและแท็บเล็ต"><span class="tag ready"><span class="nw">พร้อมแล้ว</span></span></div><div class="bd">
+<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5.5c3-1.3 6.5-1.3 10 1 3.5-2.3 7-2.3 10-1V19c-3-1.3-6.5-1.3-10 1-3.5-2.3-7-2.3-10-1z"/><path d="M12 6.5V20"/></svg><span><span class="nw">คอร์สเรียน</span> <span class="nw">และหนังสือ</span></span></h3>
+<p><span class="nw">รวมคอร์สเรียนและหนังสือ</span> Digital <span class="nw">ที่สรุปเป็นขั้นตอนเข้าใจง่าย</span> <span class="nw">นำไปปรับใช้</span> <span class="nw">กับงานและธุรกิจได้ทันที</span></p>
+<a class="btn btn-gold arr" href="#work"><span class="nw">ดูผลงานทั้งหมด</span></a></div></div>
+</div>
+</div></section>
 
-  <!-- Sound toggle -->
-  <div class="sound-toggle" id="soundToggle" onclick="toggleSound()">
-    <div class="sound-icon" id="soundIcon">
-      <div class="sound-bar"></div>
-      <div class="sound-bar"></div>
-      <div class="sound-bar"></div>
-      <div class="sound-bar"></div>
-    </div>
-    <span id="soundLabel">Sound On</span>
-  </div>
+<section id="work" style="padding-top:0"><div class="wrap">
+<div class="head-row"><div><span class="pill"><span class="nw">ผลงานของเรา</span></span><h2><span class="nw">ตัวอย่างผลงาน</span> <span class="nw">ที่เผยแพร่แล้ว</span></h2></div><a class="link" href="/books/"><span class="nw">เข้าสู่ห้องหนังสือ</span> AKP Books ›</a></div>
+<div class="books">
+<a class="book" href="/books/"><img src="home/book-rainbow.jpg" alt="หนังสือ จดหมายจากสะพานสายรุ้ง"><div class="bd"><h3><span class="nw">จดหมายจาก</span> <span class="nw">สะพานสายรุ้ง</span></h3><p><span class="nw">ถ้อยคำจากเด็กๆ</span> <span class="nw">บนสะพานสายรุ้ง</span> <span class="nw">ส่งมาถึงคนที่ยังคิดถึงเขาอยู่ทุกวัน</span></p><span class="chip">🌐 <span class="nw">มีให้อ่าน</span> 27 <span class="nw">ภาษา</span></span></div></a>
+<a class="book" href="/books/"><img src="home/book-quiet.jpg" alt="หนังสือ จดหมายจากหัวใจที่ไม่มีเสียง"><div class="bd"><h3><span class="nw">จดหมายจาก</span> <span class="nw">หัวใจที่ไม่มีเสียง</span></h3><p><span class="nw">เรื่องราวความผูกพัน</span> <span class="nw">เล่าผ่านภาพสีน้ำมันทุกหน้า</span> <span class="nw">ตั้งแต่วันแรกที่พบกัน</span> <span class="nw">จนถึงสะพานสายรุ้ง</span></p><span class="chip">🌐 <span class="nw">มีให้อ่าน</span> 27 <span class="nw">ภาษา</span></span></div></a>
+</div>
+<div class="desk-band" style="margin-top:40px">
+<div class="band"><img src="home/open-book.jpg" alt=""><div class="tx"><h3><span class="nw">มีหนังสือ</span> <span class="nw">ของเราอยู่แล้ว?</span></h3><p><span class="nw">เปิดอ่านฉบับ</span> Online <span class="nw">ได้ทุกภาษา</span> <span class="nw">หรือสแกน</span> QR <span class="nw">ท้ายเล่มก็เข้ามาที่นี่ได้เหมือนกัน</span></p></div><a class="btn btn-gold arr" href="/reading-room-k7p2/">📖 <span class="nw">เข้าห้องอ่าน</span></a></div>
+</div>
+</div></section>
 
-  <!-- Transition overlay -->
-  <div class="transition-overlay" id="transitionOverlay"></div>
+<section id="about" style="padding-top:0"><div class="wrap about">
+<img src="home/about.jpg" alt="ทะเลหมอกยามพระอาทิตย์ขึ้น">
+<div><span class="pill"><span class="nw">เกี่ยวกับเรา</span></span><h2><span class="nw">พื้นที่สร้างงาน</span> Digital<br><span class="nw">จากประเทศไทย</span></h2>
+<p>AKP Digital <span class="nw">เชื่อว่าคนตัวเล็กก็สร้างงานระดับโลกได้</span> <span class="nw">หากมีเครื่องมือและระบบที่ดี</span> <span class="nw">เราสร้างสรรค์งาน</span> Digital <span class="nw">ที่จับต้องได้</span> <span class="nw">ใช้งานง่าย</span> <span class="nw">และช่วยต่อยอดธุรกิจได้จริง</span></p>
+<a class="btn btn-ghost arr" href="#contact"><span class="nw">พูดคุยกับเรา</span></a></div>
+</div></section>
 
-  <script>
-    // Custom cursor
-    const cursor = document.getElementById('cursor');
-    const cursorRing = document.getElementById('cursor-ring');
-    let mouseX = 0, mouseY = 0;
-    let ringX = 0, ringY = 0;
+<div class="contact" id="contact">
+<img class="bgimg" src="home/about.jpg" alt="">
+<div class="wrap">
+<h2><span class="nw">พร้อมเริ่มต้น</span> <span class="nw">โปรเจกต์ของคุณกับเรา</span></h2>
+<p><span class="nw">ไม่ว่าจะเป็นเว็บไซต์</span> <span class="nw">โปรแกรมช่วยทำงาน</span> <span class="nw">หรือคอร์สเรียน</span><br><span class="nw">ติดต่อเราเพื่อขอคำปรึกษา</span> <span class="nw">และรับแนวทางที่เหมาะกับธุรกิจของคุณ</span></p>
+<a class="btn btn-gold" href="#contact">💬 <span class="nw">ติดต่อเรา</span></a>
+</div>
+</div>
+<footer><div class="wrap">
+<span class="logo"><span class="lg"><img src="home/logo-light.png" alt="AKP" style="height:40px"><small style="color:#F2D7A6">Ackarakitpokin Digital</small></span></span>
+<nav aria-label="ลิงก์ท้ายเว็บ"><a href="#services"><span class="nw">บริการ</span></a><a href="#work"><span class="nw">ผลงาน</span></a><a href="/books/">AKP Books</a><a href="/reading-room-k7p2/"><span class="nw">ห้องอ่าน</span></a><a href="#about"><span class="nw">เกี่ยวกับเรา</span></a></nav>
+<span>© 2026 AKP Digital</span>
+</div></footer>
 
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      cursor.style.left = mouseX + 'px';
-      cursor.style.top = mouseY + 'px';
-    });
-
-    function animateRing() {
-      ringX += (mouseX - ringX) * 0.12;
-      ringY += (mouseY - ringY) * 0.12;
-      cursorRing.style.left = ringX + 'px';
-      cursorRing.style.top = ringY + 'px';
-      requestAnimationFrame(animateRing);
-    }
-    animateRing();
-
-    // Hover effect on button
-    const btn = document.querySelector('.enter-btn');
-    btn.addEventListener('mouseenter', () => {
-      cursor.style.width = '14px';
-      cursor.style.height = '14px';
-      cursorRing.style.width = '54px';
-      cursorRing.style.height = '54px';
-    });
-    btn.addEventListener('mouseleave', () => {
-      cursor.style.width = '8px';
-      cursor.style.height = '8px';
-      cursorRing.style.width = '36px';
-      cursorRing.style.height = '36px';
-    });
-
-    // Sound toggle (unmute video)
-    let isMuted = true;
-    const video = document.getElementById('bg-video');
-
-    function toggleSound() {
-      isMuted = !isMuted;
-      video.muted = isMuted;
-      const bars = document.querySelectorAll('.sound-bar');
-      const label = document.getElementById('soundLabel');
-      bars.forEach(bar => bar.classList.toggle('muted', isMuted));
-      label.textContent = isMuted ? 'Sound Off' : 'Sound On';
-
-      if (!isMuted) {
-        video.play().catch(() => {});
-      }
-    }
-
-    // Enter site transition
-    function enterSite() {
-      const overlay = document.getElementById('transitionOverlay');
-      overlay.classList.add('active');
-      setTimeout(() => {
-        // เปลี่ยน URL นี้เป็นหน้าหลักของพลอยค่ะ
-        window.location.href = 'https://akpdigital.carrd.co';
-      }, 1200);
-    }
-
-    // Keyboard Enter support
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') enterSite();
-    });
-  </script>
-
+<script>
+var m=document.getElementById('menu'),n=document.getElementById('nav');
+m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o)};
+n.querySelectorAll('a').forEach(function(a){a.onclick=function(){n.classList.remove('open')}});
+</script>
 </body>
 </html>
