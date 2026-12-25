@@ -310,6 +310,7 @@ body.tool #view-tool{display:block}
   .center-h h2::before,.center-h h2::after{max-width:40px}
 }
 </style>
+<script>window.AKP_I18N={"src":"th","t":{}};</script><script src="/lang.js"></script>
 </head>
 <body>
 
@@ -1077,6 +1078,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ข้อความไทย: ขึ้นบรรทัดใหม่ได้เฉพาะตรงช่องว่าง (ห้ามตัดกลางคำ) — ยอมให้มีแท็ก <em> */
 function th(s, allowTags){
+  if (window.AKP_LANG === 'en' && window.AKP_T) { const v = window.AKP_T(String(s ?? '')); return allowTags ? v : esc(v); }
   const raw = allowTags ? String(s) : esc(s);
   return raw.split(/ +/).filter(Boolean).map(nwOne).join(' ');
 }

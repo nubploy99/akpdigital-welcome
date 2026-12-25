@@ -58,6 +58,7 @@ h1{font-size:30px;line-height:1.35;margin:18px 0 6px}
 .foot{text-align:center;color:var(--mute);font-size:15px;margin-top:28px}
 .foot a{color:var(--accent);font-weight:600}
 </style>
+<script>window.AKP_I18N={"src": "th", "t": {"กำลังเตรียมเปิด": "Getting ready to open", "ซื้อเพิ่ม หรือดูโปรแกรมทั้งหมด": "Buy more or browse all programs at", "นโยบายความเป็นส่วนตัว": "Privacy Policy", "ระบบโปรแกรมของฉัน จะเปิดให้ใช้ เร็วๆ นี้": "My Programs will be opening soon.", "เงื่อนไขการใช้บริการ": "Terms of Service", "โปรแกรมของฉัน": "My Programs", "กำลังเปิด…": "Opening…", "กำลังใช้โค้ด…": "Redeeming your code…", "ของ": "of", "คัดลอก": "Copy", "คัดลอกรหัสแล้ว": "Code copied", "ดาวน์โหลดตัวติดตั้ง": "Download installer", "ดูโปรแกรมทั้งหมด": "Browse all programs", "ติดตั้งในคอม": "Desktop install", "ต่ออายุผ่าน LINE": "Renew via LINE", "มีโค้ดจากการ์ด?": "Have a code from a card?", "ลองปิดแล้วเปิดใหม่อีกครั้ง": "Please close this page and open it again.", "ลองเปิดจากในแอป LINE อีกครั้ง หรือพิมพ์ \"โปรแกรมของฉัน\" ในแชต @akpdigital": "Try opening it again from inside the LINE app, or type \"โปรแกรมของฉัน\" (My Programs) in our @akpdigital chat.", "สั่งซื้อ": "Order", "หมดอายุแล้ว": "Expired", "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง": "Couldn't connect. Please try again.", "เปิดโปรแกรม": "Open program", "เปิดไม่ได้": "Couldn't open", "เว็บ + ติดตั้งในคอม": "Web + desktop install", "โค้ดนี้อยู่ในบัญชีคุณแล้ว": "This code is already on your account.", "ใช้ผ่านเว็บ": "Web app", "ใช้โค้ด": "Redeem", "ใช้โค้ดสำเร็จ เปิดสิทธิ์ให้แล้ว": "Code redeemed — your access is now active.", "ใช้โค้ดไม่ได้": "This code can't be used", "ใช้ได้ตลอด": "Lifetime access", "ใช้ได้ถึง": "Active until"}, "el": {"ซื้อเพิ่ม หรือดูโปรแกรมทั้งหมด AKP Toolsนโยบายความเป็นส่วนตัว · เงื่อนไขการใช้บริการ": "Buy more or browse all programs at <a href=\"tools-th.html\">AKP Tools<\/a><br><a href=\"privacy-th.html\">Privacy Policy<\/a> · <a href=\"terms-th.html\">Terms of Service<\/a>"}, "title": "My Programs — AKP Tools"};</script><script src="/lang.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -96,7 +97,7 @@ const nwOne = w => { if (w.length <= 16 || !nwSeg || w.indexOf('<') >= 0 || w.in
   parts.forEach(p => { const t = p.join(''); if (t.length <= 22) return g.push(t); let c = '', last = ''; p.forEach(s => { if (c && c.length + s.length > 14 && !NW_GLUE.has(last)) { g.push(c); c = ''; } c += s; last = s; }); if (c) g.push(c); });
   for (let i = g.length - 1; i > 0; i--) if (g[i].length <= 3) { g[i - 1] += g[i]; g.splice(i, 1); }
   return g.map(x => '<span class="nw">' + x + '</span>').join('<wbr>'); };
-const th = s => esc(s).split(/ +/).filter(Boolean).map(nwOne).join(' ');
+const th = s => { if (window.AKP_LANG === 'en' && window.AKP_T) return esc(window.AKP_T(String(s ?? ''))); return esc(s).split(/ +/).filter(Boolean).map(nwOne).join(' '); };
 const MODE = {web:['ใช้ผ่านเว็บ',''], desktop:['ติดตั้งในคอม','sand'], both:['เว็บ + ติดตั้งในคอม','sage']};
 let idToken = '', wanted = '', autoOpened = false;
 

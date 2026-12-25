@@ -47,8 +47,32 @@
   document.documentElement.lang = lang;
   var on = lang !== src;
   var E = D.el || {}, T = D.t || {};
-  var OK = { SPAN: 1, BR: 1, B: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1 };
-  var SEL = 'h1,h2,h3,h4,p,a,button,li,label,span,b,small,div,strong,option';
+  var OK = { SPAN: 1, BR: 1, B: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1, A: 1, U: 1, MARK: 1, SUP: 1, SUB: 1, CODE: 1 };
+  var SEL = 'h1,h2,h3,h4,h5,h6,p,a,button,li,label,span,b,small,div,strong,option,td,th,dt,dd,summary,figcaption,em,i,blockquote,caption,legend';
+  /* เติม 26 ธ.ค. 2569: ข้อความที่โปรแกรมต่อสตริงเอง (ไม่ตรงทั้งก้อน) → แทนทีละท่อนจากพจนานุกรม t (เฉพาะหน้าต้นฉบับไทย) */
+  var RX = null, THR = /[\u0E00-\u0E7F]/;
+  function rx() {
+    if (RX !== null) return RX;
+    var ks = Object.keys(T).filter(function (k) { return k.length > 1 && THR.test(k); }).sort(function (a, b) { return b.length - a.length; });
+    RX = ks.length ? new RegExp(ks.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g') : false;
+    return RX;
+  }
+  function tr(v) {
+    if (v == null) return v;
+    var k = norm(String(v));
+    if (!k) return v;
+    if (Object.prototype.hasOwnProperty.call(T, k)) return T[k];
+    if (src !== 'th' || !THR.test(k) || !rx()) return v;
+    return String(v).replace(RX, function (m) { return T[m]; });
+  }
+  window.AKP_LANG = lang;
+  window.AKP_MISS = window.AKP_MISS || {};
+  window.AKP_T = function (v) {
+    if (!on) return v;
+    var x = tr(v);
+    if (x === v && v != null && THR.test(String(v))) window.AKP_MISS[norm(String(v))] = 1;
+    return x;
+  };
   function norm(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
   function leafy(el) {
     for (var i = 0; i < el.children.length; i++) if (!OK[el.children[i].tagName]) return false;
@@ -71,12 +95,16 @@
       n = todo[i];
       var p = n.parentNode && n.parentNode.nodeName;
       if (p === 'SCRIPT' || p === 'STYLE') continue;
-      var k = norm(n.nodeValue);
-      if (k && Object.prototype.hasOwnProperty.call(T, k)) {
-        var m = n.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/);
-        n.nodeValue = m[1] + T[k] + m[2];
-      }
+      textNode(n);
     }
+  }
+  function textNode(n) {
+    var k = norm(n.nodeValue);
+    if (!k) return;
+    var v = tr(k);
+    if (v === k) { if (THR.test(k) && window.AKP_MISS) window.AKP_MISS[k] = 1; return; }
+    var m = n.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/);
+    n.nodeValue = m[1] + v + m[2];
   }
   function doAttr(root) {
     if (!root.querySelectorAll) return;
@@ -84,8 +112,10 @@
     var els = [root].concat([].slice.call(root.querySelectorAll('[alt],[placeholder],[title],[aria-label]')));
     for (var i = 0; i < els.length; i++) for (var j = 0; j < as.length; j++) {
       var el = els[i], v = el.getAttribute && el.getAttribute(as[j]);
-      if (v && Object.prototype.hasOwnProperty.call(T, norm(v))) el.setAttribute(as[j], T[norm(v)]);
+      if (v) { var x = tr(v); if (x !== v) el.setAttribute(as[j], x); }
     }
+    var bs = root.querySelectorAll('input[type=button],input[type=submit]');
+    for (var q = 0; q < bs.length; q++) { var bv = bs[q].value, bx = tr(bv); if (bx !== bv) bs[q].value = bx; }
   }
   function apply(root) {
     if (!on || !root) return;
@@ -116,6 +146,10 @@
       location.reload();
     };
   }
+  if (on) ['alert', 'confirm', 'prompt'].forEach(function (f) {
+    var o = window[f]; if (!o) return;
+    window[f] = function (m, d) { return o.call(window, tr(m), d); };
+  });
   function start() {
     if (on && lang === 'th') {
       var st = document.createElement('style');
@@ -124,16 +158,21 @@
     }
     title(); apply(document.body); button();
     if (on && window.MutationObserver) {
-      new MutationObserver(function (ms) {
-        for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
-          var n = ms[i].addedNodes[j];
-          if (n.id === 'akp-lang') continue;
-          if (n.nodeType === 3) {
-            var k = norm(n.nodeValue);
-            if (T[k] != null) n.nodeValue = T[k];
-          } else if (n.nodeType === 1) apply(n);
+      var mo = new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var r = ms[i];
+          if (r.type === 'characterData') { textNode(r.target); continue; }
+          if (r.type === 'attributes') { var av = r.target.getAttribute(r.attributeName), ax = tr(av); if (ax !== av) r.target.setAttribute(r.attributeName, ax); continue; }
+          for (var j = 0; j < r.addedNodes.length; j++) {
+            var n = r.addedNodes[j];
+            if (n.id === 'akp-lang') continue;
+            if (n.nodeType === 3) textNode(n);
+            else if (n.nodeType === 1) apply(n);
+          }
         }
-      }).observe(document.body, { childList: true, subtree: true });
+        if (D.title && document.title !== D.title && THR.test(document.title)) document.title = tr(document.title);
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'] });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
