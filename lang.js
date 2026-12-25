@@ -53,7 +53,7 @@
   var RX = null, THR = /[\u0E00-\u0E7F]/;
   function rx() {
     if (RX !== null) return RX;
-    var ks = Object.keys(T).filter(function (k) { return k.length > 1 && THR.test(k); }).sort(function (a, b) { return b.length - a.length; });
+    var ks = Object.keys(T).filter(function (k) { return k.length > 1 && THR.test(k) && k.indexOf('{n}') < 0; }).sort(function (a, b) { return b.length - a.length; });
     RX = ks.length ? new RegExp(ks.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g') : false;
     return RX;
   }
@@ -62,8 +62,10 @@
     var k = norm(String(v));
     if (!k) return v;
     if (Object.prototype.hasOwnProperty.call(T, k)) return T[k];
+    var nums = [], tk = k.replace(/\d[\d,.]*/g, function (m) { nums.push(m); return '{n}'; });
+    if (nums.length && Object.prototype.hasOwnProperty.call(T, tk)) { var ni = 0; return T[tk].replace(/\{n\}/g, function () { return nums[ni++]; }); }
     if (src !== 'th' || !THR.test(k) || !rx()) return v;
-    return String(v).replace(RX, function (m) { return T[m]; });
+    return k.replace(RX, function (m) { return T[m]; });
   }
   window.AKP_LANG = lang;
   window.AKP_MISS = window.AKP_MISS || {};
