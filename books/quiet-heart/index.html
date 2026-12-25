@@ -55,6 +55,20 @@ html[lang=th] .btn{font-weight:600;font-size:17px}
 .nw{white-space:nowrap}
 @media (max-width:860px){html[lang=th] .body{font-size:18px;line-height:1.7}html[lang=th] h1{font-size:38px}html[lang=th] h2{font-size:25px}html[lang=th] h2.big{font-size:31px}html[lang=th] .tx{padding:64px 20px}html[lang=th] .btn{font-size:16px;padding:13px 22px}}
 .row>*{min-width:0}
+
+/* เพิ่มมิติให้หัวข้อ (26 ธ.ค. 2569 พลอยขอ): ป้ายเล็กมีเส้นทองขนาบ · หัวข้อเข้มและหนาขึ้น มีเส้นทองใต้หัวข้อ · คอลัมน์คู่เริ่มบรรทัดเดียวกัน ไม่เว้นช่องว่างกลางหน้า */
+.lab{display:flex;align-items:center;justify-content:center;gap:14px;color:#9C7A48}
+.lab::before,.lab::after{content:'';flex:none;width:40px;height:1.5px;background:linear-gradient(90deg,rgba(176,141,82,.15),#B08D52)}
+.lab::after{background:linear-gradient(90deg,#B08D52,rgba(176,141,82,.15))}
+html[lang=th] .lab{font-size:16px;letter-spacing:.04em;font-weight:600;color:#8A6A3A}
+h1,h2{color:#4A3220;text-wrap:balance}
+html[lang=th] h1,html[lang=th] h2{font-weight:600}
+h2::after{content:'';display:block;width:46px;height:2px;margin:24px auto 0;border-radius:2px;background:#C9A96E}
+html[lang=th] h2::after{margin-top:20px}
+.row.short{align-items:start}
+.row.short .tx{justify-content:flex-start;padding-top:96px;padding-bottom:96px}
+html[lang=th] .row.short .tx{padding-top:84px;padding-bottom:84px}
+@media (max-width:860px){.row.short .tx,html[lang=th] .row.short .tx{padding-top:60px;padding-bottom:60px}.lab::before,.lab::after{width:22px}}
 </style>
 </head>
 <body>
