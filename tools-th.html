@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKP Tools — เครื่องมือดิจิทัลสำหรับพ่อค้าแม่ค้า</title>
+<meta name="description" content="โปรแกรมช่วยงานร้านค้า เจ้าของกิจการ และนายหน้า ใช้ผ่านเว็บหรือติดตั้งในคอม ซื้อผ่าน LINE ได้สิทธิ์ทันที">
+<meta property="og:title" content="AKP Tools — เครื่องมือดิจิทัลสำหรับพ่อค้าแม่ค้า">
+<meta property="og:description" content="โปรแกรมช่วยงานร้านค้า เจ้าของกิจการ และนายหน้า ซื้อผ่าน LINE ได้สิทธิ์ทันที">
+<meta property="og:image" content="https://akpdigital.com/tools-img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   AKP Tools — แบบใหม่ตามแบบพี่อุ่นใหญ่ (12 ธ.ค. 2569)
+   หัวเว็บ/ฮีโร่/ท้ายเว็บ น้ำตาลเข้ม + ทอง · เนื้อหาพื้นครีม ตัวหนังสือน้ำตาลเข้ม
+   แก้ข้อมูลโปรแกรมที่ CATS / JOBS / WORKS / TOOLS ด้านล่าง (ส่วน <script>)
+   ========================================================= */
+:root{
+  --espresso:#1E140D; --espresso2:#2B1D13; --gold:#D8B373; --gold2:#C39352; --gold-ink:#3A2410;
+  --bg:#F5ECDF; --bg2:#EFE3D2; --card:#FFFAF3;
+  --ink:#2A1C12; --ink2:#4A3727; --mute:#6E5A48;
+  --line:#E6D6C0;
+  --accent:#8A5A2B; --accent-soft:#F1E3CC;
+  --sage:#5E7B62; --sage-soft:#E6EDDF;
+  --sand:#8A6A3A; --sand-soft:#F3E7D2;
+  --rose:#8E5A50; --rose-soft:#F5E4DD;
+  --line-green:#4E9A6B;
+  --r:20px; --shadow:0 10px 28px rgba(74,48,22,.10), 0 2px 6px rgba(74,48,22,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth}
+body{font-family:'IBM Plex Sans Thai','Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.nw{white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.serif{font-family:'Cormorant Garamond','Noto Serif Thai',serif}
+
+/* ป้ายแคปซูล */
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.3;background:var(--accent-soft);color:#5A3815}
+.pill.sage{background:var(--sage-soft);color:#3C5A41}
+.pill.sand{background:var(--sand-soft);color:#5E4422}
+.pill.rose{background:var(--rose-soft);color:#6E3D35}
+.pill.solid{background:var(--accent);color:#fff}
+.pill.sm{font-size:13.5px;padding:5px 12px}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.7}
+
+/* ปุ่มทอง */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 26px;border-radius:999px;font-weight:700;font-size:18px;line-height:1.3;background:linear-gradient(180deg,#F0D49A,#D3A762);color:var(--gold-ink);box-shadow:0 6px 18px rgba(195,147,82,.35)}
+.btn.ghost{background:transparent;color:#F3DDB0;border:1.6px solid var(--gold);box-shadow:none}
+.btn svg{width:22px;height:22px;flex:none}
+
+.mockbar{background:#3A2818;color:#F1D9AC;text-align:center;font-weight:600;font-size:15px;padding:8px 16px}
+
+/* ===== หัวเว็บ ===== */
+header.top{position:sticky;top:0;z-index:30;background:rgba(30,20,13,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(216,179,115,.28);color:#F3E6D2}
+header.top .wrap{display:flex;align-items:center;gap:18px;height:76px}
+.brand{display:flex;align-items:center;gap:18px;flex:none}
+.brand .logo{display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--gold)}
+.brand .logo b{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:40px;letter-spacing:.04em}
+.brand .logo small{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;letter-spacing:.2em;margin-top:2px}
+.brand .part{border-left:1px solid rgba(216,179,115,.35);padding-left:18px;font-size:14.5px;color:#CDB99D}
+nav.menu{display:flex;align-items:center;gap:4px;margin-left:auto}
+nav.menu a{padding:9px 16px;border-radius:999px;font-weight:600;font-size:16px;color:#F3E6D2;white-space:nowrap}
+nav.menu a.on{background:linear-gradient(180deg,#8E5F33,#6E4523);color:#FFF1DA}
+nav.menu a:hover:not(.on){background:rgba(216,179,115,.12)}
+.tools-r{display:flex;align-items:center;gap:10px;flex:none}
+.icon-btn{width:46px;height:46px;border-radius:999px;display:grid;place-items:center;color:var(--gold)}
+.icon-btn.ring{border:1.5px solid rgba(216,179,115,.45)}
+.icon-btn svg{width:24px;height:24px}
+.hamb{display:none}
+.searchbar{display:none;background:var(--espresso2);border-bottom:1px solid rgba(216,179,115,.25)}
+.searchbar.on{display:block}
+.searchbar .wrap{padding-top:12px;padding-bottom:12px}
+.searchbar input{width:100%;font:inherit;font-size:18px;padding:12px 20px;border-radius:999px;border:1.5px solid rgba(216,179,115,.5);background:#FFF8EC;color:var(--ink);outline:none}
+
+/* ===== ฮีโร่ ===== */
+.hero{position:relative;background:var(--espresso);color:#F6E8D2;overflow:hidden}
+.hero .bg{position:absolute;inset:0 0 0 auto;width:min(62%,960px)}
+.hero .bg img,.hero .bg svg{width:100%;height:100%;object-fit:cover;object-position:center}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--espresso) 0%,rgba(30,20,13,.65) 22%,rgba(30,20,13,0) 50%)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 8% 110%,rgba(216,163,90,.38),transparent 60%),radial-gradient(40% 50% at 35% 20%,rgba(216,163,90,.12),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;padding-top:44px;padding-bottom:48px;min-height:330px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-family:Inter,sans-serif;font-weight:600;font-size:14px;letter-spacing:.18em;color:var(--gold)}
+.hero h1{font-size:clamp(34px,4.6vw,54px);line-height:1.25;font-weight:700;margin:10px 0 12px;max-width:640px;background:linear-gradient(180deg,#F7DDA8,#D8A75E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:19px;color:#EADBC4;max-width:560px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+
+/* ===== หัวข้อ section ===== */
+.sec{padding:40px 0}
+.center-h{text-align:center;margin-bottom:24px}
+.center-h .eyebrow{color:var(--accent)}
+.center-h h2{display:flex;align-items:center;gap:22px;justify-content:center;font-size:clamp(26px,3.3vw,36px);line-height:1.35;font-weight:700;margin-top:4px}
+.center-h h2::before,.center-h h2::after{content:"";flex:1;max-width:320px;height:1px;background:linear-gradient(90deg,transparent,#C9A774)}
+.center-h h2::after{background:linear-gradient(90deg,#C9A774,transparent)}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(25px,3vw,32px);line-height:1.35;font-weight:700}
+.sec-h p{color:var(--mute);font-size:17px;max-width:620px}
+.link-more{font-weight:700;color:var(--accent);border-bottom:1.5px solid currentColor;padding-bottom:1px;white-space:nowrap}
+
+/* ===== เลือกตามอาชีพ ===== */
+.jobs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.job{background:linear-gradient(180deg,#FFFBF5,#FBF1E4);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:700;font-size:17.5px;text-align:center;transition:.2s}
+.job svg{width:50px;height:50px}
+.job:hover{transform:translateY(-3px)}
+.job.on{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(195,147,82,.45),var(--shadow)}
+.job .sub{font-size:14.5px;font-weight:600;color:var(--ink2);margin-top:-8px;line-height:1.4}
+.job .n{font-family:Inter;font-weight:600;font-size:13px;color:var(--mute);margin-top:-6px}
+
+/* ===== ค้นหาตามลักษณะงาน ===== */
+.works{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:22px 0 6px;border-top:1px solid var(--line);margin-top:30px}
+.works h3{font-size:clamp(21px,2.2vw,25px);font-weight:700;flex:none;margin-right:10px}
+.works .row{display:flex;gap:12px;flex-wrap:wrap}
+.work{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;background:#FFFAF3;border:1px solid var(--line);box-shadow:0 4px 12px rgba(74,48,22,.07);font-weight:700;font-size:16.5px;white-space:nowrap}
+.work svg{width:22px;height:22px;flex:none}
+.work.on{background:linear-gradient(180deg,#8E5F33,#6E4523);color:#FFF1DA;border-color:transparent}
+
+/* ===== คลังโปรแกรม (การ์ดแนวนอน) ===== */
+.lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:14px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(74,48,22,.14)}
+.card .shot{border-radius:14px;aspect-ratio:1320/672;box-shadow:none}
+.card .body{padding:0 8px 8px;flex:1;display:flex;flex-direction:column;gap:6px}
+.card .kicker{font-family:Inter,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.12em;color:var(--accent)}
+.card h3{font-size:23px;line-height:1.35;font-weight:700}
+.card p{color:var(--ink2);font-size:16px;line-height:1.6}
+.card .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.price{font-family:Inter,'IBM Plex Sans Thai';font-weight:700;font-size:20px;color:#8A2E1F}
+.price small{font-family:'IBM Plex Sans Thai';font-weight:500;font-size:15px;color:var(--mute)}
+.price.wait{font-family:'IBM Plex Sans Thai';font-size:15.5px;color:var(--mute);font-weight:600}
+.card .acts{margin-top:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.job-niche{margin:0 0 18px}.job-niche .niche-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:10px}.jn-more{font-size:20px;margin:22px 0 4px}
+.studio{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin:18px 0 6px;padding:22px 24px;border-radius:var(--r);background:linear-gradient(135deg,#2B1D13,#4A321C);color:#F6E6C8;box-shadow:var(--shadow)}
+.studio .eyebrow{margin-bottom:4px}.niche .studio p,.studio p{color:#EAD7B5}.studio h3{font-size:22px;line-height:1.4;color:#FFF3DC}.studio p{font-size:16.5px;color:#EAD7B5;margin-top:6px;line-height:1.65}
+.studio ul{margin:10px 0 0 18px;font-size:16px;color:#F3E3C4;line-height:1.7}
+@media(max-width:640px){.studio{grid-template-columns:1fr}.studio .btn{width:100%}}
+.btn-try{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:11px 24px 11px 12px;border-radius:999px;font-weight:700;font-size:18px;line-height:1.2;color:#FBE3B0;background:linear-gradient(180deg,#4A321C,#20150D);border:1.5px solid #D8B373;box-shadow:0 6px 18px rgba(74,48,22,.35),0 0 0 4px rgba(216,179,115,.18)}
+.btn-try .play{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#F0D49A,#C99A55);color:#3A2410;flex:none}
+.btn-try .play svg{width:16px;height:16px;margin-left:2px}
+.btn-try::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,236,190,.35),transparent);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.btn-try:hover{filter:brightness(1.12)}
+.btn-try.off{color:var(--mute);background:#EFE3D2;border-color:var(--line);box-shadow:none;padding:11px 20px}
+.btn-try.off::after{display:none}
+.more-link{font-weight:700;color:var(--accent);font-size:16.5px;white-space:nowrap}
+.free-note{font-size:14px;color:var(--mute);margin-top:2px}
+.card h3 a:hover{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.btn-try::after{animation:none;display:none}}
+.card .meta{margin-bottom:6px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px;background:var(--card);border-radius:var(--r)}
+
+.shot{border-radius:var(--r);overflow:hidden;background:radial-gradient(90% 80% at 70% 15%,#5A3C20,#2A1C12 60%,#1E140D);box-shadow:var(--shadow);position:relative}
+a.shot{display:block}
+.shot img,.shot svg{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== ชุดโปรแกรมตามอาชีพ ===== */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:22px}
+.collage{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:6px;border-radius:14px;overflow:hidden;aspect-ratio:1320/672;background:#2A1C12}
+.collage .shot{border-radius:0;box-shadow:none;height:100%}
+.collage .shot:first-child{grid-row:1/3}
+.setcard{background:linear-gradient(180deg,#FFF8EC,#FBEEDB);border:1.5px solid #E2C48F;border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .25s}
+.setcard:hover{transform:translateY(-3px)}
+.setcard .badge{position:absolute;top:22px;left:22px;z-index:2;background:linear-gradient(180deg,#F0D49A,#D3A762);color:var(--gold-ink);font-weight:700;font-size:14px;padding:5px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.setcard .body{padding:0 8px 8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.setcard h3{font-size:24px;line-height:1.35;font-weight:700}
+.setcard p{color:var(--ink2);font-size:16px;line-height:1.6}
+.inc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.inc > span{font-size:14px;font-weight:600;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.setcard .btn{align-self:flex-start;padding:10px 22px;font-size:16.5px;margin-top:auto}
+.setcard.wide{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;margin-bottom:22px}
+.setcard.wide .collage{aspect-ratio:1320/672}
+#view-set{display:none}
+#view-niche{display:none}
+body.niche #view-home{display:none}
+body.niche #view-niche{display:block}
+.niches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.niche{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:10px;position:relative}
+.niche .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(180deg,#4A321C,#20150D);color:#F0D49A}
+.niche .ic svg{width:30px;height:30px}
+.niche h3{font-size:22px;line-height:1.35}
+.niche p{color:var(--ink2);font-size:16px}
+.niche .btn{align-self:flex-start;margin-top:auto;padding:10px 22px;font-size:16.5px}
+.niche.soon{opacity:.75}
+.niche .tag{position:absolute;top:18px;right:18px}
+.niche-hero{background:linear-gradient(135deg,#2B1D13,#4A321C);color:#F6E8D2;border-radius:24px;padding:30px;margin:10px 0 22px;display:flex;gap:20px;align-items:center}
+.niche-hero .ic{width:72px;height:72px;border-radius:22px;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#F0D49A,#C99A55);color:#3A2410}
+.niche-hero .ic svg{width:38px;height:38px}
+.niche-hero h1{font-size:clamp(28px,4vw,40px);line-height:1.3;background:linear-gradient(180deg,#F7DDA8,#D8A75E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.niche-hero p{color:#EADBC4;font-size:17.5px;margin-top:6px}
+body.set #view-home{display:none}
+body.set #view-set{display:block}
+.saving{font-weight:700;color:#8A2E1F;font-size:15.5px}
+
+/* ขั้นตอน */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.step .no{font-family:Inter;font-weight:700;font-size:15px;color:var(--gold-ink);background:linear-gradient(180deg,#F0D49A,#D3A762);width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px}
+.step h4{font-size:20px;line-height:1.45;margin-bottom:6px}
+.step p{color:var(--ink2);font-size:16.5px}
+
+/* คำถาม */
+.faq{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;box-shadow:var(--shadow)}
+.faq summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";font-family:Inter;color:var(--accent);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin-top:10px;color:var(--ink2);font-size:16.5px}
+
+/* ===== ท้ายเว็บ ===== */
+footer{background:var(--espresso);color:#E8D8C0;margin-top:30px;border-top:1px solid rgba(216,179,115,.25)}
+footer .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;padding-top:22px;padding-bottom:22px}
+footer .flogo b{display:block;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:34px;letter-spacing:.06em;color:var(--gold);line-height:1.1}
+footer .flogo span{display:block;font-size:14px;color:#CDB99D;line-height:1.5}
+footer .brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+footer .brands a{display:flex;gap:12px;align-items:center;padding:4px 22px;border-left:1px solid rgba(216,179,115,.25)}
+footer .brands svg{width:34px;height:34px;flex:none;color:var(--gold)}
+footer .brands b{display:block;color:#F6E8D2;font-size:16.5px;line-height:1.3}
+footer .brands small{color:#CDB99D;font-size:14px}
+footer .links{text-align:right;font-size:15px}
+footer .links a{color:#F3E6D2;font-weight:600}
+footer .links .sep{color:rgba(216,179,115,.5);margin:0 10px}
+footer .copy{color:#BFA98B;font-size:13.5px;margin-top:8px}
+
+/* ===== หน้าโปรแกรม ===== */
+#view-tool{display:none}
+body.tool #view-home{display:none}
+body.tool #view-tool{display:block}
+.back{margin:24px 0 6px}
+.t-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:start;padding:10px 0 20px}
+.t-hero .shot{aspect-ratio:1320/672}
+.t-hero h1{font-size:clamp(32px,4.4vw,46px);line-height:1.3;font-weight:700;margin:12px 0 10px}
+.t-hero .tagline{font-size:20px;color:var(--ink2)}
+.t-hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.buybox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);position:sticky;top:96px}
+.buybox h3{font-size:19px;margin-bottom:12px}
+.plan{display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer;transition:.2s;background:#fff;width:100%;text-align:left}
+.plan.on{border-color:var(--gold2);background:#FFF6E8}
+.plan .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.plan.on .radio{border-color:var(--gold2)}
+.plan.on .radio::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--gold2)}
+.plan .lbl{flex:1}
+.plan .lbl b{display:block;font-size:18px}
+.plan .lbl span{color:var(--mute);font-size:15px}
+.plan .pr{font-family:Inter;font-weight:700;font-size:22px}
+.btn-ask{display:block;text-align:center;margin-top:10px;font-weight:700;font-size:17px;color:var(--ink2,#5A4636);text-decoration:underline;text-underline-offset:4px}
+.btn-buy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--line-green);color:#fff;font-weight:700;font-size:19px;padding:16px;border-radius:999px;margin-top:6px;box-shadow:0 8px 20px rgba(78,154,107,.22)}
+.btn-buy svg{width:24px;height:24px}
+.btn-buy.soon{background:var(--accent);box-shadow:none}
+.btn-try.big{display:flex;justify-content:center;width:100%;margin-top:12px;font-size:19px;padding:13px 20px}
+.btn-try.big[hidden]{display:none}
+.btn-demo{display:flex;align-items:center;justify-content:center;width:100%;background:linear-gradient(180deg,#F0D49A,#D3A762);color:var(--gold-ink);font-weight:700;font-size:17.5px;padding:13px;border-radius:999px;margin-top:10px}
+.buybox .note{color:var(--mute);font-size:14.5px;margin-top:12px;line-height:1.6}
+.buybox .code{font-family:Inter;font-size:13px;color:var(--mute);margin-top:6px}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,420px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.gal .shot{scroll-snap-align:start;aspect-ratio:420/270}
+.gal figcaption{font-size:15px;color:var(--mute);margin-top:8px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.box h3{margin-bottom:14px}
+.ticks{list-style:none;display:grid;gap:12px}
+.ticks li{display:flex;gap:12px;font-size:17px;color:var(--ink2);line-height:1.6}
+.ticks li::before{content:"";flex:none;width:24px;height:24px;margin-top:2px;border-radius:8px;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%238A5A2B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.spec{display:grid;gap:10px}
+.spec div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:10px;font-size:16.5px}
+.spec div span:first-child{color:var(--mute)}
+.spec div span:last-child{font-weight:600;text-align:right}
+.more{margin-top:10px}
+
+@media (max-width:1180px){
+  nav.menu{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--espresso);padding:10px 16px 16px;border-bottom:1px solid rgba(216,179,115,.3)}
+  nav.menu.open{display:flex}
+  nav.menu a{font-size:17.5px;padding:12px 18px}
+  .hamb{display:grid}
+  .tools-r{margin-left:auto}
+  .jobs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .works{flex-direction:column;align-items:flex-start}
+  .works .row{justify-content:flex-start}
+}
+@media (max-width:900px){
+  body{font-size:17px}
+  .lib{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setcard.wide{grid-template-columns:minmax(0,1fr)}
+  .niches{grid-template-columns:minmax(0,1fr)}
+  .niche-hero{flex-direction:column;align-items:flex-start;padding:22px}
+  .steps,.t-hero,.two{grid-template-columns:minmax(0,1fr)}
+  .buybox{position:static}
+  footer .wrap{grid-template-columns:minmax(0,1fr);text-align:center}
+  footer .brands{grid-template-columns:minmax(0,1fr);gap:10px}
+  footer .brands a{border-left:0;justify-content:center}
+  footer .links{text-align:center}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .brand .part{display:none}
+  .brand .logo b{font-size:32px}
+  .brand .logo small{font-size:11.5px}
+  .hero .bg{position:relative;width:100%;height:220px;inset:auto}
+  .hero .bg::after{background:linear-gradient(0deg,var(--espresso) 0%,rgba(30,20,13,0) 45%)}
+  .hero{display:flex;flex-direction:column}
+  .hero .wrap{min-height:0;padding-top:6px;padding-bottom:34px}
+  .hero .btn{flex:1 1 100%}
+  .jobs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .job{font-size:16.5px}
+  .work{font-size:15.5px;padding:9px 16px}
+  .lib{grid-template-columns:minmax(0,1fr)}
+  .card .body{padding:0 8px 8px}
+  .center-h h2::before,.center-h h2::after{max-width:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="mockbar" id="mockbar" hidden><span class="nw">ข้อมูลตัวอย่าง —</span> <span class="nw">ยังไม่เปิดขายจริง</span></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="?" data-home>
+      <span class="logo"><b>AKP</b><small>DIGITAL TOOLS</small></span>
+      <span class="part">Part of AKP Digital</span>
+    </a>
+    <nav class="menu" id="menu">
+      <a href="?" data-home data-nav="home" class="on">หน้าหลัก</a>
+      <a href="#lib" data-nav="lib">โปรแกรมทั้งหมด</a>
+      <a href="#jobs" data-nav="jobs">เลือกตามอาชีพ</a>
+      <a href="#works" data-nav="works">เลือกตามงาน</a>
+      <a href="#sets" data-nav="sets">แพ็กเกจและราคา</a>
+      <a href="#faq-sec" data-nav="faq-sec">ศูนย์ช่วยเหลือ</a>
+    </nav>
+    <div class="tools-r">
+      <button class="icon-btn ring" id="btn-search" aria-label="ค้นหาโปรแกรม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <a class="icon-btn" id="mine" href="#how" aria-label="โปรแกรมของฉัน" title="โปรแกรมของฉัน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <button class="icon-btn hamb" id="btn-menu" aria-label="เมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="searchbar" id="searchbar"><div class="wrap"><input id="q" type="search" placeholder="พิมพ์ค้นหา เช่น สต๊อก ไลฟ์ คิว รีวิว" autocomplete="off"></div></div>
+
+<!-- ================= หน้าแรก ================= -->
+<main id="view-home">
+  <section class="hero">
+    <div class="bg" id="hero-bg"></div>
+    <div class="wrap">
+      <div class="eyebrow">AKP DIGITAL · SOFTWARE &amp; AUTOMATION</div>
+      <h1 id="h1"></h1>
+      <p class="lead" id="lead"></p>
+      <div class="ctas">
+        <a class="btn" href="#lib" data-scroll="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8"/></svg>เลือกดูโปรแกรม →</a>
+        <a class="btn ghost" href="#lib" data-scroll="lib" data-try><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg>ทดลองใช้งาน ฟรี</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="jobs">
+    <div class="wrap">
+      <div class="center-h"><div class="eyebrow">FIND YOUR DIGITAL TOOLS</div><h2><span><span class="nw">เลือกตามอาชีพ</span> <span class="nw">ของคุณ</span></span></h2></div>
+      <div class="jobs" id="job-list"></div>
+      <div class="works" id="works"><h3>ค้นหาตามลักษณะงาน</h3><div class="row" id="work-list"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="lib" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><h2 id="lib-title">Digital Product Library</h2><p id="lib-desc"></p></div>
+        <a class="link-more" href="?" id="lib-all">ดูทั้งหมด →</a>
+      </div>
+      <div id="job-niche"></div>
+      <div id="set-banner"></div>
+      <div class="lib" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sets">
+    <div class="wrap">
+      <div class="center-h"><div class="eyebrow">BUNDLES BY CAREER</div><h2><span><span class="nw">ชุดโปรแกรม</span> <span class="nw">ตามอาชีพ</span></span></h2></div>
+      <p style="text-align:center;color:var(--mute);margin:-10px auto 24px;max-width:640px" id="sets-desc"></p>
+      <div class="sets" id="set-list"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="niches" style="background:#EFE3D2">
+    <div class="wrap">
+      <div class="center-h"><div class="eyebrow">INDUSTRY SOLUTIONS</div><h2><span><span class="nw">ธุรกิจบริการ</span> <span class="nw">เฉพาะทาง</span></span></h2></div>
+      <p style="text-align:center;color:var(--mute);margin:-10px auto 24px;max-width:640px" id="niche-desc"></p>
+      <div class="niches" id="niche-list"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <div class="center-h"><div class="eyebrow">HOW TO BUY</div><h2><span><span class="nw">ซื้อง่าย</span> <span class="nw">ได้ใช้ทันที</span></span></h2></div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq-sec">
+    <div class="wrap">
+      <div class="center-h"><div class="eyebrow">HELP CENTER</div><h2>คำถามที่พบบ่อย</h2></div>
+      <div class="faq" id="faq"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= หน้าโปรแกรม ================= -->
+<main id="view-niche">
+  <div class="wrap">
+    <div class="back"><a class="pill" href="?" data-home>← กลับหน้าหลัก</a></div>
+    <section class="niche-hero" id="n-hero"></section>
+    <div id="n-set"></div>
+    <div id="n-studio"></div>
+    <section class="sec" style="padding-top:10px"><div class="sec-h"><div><h2 id="n-h"></h2><p>ซื้อแยกทีละโปรแกรม หรือซื้อทั้งชุด · กด ทดลองใช้ฟรี ได้ทุกตัว</p></div></div><div class="lib" id="n-tools"></div></section>
+  </div>
+</main>
+
+<main id="view-set">
+  <div class="wrap">
+    <div class="back"><a class="pill" href="?" data-home>← กลับไปดูโปรแกรมทั้งหมด</a></div>
+    <section class="t-hero">
+      <div><div class="collage" id="s-col"></div></div>
+      <div>
+        <span class="pill sand" id="s-job"></span>
+        <h1 id="s-name"></h1>
+        <p class="tagline" id="s-tag"></p>
+        <div class="tags" id="s-tags"></div>
+        <div style="height:20px"></div>
+        <div class="buybox">
+          <h3><span class="pill solid sm">เลือกแบบที่ต้องการ</span></h3>
+          <div id="s-plans"></div>
+          <a class="btn-buy" id="s-buy" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>
+            <span id="s-buy-txt">สั่งซื้อชุดนี้ผ่าน LINE</span>
+          </a>
+          <a class="btn-ask" id="s-ask" href="#" target="_blank" rel="noopener">💬 ถามก่อนตัดสินใจ</a>
+          <div class="code" id="s-code"></div>
+          <p class="note" id="s-note"></p>
+        </div>
+      </div>
+    </section>
+    <section class="sec" style="padding-top:10px">
+      <div class="sec-h"><div><h2 id="s-inc-h"></h2><p>กด ทดลองใช้ฟรี เปิดโปรแกรมจริง ได้ทุกตัว</p></div></div>
+      <div class="lib" id="s-tools"></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><div><span class="pill">ซื้อยังไง</span></div></div>
+      <div class="steps" id="s-steps"></div>
+    </section>
+  </div>
+</main>
+
+<main id="view-tool">
+  <div class="wrap">
+    <div class="back"><a class="pill" href="?" data-home>← กลับไปดูโปรแกรมทั้งหมด</a></div>
+    <section class="t-hero">
+      <div>
+        <div class="shot" id="t-shot"></div>
+      </div>
+      <div>
+        <span class="pill sage" id="t-cat"></span>
+        <h1 id="t-name"></h1>
+        <p class="tagline" id="t-tag"></p>
+        <div class="tags" id="t-tags"></div>
+        <div style="height:20px"></div>
+        <div class="buybox">
+          <h3><span class="pill solid sm">เลือกแบบที่ต้องการ</span></h3>
+          <div id="t-plans"></div>
+          <a class="btn-buy" id="t-buy" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg>
+            <span id="t-buy-txt">สั่งซื้อผ่าน LINE</span>
+          </a>
+          <a class="btn-ask" id="t-ask" href="#" target="_blank" rel="noopener">💬 ถามก่อนตัดสินใจ</a>
+          <a class="btn-try big" id="t-demo" href="#" hidden><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/></svg></span>ทดลองใช้ฟรี · ไม่ต้องสมัคร</a>
+          <div class="code" id="t-code"></div>
+          <p class="note" id="t-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:10px">
+      <div class="sec-h"><div><span class="pill">หน้าตาโปรแกรม</span></div></div>
+      <div class="gal" id="t-gal"></div>
+    </section>
+
+    <section class="two">
+      <div class="box"><h3><span class="pill sage">สิ่งที่ได้รับ</span></h3><ul class="ticks" id="t-get"></ul></div>
+      <div class="box"><h3><span class="pill sand">เหมาะกับใคร · ใช้งานยังไง</span></h3><ul class="ticks" id="t-for"></ul><div style="height:16px"></div><div class="spec" id="t-spec"></div></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><div><span class="pill">ซื้อยังไง</span><h2><span class="nw">3 ขั้นตอน</span> <span class="nw">ได้ใช้ทันที</span></h2></div></div>
+      <div class="steps" id="t-steps"></div>
+    </section>
+
+    <section class="sec more" id="t-more-sec">
+      <div class="sec-h"><div><span class="pill sage">โปรแกรมหมวดเดียวกัน</span></div></div>
+      <div class="lib" id="t-more"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="flogo"><b>AKP DIGITAL</b><span>Digital systems &amp; media</span><span>ให้คนตัวเล็ก ทำงานได้เหมือนมีทีม</span></div>
+    <div class="brands">
+      <a href="https://akpdigital.com/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span><b>AKP Websites</b><small>เว็บไซต์และเพจ</small></span></a>
+      <a href="?" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span><b>AKP Tools</b><small>โปรแกรมและระบบอัตโนมัติ</small></span></a>
+      <a href="library.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z M12 6v14"/></svg><span><b>AKP Books</b><small>คอร์สเรียนและหนังสือ</small></span></a>
+    </div>
+    <div class="links">
+      <a href="https://akpdigital.com/">เว็บไซต์หลัก</a><span class="sep">|</span><a href="#faq-sec">คู่มือใช้งาน</a><span class="sep">|</span><a id="foot-line" href="#" target="_blank" rel="noopener">ติดต่อเรา</a><span class="sep">|</span><a href="privacy-th.html">นโยบายความเป็นส่วนตัว</a><span class="sep">|</span><a href="terms-th.html">เงื่อนไขการใช้บริการ</a>
+      <div class="copy">© 2026 AKP Digital. All Rights Reserved.</div>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+/* =========================================================
+   ตั้งค่า
+   ========================================================= */
+const CONFIG = {
+  showPrice: false,   // พลอยตั้งราคาเองก่อน — false = ซ่อนตัวเลขราคาทั้งหน้า
+
+  line: '@akpdigital',          // LINE OA ที่ปุ่มสั่งซื้อจะเปิด
+  appsLiffId: '',               // LIFF ID ของหน้า "โปรแกรมของฉัน" (apps-th.html) — ว่าง = ซ่อนปุ่ม
+  showMockBanner: true          // true = ขึ้นแถบ "ข้อมูลตัวอย่าง" เมื่อมีโปรแกรมที่ mock: true
+};
+
+/* ข้อความหน้าแรก — เว้นวรรคตรงจุดที่ยอมให้ขึ้นบรรทัดใหม่ */
+const HOME = {
+  h1: 'เครื่องมือดิจิทัล ที่ให้คุณ ทำงานได้ เหมือนมีทีม',
+  lead: 'เลือกโปรแกรม ที่เหมาะกับงานของคุณ ลดงานซ้ำซ้อน ปิดการขายไวขึ้น ใช้ได้ทั้ง มือถือและคอม ไม่ต้องติดตั้ง'
+};
+
+/* หมวด (เหมือน ROOMS ของห้องสมุด) — 3 กลุ่มลูกค้า ตามไอเดียพี่อุ่นเล็ก (12 ธ.ค.) */
+const CATS = [
+  {id:'affiliate', name:'นายหน้า / สายรีวิว',        title:'สำหรับ นายหน้า และสายรีวิว',     desc:'ทำคอนเทนต์ไม่ตัน จัดการลิงก์ไม่สับสน และรู้ว่า ตัวไหนคุ้มที่สุด', pill:'rose'},
+  {id:'shop',      name:'พ่อค้าแม่ค้า เจ้าของกิจการ', title:'สำหรับ เจ้าของร้าน และกิจการ',  desc:'คุมหลังบ้าน ลดความผิดพลาด ตอนออเดอร์เข้า และปิดการขาย ได้ไวขึ้น', pill:'sage'},
+  {id:'promo',     name:'ร้านโปรโมท ไม่มีตะกร้า',      title:'สำหรับ ร้านที่ขายผ่านแชท',      desc:'หน้าโชว์โปร จัดเซต และพาลูกค้า เข้ามาทักแชท หรือจองสิทธิ์ ในลิงก์เดียว', pill:'sand'}
+];
+
+/* โปรแกรม (เหมือน BOOKS ของห้องสมุด)
+   id      : ใช้ในลิงก์ ?tool=<id> (ตรงกับ tool_id ในชีต Tools)
+   mode    : 'web' — ทุกตัวใช้ผ่านเว็บ (พลอยเลือก 12 ธ.ค.)
+   app     : ไฟล์โปรแกรม → ปุ่ม "ทดลองใช้ฟรี" (เปิดโปรแกรมจริง โหมดตัวอย่าง) · soon: true = ยังไม่มีโปรแกรม ปุ่มซื้อปิดไว้
+   plans   : code ต้องตรงกับชีต Products (type = tool) และชีต Tools · once = จ่ายครั้งเดียว · days = วันต่อรอบ
+   รูป     : tools-img/<id>-hero.jpg และ <id>-1.jpg, -2.jpg, -3.jpg · ไม่มีรูป = กราฟิกสำรอง
+   mock    : true = ราคาตัวอย่าง (ลบเมื่อใส่ราคาจริง) */
+const M = (code, price) => ({code, label:'รายเดือน', sub:'ต่ออายุทุก 30 วัน', price, days:30});
+const L = (code, price) => ({code, label:'จ่ายครั้งเดียว', sub:'ใช้ได้ตลอด', price, once:true});
+/* แพ็กเกจบริษัท (หมวดรับเหมา): ไม่มีรหัสสั่งซื้อในบอท · ทีมงานเปิดสิทธิ์ให้บริษัทเอง → ปุ่มซื้อ = ขอใบเสนอราคาใน LINE */
+const Q = (label) => ({code:'', label:label || 'แพ็กเกจบริษัท', sub:'ใช้ได้ทั้งทีม แยกสิทธิ์เจ้าของ ออฟฟิศ ช่าง · ราคาตามขนาดบริษัท', price:null, company:true, days:30});
+const TOOLS = [
+  /* ---------- กลุ่ม 1 นายหน้า / สายรีวิว ---------- */
+  {id:'clip5', cat:'affiliate', mode:'web', color:'#8A5A3B', icon:'clip', mock:true, app:'apps/clip5/index.html',
+   name:'ลิงก์เดียว ได้ 5 คลิป', tagline:'วางลิงก์สินค้า ได้คลิปป้ายยา 5 คลิปที่ไม่ซ้ำกัน ใช้แค่รูปสินค้า หรือคลิปที่ถ่ายของจริงเองก็ได้ สินค้าตัดพื้นหลังลอยเด่น เพลงตามจังหวะ ตัวหนังสือเด้ง แคปชันพร้อมลง และแบบ PRO มีเสียงพากย์ไทยจาก AI',
+   plans:[M('TOOL-CLIP5-M', 149), L('TOOL-CLIP5-L', 1290), {code:'TOOL-SET-CLIP5PRO-M', label:'PRO + AI', sub:'บท AI เฉพาะสินค้า + เสียงพากย์ไทย ต่ออายุทุก 30 วัน', price:349, days:30}],
+   get:['วางลิงก์ หรือข้อความแชร์จาก Shopee / Lazada / TikTok ระบบอ่านชื่อสินค้า ราคา และหมวดให้เอง','เลือก 5 สูตรที่เข้ากับหมวดสินค้าให้ จาก 8 สูตร: ปัญหา→ตัวช่วย · 3 เหตุผล · ทายราคา · POV · รีวิวไว · แกะกล่อง · ก่อน vs หลัง · ของลับ','ตัดพื้นหลังสินค้าอัตโนมัติ สินค้าลอยเด่นบนฉากสีละมุน มีแสงและประกาย','มีคลิปที่ถ่ายของจริง ใส่ได้ 1–10 คลิป ระบบดูทุกช่วง เลือกช่วงที่คมและไม่สั่น ตัดตามจังหวะเพลง 5 คลิปได้ภาพไม่ซ้ำกัน คลิปไม่ถูกอัปโหลด','เพลงประกอบสร้างจากโปรแกรม ไม่ติดลิขสิทธิ์ ตัดภาพตามจังหวะบีต','กด "สุ่มไอเดียชุดใหม่" ได้ไม่จำกัด คำฮุก ท่าตัวหนังสือ และทรานสิชันเปลี่ยนทุกครั้ง','ทุกคลิปบอกไอเดียว่าทำไมได้ผล คอมเมนต์ปักหมุด และแคปชันพร้อมแฮชแท็ก','แบบ PRO: AI เขียนบท 5 คลิปเฉพาะสินค้านั้น + เสียงพากย์ไทย 6 แบบ ซับขึ้นตามเสียง (มีโควตาต่อเดือน) · ถ้าใส่คลิปที่ถ่ายเอง AI ดูภาพแล้วเขียนบทให้ตรงกับที่ถ่ายมา'],
+   for:['นายหน้า สายป้ายยา ที่ต้องลงคลิปทุกวัน','คนที่ไม่อยากออกกล้อง หรือตัดต่อไม่เป็น','คนที่ถ่ายของจริงไว้แล้ว แต่ไม่มีเวลาตัดต่อ'],
+   gallery:['วางลิงก์ → ได้ 5 คลิป','สินค้าลอยเด่น ตัดพื้นหลังให้เอง','แบบ AI พร้อมเสียงพากย์']},
+  /* ===== ธุรกิจบริการเฉพาะทาง: งานออฟฟิศ & ราชการ (?niche=office) · 5 ตัวใช้หัวกระดาษองค์กรร่วมกัน ===== */
+  {id:'ofquote', cat:'office', niche:'office', mode:'web', color:'#6B5A8E', icon:'oq', mock:true, app:'apps/ofquote/index.html',
+   name:'ราคากลาง & ใบเสนอราคา', tagline:'ใส่ไฟล์ราคากลางของบริษัทครั้งเดียว พิมพ์ค้นสินค้า ได้ใบเสนอราคาพร้อมหัวกระดาษ ลูกค้าขอราคาใหม่ กด Rev. แก้แค่บรรทัดเดียว พร้อมตารางเทียบราคา 3 เจ้า',
+   plans:[M('TOOL-OQUOTE-M', 149), L('TOOL-OQUOTE-L', 1290)],
+   get:['นำเข้าราคากลางจาก Excel ระบบหาคอลัมน์ให้เอง','อัปไฟล์ราคาใหม่ บอกว่าตัวไหนขึ้น-ลงราคา','ค้นสินค้าแล้วกดใส่ใบเสนอราคา บวกกำไรทั้งใบในคลิกเดียว','VAT แยก/รวม หัก ณ ที่จ่าย ยอดตัวหนังสือ (บาทถ้วน)','ลูกค้าขอราคาใหม่ → ทำ Rev.1 Rev.2 ใบเดิมยังอยู่','เทียบราคา 2–5 เจ้า ไฮไลต์ต่ำสุด เขียนข้อความเห็นควรจัดซื้อให้','ได้ไฟล์ Word · Excel · PDF มีหัวกระดาษ และลายเซ็นของหน่วยงาน'],
+   for:['ฝ่ายขาย ฝ่ายจัดซื้อ เจ้าหน้าที่พัสดุ','ร้านค้า ที่ต้องออกใบเสนอราคา ให้หน่วยงาน'],
+   gallery:['ใบเสนอราคา','ราคากลางจาก Excel','เทียบราคา 3 เจ้า']},
+  {id:'ofconv', cat:'office', niche:'office', mode:'web', color:'#4F7A6B', icon:'oc', mock:true, app:'apps/ofconv/index.html',
+   name:'แปลงไฟล์ Excel ⇄ Word ⇄ PDF', tagline:'รายชื่อใน Excel + ไฟล์ Word เดิมของคุณ = เอกสารครบทุกคนในคลิกเดียว Word หรือ PDF เป็น Excel ก็ได้ ไฟล์ไม่ออกจากเครื่อง ใช้กับเอกสารลับได้',
+   plans:[M('TOOL-OCONV-M', 99), L('TOOL-OCONV-L', 790)],
+   get:['Excel → Word หลายฉบับ ใช้แม่แบบ Word เดิมของหน่วยงาน หัวกระดาษไม่เพี้ยน','หนังสือเชิญ เกียรติบัตร ใบแจ้ง หนังสือเวียน ได้ครบทุกคน','Word → Excel ดึงตารางออกมาเป็นชีต','PDF → Excel เรียงแถวและคอลัมน์ให้','Excel → PDF/Word เป็นตารางสวย พร้อมหัวกระดาษ','แปลงในเครื่อง ไม่อัปโหลดไฟล์ไปไหน'],
+   for:['ธุรการ HR การเงิน ที่ทำเอกสารซ้ำๆ','ข้าราชการ ที่ต้องทำหนังสือหลายฉบับ'],
+   gallery:['Excel → Word หลายฉบับ','PDF → Excel','Excel → PDF']},
+  {id:'ofmemo', cat:'office', niche:'office', mode:'web', color:'#5B6E8C', icon:'om', mock:true, app:'apps/ofmemo/index.html',
+   name:'บันทึกข้อความ & หนังสือ', tagline:'กรอกแค่เรื่อง เรียน และใจความ ได้บันทึกข้อความ หนังสือภายนอก หรือหนังสือบริษัท วางรูปแบบถูกตามแบบ มีตราหน่วยงาน กด ✨ ให้ช่วยเรียบเรียงเป็นภาษาราชการได้',
+   plans:[M('TOOL-OMEMO-M', 99), L('TOOL-OMEMO-L', 790)],
+   get:['บันทึกข้อความ ตราหน่วยงาน หัวเรื่องครบ','หนังสือภายนอก ตรากลาง ที่-ที่อยู่-วันที่ ตามตำแหน่ง','หนังสือบริษัท ใช้หัวกระดาษบริษัท','ย่อหน้า 2.5 ซม. จัดกระจายแบบไทย ฟอนต์ TH SarabunPSK','เลขไทยได้ (๑ ๒ ๓)','✨ เรียบเรียงจากใจความเป็นภาษาราชการ (ไม่เติมข้อมูลเอง)','ได้ไฟล์ Word แก้ต่อได้ หรือพิมพ์เป็น PDF'],
+   for:['ข้าราชการ เจ้าหน้าที่ธุรการ','เลขาฯ ที่ทำหนังสือบริษัท'],
+   gallery:['บันทึกข้อความ','หนังสือภายนอก','ช่วยเรียบเรียง']},
+  {id:'ofmin', cat:'office', niche:'office', mode:'web', color:'#5E7B62', icon:'omin', mock:true, app:'apps/ofmin/index.html',
+   name:'รายงานการประชุม', tagline:'จดสั้นๆ ระหว่างประชุม แล้วให้ ✨ เรียบเรียงลงวาระ 1–5 เป็นภาษาทางการ ผู้มาประชุม ผู้ไม่มา มติ ลายเซ็นผู้จด-ผู้ตรวจ ครบตามแบบ ครั้งต่อไปใช้รายชื่อเดิมได้เลย',
+   plans:[M('TOOL-OMIN-M', 99), L('TOOL-OMIN-L', 790)],
+   get:['รูปแบบรายงานการประชุมมาตรฐาน วาระที่ 1–5','รายชื่อผู้มา ผู้ไม่มา ผู้เข้าร่วม เรียงเลขให้','✨ จดแบบไหนก็ได้ ให้เรียบเรียงลงวาระ (ไม่แต่งเรื่องเพิ่ม)','ประชุมครั้งถัดไป ดึงรายชื่อและชื่อการประชุมเดิม','ได้ไฟล์ Word แก้ต่อได้ หรือพิมพ์เป็น PDF'],
+   for:['เลขาที่ประชุม ธุรการ','หน่วยงานที่ประชุมประจำ'],
+   gallery:['จดสั้นๆ','เรียบเรียงลงวาระ','รายงานการประชุม']},
+  {id:'ofpdf', cat:'office', niche:'office', mode:'web', color:'#8E5A50', icon:'op', mock:true, app:'apps/ofpdf/index.html',
+   name:'เครื่องมือ PDF', tagline:'รวม แยก หมุน ลดขนาด ใส่เลขหน้า ประทับ "สำเนาถูกต้อง" พร้อมลายเซ็น และรวมรูปเป็น PDF ทำในเครื่องทั้งหมด ไม่ต้องอัปโหลดเอกสารราชการ ไปเว็บอื่น',
+   plans:[M('TOOL-OPDF-M', 79), L('TOOL-OPDF-L', 590)],
+   get:['รวมหลายไฟล์ (PDF + รูป) เรียงลำดับได้','แยก / เลือกเฉพาะหน้า หรือแยกทุกหน้า','หมุนหน้าที่สแกนกลับหัว','ลดขนาดไฟล์ ส่งอีเมลได้','ประทับ สำเนาถูกต้อง / ลับ / ด่วนที่สุด + ลายเซ็น + ชื่อ','ลายน้ำทแยงกลางหน้า','ใส่เลขหน้า และรวมรูปเป็น PDF'],
+   for:['ทุกคนที่ทำงานกับไฟล์ PDF','หน่วยงานที่ห้ามอัปโหลดเอกสารไปเว็บภายนอก'],
+   gallery:['เครื่องมือ PDF','ประทับสำเนาถูกต้อง','รวมไฟล์']},
+  {id:'ofbill', cat:'office', niche:'office', mode:'web', color:'#7A6A4F', icon:'obill', mock:true, app:'apps/ofbill/index.html',
+   name:'บิล & วัสดุสำนักงาน', tagline:'จดบิลทุกใบแยกแผนก สิ้นเดือน กดเดียว ได้สรุปค่าใช้จ่าย แยกแผนกและหมวด คลังวัสดุเบิกแล้วตัดสต็อกให้เอง พร้อมใบเบิกที่มีหัวกระดาษหน่วยงาน',
+   plans:[M('TOOL-OBILL-M', 99), L('TOOL-OBILL-L', 790)],
+   get:['บันทึกบิลแยกแผนกและหมวด หรือนำเข้าจาก Excel ที่จดไว้','สรุปรายวัน–รายเดือน แยกแผนก × หมวด ได้เอกสารและ Excel','รู้ยอดค้างจ่าย และ VAT ที่รวมอยู่','คลังวัสดุสำนักงาน รับเข้า → ลงบิลให้ในคลิกเดียว','เบิกวัสดุ ตัดสต็อกทันที ได้ใบเบิกพร้อมช่องเซ็น','เตือนของใกล้หมด กดทำบันทึกขออนุมัติจัดซื้อได้เลย','สรุปว่าแต่ละแผนกเบิกอะไรไปเท่าไร'],
+   for:['ธุรการ การเงิน เจ้าหน้าที่พัสดุ','หน่วยงานที่ต้องสรุปค่าใช้จ่ายส่งหัวหน้าทุกเดือน'],
+   gallery:['บิลแยกแผนก','สรุปค่าใช้จ่าย','ใบเบิกวัสดุ']},
+  {id:'ofwork', cat:'office', niche:'office', mode:'web', color:'#4E6E8E', icon:'owork', mock:true, app:'apps/ofwork/index.html',
+   name:'ตามงาน & กำหนดส่ง', tagline:'งานทุกชิ้นอยู่ที่เดียว เห็นทันทีว่าอะไรเลยกำหนด อะไรต้องส่งพรุ่งนี้ เปิดโปรแกรมไหนในชุด ก็มีน้องชูป้าย วิ่งมาเตือน สิ้นสัปดาห์ กดเดียว ได้รายงานสรุป ส่งหัวหน้า',
+   plans:[M('TOOL-OWORK-M', 79), L('TOOL-OWORK-L', 590)],
+   get:['เพิ่มงานในบรรทัดเดียว ใส่ผู้รับผิดชอบและกำหนดส่ง','แยกให้เห็น เลยกำหนด / วันนี้ / พรุ่งนี้ / ภายใน 7 วัน','งานประจำ (รายสัปดาห์/รายเดือน) ทำเสร็จแล้วสร้างรอบถัดไปให้เอง','งานจากรายงานการประชุม ส่งเข้ามาได้ทันที','น้องการ์ตูนชูป้าย วิ่งเตือนในโปรแกรม เมื่อมีงานเลยกำหนดหรือใกล้ส่ง','สรุปผลการดำเนินงาน รายสัปดาห์/เดือน แยกคนหรือแผนก','ได้ทั้งเอกสารมีหัวกระดาษ Excel และข้อความสำหรับส่งไลน์'],
+   for:['เลขา แอดมิน หัวหน้างาน','ทีมที่ต้องรายงาน ความคืบหน้าทุกสัปดาห์'],
+   gallery:['งานวันนี้','สรุปส่งหัวหน้า','น้องชูป้ายเตือน']},
+  {id:'slipchk', cat:'shop', mode:'web', color:'#5E7B62', icon:'slip', mock:true, app:'apps/slipchk/index.html',
+   name:'ตรวจสลิปปลอม', tagline:'ไม่ต้องเปิดแอปธนาคารเช็กทีละใบ แนบสลิปปุ๊บ รู้ทันทีว่าจริงไหม ยอดครบไหม เข้าบัญชีร้านไหม เคยใช้ซ้ำหรือเปล่า พร้อมลิงก์ให้ลูกค้าแจ้งโอนเอง',
+   plans:[M('TOOL-SLIP-M', 199)],
+   get:['ตรวจสลิปกับธนาคารจริง จาก QR ในสลิป','เช็กยอดเงินว่าครบตามที่ต้องจ่าย','เช็กว่าเงินเข้าบัญชีร้าน ไม่ใช่บัญชีอื่น','จับสลิปซ้ำ ที่เคยส่งมาแล้ว','ตรวจทีละหลายใบ แคปจากแชตแล้วเลือกได้เลย','ลิงก์แจ้งโอนให้ลูกค้า ตรวจอัตโนมัติ แล้วเด้งเข้าโปรแกรม','ตรวจได้ 500 ใบต่อเดือน'],
+   for:['ร้านที่รับโอนวันละหลายสิบใบ','ร้านที่เคยโดนสลิปปลอม หรือสลิปซ้ำ'],
+   gallery:['ผลตรวจสลิป','หน้าแจ้งโอนของลูกค้า','ประวัติการตรวจ']},
+  {id:'aichat', cat:'shop', mode:'web', color:'#6E7FA3', icon:'aichat', mock:true, app:'apps/aichat/index.html',
+   name:'แอดมิน AI ตอบแชต 24 ชม.', tagline:'ลูกค้าทักตอนตีสอง ก็ได้คำตอบทันที AI ตอบราคา สต๊อก ค่าส่ง วิธีสั่ง จากข้อมูลร้านคุณเอง เรื่องไหนไม่รู้ ส่งต่อแอดมิน แชตจาก LINE และหน้าเว็บร้าน รวมอยู่ในกล่องเดียว พร้อมแดชบอร์ดดูว่า AI ช่วยปิดการขายได้แค่ไหน',
+   plans:[M('TOOL-AICHAT-M', 299)],
+   get:['กล่องแชตเดียว รวมแชตจาก LINE OA และปุ่มแชตบนเว็บไซต์ร้าน แอดมินตอบต่อได้จากที่เดียว','AI ตอบเฉพาะข้อมูลที่ร้านสอน ไม่เดาราคาหรือสต๊อกเอง','เรื่องไหน AI ไม่รู้ หรือลูกค้าขอคุยกับคน → ส่งต่อแอดมิน ขึ้นป้าย "รอแอดมิน" และ AI เงียบให้','เลือกได้ว่าจะให้ AI ตอบตลอด 24 ชม. หรือเฉพาะนอกเวลาทำการ','ปุ่มแชตลอยบนเว็บไซต์ร้าน ลูกค้าไม่ต้องมี LINE ก็ถามได้ (ติดให้ฟรีกับเว็บที่ทำกับ AKP Studio)','แดชบอร์ด: AI ดูแลจบเองกี่ % · ลูกค้าทักช่วงไหน · คำถามยอดฮิต · ยอดขายจากแชต แยกตามช่องทาง','คำถามที่ AI ตอบไม่ได้ กด "สอน AI" ครั้งเดียว ครั้งหน้าตอบเองได้','แชตจาก Facebook, Shopee, TikTok: วางข้อความลูกค้า ให้ AI ร่างคำตอบ แล้วก๊อปไปตอบ','เลือกน้ำเสียง: เป็นกันเอง สุภาพ น่ารัก'],
+   for:['ร้านที่แชตเยอะ ตอบไม่ทัน','ร้านที่อยากปิดการขาย ได้แม้ตอนหลับ','ร้านที่มีเว็บไซต์ อยากให้ลูกค้าถามได้ทันที'],
+   gallery:['กล่องแชตรวม LINE + เว็บ','แดชบอร์ดผลงาน AI','ปุ่มแชตบนเว็บไซต์ร้าน']},
+  {id:'linkhub', cat:'affiliate', mode:'web', color:'#A9787D', icon:'link', mock:true, app:'apps/linkhub/index.html',
+   name:'คลังลิงก์ นายหน้า', tagline:'ลิงก์เป็นร้อย ก็หาเจอ ในไม่กี่วินาที ค่าคอมเท่าไหร่ โปรหมดวันไหน รู้ครบ ในหน้าเดียว',
+   plans:[M('TOOL-LINK-M', 99), L('TOOL-LINK-L', 790)],
+   get:['เก็บลิงก์ Shopee Lazada TikTok ระบบรู้แพลตฟอร์มเอง','บันทึกราคา ค่าคอม % คิดค่าคอมต่อชิ้นให้','เตือนโปรใกล้หมด ไม่พลาดช่วงโปร','กรอง ตามหมวด แพลตฟอร์ม หรือค่าคอมสูงสุด','ปุ่มก๊อปลิงก์ ในคลิกเดียว','ได้หน้ารวมลิงก์ ไว้ใส่ bio + นับคลิก'],
+   for:['นายหน้า ที่มีลิงก์ หลายสิบตัว','คนที่ลืมว่าโปรตัวไหน หมดวันไหน'],
+   gallery:['คลังลิงก์ + ค่าคอม','หน้ารวมลิงก์ ใส่ bio','สถิติคลิก']},
+  {id:'caption', cat:'affiliate', mode:'web', color:'#8E9A6E', icon:'pen', mock:true, app:'apps/caption/index.html',
+   name:'สคริปต์ & แคปชันป้ายยา', tagline:'คิดคำเปิดคลิป ไม่ออก? ใส่ชื่อสินค้า ได้ Hook สคริปต์ และแคปชัน พร้อมโพสต์ทันที',
+   plans:[M('TOOL-CAP-M', 149), L('TOOL-CAP-L', 990)],
+   get:['ประโยคเปิดคลิป (Hook) หลายแบบ กดสุ่มใหม่ได้','สคริปต์พูด ~30 วินาที แบ่งช่วงเวลาให้','แคปชันโพสต์ แบบยาว และแบบสั้น','คำชวนกดตะกร้า ตามแพลตฟอร์ม + แฮชแท็ก','เลือกโทน ขายตรง เล่าเรื่อง รีวิว ขำๆ หรือพรีเมียม','บันทึกข้อความที่ชอบ ไว้ใช้ซ้ำ'],
+   for:['นายหน้า ที่ต้องโพสต์ ทุกวัน','คนที่คิดคำเปิดคลิป ไม่ออก'],
+   gallery:['ใส่สินค้า เลือกโทน','Hook + สคริปต์','คลังที่บันทึก']},
+  {id:'planner', cat:'affiliate', mode:'web', color:'#7E86B0', icon:'calendar', mock:true, app:'apps/planner/index.html',
+   name:'วางแผนคิวทำคลิป', tagline:'เลิกนั่งคิดว่า วันนี้ทำคลิปอะไร แผนทั้งสัปดาห์ พร้อมวันขายดี อยู่ในมือคุณแล้ว',
+   plans:[M('TOOL-PLAN-M', 79), L('TOOL-PLAN-L', 590)],
+   get:['ตารางงาน รายวัน และรายสัปดาห์','ปฏิทินวันขายดี 11.11 12.12 วันเงินเดือนออก เตือนให้เตรียมคลิปล่วงหน้า','สถิติคลิป: บอกว่า Hook สไตล์ไหน ได้วิวและยอดขายดีที่สุด','สถานะ รอถ่าย / ถ่ายแล้ว / ตัดต่อแล้ว / โพสต์แล้ว','เลือกช่องทาง TikTok Facebook IG YouTube Shopee','เตือนงาน ที่เลยกำหนด','รายการสินค้าตัวทำเงิน บอกว่าไม่ได้โพสต์ มากี่วัน'],
+   for:['คนทำคอนเทนต์ หลายช่องทาง','คนที่ชอบลืม ว่าโพสต์อะไรไปแล้ว'],
+   gallery:['วันนี้ & สัปดาห์','ทั้งหมดตามสถานะ','สินค้าตัวทำเงิน']},
+  {id:'commission', cat:'affiliate', mode:'web', color:'#6E9AA3', icon:'calc', mock:true, app:'apps/commission/index.html',
+   name:'คำนวณค่าคอม & ความคุ้มแอด', tagline:'ยิงแอดแล้ว คุ้มไหม? รู้ก่อนเสียเงิน ระบบบอกเลยว่า ต้องขายกี่ชิ้น ถึงจะคืนทุน',
+   plans:[L('TOOL-COMM-L', 190)],
+   get:['ค่าคอมต่อชิ้น และรายได้ต่อเดือน','ถ้ายิงแอด: ขายได้กี่ชิ้น กำไรหลังหักแอด','บอกว่า ต้องขายกี่ชิ้น ถึงคืนทุนค่าแอด','ได้คืนต่อแอด 1 บาท (ROAS)','บันทึกหลายสินค้า เทียบว่าตัวไหนคุ้มสุด'],
+   for:['นายหน้า ที่กำลังเลือก สินค้าจะปั้น','คนที่อยากลองยิงแอด แต่กลัวขาดทุน'],
+   gallery:['คำนวณค่าคอม','ความคุ้มแอด','เทียบสินค้า']},
+  /* ---------- กลุ่ม 2 พ่อค้าแม่ค้า เจ้าของกิจการ ---------- */
+  {id:'stock', cat:'shop', mode:'web', color:'#6D7FA8', icon:'box', mock:true, app:'apps/stock/index.html',
+   name:'สต๊อก ง่ายๆ', tagline:'แตะเดียว ตัดสต๊อก ของใกล้หมด เตือนก่อน และส่งลิงก์ ให้ลูกค้าเช็กเองได้ ว่ายังมีไหม',
+   plans:[M('TOOL-STOCK-M', 99), L('TOOL-STOCK-L', 590)],
+   get:['ตัด–เติมสต๊อก ด้วยการแตะ บนมือถือ','แยกตัวเลือก สี และไซซ์ ได้ทุกสินค้า','ไฮไลต์: ลิงก์เช็กสต๊อกสด ให้ลูกค้าดูเองว่าสีไหน ไซซ์ไหนยังมี ลดแชตถาม "มีไหมคะ"','เตือนของใกล้หมด ตามจำนวนที่ตั้งไว้','ประวัติ รับเข้า ขายออก ปรับยอด','สรุปรายเดือน + ตัวขายดี + มูลค่าสต๊อก','ดาวน์โหลดเป็นไฟล์ Excel'],
+   for:['ร้านที่ขาย หลายช่องทาง แล้วสต๊อกชอบไม่ตรง','คนที่จดสต๊อก ในสมุด หรือในแชต'],
+   gallery:['ตัดสต๊อก ด้วยการแตะ','หน้าเช็กสต๊อก ที่ลูกค้าเห็น','สรุป รายเดือน']},
+  {id:'replies', cat:'shop', mode:'web', color:'#9A8AB8', icon:'chat', mock:true, app:'apps/replies/index.html',
+   name:'คลังข้อความ ตอบแชท', tagline:'ตอบคำถามเดิม ซ้ำทั้งวัน? เก็บข้อความที่ใช้บ่อยไว้ แตะเดียว ก๊อปไปตอบ ปิดการขาย ได้ไวขึ้น',
+   plans:[M('TOOL-REPLY-M', 79), L('TOOL-REPLY-L', 490)],
+   get:['มีชุดข้อความพร้อมใช้ 13 แบบ ทักทาย ถึงหลังการขาย','แยกหมวด รายละเอียด ไซซ์ ค่าส่ง การโอน ปิดการขาย','เติมชื่อร้าน เลขบัญชี ค่าส่ง ให้อัตโนมัติ','ข้อความที่ต้องใส่ชื่อลูกค้า หรือราคา ระบบถามก่อนก๊อป','เรียงข้อความ ที่ใช้บ่อย ไว้ด้านบน'],
+   for:['ร้านที่ตอบแชท วันละหลายสิบคน','ร้านที่มีแอดมิน หลายคน อยากให้ตอบเหมือนกัน'],
+   gallery:['คลังข้อความ','เติมชื่อลูกค้า','ข้อมูลร้าน']},
+  {id:'orderline', cat:'shop', mode:'web', color:'#7C9C8E', icon:'list', mock:true, app:'apps/orderline/index.html',
+   name:'จดออเดอร์ & เช็กโอน-ส่ง', tagline:'วางแชตลูกค้าปุ๊บ ได้ออเดอร์ ยอด และที่อยู่ ครบทันที ใครโอนแล้ว ใครยังไม่ส่ง เห็นชัด ในหน้าเดียว',
+   plans:[M('TOOL-ORDER-M', 149), L('TOOL-ORDER-L', 1190)],
+   get:['วางข้อความลูกค้า แยกชื่อ เบอร์ ที่อยู่ และสินค้า ให้เอง','รวมยอด ค่าส่ง ส่งฟรีเมื่อซื้อครบ อัตโนมัติ','QR พร้อมเพย์ พร้อมยอด ทุกออเดอร์ ลูกค้าโอนไม่ผิดยอด','เตือนลูกค้าที่เคยไม่โอน หรือตีกลับ (เห็นเฉพาะร้านคุณ)','คัดลอกสรุปยอด ส่งให้ลูกค้า ในคลิกเดียว','สถานะ รอโอน / โอนแล้ว / แพ็กแล้ว / ส่งแล้ว + เลขพัสดุ','พิมพ์ใบปะหน้า ทีละหลายออเดอร์','สรุปยอดวันนี้ ยอดรอโอน และยอดเดือนนี้'],
+   for:['ร้านที่ขายผ่าน LINE หรือ Facebook เป็นหลัก','วันไลฟ์ ที่ออเดอร์เข้ามา พร้อมกันเยอะ'],
+   gallery:['วางข้อความ แล้วกดแยก','รายการออเดอร์','ใบปะหน้า']},
+  {id:'livecf', cat:'shop', mode:'web', color:'#B38A73', icon:'live', mock:true, app:'apps/livecf/index.html',
+   name:'สรุปยอด CF จากไลฟ์', tagline:'ปิดไลฟ์ปุ๊บ ได้บิลทุกคนปั๊บ ไม่ต้องนั่ง ไล่นับ CF จนดึก และไม่ตกหล่น สักออเดอร์',
+   plans:[M('TOOL-LIVE-M', 129), L('TOOL-LIVE-L', 990)],
+   get:['วางคอมเมนต์จากไลฟ์ แยกว่าใคร CF อะไร กี่ชิ้น','รองรับ CF A1 · A1 x2 · A1+1 · หลายรหัสในคอมเมนต์เดียว','รวมยอดต่อคน + ค่าส่ง ได้บิลพร้อมเลขบัญชี ก๊อปส่งได้ทันที','ยอดต่อสินค้า เอาไปเช็กของก่อนแพ็ก','แก้จำนวน ลบรายการได้ บันทึกเป็นรอบไลฟ์','ดาวน์โหลดเป็นไฟล์ Excel'],
+   for:['ร้านที่ไลฟ์ขาย Facebook TikTok','ร้านที่นับ CF ด้วยมือ แล้วตกหล่นบ่อย'],
+   gallery:['วางคอมเมนต์','ยอดต่อลูกค้า','บิลพร้อมส่ง']},
+  {id:'reviews', cat:'shop', mode:'web', color:'#B9A07A', icon:'star', mock:true, app:'apps/reviews/index.html',
+   name:'เก็บรีวิวจริง จากลูกค้า', tagline:'ลูกค้าใหม่ ไม่กล้าซื้อ เพราะร้าน ยังไม่มีรีวิว? ส่งลิงก์เดียว ได้รีวิวจริง พร้อมรูป และการ์ดสวยๆ ไว้โพสต์',
+   plans:[M('TOOL-REVIEW-M', 99), L('TOOL-REVIEW-L', 690)],
+   get:['ลิงก์ขอรีวิว ลูกค้าให้ดาว เขียน และแนบรูปได้','ร้านเลือกเผยแพร่ หรือซ่อน แต่แก้ข้อความรีวิวไม่ได้ (รีวิวจริง 100%)','หน้ารวมรีวิว พร้อมคะแนนเฉลี่ย ไว้แปะโพสต์ / bio','ทำรูปการ์ดรีวิว 1080×1080 ไว้โพสต์ ในคลิกเดียว','ถามความยินยอม ก่อนเผยแพร่ทุกครั้ง'],
+   for:['ร้านใหม่ ที่ลูกค้ายังไม่เชื่อ','ร้านที่อยากได้รีวิว แต่ไม่มีเวลาไปขอ'],
+   gallery:['ลูกค้าเขียนรีวิว','หน้ารวมรีวิว','การ์ดรีวิวไว้โพสต์']},
+  {id:'profit', cat:'shop', mode:'web', color:'#6E9284', icon:'chart', mock:true, app:'apps/profit/index.html',
+   name:'คำนวณต้นทุน กำไร ราคาขาย', tagline:'ขายดี แต่ทำไม เงินไม่เหลือ? รู้กำไรจริง ต่อชิ้น และรู้ว่า ลดราคาได้ต่ำสุด เท่าไหร่ โดยไม่ขาดทุน',
+   plans:[L('TOOL-PROFIT-L', 290)],
+   get:['รวมต้นทุนสินค้า ค่าแพ็ก ค่าส่ง ค่าธรรมเนียม และค่าแอด','กำไรสุทธิต่อชิ้น และเปอร์เซ็นต์กำไร','ราคาขั้นต่ำ ไม่ขาดทุน + ราคาแนะนำ ตามกำไรที่อยากได้','ตารางลดราคา 10–30% บอกว่าลดได้ถึงแค่ไหน','บันทึกหลายสินค้า ไว้เทียบกัน'],
+   for:['ร้านที่ตั้งราคา จากความรู้สึก','ร้านที่จะจัดโปร แต่ไม่แน่ใจว่ายังกำไรไหม'],
+   gallery:['ใส่ต้นทุน','กำไร + ราคาแนะนำ','ตารางจัดโปร']},
+  /* ---------- กลุ่ม 3 ร้านโปรโมท ไม่มีตะกร้า ---------- */
+  {id:'deposit', cat:'promo', mode:'web', color:'#7E86B0', icon:'calendar', mock:true, app:'apps/deposit/index.html',
+   name:'จองคิว + มัดจำ กันเบี้ยว', tagline:'จองแล้วไม่มา จะไม่เสียคิวฟรี อีกต่อไป ลูกค้าเลือกเวลาเอง แล้วโอนมัดจำ ผ่าน QR ก่อนยืนยันคิว',
+   plans:[M('TOOL-DEP-M', 149), L('TOOL-DEP-L', 1190)],
+   get:['ลิงก์จองคิว: เลือกบริการ วัน เวลา ที่ยังว่าง','QR พร้อมเพย์ พร้อมยอดมัดจำ ขึ้นทันทีหลังจอง','กันจองซ้ำ ช่องเวลาที่เต็ม ระบบปิดให้เอง','ลูกค้ากด เพิ่มลงปฏิทินมือถือ เตือนก่อนถึงนัด 1 วัน และ 2 ชั่วโมง ลดลืมนัด','ตั้งวันเปิด เวลา ช่วงห่างคิว วันหยุด และจำนวนที่รับได้','ร้านกดยืนยันมัดจำ / ยกเลิก แล้วช่องว่างให้คนอื่นจองทันที','เงื่อนไขมัดจำ ลูกค้าเห็นก่อนจอง'],
+   for:['ร้านทำเล็บ ต่อขนตา สปา คลินิก ช่างภาพ','ร้านที่เคยโดนลูกค้าจองแล้วเบี้ยว'],
+   gallery:['ลูกค้าเลือกวัน เวลา','QR มัดจำ พร้อมยอด','รายการจองของร้าน']},
+  {id:'staff', cat:'shop', mode:'web', color:'#8A6A44', icon:'staff', mock:true, app:'apps/staff/index.html',
+   name:'พนักงาน & ลงเวลา', tagline:'ลงเวลาเข้า-ออกงาน ด้วย PIN และรูปถ่าย ระบบรู้เองว่า ใครสาย ใครขาด ใครลา แล้วคิดเงินเดือน ให้ครบในที่เดียว',
+   plans:[M('TOOL-STAFF-M', 199), L('TOOL-STAFF-L', 1490)],
+   get:['หน้าลงเวลา เปิดบนแท็บเล็ตหน้าร้าน หรือสแกน QR ด้วยมือถือพนักงาน','ยืนยันตัวตน ด้วย PIN 4 หลัก + ถ่ายรูปทุกครั้ง','ใช้เวลาของระบบ พนักงานแก้เวลาเองไม่ได้','เช็กตำแหน่ง GPS ว่าอยู่ที่ร้านจริง (เปิด/ปิดได้)','สรุป มา สาย ขาด ลา ของทุกคน ทุกเดือน','พนักงานขอลา ผ่านหน้าลงเวลา เจ้าของกดอนุมัติ','ประวัติพนักงาน แบบเรซูเม่ พร้อมพิมพ์','คิดเงินเดือน รายเดือน/รายวัน อินเซนทีฟ OT หักสาย หักขาด ประกันสังคม','พิมพ์สลิปเงินเดือน และดาวน์โหลดสรุปเป็น CSV'],
+   for:['ร้านอาหาร คาเฟ่ ร้านค้า ที่มีลูกจ้าง','เจ้าของที่ไม่ได้อยู่ร้านทั้งวัน แต่อยากรู้ว่า ใครมากี่โมง'],
+   gallery:['หน้าลงเวลา เลือกชื่อ ใส่ PIN ถ่ายรูป','วันนี้ ใครมา ใครสาย ใครขาด','เงินเดือน + สลิป']},
+  /* ===== ธุรกิจบริการเฉพาะทาง: หอพัก & ห้องเช่า (ไม่ขึ้นหน้าหลัก — อยู่ในหน้า ?niche=dorm) · 4 ตัวใช้ข้อมูลห้องชุดเดียวกัน ===== */
+  {id:'dormbill', cat:'dorm', niche:'dorm', mode:'web', color:'#6E7FA3', icon:'bill', mock:true, app:'apps/dormbill/index.html',
+   name:'จดมิเตอร์ & ออกบิลหอพัก', tagline:'จดเลขมิเตอร์บนมือถือ ระบบคิดค่าน้ำ ค่าไฟ ออกบิลทุกห้อง พร้อม QR ใส่ยอด ส่งเข้า LINE ผู้เช่า แล้วรับสลิปกลับมา ในที่เดียว',
+   plans:[M('TOOL-DBILL-M', 199), L('TOOL-DBILL-L', 1490)],
+   get:['จดมิเตอร์น้ำ-ไฟ ทีละห้อง เห็นหน่วยและยอดทันที','ออกบิลทุกห้อง ในคลิกเดียว (ค่าเช่า น้ำ ไฟ ส่วนกลาง รายการเพิ่ม)','ส่งบิลเข้า LINE ผู้เช่า กดครั้งเดียว','หน้าบิลของผู้เช่า มี QR พร้อมเพย์ ใส่ยอดให้แล้ว','ผู้เช่าส่งสลิปกลับมาในหน้าบิล เจ้าของกดยืนยัน','ผู้เช่าเห็นเฉพาะบิลของตัวเอง','บิลเลยกำหนด ขึ้นป้ายกี่วัน ใส่ค่าปรับจ่ายช้าตามที่ตั้งไว้ ในคลิกเดียว','สรุปยอดเก็บได้ ยอดค้าง และดาวน์โหลด CSV'],
+   for:['หอพัก อพาร์ตเมนต์ ห้องเช่ารายเดือน','เจ้าของที่ยังจดมิเตอร์ลงสมุด แล้วคิดเลขเอง'],
+   gallery:['จดมิเตอร์ทีละห้อง','บิลพร้อม QR ใส่ยอด','รายการบิล + แจ้งโอน']},
+  {id:'dormlease', cat:'dorm', niche:'dorm', mode:'web', color:'#8A7350', icon:'lease', mock:true, app:'apps/dormlease/index.html',
+   name:'สัญญาเช่า & ผู้เช่า', tagline:'รู้ล่วงหน้าว่า สัญญาห้องไหน ใกล้หมด เก็บประวัติผู้เช่า และตอนย้ายออก ระบบสรุปเงินประกัน หักค่าใช้จ่าย บอกยอดคืนให้เลย',
+   plans:[M('TOOL-DLEASE-M', 99), L('TOOL-DLEASE-L', 790)],
+   get:['ข้อมูลผู้เช่า เบอร์ LINE ผู้ติดต่อฉุกเฉิน','เตือนสัญญาใกล้หมด ล่วงหน้า 60 วัน','ต่อสัญญา 6/12 เดือน ในปุ่มเดียว','ย้ายออก: รวมเงินประกัน หักค่าทำความสะอาด ค่าซ่อม บิลค้าง','พิมพ์ใบสรุปย้ายออก และสรุปสัญญา ให้เซ็น','ประวัติผู้เช่าเก่า และบิลย้อนหลัง'],
+   for:['เจ้าของหอ ที่เคยลืมวันหมดสัญญา','คนที่อยากคืนเงินประกัน แบบมีหลักฐานชัดเจน'],
+   gallery:['ผู้เช่าทุกห้อง + เตือนหมดสัญญา','ย้ายออก & คืนประกัน','ใบสรุปให้ผู้เช่าเซ็น']},
+  {id:'dormfix', cat:'dorm', niche:'dorm', mode:'web', color:'#7C8C6E', icon:'wrench', mock:true, app:'apps/dormfix/index.html',
+   name:'แจ้งซ่อมหอพัก', tagline:'ผู้เช่าสแกน QR หน้าห้อง แจ้งซ่อมพร้อมรูปได้เอง เจ้าของเห็นคิวงาน มอบหมายช่าง และค่าซ่อม ลงบัญชีให้อัตโนมัติ',
+   plans:[M('TOOL-DFIX-M', 99), L('TOOL-DFIX-L', 790)],
+   get:['พิมพ์สติกเกอร์ QR ทุกห้อง เลขห้องเลือกให้เอง','ผู้เช่าเลือกเรื่อง เขียนรายละเอียด แนบรูป','คิวงาน: แจ้งใหม่ กำลังซ่อม เสร็จแล้ว','ใส่ช่างประจำ และค่าซ่อม','ค่าซ่อม ลงเป็นรายจ่ายของตึก อัตโนมัติ','โทรหาผู้เช่า จากหน้างานได้เลย'],
+   for:['หอพัก อพาร์ตเมนต์ ที่ผู้เช่าโทรแจ้งซ่อม จนจำไม่หมด'],
+   gallery:['หน้าแจ้งซ่อม ที่ผู้เช่าเห็น','คิวงานซ่อม','สติกเกอร์ QR หน้าห้อง']},
+  {id:'dormcash', cat:'dorm', niche:'dorm', mode:'web', color:'#6E8A7E', icon:'chart', mock:true, app:'apps/dormcash/index.html',
+   name:'รายรับ-รายจ่ายหอพัก', tagline:'เห็นเงินเข้า เงินออก และยอดค้าง แยกรายตึก ดึงค่าเช่าที่จ่ายแล้วจากบิลให้เอง รู้ทันทีว่า แต่ละตึก เหลือกำไรเท่าไหร่',
+   plans:[M('TOOL-DCASH-M', 99), L('TOOL-DCASH-L', 790)],
+   get:['สรุปรายตึก: รับแล้ว จ่ายไป คงเหลือ อัตราเข้าพัก','ค่าเช่าที่จ่ายแล้ว ดึงจากโปรแกรมออกบิลอัตโนมัติ','จดรายรับอื่น และรายจ่าย ตามหมวด','รายการค้างชำระ เลยกำหนดกี่วัน','สรุปทั้งปี 12 เดือน','ดาวน์โหลด CSV ส่งบัญชี'],
+   for:['เจ้าของหอหลายตึก','คนที่อยากรู้ว่า หอได้กำไรจริงเท่าไหร่'],
+   gallery:['สรุปรายตึก','รายรับ-รายจ่าย','ยอดค้างชำระ']},
+  /* ===== ธุรกิจบริการเฉพาะทาง: ร้านอาหารเต็มระบบ (?niche=restaurant) · 5 ตัวใช้เมนูชุดเดียวกัน ===== */
+  {id:'rtorder', cat:'resto', niche:'restaurant', mode:'web', color:'#A07850', icon:'qrmenu', mock:true, app:'apps/rtorder/index.html',
+   name:'สั่งอาหาร QR & จอครัว', tagline:'ลูกค้าสแกน QR ที่โต๊ะ สั่งเองได้เลย ออเดอร์เด้งเข้าจอครัว พร้อมเลขโต๊ะ เช็กบิลโชว์ QR พร้อมยอด ไม่ต้องจด ไม่สั่งผิด',
+   plans:[M('TOOL-RORDER-M', 299), L('TOOL-RORDER-L', 2490)],
+   get:['QR ประจำโต๊ะ พิมพ์ได้ทุกโต๊ะ','ลูกค้าดูเมนู ใส่หมายเหตุ แล้วสั่งเอง','ราคาคิดจากเมนูของร้าน ลูกค้าแก้ไม่ได้','จอครัว: ออเดอร์ใหม่ มีเสียงเตือน เริ่มทำ / เสิร์ฟแล้ว','กด "หมด" ลูกค้าสั่งเมนูนั้นไม่ได้ทันที','ปุ่ม เรียกพนักงาน / ขอเช็กบิล จากโต๊ะ เด้งขึ้นจอครัวพร้อมเสียง','เช็กบิลรายโต๊ะ QR พร้อมเพย์ใส่ยอด','ยอดขายรายวัน เมนูขายดี'],
+   for:['ร้านอาหาร คาเฟ่ ขนาดเล็ก-กลาง (แนะนำไม่เกินราว 15 โต๊ะ)','ร้านที่พนักงานน้อย รับออเดอร์ไม่ทัน'],
+   gallery:['หน้าเมนูที่ลูกค้าเห็น','จอครัว','เช็กบิล + QR']},
+  {id:'rtcost', cat:'resto', niche:'restaurant', mode:'web', color:'#8A7350', icon:'pot', mock:true, app:'apps/rtcost/index.html',
+   name:'ต้นทุนเมนู & สต๊อกวัตถุดิบ', tagline:'รู้ต้นทุนจริงทุกจาน ว่ากำไรเท่าไหร่ ตัดสต๊อกวัตถุดิบตามยอดขาย และเตือนก่อนของหมด จะได้ไม่ต้องบอกลูกค้าว่า เมนูนี้หมด',
+   plans:[M('TOOL-RCOST-M', 149), L('TOOL-RCOST-L', 1190)],
+   get:['ใส่สูตรต่อจาน ระบบคิดต้นทุนให้','เห็น % ต้นทุน เมนูไหนกำไรน้อย ขึ้นสีเตือน','รับของเข้า ราคาต่อหน่วยเฉลี่ยให้เอง','ตัดสต๊อกตามยอดขาย ดึงจากบิลได้','เตือนวัตถุดิบใกล้หมด + รายการซื้อของ'],
+   for:['เจ้าของร้าน ที่ขายดีแต่ไม่แน่ใจว่ากำไรจริงเท่าไหร่'],
+   gallery:['ต้นทุนต่อเมนู','สต๊อกวัตถุดิบ','ตัดสต๊อกตามยอดขาย']},
+  {id:'rtqueue', cat:'resto', niche:'restaurant', mode:'web', color:'#7E86B0', icon:'people', mock:true, app:'apps/rtqueue/index.html',
+   name:'คิวหน้าร้าน', tagline:'ลูกค้าสแกนรับบัตรคิวเอง ไม่ต้องยืนรอหน้าร้าน เปิดมือถือดูได้ว่า อีกกี่คิว พร้อมจอเรียกคิว ตัวใหญ่สำหรับทีวี',
+   plans:[M('TOOL-RQUEUE-M', 99), L('TOOL-RQUEUE-L', 790)],
+   get:['QR รับบัตรคิว ใส่ชื่อ จำนวนคน','ลูกค้าเห็นว่า อีกกี่คิวจะถึง อัปเดตเอง','ร้านกด เรียกคิวถัดไป / นั่งแล้ว / ยกเลิก','จอเรียกคิว เปิดบนทีวีหรือแท็บเล็ต','เพิ่มคิว walk-in หน้าร้านได้'],
+   for:['ร้านที่คนต่อคิวช่วงพีค','ร้านบุฟเฟต์ ชาบู คาเฟ่ดัง'],
+   gallery:['บัตรคิวในมือถือลูกค้า','รายการคิวของร้าน','จอเรียกคิว']},
+  {id:'rtpoints', cat:'resto', niche:'restaurant', mode:'web', color:'#B08A5A', icon:'star', mock:true, app:'apps/rtpoints/index.html',
+   name:'สมาชิก & สะสมแต้ม', tagline:'ใส่เบอร์ลูกค้า สะสมแต้มทุกครั้งที่ซื้อ แลกของรางวัลได้ ลูกค้าเช็กแต้มเองผ่าน QR ดึงลูกค้าเก่า ให้กลับมากินซ้ำ',
+   plans:[M('TOOL-RPOINT-M', 99), L('TOOL-RPOINT-L', 790)],
+   get:['สมัครสมาชิกด้วยเบอร์โทร ใน 5 วินาที','ตั้งได้ว่า กี่บาท ได้ 1 แต้ม','ของรางวัล แลกด้วยแต้ม','QR ให้ลูกค้าเช็กแต้มเอง','รายชื่อสมาชิก ดาวน์โหลด CSV'],
+   for:['ร้านที่มีลูกค้าประจำ','คาเฟ่ ร้านขนม ร้านเครื่องดื่ม'],
+   gallery:['สะสม / แลกแต้ม','หน้าเช็กแต้มของลูกค้า','รายชื่อสมาชิก']},
+  {id:'rtshift', cat:'resto', niche:'restaurant', mode:'web', color:'#7C8C6E', icon:'calendar', mock:true, app:'apps/rtshift/index.html',
+   name:'จัดกะ & หารทิป', tagline:'จัดตารางกะเช้า-บ่าย ทั้งสัปดาห์ ด้วยการแตะ ส่งเข้ากลุ่ม LINE ได้ทันที และหารทิปรายวัน ตามชั่วโมงทำงาน แบบยุติธรรม',
+   plans:[M('TOOL-RSHIFT-M', 79), L('TOOL-RSHIFT-L', 590)],
+   get:['ตารางกะรายสัปดาห์ แตะเปลี่ยนกะ','คัดลอกตารางจากสัปดาห์ก่อน','ส่งตารางเข้ากลุ่ม LINE','หารทิป ตามชั่วโมง หรือหารเท่ากัน','สรุปกะ ชั่วโมง ทิปรายเดือน'],
+   for:['ร้านที่มีพนักงานหลายกะ','ร้านที่รับทิปรวม แล้วต้องแบ่งกัน'],
+   gallery:['ตารางกะ','หารทิป','สรุปรายเดือน']},
+  /* ===== ธุรกิจบริการเฉพาะทาง: รับเหมาก่อสร้าง (?niche=build) · 14 โปรแกรมใช้โครงการชุดเดียวกัน · ขายเป็นแพ็กเกจบริษัท (ใช้ได้ทั้งทีม)
+     ระบบหลังบ้านแยก (Supabase) ไม่ผ่านบอทสั่งซื้อ → ปุ่มซื้อ = ขอใบเสนอราคาใน LINE · ห้ามโฆษณาว่า AI อ่านแบบแม่นยำ จนกว่าพลอยแจ้งว่าทดสอบผ่าน ===== */
+  {id:'bqtext', cat:'build', niche:'build', mode:'web', team:true, color:'#8A5A3B', icon:'list', mock:true, app:'apps/build/home/index.html?go=app',
+   name:'วางข้อความ เป็น BOQ', tagline:'รายการวัสดุที่จดไว้ใน LINE ในโน้ต หรือใน Excel วางทีเดียว ได้ BOQ แยกหมวด พร้อมปริมาณ หน่วย และราคาจากคลังของคุณเอง',
+   plans:[Q()],
+   get:['วางข้อความได้ทั้งจาก LINE โน้ตมือถือ และ Excel ระบบแยกหมวด ปริมาณ หน่วยให้','ดึงราคาวัสดุและค่าแรงจากคลังราคาของบริษัท','แก้ เพิ่ม ลบ ย้ายรายการได้ในตาราง เหมือนทำใน Excel','ดาวน์โหลดเป็นไฟล์ Excel ส่งต่อได้ทันที'],
+   for:['ผู้รับเหมาที่จดรายการวัสดุไว้กระจัดกระจาย','ช่างที่รับงานเอง แล้วต้องตีราคาไว'],
+   gallery:['วางข้อความ → BOQ','ตาราง BOQ แยกหมวด','ส่งออก Excel']},
+  {id:'bqquote', cat:'build', niche:'build', mode:'web', team:true, color:'#6E7FA3', icon:'calc', mock:true, app:'apps/build/home/index.html?go=app',
+   name:'BOQ + ใบเสนอราคา', tagline:'ถอดปริมาณ 10 หมวด ตั้งราคาแบบบวกเปอร์เซ็นต์ หรือ Factor F แล้วออกใบเสนอราคาดูมืออาชีพ พร้อมแบ่งงวดเงิน และตรวจรายการที่มักลืมใส่',
+   plans:[Q()],
+   get:['ถอดปริมาณงาน 10 หมวด ตั้งแต่งานเตรียมการจนงานระบบ','ตั้งราคาได้ 2 แบบ บวกกำไรเป็นเปอร์เซ็นต์ หรือคูณ Factor F','ใบเสนอราคา 3 รูปแบบ พร้อมแบ่งงวดเงินตามความคืบหน้า','ตรวจรายการที่มักลืมก่อนส่งราคา เช่น ค่าขนส่ง ค่าเก็บขยะ เงินประกัน','ใบสั่งงานเพิ่ม-ลด ระหว่างก่อสร้าง'],
+   for:['ผู้รับเหมาและบริษัทรับสร้างบ้าน','ฝ่ายประมาณราคา ที่อยากให้ราคาแม่นขึ้น ไม่ตกหล่น'],
+   note:'ราคาวัสดุที่ติดมากับโปรแกรมเป็นราคาตัวอย่าง ใส่ราคาจริงของบริษัทคุณก่อนส่งราคาลูกค้า',
+   gallery:['ตาราง BOQ','ตรวจก่อนส่งราคา','ใบเสนอราคาพร้อมงวดเงิน']},
+  {id:'bqplan', cat:'build', niche:'build', mode:'web', team:true, color:'#5E7B62', icon:'page', mock:true, app:'apps/build/home/index.html?go=app',
+   name:'ถอดแบบ & บ้าน 3D', tagline:'อัปโหลดแบบบ้าน วัดพื้นที่บนแบบ ระบบซ้อนเป็นบ้าน 3D คิดหลังคาให้ แล้วออกชุดแบบร่างเป็น PDF ให้ลูกค้าเห็นภาพก่อนตกลง',
+   plans:[Q()],
+   get:['อัปโหลดแบบบ้านเป็นรูปหรือ PDF ทีละชั้น','วัดพื้นที่และความยาวบนแบบ แล้วส่งเข้า BOQ','ซ้อนแต่ละชั้นเป็นบ้าน 3D หมุนดูได้ คิดหลังคาให้','ออกชุดแบบร่าง PDF ให้ลูกค้าดูภาพรวม','ผู้ช่วย AI อ่านแบบ (อยู่ระหว่างทดสอบ)'],
+   for:['ผู้รับเหมาที่ได้แบบมาจากลูกค้า แล้วต้องถอดปริมาณเอง','บริษัทที่อยากให้ลูกค้าเห็นบ้านเป็น 3D ตั้งแต่ตอนเสนอราคา'],
+   note:'ชุดแบบ PDF เป็นแบบร่างตั้งต้น ไม่ใช่แบบสำหรับยื่นขออนุญาตก่อสร้าง · ผู้ช่วย AI อ่านแบบยังอยู่ระหว่างทดสอบกับแบบจริง',
+   gallery:['ถอดแบบรายชั้น','บ้าน 3D','ชุดแบบร่าง PDF']},
+  {id:'bqstyle', cat:'build', niche:'build', mode:'web', team:true, color:'#8E5A50', icon:'image', mock:true, app:'apps/build/home/index.html?go=app',
+   name:'สไตล์จากภาพบ้านในฝัน', tagline:'ลูกค้าส่งภาพบ้านที่ชอบมา ระบบช่วยจัดเป็นบ้าน 3D ตามสไตล์นั้น และคิดวัสดุตกแต่งเข้า BOQ ให้ คุยกับลูกค้าง่ายขึ้นตั้งแต่วันแรก',
+   plans:[Q()],
+   get:['อัปโหลดภาพบ้านที่ลูกค้าชอบ','จัดสี วัสดุ และองค์ประกอบตามสไตล์ ลงบนบ้าน 3D','คิดวัสดุตกแต่งที่ต้องเพิ่ม เข้า BOQ ให้','ใช้คุยกับลูกค้าก่อนเริ่มออกแบบจริง'],
+   for:['บริษัทรับสร้างบ้าน ที่ลูกค้ามักส่งรูปบ้านในฝันมาให้ดู','ผู้รับเหมาที่อยากปิดงานไวขึ้นด้วยภาพ'],
+   note:'ส่วนที่ใช้ AI อยู่ระหว่างทดสอบกับภาพจริง ผลที่ได้ใช้เป็นแนวทางตั้งต้น',
+   gallery:['ภาพบ้านในฝันของลูกค้า','บ้าน 3D ตามสไตล์','วัสดุตกแต่งเข้า BOQ']},
+  {id:'bsite', cat:'build', niche:'build', mode:'web', team:true, color:'#8A7350', icon:'wrench', mock:true, app:'apps/build/home/index.html?go=site',
+   name:'หน้างาน (มือถือช่าง)', tagline:'หัวหน้าช่างส่งรายงานประจำวันพร้อมรูปจากมือถือ เช็กชื่อ ขอเบิก แจ้งปัญหา ใช้ได้แม้หน้างานไม่มีสัญญาณ ส่งเข้าออฟฟิศเองเมื่อเน็ตกลับมา',
+   plans:[Q()],
+   get:['รายงานประจำวัน พร้อมรูปหน้างาน','เช็กชื่อคนงาน ขอเบิกของ ขอเบิกเงินล่วงหน้า','แจ้งปัญหาหน้างาน ออฟฟิศเห็นทันที','ใช้ได้ตอนไม่มีสัญญาณ เก็บไว้ในเครื่องแล้วส่งเองภายหลัง','ปุ่มคัดลอกสรุปงาน ส่งเข้ากลุ่ม LINE'],
+   for:['หัวหน้าช่างและช่าง ที่อยู่หน้างานทั้งวัน','เจ้าของที่อยากรู้ความคืบหน้า โดยไม่ต้องโทรถาม'],
+   gallery:['หน้าแรกบนมือถือ','รายงานพร้อมรูป','แจ้งปัญหา']},
+  {id:'bcrew', cat:'build', niche:'build', mode:'web', team:true, color:'#6E7FA3', icon:'people', mock:true, app:'apps/build/home/index.html?go=crew',
+   name:'ทีมช่าง & งวดค่าแรง', tagline:'จ้างเหมาช่างเป็นงวด ขอตรวจงานก่อนจ่าย หักเงินประกันผลงาน หัก ณ ที่จ่าย และเบิกล่วงหน้า รู้ยอดค้างจ่ายช่างทุกคนในหน้าเดียว',
+   plans:[Q()],
+   get:['สัญญาจ้างเหมาช่าง แบ่งเป็นงวดตามงาน','ขอตรวจงานก่อนจ่ายงวด','หักเงินประกันผลงาน และหัก ณ ที่จ่ายให้อัตโนมัติ','บันทึกเบิกล่วงหน้า หักคืนจากงวดถัดไป'],
+   for:['ผู้รับเหมาที่จ้างช่างหลายทีม','ออฟฟิศที่ต้องคุมยอดจ่ายช่าง'],
+   gallery:['รายชื่อทีมช่าง','งวดงานและตรวจงาน','เบิกล่วงหน้า']},
+  {id:'bbuy', cat:'build', niche:'build', mode:'web', team:true, color:'#8A6A3A', icon:'box', mock:true, app:'apps/build/home/index.html?go=buy',
+   name:'จัดซื้อวัสดุ', tagline:'หน้างานขอซื้อ ออฟฟิศเทียบราคาหลายร้าน ออกใบสั่งซื้อ รับของ และจ่ายร้าน ครบในที่เดียว รู้ว่าของชิ้นไหนสั่งแล้ว ชิ้นไหนยังไม่มา',
+   plans:[Q()],
+   get:['ใบขอซื้อจากหน้างาน','เทียบราคาหลายร้านก่อนสั่ง','ออกใบสั่งซื้อ ส่งร้านได้ทันที','บันทึกรับของ และจ่ายเงินร้าน'],
+   for:['ออฟฟิศที่ซื้อวัสดุให้หลายโครงการ','หน้างานที่อยากขอของแล้วรู้สถานะ'],
+   gallery:['ใบขอซื้อ','เทียบราคา','รับของและจ่ายร้าน']},
+  {id:'bbudget', cat:'build', niche:'build', mode:'web', team:true, color:'#5E7B62', icon:'chart', mock:true, app:'apps/build/home/index.html?go=budget',
+   name:'คุมงบโครงการ', tagline:'ต้นทุนจริงเทียบกับ BOQ ทีละหมวด เตือนก่อนงบเกิน รวมค่าแรงและเงินสำรองหน้างาน รู้ตั้งแต่กลางทางว่างานนี้ยังมีกำไรอยู่ไหม',
+   plans:[Q()],
+   get:['ต้นทุนจริงเทียบ BOQ แยกหมวด','เตือนเมื่อหมวดไหนใกล้เกินงบ','รวมค่าวัสดุ ค่าแรง และเงินสำรองหน้างาน','ดึงยอดจากจัดซื้อและทีมช่างให้เอง'],
+   for:['เจ้าของบริษัทที่อยากรู้กำไรระหว่างทาง','ออฟฟิศที่คุมหลายโครงการพร้อมกัน'],
+   gallery:['งบเทียบต้นทุนจริง','เตือนก่อนเกินงบ','เงินสำรองหน้างาน']},
+  {id:'bfinance', cat:'build', niche:'build', mode:'web', team:true, color:'#8E5A50', icon:'bill', mock:true, app:'apps/build/home/index.html?go=finance',
+   name:'การเงิน & วางบิล', tagline:'วางบิลลูกค้าตามงวด ออกใบเสร็จ คิด VAT และหัก ณ ที่จ่าย เห็นเงินเข้า เงินค้างรับ และกำไรของแต่ละโครงการ',
+   plans:[Q()],
+   get:['วางบิลตามงวดงานในสัญญา','ใบเสร็จรับเงิน คิด VAT และหัก ณ ที่จ่าย','หนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ)','กำไรต่อโครงการ เงินเข้า เงินค้างรับ'],
+   for:['เจ้าของบริษัทและฝ่ายบัญชี','ผู้รับเหมาที่เก็บเงินเป็นงวด'],
+   note:'แบบฟอร์มเอกสารภาษีเป็นแบบตั้งต้น ควรให้นักบัญชีของคุณตรวจก่อนใช้จริง',
+   gallery:['งวดเงินและวางบิล','ใบเสร็จ','กำไรต่อโครงการ']},
+  {id:'bcontract', cat:'build', niche:'build', mode:'web', team:true, color:'#6E7FA3', icon:'lease', mock:true, app:'apps/build/home/index.html?go=contract',
+   name:'สัญญา & เซ็นออนไลน์', tagline:'สร้างสัญญาจาก BOQ และงวดเงินที่ตกลงกันไว้ แล้วส่งลิงก์ให้เจ้าของบ้านเซ็นบนมือถือ ไม่ต้องสมัคร ไม่ต้องพิมพ์',
+   plans:[Q()],
+   get:['สัญญาก่อสร้าง ดึงรายการและงวดเงินจาก BOQ','ส่งลิงก์ให้เจ้าของบ้านเซ็นบนมือถือ','เก็บสัญญาที่เซ็นแล้วไว้กับโครงการ'],
+   for:['ผู้รับเหมาที่ยังทำสัญญาเป็นกระดาษ','เจ้าของบ้านที่อยู่ไกล เซ็นผ่านมือถือได้'],
+   note:'แบบสัญญาเป็นแบบตั้งต้น ควรให้นักกฎหมายตรวจก่อนใช้จริง',
+   gallery:['สร้างสัญญาจาก BOQ','ลิงก์เซ็นบนมือถือ','สัญญาที่เซ็นแล้ว']},
+  {id:'bhandover', cat:'build', niche:'build', mode:'web', team:true, color:'#8A7350', icon:'form', mock:true, app:'apps/build/home/index.html?go=handover',
+   name:'ส่งมอบ & รับประกัน', tagline:'จดจุดที่ต้องแก้ก่อนส่งมอบ ออกใบส่งมอบให้เจ้าของบ้านเซ็น เก็บระยะรับประกัน และรับแจ้งซ่อมหลังส่งมอบ',
+   plans:[Q()],
+   get:['รายการจุดที่ต้องแก้ พร้อมรูป','ใบส่งมอบงานให้เจ้าของบ้านเซ็นรับ','นับระยะรับประกันของแต่ละงาน','รับแจ้งซ่อม ติดตามจนปิดงาน'],
+   for:['ผู้รับเหมาที่อยากส่งมอบงานเรียบร้อย ไม่มีเรื่องค้าง','บริษัทที่ต้องดูแลงานหลังส่งมอบ'],
+   gallery:['จุดที่ต้องแก้','ใบส่งมอบ','แจ้งซ่อม']},
+  {id:'bcrm', cat:'build', niche:'build', mode:'web', team:true, color:'#A9787D', icon:'chat', mock:true, app:'apps/build/home/index.html?go=crm',
+   name:'ลูกค้าที่ติดต่อมา', tagline:'จดลูกค้าที่ทักมาจากทุกช่องทาง ระบบเตือนวันโทรกลับ และบอกได้ว่าลูกค้าส่วนใหญ่มาจากช่องทางไหน',
+   plans:[Q()],
+   get:['จดลูกค้าและงานที่สนใจ','ขั้นตอนขาย ตั้งแต่ทักมาจนเซ็นสัญญา','เตือนวันโทรกลับ','ดูว่าลูกค้ามาจากเพจ LINE หรือคนแนะนำ'],
+   for:['ผู้รับเหมาที่ลูกค้าทักมาหลายทาง แล้วลืมตามต่อ'],
+   note:'ระบบไม่ได้ดึงแชตจากเพจหรือ LINE ให้เอง ต้องกรอกข้อมูลลูกค้า',
+   gallery:['รายชื่อลูกค้า','ขั้นตอนขาย','เตือนโทรกลับ']},
+  {id:'bplan', cat:'build', niche:'build', mode:'web', team:true, color:'#5E7B62', icon:'calendar', mock:true, app:'apps/build/home/index.html?go=plan',
+   name:'แผนงานก่อสร้าง', tagline:'สร้างแผนงานแบบ Gantt จาก BOQ ได้เลย เตือนเมื่องานไหนช้ากว่าแผน และส่งแผนให้ลูกค้าดูได้',
+   plans:[Q()],
+   get:['แผนงาน Gantt จากหมวดงานใน BOQ','ลากปรับวันเริ่มและวันจบ','เตือนงานที่ช้ากว่าแผน','แผนฉบับส่งลูกค้า'],
+   for:['ออฟฟิศและหัวหน้าช่าง ที่ต้องวางลำดับงาน','ผู้รับเหมาที่ลูกค้าถามบ่อยว่าจะเสร็จเมื่อไหร่'],
+   gallery:['แผนงาน Gantt','งานที่ช้ากว่าแผน','แผนส่งลูกค้า']},
+  {id:'bprice', cat:'build', niche:'build', mode:'web', team:true, color:'#8A6A3A', icon:'list', mock:true, app:'apps/build/home/index.html?go=price',
+   name:'คลังราคาวัสดุ & ค่าแรง', tagline:'เก็บราคากลางวัสดุและค่าแรงของบริษัทไว้ที่เดียว เทียบกับราคาที่ซื้อจริง ปรับทั้งหมวดได้ในคลิกเดียว ทุก BOQ ใช้ราคาชุดนี้',
+   plans:[Q()],
+   get:['ราคากลางวัสดุและค่าแรง ของบริษัทคุณเอง','เทียบกับราคาที่ซื้อจริงจากจัดซื้อ','ปรับราคาทั้งหมวดเป็นเปอร์เซ็นต์','เตือนรายการที่ยังเป็นราคาตัวอย่าง'],
+   for:['ฝ่ายประมาณราคา','เจ้าของที่อยากให้ทุกคนตีราคาจากชุดเดียวกัน'],
+   note:'ราคาเริ่มต้นประมาณ 89 รายการ เป็นราคาตัวอย่าง ไม่ใช่ราคาตลาดจริง',
+   gallery:['คลังราคา','เทียบราคาซื้อจริง','ปรับทั้งหมวด']},
+  /* ===== ธุรกิจบริการเฉพาะทาง: โรงแรม & บ้านพัก (?niche=hotel) · 4 ตัวใช้ห้องชุดเดียวกัน ===== */
+  {id:'htdesk', cat:'hotel', niche:'hotel', mode:'web', color:'#6E7FA3', icon:'bed', mock:true, app:'apps/htdesk/index.html',
+   name:'ผังห้อง & การจอง', tagline:'เห็นทุกห้องทุกคืนในจอเดียว จองซ้อนไม่ได้ แขกจองเองผ่านลิงก์ พร้อมโอนมัดจำ เช็กอิน-เช็กเอาต์ในแตะเดียว เลิกจดสมุด เลิกจองชนกัน',
+   plans:[M('TOOL-HDESK-M', 299), L('TOOL-HDESK-L', 2490)],
+   get:['ผังห้อง 14 วัน แตะช่องว่าง = จองห้องนั้นได้เลย','ระบบกันจองซ้อน ห้องไม่ว่าง เลือกไม่ได้','หน้าจองออนไลน์ แขกเห็นห้องว่างและราคาจริง','มัดจำผ่าน QR พร้อมเพย์ แขกแนบสลิปมาเอง','หน้าวันนี้: ใครเข้า ใครออก ใครพักอยู่','เช็กเอาต์ ห้องเปลี่ยนเป็น "ต้องทำความสะอาด" ให้เอง','QR เก็บเงินส่วนที่เหลือ ตอนเช็กอิน','แขกเพิ่มวันเข้าพักลงปฏิทินมือถือ เตือนก่อนวันเข้าพัก'],
+   for:['รีสอร์ต บ้านพัก โฮมสเตย์ โรงแรมเล็ก (ไม่เกินราว 40 ห้อง)','ที่พักที่ยังรับจองผ่านแชท แล้วจดสมุด'],
+   gallery:['ผังห้อง','หน้าจองที่แขกเห็น','เช็กอินวันนี้']},
+  {id:'hthouse', cat:'hotel', niche:'hotel', mode:'web', color:'#7C8C6E', icon:'broom', mock:true, app:'apps/hthouse/index.html',
+   name:'แม่บ้าน & แจ้งซ่อม', tagline:'แม่บ้านกด "ห้องนี้เสร็จ" จากมือถือ หน้าเคาน์เตอร์ เห็นทันที ว่าห้องไหนขายได้ แจ้งซ่อมพร้อมรูป ไม่ต้องเดินตาม ไม่ต้องตะโกนถาม',
+   plans:[M('TOOL-HHOUSE-M', 129), L('TOOL-HHOUSE-L', 990)],
+   get:['บอร์ดสถานะห้อง: สะอาด / ต้องทำ / รอตรวจ','หน้าแม่บ้านในมือถือ เข้าด้วยชื่อ + PIN','ห้องที่แขกออกวันนี้ ขึ้นบนสุด','แจ้งซ่อมพร้อมรูป ติดตามจนเสร็จ บันทึกค่าซ่อม','เลือกได้ ต้องให้หัวหน้าตรวจก่อนขาย','ประวัติวันนี้ ใครทำห้องไหน กี่โมง'],
+   for:['ที่พักที่มีแม่บ้าน 1 คนขึ้นไป','เจ้าของที่อยากรู้ว่าห้องพร้อมขายหรือยัง โดยไม่ต้องเดินไปดู'],
+   gallery:['บอร์ดสถานะห้อง','หน้าแม่บ้านในมือถือ','งานซ่อม']},
+  {id:'htrate', cat:'hotel', niche:'hotel', mode:'web', color:'#A07A4E', icon:'calendar', mock:true, app:'apps/htrate/index.html',
+   name:'ราคาตามฤดูกาล', tagline:'ตั้งครั้งเดียว ราคาเปลี่ยนเองตามวันธรรมดา สุดสัปดาห์ ไฮซีซั่น และวันหยุดยาว หน้าจองคิดให้ทันที ไม่ต้องคิดเลขทุกครั้งที่แขกถาม',
+   plans:[M('TOOL-HRATE-M', 99), L('TOOL-HRATE-L', 790)],
+   get:['ราคาวันธรรมดา / สุดสัปดาห์ แยกตามประเภทห้อง','ช่วงฤดูกาล บวกหรือลดเป็น %','วันหยุดพิเศษ เช่น สงกรานต์ ปีใหม่','บริการเสริม: อาหารเช้า เตียงเสริม เช็กเอาต์บ่าย','ปฏิทินราคา + ห้องว่าง รายเดือน','ราคาไปขึ้นหน้าจองออนไลน์ให้เอง'],
+   for:['ที่พักที่ราคาเปลี่ยนตามฤดูกาล','คนที่เบื่อตอบแชท "คืนนี้ราคาเท่าไหร่"'],
+   gallery:['ปฏิทินราคา','ฤดูกาล & วันหยุด','บริการเสริม']},
+  {id:'htlinen', cat:'hotel', niche:'hotel', mode:'web', color:'#8C7A5E', icon:'towel', mock:true, app:'apps/htlinen/index.html',
+   name:'ของใช้ & ผ้าปู', tagline:'สบู่ แชมพู น้ำดื่ม ตัดสต๊อกเองทุกครั้งที่แขกเช็กเอาต์ เตือนก่อนหมด และนับผ้าปู ผ้าเช็ดตัว ที่ส่งซัก ได้คืนครบไหม รู้ทันทีว่าหายไปเท่าไหร่',
+   plans:[M('TOOL-HLINEN-M', 99), L('TOOL-HLINEN-L', 790)],
+   get:['สต๊อกของใช้ในห้อง เตือนเมื่อใกล้หมด','ตั้งชุดของต่อประเภทห้อง ตัดเองตอนเช็กเอาต์','ต้นทุนของใช้ ต่อการเข้าพัก 1 ครั้ง','ส่งซัก / รับคืน นับทีละชนิด','ได้คืนไม่ครบ นับเป็นหาย/ชำรุดให้เอง'],
+   for:['ที่พักที่ของใช้หมดบ่อยโดยไม่รู้ตัว','ที่พักที่ส่งผ้าซักข้างนอก'],
+   gallery:['ของใช้ในห้อง','ผ้าที่ร้านซัก','สรุปเดือนนี้']},
+  {id:'showcase', cat:'promo', mode:'web', color:'#B38A73', icon:'page', mock:true, app:'apps/showcase/index.html',
+   name:'หน้าโปรโมท หน้าเดียว', tagline:'ไม่มีหน้าร้าน ก็ปิดการขายได้ สร้างหน้าโชว์สินค้า สวยๆ ส่งลิงก์เดียว ลูกค้ากดทักได้ทันที',
+   plans:[M('TOOL-SHOW-M', 149), L('TOOL-SHOW-L', 1290)],
+   get:['ใส่รูปสินค้า รายละเอียด จุดเด่น ราคาปกติ และราคาโปร','นับถอยหลัง ถึงวันหมดโปร','ปุ่มทักแชท LINE พร้อมข้อความ "สนใจ..." พิมพ์ไว้ให้','ปุ่มโทร Messenger และจองสิทธิ์','รายชื่อคนจอง เข้ามาที่โปรแกรม','เลือกโทนสี ของหน้าได้'],
+   for:['ร้านที่ไม่มีระบบตะกร้า ขายผ่านแชท','ร้านที่อยากได้ ลิงก์เดียว ไว้แปะทุกโพสต์'],
+   gallery:['หน้าโปรโมท','ปุ่มทักแชท / จองสิทธิ์','รายการจอง']},
+  {id:'bundle', cat:'promo', mode:'web', color:'#A9787D', icon:'gift', mock:true, app:'apps/bundle/index.html',
+   name:'จัดเซต โปรโมชัน', tagline:'อยากเพิ่มยอด ต่อบิล? จับสินค้า เป็นเซตคุ้มๆ ระบบคิดส่วนลด และเขียนโพสต์ขาย ไว้ให้พร้อม',
+   plans:[M('TOOL-BUNDLE-M', 99), L('TOOL-BUNDLE-L', 690)],
+   get:['3 แบบ: ราคาเซต / ลดเป็น % / ซื้อ X แถม Y','คำนวณราคาปกติ ราคาโปร และประหยัดเท่าไหร่','ใส่ต้นทุน แล้วเตือนถ้าเซตไหน ขาดทุน','ตั้งวันหมดโปร','ข้อความโพสต์ 3 แบบ: เพจ กลุ่ม สตอรี่'],
+   for:['ร้านที่อยากระบายสต๊อก ด้วยการจัดเซต','ร้านที่คิดข้อความโปร ไม่ออก'],
+   gallery:['จัดเซต','คำนวณส่วนลด','ข้อความโพสต์']},
+  {id:'inquiry', cat:'promo', mode:'web', color:'#6E9284', icon:'form', mock:true, app:'apps/inquiry/index.html',
+   name:'ฟอร์มคัดกรอง ก่อนทักแชท', tagline:'เลิกถามซ้ำ ทีละข้อในแชต ให้ลูกค้าบอกความต้องการ งบ และวันที่สะดวก มาให้ครบ ตั้งแต่ทักแรก',
+   plans:[M('TOOL-FORM-M', 129), L('TOOL-FORM-L', 990)],
+   get:['สร้างคำถามเอง: เลือก 1 ข้อ / หลายข้อ / พิมพ์ตอบ / วันที่','ลูกค้ากดส่ง ได้ปุ่มส่งสรุปเข้า LINE ร้าน','คำตอบทุกฟอร์ม เก็บไว้ในโปรแกรม','ทำเครื่องหมาย ติดต่อแล้ว','ได้ลิงก์ฟอร์ม ไว้แปะโพสต์ หรือข้อความตอบกลับ'],
+   for:['ร้านบริการ คลินิก ร้านรับทำ ที่ต้องถามก่อนเสนอราคา','ร้านที่ลูกค้าทักมา แล้วถามซ้ำๆ'],
+   gallery:['ฟอร์มที่ลูกค้าเห็น','สร้างคำถาม','คำตอบที่ส่งมา']},
+  {id:'voucher', cat:'promo', mode:'web', color:'#9A6268', icon:'ticket', mock:true, app:'apps/voucher/index.html',
+   name:'คูปอง ส่วนลด', tagline:'ชวนลูกค้า กลับมาซื้อซ้ำ ด้วยคูปองดูดี มีโค้ด วันหมดอายุ และเช็กการใช้สิทธิ์ ได้ในคลิกเดียว',
+   plans:[M('TOOL-VOUCH-M', 99), L('TOOL-VOUCH-L', 690)],
+   get:['คูปองสวย พร้อมโค้ด เงื่อนไข และวันหมดอายุ','ส่งเป็นลิงก์ หรือบันทึกเป็นรูป','ปุ่มทักแชทใช้สิทธิ์ พร้อมข้อความ','ตรวจโค้ด และบันทึกการใช้สิทธิ์','จำกัดจำนวนครั้ง และซื้อขั้นต่ำได้'],
+   for:['ร้านที่อยากกระตุ้น ให้ลูกค้าทักเร็วขึ้น','ร้านที่แจกโค้ด แล้วตามไม่ได้ว่าใช้ไปเท่าไหร่'],
+   gallery:['คูปองที่ลูกค้าเห็น','สร้างคูปอง','บันทึกการใช้']}
+];
+
+const STEPS = [
+  {h:'กดสั่งซื้อ', p:'เลือกแบบที่ต้องการ แล้วกดปุ่ม LINE ระบบส่งคำสั่งซื้อ ให้อัตโนมัติ'},
+  {h:'สแกนจ่าย ส่งสลิป', p:'สแกน QR พร้อมเพย์ ที่บอทส่งให้ แล้วส่งรูปสลิป ในแชต ระบบตรวจให้ทันที'},
+  {h:'ได้สิทธิ์ ใช้ทันที', p:'บอทส่งลิงก์ "โปรแกรมของฉัน" ให้ใน LINE กดเปิดได้ทั้ง มือถือและคอม'}
+];
+
+const FAQ = [
+  {q:'ซื้อเป็นชุด ต่างจากซื้อแยกยังไง', a:'ชุดตามอาชีพ รวมโปรแกรมที่ใช้คู่กันบ่อย จ่ายครั้งเดียว ได้สิทธิ์ทุกตัวในชุด ต่ออายุทั้งชุด ได้ในปุ่มเดียว ถ้าต้องการแค่บางตัว ก็ซื้อแยกได้'},
+  {q:'ต้องติดตั้งอะไรไหม ใช้กับมือถือได้ไหม', a:'ไม่ต้องติดตั้ง ทุกโปรแกรม เปิดผ่านเว็บ ได้ทั้งมือถือ แท็บเล็ต และคอม กดจากปุ่ม "โปรแกรมของฉัน" ใน LINE ใช้พร้อมกัน ได้สูงสุด 3 เครื่อง'},
+  {q:'ข้อมูลที่ใส่ไว้ หายไหม', a:'ไม่หาย ข้อมูลเก็บออนไลน์ ผูกกับ LINE ของคุณ เปลี่ยนมือถือ หรือเปิดจากคอมก็ได้ข้อมูลเดิม · เน็ตหลุดก็ยังเปิดและแก้ได้ ระบบเก็บไว้ในเครื่องก่อน แล้วบันทึกขึ้นให้เองเมื่อเน็ตกลับมา · ปิดแอปก่อนบันทึก เปิดใหม่ระบบกู้งานคืนให้ · ลบผิด กดปุ่ม ↶ ย้อนกลับได้ทันที · ดาวน์โหลดข้อมูลทั้งหมดเป็น Excel หรือไฟล์สำรองได้ทุกเมื่อ ข้อมูลเป็นของคุณ'},
+  {q:'ลองใช้ก่อนซื้อได้ไหม', a:'ได้ โปรแกรมที่พร้อมใช้ มีปุ่ม "ทดลองใช้ฟรี" กดแล้วเปิด โปรแกรมจริง ลองกดเล่นได้เลย ข้อมูลตัวอย่าง เก็บในเครื่องคุณเท่านั้น'},
+  {q:'แบบรายเดือน ต่ออายุยังไง', a:'ก่อนหมดอายุ 3 วัน ระบบจะทัก LINE ไปเตือน กดต่ออายุ แล้วจ่ายเหมือนเดิม วันใช้งาน จะต่อจากวันหมดอายุเดิม ไม่เสียวันที่เหลือ ข้อมูลเดิม ยังอยู่ครบ'},
+  {q:'แชร์ลิงก์ ให้คนอื่นใช้ได้ไหม', a:'ไม่ได้ สิทธิ์ผูกกับ LINE ของคนซื้อ คนอื่นเปิดลิงก์ จะต้องซื้อของตัวเอง'},
+  {q:'ซื้อจาก Shopee / Lazada / TikTok ได้ไหม', a:'ได้ จะได้การ์ด ที่มี QR และโค้ด สแกนแล้วกด "อนุญาต" สิทธิ์จะเข้า LINE ของคุณทันที (โค้ดใช้ได้ 1 บัญชี)'},
+  {q:'ลิงก์หาย ทำยังไง', a:'พิมพ์ "โปรแกรมของฉัน" ในแชต LINE @akpdigital บอทจะส่งลิงก์ให้ใหม่'},
+  {q:'ขอคืนเงินได้ไหม', a:'โปรแกรมเป็นสินค้าดิจิทัล ซื้อแล้ว ไม่รับคืนเงิน ดูหน้าตาโปรแกรม และรายละเอียด ให้ครบก่อนสั่งซื้อ'}
+];
+
+/* =========================================================
+   เครื่องมือ
+   ========================================================= */
+
+/* อาชีพ (ไทล์ "เลือกตามอาชีพของคุณ") — แก้รายชื่อโปรแกรมในแต่ละอาชีพที่ TAGS ด้านล่าง */
+const JOBS = [
+  {id:'shop',    name:'เจ้าของร้านค้า', sub:'มีสต๊อก มีหน้าร้าน', desc:'คุมสต๊อก ออเดอร์ กำไร และลูกค้า ของร้าน',
+   icon:'<path d="M5 10v10h14V10"/><path d="M3 10l2-6h14l2 6z" /><path d="M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M10 20v-5h4v5"/>'},
+  {id:'food',    name:'ร้านอาหาร & คาเฟ่', sub:'คาเฟ่ เครื่องดื่ม', niches:['restaurant'], desc:'คุมต้นทุนเมนู วัตถุดิบ รับจองโต๊ะ และชวนลูกค้า กลับมากินซ้ำ',
+   icon:'<path d="M7 3v8a2 2 0 0 0 2 2v8 M5 3v6 M9 3v6 M5 9h4"/><path d="M17 21V3c-2.2 1-3.5 3.5-3.5 6.5S15 13 17 13"/>'},
+  {id:'live',    name:'แม่ค้าไลฟ์สด', sub:'ขายผ่านไลฟ์ รับ CF', desc:'ปิดไลฟ์แล้ว ได้บิลครบ ตัดสต๊อกไว ไม่ตกหล่น',
+   icon:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/><path d="M8 9.5l4 2.5-4 2.5z"/>'},
+  {id:'online',  name:'ขายผ่านแชต & เพจ', sub:'ปิดการขายในแชต', desc:'ร้านที่ขายผ่าน LINE เพจ และแชต ปิดการขายไวขึ้น',
+   icon:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'},
+  {id:'biz',     name:'ร้านบริการ & รับจอง', sub:'สปา ทำเล็บ คลินิก', desc:'ร้านบริการ คลินิก สปา รับจองคิว และหาลูกค้าใหม่',
+   icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5.5h6V8"/><path d="M3 13h18"/><path d="M11 12h2v2h-2z"/>'},
+  {id:'office',  name:'ออฟฟิศ & ราชการ', sub:'จัดซื้อ ธุรการ เอกสาร', desc:'ใบเสนอราคา หนังสือ รายงานการประชุม บิลแยกแผนก วัสดุ ตามงาน แปลงไฟล์ และ PDF พร้อมหัวกระดาษของหน่วยงาน', niches:['office'],
+   icon:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'},
+  {id:'stay',    name:'ที่พัก & ห้องเช่า', sub:'หอพัก โรงแรม รีสอร์ต', desc:'หอพัก อพาร์ตเมนต์ ห้องเช่า โรงแรม รีสอร์ต โฮมสเตย์ ออกบิล รับจอง จัดการห้องและแม่บ้าน', niches:['dorm','hotel'],
+   icon:'<path d="M3 20V6M3 14h18v6M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="1.8"/>'},
+  {id:'build',   name:'รับเหมาก่อสร้าง', sub:'ผู้รับเหมา ช่าง รับสร้างบ้าน', niches:['build'], desc:'ตีราคา BOQ ใบเสนอราคา คุมหน้างาน ทีมช่าง งบ และเงินงวด ของงานก่อสร้าง',
+   icon:'<path d="M3 21h18"/><path d="M5 21V11l7-5 7 5v10"/><path d="M9 21v-5h6v5"/><path d="M12 6V3"/>'},
+  {id:'creator', name:'นายหน้า & ครีเอเตอร์', sub:'Affiliate สายรีวิว', desc:'นายหน้า สายรีวิว ครีเอเตอร์ ทำคอนเทนต์ไม่ตัน ลิงก์ไม่สับสน',
+   icon:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1.2.4-2.4 1.7-2.4H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="14.5" cy="7" r="1.3"/>'},
+  {id:'all',     name:'ดูทั้งหมด', sub:'ทุกโปรแกรม', desc:'',
+   icon:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'}
+];
+/* ลักษณะงาน (ปุ่มแคปซูล "ค้นหาตามลักษณะงาน") */
+const WORKS = [
+  {id:'order', name:'จัดการออเดอร์', icon:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8"/>'},
+  {id:'money', name:'บัญชีและกำไร', icon:'<path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/>'},
+  {id:'auto',  name:'ระบบอัตโนมัติ', icon:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'},
+  {id:'cust',  name:'จัดการลูกค้า', icon:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.3 0 4 1.5 4.6 4"/>'},
+  {id:'stock', name:'สต็อกสินค้า', icon:'<path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/>'},
+  {id:'hr',    name:'พนักงาน & เงินเดือน', icon:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17.5" cy="15.5" r="4"/><path d="M17.5 13.6v2l1.3 1"/>'},
+  {id:'mkt',   name:'การตลาด', icon:'<path d="M4 10v4h3l6 4V6L7 10z M16 9a4 4 0 0 1 0 6 M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'}
+];
+/* ติดป้ายให้แต่ละโปรแกรม: kicker = ป้ายภาษาอังกฤษบนการ์ด · jobs = อาชีพ · works = ลักษณะงาน */
+const TAGS = {
+  ofquote:   {en:'QUOTATIONS',        jobs:['office'], works:['money','order']},
+  ofconv:    {en:'EXCEL ⇄ WORD ⇄ PDF', jobs:['office'], works:['auto']},
+  ofmemo:    {en:'OFFICIAL LETTERS',  jobs:['office'], works:['auto']},
+  ofmin:     {en:'MEETING MINUTES',   jobs:['office'], works:['auto']},
+  ofpdf:     {en:'PDF TOOLS',         jobs:['office'], works:['auto']},
+  ofbill:    {en:'BILLS & SUPPLIES',  jobs:['office'], works:['money','stock']},
+  ofwork:    {en:'TASKS & DEADLINES', jobs:['office'], works:['auto']},
+  slipchk:   {en:'SLIP CHECKER',      jobs:['shop','food','live','online','biz','stay'], works:['money','order','auto']},
+  aichat:    {en:'AI ADMIN 24/7',   jobs:['shop','food','live','online','biz','stay'], works:['cust','auto']},
+  clip5:     {en:'1 LINK → 5 CLIPS',  jobs:['creator','live','online'],          works:['mkt','auto']},
+  linkhub:   {en:'AFFILIATE LINKS',   jobs:['creator'],                         works:['mkt','money']},
+  caption:   {en:'CONTENT WRITING',   jobs:['creator','online'],                works:['mkt','auto']},
+  planner:   {en:'CONTENT PLANNING',  jobs:['creator'],                         works:['mkt']},
+  commission:{en:'AFFILIATE INCOME',  jobs:['creator'],                         works:['money']},
+  stock:     {en:'INVENTORY',         jobs:['food','shop','live','online'],            works:['stock']},
+  replies:   {en:'CHAT REPLIES',      jobs:['food','shop','live','online','biz','stay'],      works:['cust','auto']},
+  orderline: {en:'ORDER MANAGEMENT',  jobs:['food','shop','live','online'],            works:['order','cust','money']},
+  profit:    {en:'COST & PROFIT',     jobs:['food','shop','live','online','biz'],      works:['money']},
+  livecf:    {en:'LIVE COMMERCE',     jobs:['live'],                            works:['order','auto','stock']},
+  reviews:   {en:'CUSTOMER REVIEWS',  jobs:['food','shop','online','biz','stay'],             works:['cust','mkt']},
+  showcase:  {en:'PROMO PAGE',        jobs:['food','online','biz','shop'],             works:['mkt']},
+  bundle:    {en:'PROMOTION SETS',    jobs:['shop','online'],                   works:['mkt','stock']},
+  inquiry:   {en:'LEAD FORM',         jobs:['food','biz','online'],                    works:['cust','order']},
+  voucher:   {en:'COUPONS & LOYALTY', jobs:['food','shop','biz','online'],             works:['cust','mkt']},
+  dormbill:  {en:'METER & BILLING',   jobs:[], works:['money','auto','cust']},
+  dormlease: {en:'LEASE & TENANTS',   jobs:[], works:['cust']},
+  dormfix:   {en:'REPAIR REQUESTS',   jobs:[], works:['cust','order']},
+  dormcash:  {en:'INCOME & EXPENSES', jobs:[], works:['money']},
+  rtorder:   {en:'QR ORDERING',       jobs:[], works:['order','auto']},
+  rtcost:    {en:'FOOD COST & STOCK', jobs:[], works:['money','stock']},
+  rtqueue:   {en:'WAITLIST & QUEUE',  jobs:[], works:['cust','auto']},
+  rtpoints:  {en:'LOYALTY POINTS',    jobs:[], works:['cust','mkt']},
+  rtshift:   {en:'SHIFTS & TIPS',     jobs:[], works:['hr','money']},
+  htdesk:    {en:'ROOMS & BOOKINGS',  jobs:[], works:['order','cust','money']},
+  hthouse:   {en:'HOUSEKEEPING',      jobs:[], works:['hr','auto']},
+  htrate:    {en:'SEASONAL RATES',    jobs:[], works:['money']},
+  htlinen:   {en:'AMENITIES & LINEN', jobs:[], works:['stock','money']},
+  bqtext:    {en:'TEXT → BOQ',         jobs:[], works:['auto','money']},
+  bqquote:   {en:'BOQ & QUOTATION',    jobs:[], works:['money','order']},
+  bqplan:    {en:'TAKE-OFF & 3D',      jobs:[], works:['auto']},
+  bqstyle:   {en:'DREAM-HOUSE STYLE',  jobs:[], works:['cust','mkt']},
+  bsite:     {en:'SITE REPORTS',       jobs:[], works:['hr','auto']},
+  bcrew:     {en:'CREWS & PAY',        jobs:[], works:['hr','money']},
+  bbuy:      {en:'PURCHASING',         jobs:[], works:['stock','order']},
+  bbudget:   {en:'COST CONTROL',       jobs:[], works:['money']},
+  bfinance:  {en:'BILLING & TAX',      jobs:[], works:['money']},
+  bcontract: {en:'CONTRACT & E-SIGN',  jobs:[], works:['cust','auto']},
+  bhandover: {en:'HANDOVER & WARRANTY',jobs:[], works:['cust']},
+  bcrm:      {en:'LEADS',              jobs:[], works:['cust','mkt']},
+  bplan:     {en:'GANTT SCHEDULE',     jobs:[], works:['auto']},
+  bprice:    {en:'PRICE BOOK',         jobs:[], works:['money','stock']},
+  staff:     {en:'STAFF & TIME CLOCK', jobs:['shop','food','biz','live','stay'],     works:['hr','money','auto']},
+  deposit:   {en:'BOOKING & DEPOSIT', jobs:['food','biz'],                             works:['order','cust','auto']}
+};
+TOOLS.forEach(t => Object.assign(t, TAGS[t.id] || {en:'DIGITAL TOOL', jobs:[], works:[]}));
+const MAIN = TOOLS.filter(t => !t.niche);   // หน้าหลักโชว์เฉพาะโปรแกรมทั่วไป
+/* ธุรกิจบริการเฉพาะทาง — หมวดย่อย (หน้า ?niche=<id>) */
+const NICHES = [
+  {id:'dorm', name:'หอพัก & ห้องเช่า', en:'APARTMENT & DORMITORY', ready:true,
+   desc:'ออกบิลค่าน้ำค่าไฟ พร้อม QR ใส่ยอด สัญญาเช่า แจ้งซ่อม และรายรับ-รายจ่ายรายตึก ตั้งห้องครั้งเดียว ใช้ได้ทุกโปรแกรม',
+   icon:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M8 10h2M14 10h2"/>'},
+  {id:'restaurant', name:'ร้านอาหาร เต็มระบบ', en:'RESTAURANT', ready:true,
+   desc:'สั่งอาหารผ่าน QR ที่โต๊ะ จอครัว ต้นทุนเมนูและสต๊อกวัตถุดิบ คิวหน้าร้าน สะสมแต้ม และจัดกะหารทิป ตั้งเมนูครั้งเดียว ใช้ได้ทุกโปรแกรม',
+   icon:'<path d="M7 3v8a2 2 0 0 0 2 2v8 M5 3v6 M9 3v6 M5 9h4"/><path d="M17 21V3c-2.2 1-3.5 3.5-3.5 6.5S15 13 17 13"/>'},
+  {id:'hotel', name:'โรงแรม & บ้านพัก', en:'HOTEL & RESORT', ready:true,
+   studio:{title:'อยากได้เว็บไซต์ที่พัก พร้อมระบบจองนี้ ในที่เดียว?', text:'AKP Studio ทำเว็บไซต์ของที่พักให้ทั้งเว็บ แล้วต่อปุ่ม "จองห้อง" เข้าระบบนี้ให้เลย แขกจองจากเว็บของคุณ รายการจองเข้าผังห้องทันที',
+     points:['เว็บไซต์ของที่พัก รูปห้อง แกลเลอรี แผนที่','ปุ่มจองห้อง ต่อเข้าระบบจองนี้ พร้อมมัดจำ QR','ตั้งค่าห้อง ราคา และหน้าจองให้ครบ ก่อนส่งมอบ'], url:'https://akpdigital.com/?seg=svc'},
+   desc:'ผังห้องและหน้าจองออนไลน์ พร้อมมัดจำ แม่บ้านอัปเดตห้องจากมือถือ ราคาตามฤดูกาล และของใช้ในห้อง ตั้งห้องครั้งเดียว ใช้ได้ทุกโปรแกรม',
+   icon:'<path d="M3 20V6M3 14h18v6M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="1.8"/>'},
+  {id:'office', name:'งานออฟฟิศ & ราชการ', en:'OFFICE & GOVERNMENT', ready:true,
+   desc:'ผู้ช่วยหน้าโต๊ะทำงานของพนักงานออฟฟิศ ธุรการ จัดซื้อ และเจ้าหน้าที่หน่วยงาน ทั้งงานเอกสาร งานตัวเลข และงานที่ต้องตาม · อัปโหลดเอกสารเก่าครั้งเดียว ทุกเอกสาร มีหัวกระดาษ และตราของหน่วยงานคุณ · ไม่ต้องลงโปรแกรม ไม่ไปแทนระบบหลักของหน่วยงาน · แปลงไฟล์และ PDF ทำในเครื่อง ไม่อัปโหลดไปไหน',
+   note:'🔒 ใช้กับข้อมูลการทำงานทั่วไป โครงเอกสาร และตัวเลขสรุป · ไม่ควรใส่ข้อมูลส่วนบุคคล ข้อมูลผู้ป่วย หรือข้อมูลลับขององค์กร',
+   icon:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2"/>'},
+  {id:'build', name:'รับเหมาก่อสร้าง', en:'CONSTRUCTION & CONTRACTORS', ready:true, team:true,
+   desc:'ตั้งแต่ลูกค้าทักมา ตีราคา BOQ ออกใบเสนอราคา ทำสัญญา คุมหน้างาน จ่ายช่าง คุมงบ เก็บเงินงวด จนส่งมอบและรับประกัน 14 โปรแกรมใช้โครงการชุดเดียวกัน ใช้ได้ทั้งทีม เลือกเปิดเฉพาะตัวที่ใช้ก็ได้',
+   note:'👷 ใช้ได้ทั้งทีม แยกสิทธิ์เจ้าของ ออฟฟิศ และช่าง ช่างไม่เห็นตัวเลขเงิน · ส่วนที่ใช้ AI อ่านแบบ อยู่ระหว่างทดสอบกับแบบจริง',
+   icon:'<path d="M3 21h18"/><path d="M5 21V11l7-5 7 5v10"/><path d="M9 21v-5h6v5"/><path d="M12 6V3"/>'}
+];
+/* ชุดโปรแกรมตามอาชีพ (12 ธ.ค. พลอยสั่ง) — code ต้องตรงกับ TOOLS_SETS ใน bot/Tools.gs (ช่อง includes ในชีต Products)
+   price: null = ยังไม่ตั้งราคา (พลอยตั้งเอง) · โปรแกรมที่มีแต่แบบจ่ายครั้งเดียว อยู่ในชุดรายเดือนเป็นแบบตลอด */
+const SETS = [
+  {id:'bquote', job:'', niche:'build', code:'BQUOTE', company:true, name:'ชุดตีราคา รับเหมา',
+   tagline:'ลูกค้าทักมาจนส่งใบเสนอราคา ครบในชุดเดียว วางข้อความเป็น BOQ ตั้งราคา ใบเสนอราคา คลังราคาของบริษัท และจดลูกค้าที่ต้องตามต่อ',
+   tools:['bqquote','bqtext','bprice','bcrm']},
+  {id:'bsite', job:'', niche:'build', code:'BSITE', company:true, name:'ชุดคุมงานก่อสร้าง',
+   tagline:'หลังได้งาน คุมทุกอย่างที่หน้างาน รายงานจากมือถือช่าง จัดซื้อ จ่ายช่างเป็นงวด และคุมงบไม่ให้เกิน เจ้าของอนุมัติได้จากที่เดียว',
+   tools:['bsite','bcrew','bbuy','bbudget']},
+  {id:'bfull', job:'', niche:'build', code:'BFULL', company:true, name:'ชุดเต็ม ผู้รับเหมา',
+   tagline:'ครบทั้ง 14 โปรแกรม ตั้งแต่ตีราคา ถอดแบบ 3D สัญญา หน้างาน การเงิน จนส่งมอบ พร้อมแดชบอร์ดเจ้าของ เห็นทุกโครงการในหน้าเดียว',
+   tools:['bqquote','bqplan','bqstyle','bqtext','bprice','bcrm','bcontract','bplan','bsite','bcrew','bbuy','bbudget','bfinance','bhandover']},
+  {id:'office', job:'', niche:'office', code:'OFFICE', name:'ชุดงานออฟฟิศ & ราชการ',
+   tagline:'เอกสาร ตัวเลข และงานที่ต้องตาม ครบในชุดเดียว ใบเสนอราคา หนังสือ รายงานการประชุม บิลแยกแผนก วัสดุ ตามงาน แปลงไฟล์ และ PDF · หัวกระดาษองค์กรตั้งครั้งเดียว ใช้ได้ทุกโปรแกรม',
+   tools:['ofquote','ofmemo','ofmin','ofwork','ofbill','ofconv','ofpdf']},
+  {id:'hotel',  job:'', niche:'hotel', code:'HOTEL', name:'ชุดโรงแรม & รีสอร์ต',
+   tagline:'รับจองออนไลน์ ผังห้องกันจองซ้อน แม่บ้านอัปเดตห้องจากมือถือ ราคาเปลี่ยนเองตามฤดูกาล และของใช้ตัดสต๊อกให้เอง',
+   tools:['htdesk','hthouse','htrate','htlinen']},
+  {id:'resto',  job:'', niche:'restaurant', code:'RESTO', name:'ชุดร้านอาหาร เต็มระบบ',
+   tagline:'ตั้งแต่ลูกค้าสแกนสั่ง จอครัว เช็กบิล ต้นทุนเมนู คิวหน้าร้าน สะสมแต้ม ไปจนจัดกะ หารทิป ครบในชุดเดียว',
+   tools:['rtorder','rtcost','rtqueue','rtpoints','rtshift']},
+  {id:'dorm',   job:'', niche:'dorm', code:'DORM', name:'ชุดหอพัก & ห้องเช่า',
+   tagline:'ครบทั้งระบบหอพัก ออกบิล สัญญาเช่า แจ้งซ่อม และรายรับ-รายจ่าย ตั้งห้องครั้งเดียว ใช้ได้ทั้ง 4 โปรแกรม',
+   tools:['dormbill','dormlease','dormfix','dormcash']},
+  {id:'aff',    job:'creator', code:'AFF',    name:'ชุดนายหน้า & ครีเอเตอร์',
+   tagline:'ครบทุกอย่าง ที่นายหน้าต้องใช้ ตั้งแต่เก็บลิงก์ คิดคอนเทนต์ วางแผนคลิป จนรู้ว่า ยิงแอดแล้วคุ้มไหม',
+   tools:['clip5','linkhub','caption','planner','commission']},
+  {id:'shop',   job:'shop',    code:'SHOP',   name:'ชุดเจ้าของร้านค้า',
+   tagline:'คุมหลังร้าน ครบในชุดเดียว สต๊อก ออเดอร์ ตอบแชต รีวิว และกำไรจริง ไม่ต้องจด ไม่ต้องจำเอง',
+   tools:['stock','orderline','replies','reviews','profit']},
+  {id:'food',   job:'food',    code:'FOOD',   name:'ชุดร้านอาหาร & คาเฟ่',
+   tagline:'ลงเวลาพนักงาน คิดเงินเดือนให้เอง รู้ต้นทุนทุกเมนู คุมวัตถุดิบ รับจองโต๊ะพร้อมมัดจำ และชวนลูกค้า กลับมากินซ้ำ',
+   tools:['staff','profit','stock','deposit','voucher','reviews']},
+  {id:'live',   job:'live',    code:'LIVE',   name:'ชุดแม่ค้าไลฟ์สด',
+   tagline:'ปิดไลฟ์แล้ว จบงานไว ได้บิลทุกคน ตัดสต๊อก จดออเดอร์ และรู้กำไร ในชุดเดียว',
+   tools:['livecf','orderline','stock','replies','profit']},
+  {id:'online', job:'online',  code:'ONLINE', name:'ชุดขายผ่านแชต & เพจ',
+   tagline:'ขายผ่านแชต ให้ปิดไว มีหน้าโชว์สินค้า จัดเซตเพิ่มยอด ตอบลูกค้าไว และมีรีวิว เรียกความมั่นใจ',
+   tools:['orderline','replies','showcase','bundle','reviews']},
+  {id:'biz',    job:'biz',     code:'BIZ',    name:'ชุดร้านบริการ & รับจอง',
+   tagline:'รับจองพร้อมมัดจำ คัดกรองลูกค้า ก่อนคุย ชวนกลับมาใช้ซ้ำ และสร้างความน่าเชื่อถือ ด้วยรีวิวจริง',
+   tools:['deposit','inquiry','voucher','reviews','replies']}
+];
+SETS.forEach(st => st.plans = st.company ? [Q('แพ็กเกจบริษัท ทั้งชุด')] : [
+  {code:'TOOL-SET-' + st.code + '-M', label:'รายเดือน ทั้งชุด', sub:'ต่ออายุทั้งชุด ทุก 30 วัน', price:null, days:30},
+  {code:'TOOL-SET-' + st.code + '-L', label:'จ่ายครั้งเดียว ทั้งชุด', sub:'ใช้ได้ตลอด', price:null, once:true}
+]);
+const CAT_TO_JOB = {affiliate:'creator', shop:'shop', promo:'biz'}; // ลิงก์เก่า ?cat=
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ข้อความไทย: ขึ้นบรรทัดใหม่ได้เฉพาะตรงช่องว่าง (ห้ามตัดกลางคำ) — ยอมให้มีแท็ก <em> */
+function th(s, allowTags){
+  const raw = allowTags ? String(s) : esc(s);
+  return raw.split(/ +/).filter(Boolean).map(nwOne).join(' ');
+}
+/* ก้อนข้อความยาว (ไม่มีช่องว่าง เช่นข้อความที่ลูกค้าพิมพ์เอง) ตัดเป็นวลี ตรงขอบเขตคำเท่านั้น — กันล้นจอมือถือ ไม่ตัดกลางคำ
+   ตัดก่อนคำขึ้นต้นวลี (ที่ ใน ประจำ สรุป …) · คำที่ต้องติดคำถัดไป (ค่า การ ความ …) ไม่แยก */
+const nwSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', {granularity: 'word'}) : null;
+const NW_START = new Set(['ที่','ใน','และ','ของ','ให้','ได้','แม้','จาก','กับ','แล้ว','ประจำ','สำหรับ','เพื่อ','โดย','แบบ','ทุก','หรือ','จะ','ไม่','ก็','ว่า','ตาม','ถึง','ต่อ','เมื่อ','ซึ่ง','อย่าง','กด','สรุป','แยก','พร้อม','ส่ง','เช่น','ทั้ง','แต่','เพราะ','ถ้า']);
+const NW_GLUE = new Set(['ค่า','การ','ความ','ผู้','นัก','ใบ','เครื่อง','ห้อง','ร้าน','คณะ','ราย','ตัว','หน้า','ฝ่าย']);
+const nwOne = w => { if (w.length <= 16 || !nwSeg || w.indexOf('<') >= 0 || w.indexOf('&') >= 0) return '<span class="nw">' + w + '</span>';
+  const seg = [...nwSeg.segment(w)].map(s => s.segment), parts = []; let cur = [];
+  seg.forEach((s, i) => { if (i && NW_START.has(s) && cur.join('').length >= 2 && !NW_GLUE.has(cur[cur.length - 1])) { parts.push(cur); cur = []; } cur.push(s); }); parts.push(cur);
+  const g = [];
+  parts.forEach(p => { const t = p.join(''); if (t.length <= 22) return g.push(t); let c = '', last = ''; p.forEach(s => { if (c && c.length + s.length > 14 && !NW_GLUE.has(last)) { g.push(c); c = ''; } c += s; last = s; }); if (c) g.push(c); });
+  for (let i = g.length - 1; i > 0; i--) if (g[i].length <= 3) { g[i - 1] += g[i]; g.splice(i, 1); }
+  return g.map(x => '<span class="nw">' + x + '</span>').join('<wbr>'); };
+
+const baht = n => '฿' + Number(n).toLocaleString('en-US');
+let navQ = null; // ใช้แทนแถบที่อยู่ เมื่อเปิดในกรอบที่เปลี่ยน URL ไม่ได้
+const params = () => navQ || new URLSearchParams(location.search);
+const catOf = id => CATS.find(c => c.id === id) || {name:'', pill:''};
+const MODE = {
+  web:     {t:'ใช้ผ่านเว็บ', c:''},
+  desktop: {t:'ติดตั้งในคอม', c:'sand'},
+  both:    {t:'เว็บ + ติดตั้งในคอม', c:'sage'}
+};
+function lineLink(text){
+  return 'https://line.me/R/oaMessage/' + encodeURIComponent(CONFIG.line) + '/?' + encodeURIComponent(text);
+}
+function priceText(t){
+  if (!CONFIG.showPrice) return '<span class="price wait">' + th(t.soon ? 'เร็วๆ นี้' : 'พร้อมใช้ · ลองใช้ฟรีได้') + '</span>';
+  const min = Math.min(...t.plans.map(p => p.price));
+  return '<small class="nw" style="font-size:15px;color:var(--mute);font-weight:600">เริ่มต้น</small> <span class="price">' + baht(min) + '</span>';
+}
+
+/* ---------- กราฟิกสำรอง (ใช้ตอนยังไม่มีรูป) ---------- */
+const ICONS = {
+  box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8"/>',
+  chat:'<path d="M4 6h16v10H9l-5 4z M8 10h8 M8 13h5"/>',
+  image:'<path d="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4"/><circle cx="15" cy="9" r="1.6"/>',
+  calendar:'<path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M8 14h3 M13 14h3"/>',
+  chart:'<path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 11h7 M9 14h7 M9 17h4"/>',
+  link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  pen:'<path d="M4 20l4-1 11-11-3-3L5 16z M14 7l3 3"/>',
+  calc:'<path d="M6 3h12v18H6z M9 7h6 M9 11h1 M12 11h1 M15 11h0 M9 15h1 M12 15h1 M9 18h6"/>',
+  list:'<path d="M5 4h14v17H5z M8 8h8 M8 12h8 M8 16h5"/>',
+  page:'<path d="M4 5h16v14H4z M4 9h16 M8 13h5 M8 16h8"/>',
+  gift:'<path d="M4 9h16v11H4z M3 6h18v3H3z M12 6v14 M8 6c-2-3 2-4 4 0 2-4 6-3 4 0"/>',
+  form:'<path d="M6 3h12v18H6z M9 7h6 M9 11l1 1 2-2 M9 16l1 1 2-2"/>',
+  live:'<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8 M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+  star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  staff:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17.5" cy="15.5" r="4"/><path d="M17.5 13.6v2l1.3 1"/>',
+  bill:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M15 15.5l1.5 1.5 2.5-3"/>',
+  lease:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  qrmenu:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3M21 14v1"/>',
+  pot:'<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 7c0-1 .5-2 1.5-2M14 7c0-1 .5-2 1.5-2"/>',
+  people:'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 20c0-3 1.8-5 4-5s4 2 4 5M13 20c0-3 1.8-5 4-5s4 2 4 5"/>',
+  bed:'<path d="M3 20V6M3 14h18v6M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="1.8"/>',
+  broom:'<path d="M14 3l-4 9"/><path d="M6 12h8l2 9H4z"/><path d="M8 16v5M12 16v5"/>',
+  towel:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 8h14M9 13h6M9 16h4"/>',
+  clip:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M2.5 8v8M21.5 8v8"/>',
+  oq:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/>',
+  oc:'<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/>',
+  om:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  omin:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9h6M7 12h9"/>',
+  op:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M8.5 15.5h2a1.5 1.5 0 0 0 0-3h-2v5"/>',
+  obill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  owork:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.5h6v3H9z"/><path d="M8 11l2 2 4-4M8 17h8"/>',
+  slip:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/><path d="M14.5 15.5l1.5 1.5 3-3"/>',
+  aichat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h.01M12 9.5h.01M15 9.5h.01"/><path d="M18 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>',
+  ticket:'<path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M14 7v12"/>'
+};
+function mix(hex, amt){ // ผสมสีกับขาว (amt 0–1 = ความเข้มของสีเดิม)
+  const n = parseInt(hex.slice(1),16), r=n>>16, g=n>>8&255, b=n&255;
+  const f = v => Math.round(255 - (255 - v) * amt).toString(16).padStart(2,'0');
+  return '#' + f(r) + f(g) + f(b);
+}
+let artN = 0;
+/* กราฟิกสำรองโทนน้ำตาลเข้ม-ทอง (ใช้จนกว่าจะมีรูปจริง tools-img/<id>-hero.jpg) */
+function art(t, kind, n){
+  const id = 'g' + (++artN), v = (n || 0) % 3;
+  const ic = t ? (ICONS[t.icon] || ICONS.box) : ICONS.chart;
+  const bars = [0,1,2,3,4,5].map(i => { const h = [26,40,32,52,44,62][(i+v)%6]; return `<rect x="${150+i*15}" y="${128-h}" width="9" height="${h}" rx="2" fill="url(#${id}b)"/>`; }).join('');
+  const rows = [0,1,2,3].map(i => `<rect x="${104}" y="${60+i*15}" width="26" height="6" rx="3" fill="#7A5A36"/>`).join('');
+  return `<svg viewBox="0 0 330 168" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(t ? t.name : 'AKP Tools')}">
+    <defs>
+      <radialGradient id="${id}" cx="70%" cy="20%" r="90%"><stop offset="0" stop-color="#6B4826"/><stop offset=".55" stop-color="#34231500"/><stop offset="1" stop-color="#1E140D"/></radialGradient>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D597"/><stop offset="1" stop-color="#B9873F"/></linearGradient>
+      <radialGradient id="${id}l" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD58A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD58A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="330" height="168" fill="#2A1C12"/><rect width="330" height="168" fill="url(#${id})"/>
+    <circle cx="300" cy="22" r="70" fill="url(#${id}l)"/>
+    <rect x="0" y="146" width="330" height="22" fill="#3A2716"/>
+    <g>
+      <rect x="92" y="36" width="168" height="104" rx="8" fill="#1A120C" stroke="#8C6B43" stroke-width="2"/>
+      <rect x="100" y="44" width="152" height="10" rx="3" fill="#2E2116"/>
+      <circle cx="106" cy="49" r="2" fill="#D8B373"/><rect x="112" y="47" width="40" height="4" rx="2" fill="#D8B373" opacity=".8"/>
+      <rect x="100" y="58" width="36" height="74" rx="4" fill="#241910"/>${rows}
+      <rect x="142" y="58" width="110" height="74" rx="4" fill="#241910"/>${bars}
+      <path d="M74 140h204l-10 9H84z" fill="#6E5236"/>
+    </g>
+    <g transform="translate(26 30)">
+      <rect width="50" height="50" rx="14" fill="url(#${id}b)"/>
+      <g transform="translate(11 11) scale(1.17)" fill="none" stroke="#3A2410" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ic}</g>
+    </g>
+  </svg>`;
+}
+/* ช่องรูป: ถ้ามีไฟล์รูปจะใช้รูป ไม่มี = กราฟิกสำรอง */
+function slot(el, src, fallback){
+  el.innerHTML = fallback;
+  if (!src) return;
+  const img = new Image();
+  img.alt = '';
+  img.onload = () => { el.innerHTML = ''; el.appendChild(img); };
+  img.src = src;
+}
+
+/* ---------- หน้าแรก ---------- */
+let curJob = 'all', curWork = '', curQ = '';
+const ico = (paths, size) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const demoUrl = u => u + (u.includes('?') ? '&' : '?') + 'demo=1';
+function card(t){
+  const id = esc(t.id), href = '?tool=' + encodeURIComponent(t.id);
+  const tryBtn = t.app && !t.soon
+    ? `<a class="btn-try" href="${esc(demoUrl(t.app))}"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/></svg></span>ทดลองใช้ฟรี</a>`
+    : `<span class="btn-try off">เร็วๆ นี้</span>`;
+  return `<div class="card">
+    <a class="shot" href="${href}" data-tool="${id}" data-img="tools-img/${id}-hero.jpg" data-tool-art="${id}" aria-label="${esc(t.name)}"></a>
+    <div class="body">
+      <div class="kicker">${esc(t.en)}</div>
+      <h3><a href="${href}" data-tool="${id}">${th(t.name)}</a></h3>
+      <p>${th(t.tagline)}</p>
+      ${CONFIG.showPrice ? '<div class="meta">' + priceText(t) + '</div>' : ''}
+      <div class="acts">${tryBtn}<a class="more-link" href="${href}" data-tool="${id}">ดูรายละเอียด →</a></div>
+      ${t.app && !t.soon ? '<div class="free-note">' + th('เปิดโปรแกรมจริง ได้ทันที ไม่ต้องสมัคร ไม่ต้องติดตั้ง') + '</div>' : ''}
+    </div></div>`;
+}
+function fillShots(root){
+  root.querySelectorAll('[data-tool-art]').forEach(el => {
+    const t = TOOLS.find(x => x.id === el.dataset.toolArt);
+    slot(el, el.dataset.img, art(t, 'card', 0));
+  });
+}
+function renderFilters(){
+  $('#job-list').innerHTML = JOBS.map(j => {
+    const n = j.id === 'all' ? MAIN.length : MAIN.filter(t => t.jobs.includes(j.id)).length + TOOLS.filter(t => t.niche && (j.niches || []).includes(t.niche)).length;
+    return `<button class="job${curJob===j.id && !curWork?' on':''}" data-job="${j.id}"><span style="color:#A26E33">${ico(j.icon)}</span><span>${th(j.name)}</span><span class="sub">${th(j.sub || '')}</span><span class="n">${n} โปรแกรม</span></button>`;
+  }).join('');
+  $('#work-list').innerHTML = WORKS.map(w => `<button class="work${curWork===w.id?' on':''}" data-work="${w.id}">${ico(w.icon)}${esc(w.name)}</button>`).join('');
+}
+/* ---------- ชุดโปรแกรม ---------- */
+const toolOf = id => TOOLS.find(t => t.id === id);
+function collage(st, cls){
+  return `<div class="collage ${cls||''}">` + st.tools.slice(0,3).map(id => `<div class="shot" data-img="tools-img/${id}-hero.jpg" data-tool-art="${id}"></div>`).join('') + '</div>';
+}
+function setPrice(st){
+  if (!CONFIG.showPrice || st.plans.every(p => p.price == null)) return '<span class="price wait">' + th(st.tools.length + ' โปรแกรม ในราคาชุด') + '</span>';
+  const min = Math.min(...st.plans.filter(p => p.price != null).map(p => p.price));
+  return '<small class="nw" style="font-size:15px;color:var(--mute);font-weight:600">เริ่มต้น</small> <span class="price">' + baht(min) + '</span>';
+}
+function setCard(st, wide){
+  const j = JOBS.find(x => x.id === st.job) || NICHES.find(x => x.id === st.niche) || {};
+  return `<a class="setcard${wide?' wide':''}" href="?set=${st.id}" data-set="${st.id}">
+    <span class="badge">ชุด ${st.tools.length} โปรแกรม</span>
+    ${collage(st)}
+    <div class="body">
+      <div class="kicker" style="font-family:Inter,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.12em;color:var(--accent)">BUNDLE · ${esc(j.name || '')}</div>
+      <h3>${th(st.name)}</h3>
+      <p>${th(st.tagline)}</p>
+      <div class="inc">${st.tools.map(id => `<span>${th(toolOf(id).name)}</span>`).join('')}</div>
+      <div class="meta" style="margin-bottom:10px">${setPrice(st)}</div>
+      <span class="btn">ดูรายละเอียดชุด →</span>
+    </div></a>`;
+}
+function renderNiches(){
+  $('#niche-desc').innerHTML = th('โปรแกรมเจาะลึก ตามหน้างานจริง ของแต่ละธุรกิจ ใช้ข้อมูลชุดเดียวกัน ทำงานต่อกันได้');
+  $('#niche-list').innerHTML = NICHES.map(nicheCard).join('');
+}
+function nicheCard(n){
+  { const ts = TOOLS.filter(t => t.niche === n.id); return `<div class="niche${n.ready ? '' : ' soon'}">
+    ${n.ready ? `<span class="pill sage sm tag">${ts.length} โปรแกรม</span>` : '<span class="pill sand sm tag">เร็วๆ นี้</span>'}
+    <div class="ic">${ico(n.icon)}</div><div class="kicker" style="font-family:Inter,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.12em;color:var(--accent)">${esc(n.en)}</div>
+    <h3>${th(n.name)}</h3><p>${th(n.desc)}</p>
+    ${n.ready ? `<a class="btn" href="?niche=${n.id}" data-niche="${n.id}">ดูโปรแกรมหมวดนี้ →</a>` : ''}</div>`; }
+}
+function renderNiche(n){
+  document.title = n.name + ' — AKP Tools';
+  const ts = TOOLS.filter(t => t.niche === n.id), sts = SETS.filter(x => x.niche === n.id), st = sts[0];
+  $('#n-hero').innerHTML = `<div class="ic">${ico(n.icon)}</div><div><div class="eyebrow">${esc(n.en)}</div><h1>${th(n.name)}</h1><p>${th(n.desc)}</p>${n.note ? `<p style="margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-size:15.5px">${th(n.note)}</p>` : ''}</div>`;
+  $('#n-set').innerHTML = sts.map(x => setCard(x, true)).join('');
+  if (st) fillShots($('#n-set'));
+  const so = n.studio;
+  $('#n-studio').innerHTML = so ? `<div class="studio"><div><div class="eyebrow">AKP STUDIO · ทำเว็บให้</div><h3>${th(so.title)}</h3><p>${th(so.text)}</p><ul>${so.points.map(x => `<li>${th(x)}</li>`).join('')}</ul></div>
+    <a class="btn" href="${esc(so.url)}" target="_blank" rel="noopener">ดูแพ็กทำเว็บ →</a></div>` : '';
+  $('#n-h').innerHTML = th('โปรแกรมในหมวดนี้ ' + ts.length + ' ตัว');
+  $('#n-tools').innerHTML = ts.map(card).join('');
+  fillShots($('#n-tools'));
+}
+function renderSets(){
+  $('#sets-desc').innerHTML = th('รวมโปรแกรม ที่ใช้คู่กันบ่อย ในแต่ละอาชีพ ซื้อครั้งเดียว ได้ทุกตัว ต่ออายุทั้งชุด ในปุ่มเดียว หรือจะเลือกซื้อแยก ทีละโปรแกรมก็ได้');
+  $('#set-list').innerHTML = SETS.filter(st => !st.niche).map(st => setCard(st)).join('');
+  fillShots($('#set-list'));
+}
+
+function renderList(){
+  const j = JOBS.find(x => x.id === curJob), w = WORKS.find(x => x.id === curWork);
+  const q = curQ.trim().toLowerCase();
+  let list = MAIN.filter(t => (curJob === 'all' || t.jobs.includes(curJob)) && (!curWork || t.works.includes(curWork)));
+  if (q) list = TOOLS.filter(t => (t.name + ' ' + t.tagline + ' ' + t.en + ' ' + (t.get || []).join(' ')).toLowerCase().includes(q));
+  list.sort((a,b) => (!!a.soon) - (!!b.soon));
+  const filtered = q || curWork || curJob !== 'all';
+  $('#lib-title').innerHTML = q ? th('ผลค้นหา "' + curQ.trim() + '"') : w ? th('งาน' + w.name) : j && j.id !== 'all' ? th('สำหรับ ' + j.name) : 'Digital Product Library';
+  $('#lib-desc').innerHTML = th((filtered ? list.length + ' โปรแกรม' : 'โปรแกรมทั้งหมด ' + MAIN.length + ' ตัว ซื้อแยก หรือซื้อเป็นชุด ตามอาชีพก็ได้') + (!q && !w && j && j.desc ? ' · ' + j.desc : ''));
+  $('#lib-all').style.display = filtered ? '' : 'none';
+  const jn = !q && !curWork && j && j.niches ? NICHES.filter(n => j.niches.includes(n.id)) : [];
+  $('#job-niche').innerHTML = jn.length ? `<div class="job-niche"><span class="pill lg">${th('ระบบครบชุด สำหรับ' + j.name)}</span><div class="niche-grid">${jn.map(nicheCard).join('')}</div>${list.length ? `<h3 class="jn-more">${th('โปรแกรมทั่วไป ที่ใช้คู่กันได้')}</h3>` : ''}</div>` : '';
+  const st = !q && !curWork && SETS.find(x => x.job === curJob && !x.niche);
+  $('#set-banner').innerHTML = st ? setCard(st, true) : '';
+  if (st) fillShots($('#set-banner'));
+  $('#cards').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">' + th('ยังไม่มีโปรแกรม ที่ตรงกับคำค้นนี้ ลองคำอื่น หรือกด ดูทั้งหมด') + '</div>';
+  fillShots($('#cards'));
+  renderFilters();
+}
+/* ขั้นตอนของแพ็กเกจบริษัท (หมวดรับเหมา): ไม่ผ่านบอทสั่งซื้อ */
+const STEPS_TEAM = [
+  {h:'ลองใช้ก่อน', p:'กด "ทดลองใช้ฟรี" เปิดโปรแกรมพร้อมข้อมูลตัวอย่างได้ทันที ไม่ต้องสมัคร'},
+  {h:'ขอใบเสนอราคา', p:'กดปุ่ม LINE บอกจำนวนคนในทีม และโปรแกรมที่อยากใช้ ทีมงานเสนอแพ็กเกจที่พอดีกับบริษัท'},
+  {h:'เปิดบัญชีบริษัท', p:'ชำระแล้ว ทีมงานเปิดบัญชีบริษัทให้ เชิญทีมเข้าใช้ด้วยอีเมล แยกสิทธิ์เจ้าของ ออฟฟิศ ช่าง'}
+];
+function renderSteps(el, team){
+  el.innerHTML = (team ? STEPS_TEAM : STEPS).map((s,i) => `<div class="step"><div class="no">0${i+1}</div><h4>${th(s.h)}</h4><p>${th(s.p)}</p></div>`).join('');
+}
+function renderHome(){
+  $('#h1').innerHTML = th(HOME.h1, true);
+  $('#lead').innerHTML = th(HOME.lead);
+  slot($('#hero-bg'), 'tools-img/hero.jpg', art(null, 'hero', 0));
+  renderList(); renderSets(); renderNiches(); renderSteps($('#steps'));
+  $('#faq').innerHTML = FAQ.map(f => `<details><summary><span>${th(f.q)}</span></summary><p>${th(f.a)}</p></details>`).join('');
+}
+
+/* ---------- หน้าชุดโปรแกรม ---------- */
+let curSetPlan = null;
+function renderSet(st){
+  const j = JOBS.find(x => x.id === st.job) || NICHES.find(x => x.id === st.niche) || {};
+  document.title = st.name + ' — AKP Tools';
+  $('#s-job').textContent = 'ชุดสำหรับ ' + (j.name || '');
+  $('#s-name').innerHTML = th(st.name);
+  $('#s-tag').innerHTML = th(st.tagline);
+  $('#s-tags').innerHTML = `<span class="pill sage">${st.tools.length} โปรแกรม</span><span class="pill">ใช้ผ่านเว็บ</span>${st.company ? '<span class="pill sand">ใช้ได้ทั้งทีม</span>' : '<span class="pill sand">ต่ออายุทั้งชุด ปุ่มเดียว</span>'}`;
+  $('#s-col').outerHTML = collage(st).replace('class="collage ', 'id="s-col" class="collage ');
+  fillShots($('#s-col'));
+  curSetPlan = st.plans[0];
+  const onceOnly = st.tools.map(toolOf).filter(t => t.plans.every(p => p.once));
+  const draw = () => {
+    $('#s-plans').innerHTML = st.plans.map((p,i) => `<button class="plan${p===curSetPlan?' on':''}" data-splan="${i}">
+      <span class="radio"></span><span class="lbl"><b>${esc(p.label)}</b><span>${th(p.sub)}</span></span>
+      <span class="pr">${CONFIG.showPrice && p.price != null ? baht(p.price) : ''}</span></button>`).join('');
+    const src = params().get('src');
+    $('#s-ask').href = lineLink('สนใจ ' + st.name + ' อยากสอบถามก่อนค่ะ (AKP Tools)');
+    if (curSetPlan.company){
+      $('#s-buy').href = lineLink('สนใจ ' + st.name + ' สำหรับบริษัท ขอใบเสนอราคาค่ะ (AKP Tools)' + (src ? '\nช่องทาง: ' + src : ''));
+      $('#s-buy-txt').textContent = 'ขอใบเสนอราคาผ่าน LINE';
+      $('#s-code').textContent = '';
+      $('#s-note').innerHTML = th('ใช้ได้ทั้งทีม แยกสิทธิ์เจ้าของ ออฟฟิศ ช่าง · ทุกโปรแกรมในชุดใช้โครงการชุดเดียวกัน · ตกลงแพ็กเกจแล้ว ทีมงานเปิดบัญชีบริษัทให้ · ลองใช้ด้วยข้อมูลตัวอย่างได้ทันที ไม่ต้องสมัคร');
+      return;
+    }
+    $('#s-buy').href = lineLink('สั่งซื้อ ' + curSetPlan.code + (src ? '\nช่องทาง: ' + src : ''));
+    $('#s-buy-txt').textContent = 'สั่งซื้อชุดนี้ผ่าน LINE' + (CONFIG.showPrice && curSetPlan.price != null ? ' · ' + baht(curSetPlan.price) : '');
+    $('#s-code').textContent = 'รหัสสินค้า ' + curSetPlan.code;
+    let note = curSetPlan.once ? 'จ่ายครั้งเดียว ได้สิทธิ์ทุกโปรแกรมในชุด ใช้ได้ตลอด' : 'ได้สิทธิ์ทุกโปรแกรม 30 วัน ก่อนหมดอายุ 3 วัน ระบบทักเตือน ใน LINE กดต่ออายุ ทั้งชุดได้เลย';
+    if (!curSetPlan.once && onceOnly.length) note += ' · ' + onceOnly.map(t => t.name).join(' และ ') + ' ได้แบบใช้ตลอด';
+    if (CONFIG.showPrice && curSetPlan.price != null){
+      const sum = st.tools.map(toolOf).reduce((a,t) => { const p = t.plans.find(x => !!x.once === !!curSetPlan.once) || t.plans[0]; return a + p.price; }, 0);
+      if (sum > curSetPlan.price) note += ' · ซื้อแยกรวม ' + baht(sum) + ' ประหยัด ' + baht(sum - curSetPlan.price);
+    }
+    $('#s-note').innerHTML = th(note + ' · สินค้าดิจิทัล ซื้อแล้ว ไม่รับคืนเงิน');
+  };
+  draw();
+  $('#s-plans').onclick = e => { const b = e.target.closest('[data-splan]'); if (!b) return; curSetPlan = st.plans[+b.dataset.splan]; draw(); };
+  $('#s-inc-h').innerHTML = th('ในชุดนี้มี ' + st.tools.length + ' โปรแกรม');
+  $('#s-tools').innerHTML = st.tools.map(id => card(toolOf(id))).join('');
+  fillShots($('#s-tools'));
+  renderSteps($('#s-steps'), st.company);
+}
+
+/* ---------- หน้าโปรแกรม ---------- */
+let curPlan = null;
+function renderTool(t){
+  const c = catOf(t.cat), m = MODE[t.mode];
+  document.title = t.name + ' — AKP Tools';
+  const nc = !c.name && t.niche ? NICHES.find(n => n.id === t.niche) : null;
+  $('#t-cat').textContent = c.name || (nc ? nc.name : ''); $('#t-cat').className = 'pill ' + (c.pill || ''); $('#t-cat').hidden = !$('#t-cat').textContent;
+  $('#t-name').innerHTML = th(t.name);
+  $('#t-tag').innerHTML = th(t.tagline);
+  $('#t-tags').innerHTML = (t.soon ? '<span class="pill rose">เร็วๆ นี้</span>' : t.app ? '<span class="pill sage">พร้อมใช้</span>' : '') + `<span class="pill ${m.c}">${m.t}</span>` + (t.team ? '<span class="pill">ใช้ได้ทั้งทีม</span>' : t.plans.some(p=>!p.once) ? '<span class="pill">มีแบบรายเดือน</span>' : '') + (t.plans.some(p=>p.once) ? '<span class="pill sage">มีแบบจ่ายครั้งเดียว</span>' : '');
+  slot($('#t-shot'), 'tools-img/' + t.id + '-hero.jpg', art(t, 'hero', 0), t);
+
+  curPlan = t.plans[0];
+  const drawPlans = () => {
+    $('#t-plans').innerHTML = t.plans.map((p,i) => `<button class="plan${p===curPlan?' on':''}" data-plan="${i}">
+      <span class="radio"></span><span class="lbl"><b>${esc(p.label)}</b><span>${th(p.sub || '')}</span></span>
+      <span class="pr">${!CONFIG.showPrice ? '' : baht(p.price)}${!CONFIG.showPrice || p.once?'':'<small style="font-size:14px;font-weight:500;color:var(--mute)">/เดือน</small>'}</span></button>`).join('');
+    const src = params().get('src');
+    const msg = 'สั่งซื้อ ' + curPlan.code + (src ? '\nช่องทาง: ' + src : '');
+    $('#t-ask').href = lineLink('สนใจ ' + t.name + ' อยากสอบถามก่อนค่ะ (AKP Tools)');
+    $('#t-buy').href = t.soon ? lineLink('สนใจ ' + t.name + ' แจ้งเมื่อเปิดขาย (AKP Tools)')
+      : curPlan.company ? lineLink('สนใจ ' + t.name + ' สำหรับบริษัท ขอใบเสนอราคาค่ะ (AKP Tools)' + (src ? '\nช่องทาง: ' + src : '')) : lineLink(msg);
+    $('#t-buy-txt').textContent = t.soon ? 'แจ้งเตือนเมื่อเปิดขาย' : curPlan.company ? 'ขอใบเสนอราคาผ่าน LINE' : 'สั่งซื้อผ่าน LINE' + (CONFIG.showPrice ? ' · ' + baht(curPlan.price) : '');
+    $('#t-buy').classList.toggle('soon', !!t.soon);
+    $('#t-demo').hidden = !t.app || !!t.soon;
+    if (t.app) $('#t-demo').href = demoUrl(t.app);
+    $('#t-code').textContent = curPlan.company ? '' : 'รหัสสินค้า ' + curPlan.code;
+    $('#t-note').innerHTML = curPlan.company ? th('ลองใช้ได้ทันทีด้วยข้อมูลตัวอย่าง ไม่ต้องสมัคร · ตกลงแพ็กเกจแล้ว ทีมงานเปิดบัญชีบริษัทให้ ทั้งทีมล็อกอินด้วยอีเมลของตัวเอง') + (t.note ? '<br>' + th('หมายเหตุ: ' + t.note) : '') : t.soon ? th('โปรแกรมนี้ กำลังทำ กดปุ่มด้านบน เพื่อให้แจ้งใน LINE เมื่อเปิดขาย') : th(curPlan.once
+      ? (t.mode === 'web' ? 'จ่ายครั้งเดียว ใช้ได้ตลอด สิทธิ์ผูกกับ LINE ของคุณ' : 'จ่ายครั้งเดียว ได้ลิงก์ดาวน์โหลด และรหัสเปิดใช้งาน ใน LINE')
+      : 'ใช้ได้ ' + (curPlan.days || 30) + ' วัน ก่อนหมดอายุ 3 วัน ระบบทักเตือน ใน LINE ต่ออายุแล้ว วันใช้งานต่อจากเดิม') + ' · สินค้าดิจิทัล ซื้อแล้วไม่รับคืนเงิน';
+  };
+  drawPlans();
+  $('#t-plans').onclick = e => { const b = e.target.closest('[data-plan]'); if (!b) return; curPlan = t.plans[+b.dataset.plan]; drawPlans(); };
+
+  const caps = t.gallery || ['','',''];
+  $('#t-gal').innerHTML = caps.map((cap,i) => `<figure><div class="shot" data-g="${i}"></div><figcaption>${th(cap)}</figcaption></figure>`).join('');
+  $('#t-gal').querySelectorAll('[data-g]').forEach(el => slot(el, 'tools-img/' + t.id + '-' + (+el.dataset.g + 1) + '.jpg', art(t, 'g', +el.dataset.g + 1), t));
+
+  $('#t-get').innerHTML = t.get.map(x => `<li><span>${th(x)}</span></li>`).join('');
+  $('#t-for').innerHTML = (t.for || []).map(x => `<li><span>${th(x)}</span></li>`).join('');
+  const how = {web:'เปิดผ่านปุ่ม "โปรแกรมของฉัน" ใน LINE', desktop:'ดาวน์โหลด แล้วใส่ รหัสเปิดใช้งาน', both:'ใช้ผ่านเว็บ หรือ ติดตั้งในคอม ก็ได้'};
+  $('#t-spec').innerHTML = (t.team ? [
+    ['ใช้งาน', 'เปิดผ่านเว็บ ล็อกอินด้วยอีเมล'],
+    ['อุปกรณ์', 'คอม แท็บเล็ต มือถือ (ไม่ต้องติดตั้ง)'],
+    ['สิทธิ์', 'ทั้งทีม แยกเจ้าของ ออฟฟิศ ช่าง'],
+    ['ข้อมูล', 'โครงการชุดเดียว ใช้ร่วมทุกโปรแกรม'],
+    ['ได้รับ', 'เปิดบัญชีบริษัทหลังตกลงแพ็กเกจ']
+  ] : [
+    ['ใช้งาน', how[t.mode]],
+    ['อุปกรณ์', t.mode === 'desktop' ? 'คอม Windows' : 'มือถือ แท็บเล็ต คอม (ไม่ต้องติดตั้ง)'],
+    ['สิทธิ์', t.mode === 'web' ? 'ผูกกับ LINE คนซื้อ' : 'ผูกกับ LINE + รหัสเปิดใช้งาน'],
+    ['ข้อมูล', 'เก็บออนไลน์ ไม่หาย เมื่อเปลี่ยนเครื่อง'],
+    ['ได้รับ', t.soon ? 'เร็วๆ นี้' : 'ทันทีหลังสลิปผ่าน']
+  ]).map(r => `<div><span>${r[0]}</span><span>${th(r[1])}</span></div>`).join('');
+  renderSteps($('#t-steps'), t.team);
+
+  const more = TOOLS.filter(x => x.cat === t.cat && x.id !== t.id);
+  $('#t-more-sec').style.display = more.length ? '' : 'none';
+  $('#t-more').innerHTML = more.map(card).join('');
+  fillShots($('#t-more'));
+}
+
+/* ---------- เปลี่ยนหน้า (?tool= ?job= ?work= ?cat= ?src=) ---------- */
+function setNav(id){ document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === id)); }
+function route(){
+  const p = params(), t = TOOLS.find(x => x.id === p.get('tool'));
+  document.body.classList.remove('tool', 'set', 'niche');
+  if (t){ document.body.classList.add('tool'); setNav(''); renderTool(t); window.scrollTo(0,0); return; }
+  const st = SETS.find(x => x.id === p.get('set'));
+  if (st){ document.body.classList.add('set'); setNav('sets'); renderSet(st); window.scrollTo(0,0); return; }
+  const nc = NICHES.find(x => x.id === p.get('niche') && x.ready);
+  if (nc){ document.body.classList.add('niche'); setNav(''); renderNiche(nc); window.scrollTo(0,0); return; }
+  setNav('home');
+  document.title = 'AKP Tools — เครื่องมือดิจิทัลสำหรับพ่อค้าแม่ค้า';
+  const jb = p.get('job') || CAT_TO_JOB[p.get('cat')];
+  curJob = JOBS.some(x => x.id === jb) ? jb : 'all';
+  curWork = WORKS.some(x => x.id === p.get('work')) ? p.get('work') : '';
+  renderList();
+}
+function go(q){
+  const src = params().get('src'), p = new URLSearchParams(q);
+  if (src) p.set('src', src);
+  const s = p.toString();
+  try { history.pushState(null, '', s ? '?' + s : location.pathname); navQ = null; } catch(e){ navQ = p; }
+  route();
+}
+function scrollToId(id){
+  const el = document.getElementById(id); if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo({top:y, behavior:'smooth'});
+}
+document.addEventListener('click', e => {
+  const menu = $('#menu');
+  if (e.target.closest('#btn-menu')){ menu.classList.toggle('open'); return; }
+  if (e.target.closest('#btn-search')){ const sb = $('#searchbar'); sb.classList.toggle('on'); if (sb.classList.contains('on')) $('#q').focus(); return; }
+  const na = e.target.closest('a[data-niche]');
+  if (na){ e.preventDefault(); go({niche:na.dataset.niche}); return; }
+  const sa = e.target.closest('a[data-set]');
+  if (sa){ e.preventDefault(); go({set:sa.dataset.set}); return; }
+  const a = e.target.closest('a[data-tool]');
+  if (a){ e.preventDefault(); curQ = ''; $('#q').value = ''; go({tool:a.dataset.tool}); return; }
+  if (e.target.closest('[data-home]')){ e.preventDefault(); menu.classList.remove('open'); curQ = ''; $('#q').value = ''; go({}); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const h = e.target.closest('a[href^="#"]');
+  if (h && h.getAttribute('href').length > 1){
+    e.preventDefault(); menu.classList.remove('open');
+    if (document.body.classList.contains('tool') || document.body.classList.contains('set') || document.body.classList.contains('niche')) go({});
+    const id = h.getAttribute('href').slice(1);
+    if (h.dataset.nav) setNav(h.dataset.nav);
+    setTimeout(() => scrollToId(id), 30);
+    return;
+  }
+  const jb = e.target.closest('[data-job]');
+  if (jb){ curQ = ''; $('#q').value = ''; go(jb.dataset.job === 'all' ? {} : {job:jb.dataset.job}); scrollToId('lib'); return; }
+  const wk = e.target.closest('[data-work]');
+  if (wk){ curQ = ''; $('#q').value = ''; go(wk.dataset.work === curWork ? {} : {work:wk.dataset.work}); scrollToId('lib'); return; }
+  if (e.target.closest('#lib-all')){ e.preventDefault(); curQ = ''; $('#q').value = ''; go({}); }
+});
+$('#q').addEventListener('input', e => {
+  curQ = e.target.value;
+  if (document.body.classList.contains('tool') || document.body.classList.contains('set') || document.body.classList.contains('niche')) go({});
+  renderList();
+  if (curQ.trim()) scrollToId('lib');
+});
+window.addEventListener('popstate', () => { navQ = null; route(); });
+
+/* ---------- เริ่ม ---------- */
+if (CONFIG.showMockBanner && TOOLS.some(t => t.mock)) $('#mockbar').hidden = false;
+if (CONFIG.appsLiffId){ const m = $('#mine'); m.href = 'https://liff.line.me/' + CONFIG.appsLiffId; m.target = '_blank'; }
+$('#foot-line').href = lineLink('สวัสดีค่ะ สนใจโปรแกรมช่วยขาย อยากปรึกษาก่อนเลือกค่ะ (AKP Tools)');   // ป้าย (AKP Tools) = บอทรู้ว่ามาจากหน้าขายโปรแกรม
+renderHome();
+route();
+</script>
+</body>
+</html>

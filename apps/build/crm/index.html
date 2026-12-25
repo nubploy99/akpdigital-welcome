@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP ลูกค้า</title>
+<meta name="claude:search" content="โปรแกรมติดตามลูกค้าสำหรับผู้รับเหมา จดลูกค้าที่ทักมาจาก Facebook LINE เว็บไซต์ นัดดูหน้างาน ส่งใบเสนอราคา เตือนวันที่ต้องโทรกลับ ดูอัตราปิดงานและช่องทางที่ลูกค้ามา แล้วสร้างโครงการใน BOQ ได้ทันที โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:#ECE6D9;border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start;min-height:120px}
+.col h3{margin:0 4px 2px;font-size:15px;display:flex;justify-content:space-between}
+.ld{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;display:grid;gap:3px;text-align:left;font:inherit;color:inherit}
+.ld:hover{border-color:var(--gold)}
+.ld .due{font-size:12.5px;font-weight:800;color:var(--red)}
+.notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}.notes li{background:#F6F2EA;border-radius:9px;padding:8px 10px;font-size:14px}
+.src{display:grid;gap:6px}.src div{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;font-size:14px}.src i{display:block;height:10px;border-radius:5px;background:var(--gold)}
+@media(max-width:700px){.pipe{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,addDays,thDate,S,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+const ST=[['new','ติดต่อเข้ามา'],['visit','นัดดูหน้างาน'],['quote','ส่งใบเสนอราคาแล้ว'],['won','ได้งาน'],['lost','ไม่ได้งาน']];
+const SRC=['Facebook','LINE','Google/เว็บไซต์','TikTok','ลูกค้าเก่าแนะนำ','ป้ายหน้างาน','อื่นๆ'];
+const KIND={build:'สร้างบ้าน',renov:'รีโนเวท',built:'บิวท์อิน',other:'อื่นๆ'};
+let V='pipe';
+const leads=()=>recs('lead').slice().sort((a,b)=>a.created_at<b.created_at?1:-1);
+const due=l=>l.data.next&&l.data.next.d&&!['won','lost'].includes(l.data.stage)&&l.data.next.d<=today();
+const val=l=>{const p=S.projects.find(x=>x.id===l.data.pid);return p?A.contractGrand(p):num(l.data.budget)};
+function render(){const L=leads();const m=today().slice(0,7);const thisM=L.filter(l=>l.created_at.slice(0,7)===m);
+ const closed=L.filter(l=>['won','lost'].includes(l.data.stage));const won=closed.filter(l=>l.data.stage==='won');const D=L.filter(due);
+ const open=L.filter(l=>!['won','lost'].includes(l.data.stage));
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${D.length?`วันนี้ต้องติดต่อลูกค้า ${D.length} ราย`:open.length?`มีลูกค้ากำลังคุย ${open.length} ราย`:'ยังไม่มีลูกค้าที่กำลังคุย'}</h1><p class="lead">จดทุกคนที่ทักเข้ามา นัดดูหน้างาน ส่งใบเสนอราคา ตามจนปิดงาน แล้วสร้างโครงการใน AKP BOQ ได้ในปุ่มเดียว</p>
+ <div class="kpis sec"><div><span>ติดต่อเข้ามาเดือนนี้</span><b>${thisM.length}</b><small>ราย</small></div><div><span>กำลังคุย</span><b>${open.length}</b><small>มูลค่าประมาณ ${fm(open.reduce((s,l)=>s+val(l),0),0)}</small></div><div><span>อัตราปิดงาน</span><b>${closed.length?Math.round(won.length/closed.length*100)+'%':'-'}</b><small>ได้งาน ${won.length} จาก ${closed.length} ที่จบแล้ว</small></div><div><span>ได้งานรวม</span><b>${fm(won.reduce((s,l)=>s+val(l),0),0)}</b><small>บาท</small></div></div></div></section>
+ <div class="wrap sec"><div class="row sp"><div class="tabs">${[['pipe','ขั้นตอนการขาย'],['today','ต้องติดต่อ',D.length],['src','ลูกค้ามาจากไหน']].map(([k,n,c])=>`<button data-v="${k}" aria-selected="${V===k}">${n}${c?` <span class="n">${c}</span>`:''}</button>`).join('')}</div><button class="btn g" data-a="new">+ ลูกค้าใหม่</button></div><div class="sec" id="body"></div></div>`;
+ $('#body').innerHTML=V==='today'?vToday(D):V==='src'?vSrc(L):vPipe(L)}
+const ldCard=l=>`<button class="ld" data-l="${esc(l.id)}"><b>${esc(l.data.name)}</b><span class="muted small">${esc(KIND[l.data.kind]||'')}${l.data.place?' · '+esc(l.data.place):''}</span>${val(l)?`<span class="small">${fm(val(l),0)} บาท</span>`:''}${l.data.next&&l.data.next.d&&!['won','lost'].includes(l.data.stage)?`<span class="${due(l)?'due':'muted small'}">${due(l)?'ต้องติดต่อ':'นัด'} ${esc(thDate(l.data.next.d))}: ${esc(l.data.next.t||'')}</span>`:''}</button>`;
+function vPipe(L){if(!L.length)return'<p class="note">กด "ลูกค้าใหม่" ทุกครั้งที่มีคนทักมา แม้ยังไม่แน่ใจว่าจะได้งาน จะได้รู้ว่าลูกค้ามาจากช่องทางไหนมากที่สุด และไม่ลืมโทรกลับ</p>';
+ return`<div class="pipe">${ST.map(([k,n])=>{const X=L.filter(l=>(l.data.stage||'new')===k);return`<div class="col"><h3><span>${n}</span><span class="muted">${X.length}</span></h3>${X.map(ldCard).join('')}</div>`}).join('')}</div>`}
+function vToday(D){return D.length?`<div class="cards">${D.sort((a,b)=>a.data.next.d<b.data.next.d?-1:1).map(l=>`<div class="card"><div class="row sp"><b>${esc(l.data.name)}</b><span class="chip ${l.data.next.d<today()?'bad':'warn'}">${l.data.next.d<today()?'เลยกำหนด':'วันนี้'} ${esc(thDate(l.data.next.d))}</span></div><p class="small">${esc(l.data.next.t||'')}</p><div class="row">${l.data.phone?`<a class="btn s" href="tel:${esc(l.data.phone.replace(/[^\d+]/g,''))}">โทร ${esc(l.data.phone)}</a>`:''}<button class="btn s" data-l="${esc(l.id)}">เปิด</button></div></div>`).join('')}</div>`:'<p class="note">ไม่มีลูกค้าที่ต้องติดต่อวันนี้</p>'}
+function vSrc(L){if(!L.length)return'<p class="note">ยังไม่มีข้อมูล</p>';const c={};L.forEach(l=>{const s=l.data.src||'อื่นๆ';c[s]=c[s]||{n:0,w:0};c[s].n++;if(l.data.stage==='won')c[s].w++});const mx=Math.max(...Object.values(c).map(x=>x.n));
+ return`<div class="panel"><h3>ช่องทางที่ลูกค้าติดต่อเข้ามา</h3><div class="src sec">${Object.entries(c).sort((a,b)=>b[1].n-a[1].n).map(([s,x])=>`<div><span>${esc(s)}</span><i style="width:${x.n/mx*100}%"></i><b>${x.n}</b></div><p class="muted small" style="margin:-4px 0 4px 128px">ได้งาน ${x.w} ราย</p>`).join('')}</div><p class="muted small sec">ใช้ดูว่าควรลงเงินโฆษณาหรือเวลาโพสต์ที่ช่องทางไหน</p></div>`}
+
+function form(l0){const d=l0?{...l0.data}:{name:'',phone:'',line:'',src:'Facebook',kind:'renov',place:'',budget:'',want:'',stage:'new',next:{d:A.addDays(today(),1),t:'โทรนัดดูหน้างาน'}};
+ const b=openDlg(l0?'แก้ไขข้อมูลลูกค้า':'ลูกค้าใหม่',`<div class="grid2"><label class="f">ชื่อลูกค้า<input id="n" value="${esc(d.name)}"></label><label class="f">โทร<input id="ph" inputmode="tel" value="${esc(d.phone||'')}"></label><label class="f">LINE ID<input id="ln" value="${esc(d.line||'')}"></label><label class="f">ติดต่อมาจาก<select id="sr">${SRC.map(s=>`<option${s===d.src?' selected':''}>${s}</option>`).join('')}</select></label><label class="f">ประเภทงาน<select id="kd">${Object.entries(KIND).map(([k,v])=>`<option value="${k}"${k===d.kind?' selected':''}>${v}</option>`).join('')}</select></label><label class="f">สถานที่<input id="pl" value="${esc(d.place||'')}" placeholder="เช่น บางนา"></label><label class="f">งบที่ลูกค้าบอก (บาท)<input id="bg" inputmode="decimal" value="${esc(d.budget||'')}"></label><label class="f">ขั้นตอน<select id="st">${ST.map(([k,n])=>`<option value="${k}"${k===d.stage?' selected':''}>${n}</option>`).join('')}</select></label></div>
+ <label class="f">ลูกค้าต้องการอะไร<textarea id="wt" style="min-height:60px">${esc(d.want||'')}</textarea></label>
+ <div class="grid2"><label class="f">ติดต่อครั้งถัดไป<input type="date" id="nd" value="${esc(d.next?.d||'')}"></label><label class="f">ต้องทำอะไร<input id="nt" value="${esc(d.next?.t||'')}" placeholder="เช่น ส่งใบเสนอราคา"></label></div>
+ <label class="f" id="lw" style="display:${d.stage==='lost'?'':'none'}">ไม่ได้งานเพราะ<input id="lwi" value="${esc(d.lostWhy||'')}" placeholder="เช่น ราคาสูงกว่าเจ้าอื่น"></label>
+ <div class="row sp">${l0?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onchange=e=>{if(e.target.id==='st')b.querySelector('#lw').style.display=e.target.value==='lost'?'':'none'};
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='del'){if(await ask('ลบข้อมูลลูกค้านี้?','ลบ',true)){await delRec(l0);render()}return}
+  const v=q=>b.querySelector(q).value.trim();if(!v('#n')){toast('ใส่ชื่อลูกค้า');return}
+  const r=l0||{module:'crm',kind:'lead',project_id:null,d:today()};const old=r.data&&r.data.stage;r.data={...d,name:v('#n'),phone:v('#ph'),line:v('#ln'),src:v('#sr'),kind:v('#kd'),place:v('#pl'),budget:num(v('#bg'))||'',stage:v('#st'),want:v('#wt'),next:{d:v('#nd'),t:v('#nt')},lostWhy:v('#lwi')};
+  if(!l0)A.logStep(r,'ติดต่อเข้ามา',r.data.src);else if(old!==r.data.stage)A.logStep(r,'ย้ายไป '+ST.find(x=>x[0]===r.data.stage)[1],r.data.stage==='lost'?r.data.lostWhy:'');
+  await saveRec(r);closeDlg();render();toast('บันทึกแล้ว')}}
+function view(l){const p=S.projects.find(x=>x.id===l.data.pid);
+ const b=openDlg(l.data.name,`<p class="muted small">${esc(KIND[l.data.kind]||'')} · ${esc(l.data.place||'-')} · มาจาก ${esc(l.data.src||'-')} · ${esc(ST.find(x=>x[0]===(l.data.stage||'new'))[1])}</p>
+ <div class="row">${l.data.phone?`<a class="btn s" href="tel:${esc(l.data.phone.replace(/[^\d+]/g,''))}">โทร ${esc(l.data.phone)}</a>`:''}${l.data.line?`<span class="chip">LINE ${esc(l.data.line)}</span>`:''}${num(l.data.budget)?`<span class="chip">งบ ${fm(num(l.data.budget),0)}</span>`:''}</div>
+ ${l.data.want?`<p>${esc(l.data.want)}</p>`:''}${l.data.next&&l.data.next.d?`<p class="note">ติดต่อครั้งถัดไป ${esc(thDate(l.data.next.d))}: ${esc(l.data.next.t||'')}</p>`:''}
+ <div><b class="small">ประวัติการคุย</b><ul class="notes" style="margin-top:6px">${(l.data.notes||[]).slice().reverse().map(n=>`<li>${esc(n.t)}<br><small class="muted">${esc(n.by)} · ${esc(A.thTime(n.at))}</small></li>`).join('')||'<li class="muted">ยังไม่มีบันทึก</li>'}</ul></div>
+ <div class="row"><input id="nn" placeholder="จดสิ่งที่คุย เช่น ลูกค้าอยากได้ครัวสีขาว" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:16px"><button class="btn s" data-a="note">จด</button></div>
+ <div class="row sp"><div class="row">${ST.filter(([k])=>k!==(l.data.stage||'new')).map(([k,n])=>`<button class="btn s" data-mv="${k}">${n}</button>`).join('')}</div></div>
+ <div class="row sp"><button class="btn" data-a="edit">แก้ไขข้อมูล</button>${p?`<a class="btn g" href="${esc(document.querySelector('[data-mod=boq]').href)}">เปิดโครงการ ${esc(p.name)}</a>`:'<button class="btn g" data-a="proj">สร้างโครงการใน BOQ</button>'}</div>
+ <h3>ใครทำอะไรเมื่อไหร่</h3>${A.trail(l)||'<p class="muted small">-</p>'}`);
+ b.onclick=async e=>{const t=e.target.closest('[data-a],[data-mv]');if(!t)return;
+  if(t.dataset.a==='note'){const v=b.querySelector('#nn').value.trim();if(!v)return;l.data.notes=(l.data.notes||[]).concat([{at:new Date().toISOString(),by:S.name||'ผู้ใช้',t:v}]);await saveRec(l);view(l);render();return}
+  if(t.dataset.a==='edit'){form(l);return}
+  if(t.dataset.mv){if(t.dataset.mv==='lost'){const why=await A.askText('ไม่ได้งานเพราะอะไร','เช่น ราคาสูงกว่าเจ้าอื่น ลูกค้าเลื่อนงาน','บันทึก');if(why===null){view(l);return}l.data.lostWhy=why}l.data.stage=t.dataset.mv;A.logStep(l,'ย้ายไป '+ST.find(x=>x[0]===t.dataset.mv)[1],l.data.lostWhy&&t.dataset.mv==='lost'?l.data.lostWhy:'');await saveRec(l);view(l);render();return}
+  if(t.dataset.a==='proj'){const p=await A.newProject({name:(KIND[l.data.kind]||'งาน')+' '+l.data.name,customer:l.data.name,phone:l.data.phone,site:l.data.place,kind:l.data.kind==='other'?'renov':l.data.kind,lead:l.id});if(!p)return;l.data.pid=p.id;if((l.data.stage||'new')==='new')l.data.stage='visit';A.logStep(l,'สร้างโครงการ',p.name);await saveRec(l);try{localStorage.setItem('akp-cur',p.id)}catch{}S.cur=p.id;view(l);render();toast('สร้างโครงการแล้ว ไปทำ BOQ ต่อได้เลย')}}}
+document.addEventListener('click',e=>{if(e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-a],[data-l]');if(!t)return;const d=t.dataset;if(d.v){V=d.v;render();return}if(d.a==='new')form();if(d.l)view(S.recs.find(x=>x.id===d.l))});
+A.init('crm','AKP ลูกค้า',()=>{render();if(A.hashAct()==='new'){A.clearHash();form()}});
+}
+</script>
+</body>
+</html>

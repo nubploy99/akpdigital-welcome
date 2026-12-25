@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>แจ้งซ่อม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+:root{--c:#66775A;--soft:#E7EDE2}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cats button{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 8px;font-weight:700;font-size:16px}
+.cats button.on{background:var(--c);border-color:var(--c);color:#fff}
+.prev{width:100%;border-radius:14px;margin-top:10px}
+.err{color:#8A3B3B;font-weight:700;text-align:center;min-height:24px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, Q} = AKPPub;
+const CATS = ['แอร์','น้ำ / ประปา','ไฟฟ้า / หลอดไฟ','ประตู / หน้าต่าง / กุญแจ','เฟอร์นิเจอร์','อินเทอร์เน็ต','อื่นๆ'];
+const root = document.getElementById('root');
+let P = null, st = {room: Q.get('room') || '', cat: '', photo: ''};
+function draw(){
+  const r = (P.rooms || []).find(x => x.id === st.room);
+  root.innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าแจ้งซ่อม ที่ผู้เช่าเห็น</div>' : '') +
+    `<header class="hero"><div class="pill">${th(P.name || 'หอพัก')}</div><h1 style="margin-top:10px">แจ้งซ่อม</h1><p>${th('บอกปัญหา แนบรูปได้ ทางหอจะติดต่อกลับโดยเร็วค่ะ')}</p></header>
+    <main class="wrap" style="padding-top:16px"><div class="card">
+      ${r && Q.get('room') ? `<div class="pill solid" style="margin-bottom:14px">ห้อง ${esc(r.name)}</div>` : `<label class="f"><span>ห้อง</span><select class="in" id="room"><option value="">— เลือกห้อง —</option>${(P.rooms || []).map(x => `<option value="${esc(x.id)}"${x.id === st.room ? ' selected' : ''}>${esc(x.name)}${x.b ? ' · ' + esc(x.b) : ''}</option>`).join('')}</select></label>`}
+      <label class="f"><span>เรื่องที่ต้องซ่อม</span></label><div class="cats">${CATS.map(c => `<button class="${st.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${th(c)}</button>`).join('')}</div>
+      <label class="f" style="margin-top:14px"><span>รายละเอียด</span><textarea class="in" id="detail" maxlength="500" placeholder="เช่น เปิดแอร์แล้วมีแต่ลม ไม่เย็น">${esc(st.detail || '')}</textarea></label>
+      <label class="f"><span>เบอร์ติดต่อกลับ</span><input class="in" id="phone" type="tel" maxlength="20" value="${esc(st.phone || '')}"></label>
+      <button class="btn soft" id="pick">${st.photo ? 'เปลี่ยนรูป' : 'แนบรูป (ถ้ามี)'}</button>${st.photo ? `<img class="prev" src="${esc(st.photo)}" alt="">` : ''}
+      <div class="err" id="err" style="margin-top:10px"></div><button class="btn" id="send">ส่งแจ้งซ่อม</button></div>
+      <footer>ระบบแจ้งซ่อมโดย <a href="https://akpdigital.com/tools-th.html?tool=dormfix&src=fix" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+const keep = () => { const d = document.getElementById('detail'), p = document.getElementById('phone'), r = document.getElementById('room'); if (d) st.detail = d.value; if (p) st.phone = p.value; if (r) st.room = r.value; };
+function pickImg(cb){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const s = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let q = .7, u = c.toDataURL('image/jpeg', q); while (u.length > 40000 && q > .25) { q -= .1; u = c.toDataURL('image/jpeg', q); }
+      URL.revokeObjectURL(url); cb(u.length > 40000 ? '' : u); };
+    img.src = url; };
+  inp.click();
+}
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-cat]'); if (c) { keep(); st.cat = c.dataset.cat; draw(); return; }
+  if (e.target.id === 'pick') { keep(); pickImg(u => { st.photo = u; draw(); }); return; }
+  if (e.target.id === 'send') {
+    keep(); const err = document.getElementById('err');
+    if (!st.room) return err.textContent = 'เลือกห้องก่อน';
+    if (!st.cat) return err.textContent = 'เลือกเรื่องที่ต้องซ่อม';
+    const b = e.target; b.disabled = true; b.textContent = 'กำลังส่ง…';
+    const data = {kind: 'fix', room: st.room, cat: st.cat, detail: (st.detail || '').trim(), phone: (st.phone || '').trim(), photo: st.photo};
+    let r;
+    if (AKPPub.demo) { try { const box = JSON.parse(localStorage.getItem('akp_demo_dorm_inbox') || '[]'); box.unshift({id: 'd' + Date.now().toString(36), time: new Date().toISOString(), data}); localStorage.setItem('akp_demo_dorm_inbox', JSON.stringify(box.slice(0, 300))); } catch (x) {} r = {ok: true}; }
+    else r = await AKPPub.submit(data);
+    if (!r.ok) { b.disabled = false; b.textContent = 'ส่งแจ้งซ่อม'; err.textContent = r.error || 'ส่งไม่ได้ ลองใหม่อีกครั้ง'; return; }
+    root.innerHTML = `<main class="wrap"><div class="msg"><b>${th('ได้รับแจ้งซ่อมแล้วค่ะ')}</b>${th('ทางหอจะติดต่อกลับโดยเร็ว ' + (P.phone ? 'เรื่องด่วน โทร ' + P.phone : ''))}</div></main>`;
+  }
+});
+(async () => {
+  const j = await AKPPub.load('dorm', () => ({public: {name: 'บ้านสวนอพาร์ตเมนต์', rooms: [{id: 'r0', name: 'A101'}, {id: 'r1', name: 'A102'}], fixOn: true}}));
+  if (!j.ok) return AKPPub.msg(root, j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page || {};
+  if (P.fixOn === false) return AKPPub.msg(root, 'ปิดรับแจ้งซ่อมชั่วคราว', P.phone ? 'ติดต่อหอพัก โทร ' + P.phone : '');
+  draw();
+})();
+}
+</script>
+</body>
+</html>

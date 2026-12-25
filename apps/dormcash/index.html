@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>รายรับ-รายจ่ายหอพัก — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.bk{margin-bottom:14px}
+.bk .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.bk .r:last-child{border:0}
+.bk .net{font-size:20px}
+.pos{color:#2F5546}.neg{color:#8A4F55}
+.ent{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.ent:last-child{border:0}
+.ent .b{flex:1}
+.ent .m{font-size:14px;color:var(--mute)}
+.bar{height:10px;border-radius:999px;background:#EEF0F5;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:#7C8C6E}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../dorm-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<path d="M4 20h16"/><path d="M6 16V9M10 16V5M14 16v-5M18 16V7"/>';
+const D = () => AKP.data;
+let tab = 'sum', month = DORM.ym(new Date());
+
+function render(){
+  document.getElementById('tabs').innerHTML = [['sum','สรุปรายตึก'],['list','รายรับ-รายจ่าย'],['due','ค้างชำระ'],['year','ทั้งปี'],['rooms','ห้อง']]
+    .map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'sum' ? vSum() : tab === 'list' ? vList() : tab === 'due' ? vDue() : tab === 'year' ? vYear() : DORM.roomsView();
+}
+AKP.rerender = render;
+/* รายรับ = บิลที่จ่ายแล้ว (นับตามเดือนที่จ่าย) + รายรับอื่นที่จดเอง · รายจ่าย = ที่จดเอง + ค่าซ่อม + คืนประกัน */
+function calc(b, m){
+  const inB = D().bills.filter(x => x.status === 'paid' && (x.paidAt || x.month).slice(0, 7) === m && (!b || DORM.room(x.room).b === b)).reduce((a, x) => a + x.total, 0);
+  const cs = D().cash.filter(c => c.date.slice(0, 7) === m && (!b || c.b === b));
+  const inO = cs.filter(c => c.type === 'in').reduce((a, c) => a + (Number(c.amt) || 0), 0), out = cs.filter(c => c.type === 'out').reduce((a, c) => a + (Number(c.amt) || 0), 0);
+  const due = D().bills.filter(x => x.status !== 'paid' && x.month <= m && (!b || DORM.room(x.room).b === b)).reduce((a, x) => a + x.total, 0);
+  const rooms = D().rooms.filter(r => !b || r.b === b), occ = rooms.filter(r => DORM.tenantOf(r.id)).length;
+  return {inB, inO, out, net: inB + inO - out, due, rooms: rooms.length, occ};
+}
+const mBar = () => `<div class="mbar"><input class="in" type="month" id="month" value="${month}"><span class="pill">${DORM.monthTh(month)}</span></div>`;
+function block(name, x){
+  return `<div class="card bk"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="pill">${esc(name)}</span><span class="note">${th('มีผู้เช่า ' + x.occ + '/' + x.rooms + ' ห้อง')}</span></div>
+    <div class="bar"><i style="width:${x.rooms ? Math.round(x.occ / x.rooms * 100) : 0}%"></i></div>
+    <div class="r"><span>ค่าเช่า + ค่าน้ำไฟ ที่รับแล้ว</span><b class="money pos">${baht(x.inB)}</b></div>
+    <div class="r"><span>รายรับอื่น</span><b class="money pos">${baht(x.inO)}</b></div>
+    <div class="r"><span>รายจ่าย</span><b class="money neg">−${baht(x.out)}</b></div>
+    <div class="r net"><b>คงเหลือ</b><b class="money ${x.net >= 0 ? 'pos' : 'neg'}">${baht(x.net)}</b></div>
+    <div class="r"><span>ยอดค้างชำระสะสม</span><b class="money">${baht(x.due)}</b></div></div>`;
+}
+function vSum(){
+  const all = calc('', month);
+  return mBar() + `<div class="stats"><div class="stat"><span>รับแล้ว</span><b>${baht(all.inB + all.inO)}</b></div><div class="stat"><span>จ่ายไป</span><b>${baht(all.out)}</b></div><div class="stat"><span>คงเหลือ</span><b>${baht(all.net)}</b></div></div>
+    ${D().buildings.length > 1 ? D().buildings.map(b => block(b.name, calc(b.id, month))).join('') : block(D().buildings[0] ? D().buildings[0].name : 'ทั้งหมด', all)}
+    <p class="note">${th('รายรับจากบิล ดึงจากโปรแกรมออกบิลอัตโนมัติ (นับตามเดือนที่จ่าย) · ค่าซ่อมจากโปรแกรมแจ้งซ่อม และเงินประกันที่คืน ลงรายจ่ายให้เอง')}</p>`;
+}
+function vList(){
+  const list = D().cash.filter(c => c.date.slice(0, 7) === month).sort((a, b) => a.date < b.date ? 1 : -1);
+  return mBar() + `<div class="grid2" style="margin-bottom:12px"><button class="btn soft" data-add="in">+ รายรับ</button><button class="btn" data-add="out">+ รายจ่าย</button></div>
+    <div class="card">${list.map(c => `<div class="ent"><div class="b"><b>${th(c.cat)}</b>${c.note ? ` <span class="note">${esc(c.note)}</span>` : ''}<div class="m">${th(dateTh(c.date) + ' · ' + DORM.bldg(c.b).name + (c.ref ? ' · อัตโนมัติ' : ''))}</div></div>
+      <b class="money ${c.type === 'in' ? 'pos' : 'neg'}">${c.type === 'in' ? '+' : '−'}${baht(c.amt)}</b>${c.ref ? '' : `<button class="btn sm soft" data-edit="${c.id}">แก้</button>`}</div>`).join('') || `<div class="empty">${th('ยังไม่มีรายการเดือนนี้')}</div>`}</div>
+    <button class="btn soft block" id="csv">ดาวน์โหลด (CSV)</button>`;
+}
+function vDue(){
+  const list = D().bills.filter(b => b.status !== 'paid').sort((a, b) => a.due < b.due ? -1 : 1);
+  const late = b => Math.floor((new Date(today() + 'T12:00:00') - new Date(b.due + 'T12:00:00')) / 864e5);
+  return `<div class="stats"><div class="stat"><span>ค้างทั้งหมด</span><b>${baht(list.reduce((a, b) => a + b.total, 0))}</b></div><div class="stat"><span>จำนวนบิล</span><b>${list.length}</b></div></div>
+    <div class="card">${list.map(b => `<div class="ent"><div class="b"><b>${th('ห้อง ' + DORM.room(b.room).name + ' · ' + b.tenant)}</b><div class="m">${th(DORM.monthTh(b.month) + ' · ครบกำหนด ' + dateTh(b.due))}</div></div>
+      <div style="text-align:right"><b class="money">${baht(b.total)}</b><div>${late(b) > 0 ? `<span class="st bad">เลย ${late(b)} วัน</span>` : b.status === 'review' ? '<span class="st info">แจ้งโอนแล้ว</span>' : '<span class="st wait">ยังไม่ถึงกำหนด</span>'}</div></div></div>`).join('') || `<div class="empty">${th('ไม่มียอดค้าง เยี่ยมมากค่ะ')}</div>`}</div>`;
+}
+function vYear(){
+  const y = Number(month.slice(0, 4)), ms = []; for (let i = 1; i <= 12; i++) ms.push(y + '-' + DORM.pad(i));
+  const rows = ms.map(m => ({m, x: calc('', m)}));
+  const tot = rows.reduce((a, r) => ({i: a.i + r.x.inB + r.x.inO, o: a.o + r.x.out}), {i: 0, o: 0});
+  return `<div class="mbar"><button class="btn sm soft" data-y="-1">← ${y + 542}</button><span class="pill" style="flex:1;justify-content:center">ปี ${y + 543}</span><button class="btn sm soft" data-y="1">${y + 544} →</button></div>
+    <div class="stats"><div class="stat"><span>รายรับทั้งปี</span><b>${baht(tot.i)}</b></div><div class="stat"><span>รายจ่ายทั้งปี</span><b>${baht(tot.o)}</b></div><div class="stat"><span>คงเหลือ</span><b>${baht(tot.i - tot.o)}</b></div></div>
+    <div class="card scroll"><table class="tbl"><tr><th>เดือน</th><th>รายรับ</th><th>รายจ่าย</th><th>คงเหลือ</th></tr>
+    ${rows.map(r => `<tr><td>${DORM.monthTh(r.m)}</td><td class="n">${baht(r.x.inB + r.x.inO)}</td><td class="n">${baht(r.x.out)}</td><td class="n ${r.x.net >= 0 ? 'pos' : 'neg'}">${baht(r.x.net)}</td></tr>`).join('')}</table></div>`;
+}
+function entSheet(c, type){
+  const isNew = !c, x = c ? Object.assign({}, c) : {type, b: D().buildings[0] && D().buildings[0].id, date: today(), cat: type === 'out' ? D().cats[0] : 'ค่าที่จอดรถ', amt: '', note: ''};
+  AKP.sheet((x.type === 'in' ? 'รายรับ' : 'รายจ่าย') + (isNew ? 'ใหม่' : ''), `
+    <div class="grid2"><label class="f"><span>วันที่</span><input class="in" type="date" id="ed" value="${x.date}"></label><label class="f"><span>ตึก</span><select class="in" id="eb">${D().buildings.map(b => `<option value="${b.id}"${b.id === x.b ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label></div>
+    <label class="f"><span>หมวด</span><input class="in" id="ec" list="cl" value="${esc(x.cat)}"><datalist id="cl">${(x.type === 'out' ? D().cats : ['ค่าที่จอดรถ', 'ค่าซักผ้า (ตู้หยอดเหรียญ)', 'ค่าปรับ', 'อื่นๆ']).map(t => `<option value="${esc(t)}">`).join('')}</datalist></label>
+    <label class="f"><span>จำนวนเงิน (บาท)</span><input class="in" type="number" id="ea" value="${esc(x.amt)}"></label>
+    <label class="f"><span>หมายเหตุ</span><input class="in" id="en" value="${esc(x.note)}"></label>
+    <button class="btn block" id="ok">บันทึก</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบ</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      Object.assign(x, {date: sh.querySelector('#ed').value || today(), b: sh.querySelector('#eb').value, cat: sh.querySelector('#ec').value.trim() || 'อื่นๆ', amt: Number(sh.querySelector('#ea').value) || 0, note: sh.querySelector('#en').value.trim()});
+      if (!x.amt) return AKP.toast('ใส่จำนวนเงินก่อน');
+      if (x.type === 'out' && !D().cats.includes(x.cat)) D().cats.push(x.cat);
+      if (isNew) { x.id = uid(); D().cash.push(x); } else Object.assign(c, x);
+      month = x.date.slice(0, 7); DORM.save(); AKP.closeSheet(); render();
+    };
+    const del = sh.querySelector('#del'); if (del) del.onclick = () => AKP.confirm('ลบรายการนี้', () => { D().cash = D().cash.filter(z => z !== c); DORM.save(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.dataset.add) { if (!D().buildings.length) return AKP.toast('เพิ่มตึกก่อน'); entSheet(null, b.dataset.add); }
+  if (b.dataset.edit) entSheet(D().cash.find(c => c.id === b.dataset.edit));
+  if (b.dataset.y) { month = (Number(month.slice(0, 4)) + Number(b.dataset.y)) + month.slice(4); render(); }
+  if (b.id === 'csv') {
+    const rows = [['วันที่','ตึก','ประเภท','หมวด','จำนวน','หมายเหตุ']];
+    D().bills.filter(x => x.status === 'paid' && (x.paidAt || x.month).slice(0, 7) === month).forEach(x => rows.push([x.paidAt || '', DORM.bldg(DORM.room(x.room).b).name, 'รายรับ', 'บิลห้อง ' + DORM.room(x.room).name, x.total, x.tenant]));
+    D().cash.filter(c => c.date.slice(0, 7) === month).forEach(c => rows.push([c.date, DORM.bldg(c.b).name, c.type === 'in' ? 'รายรับ' : 'รายจ่าย', c.cat, c.amt, c.note]));
+    AKP.download('รายรับรายจ่าย-' + month + '.csv', AKP.csv(rows));
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'month') { month = e.target.value || DORM.ym(new Date()); render(); } });
+AKP.start({tool:'dormcash', store:'dorm', name:'รายรับ-รายจ่าย หอพัก', color:'#6E8A7E', icon:ICON, blank:DORM.blank, demo:DORM.demo, migrate:DORM.migrate, render: () => { DORM.persistDemo(); render(); }});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>คูปอง ส่วนลด — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.vc{margin-bottom:16px}
+.vc .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.vc.off{opacity:.55}
+.use{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.use:last-child{border:0}
+.link-box{display:flex;gap:8px;align-items:center;background:#F7F8FC;border:1.5px dashed var(--line);border-radius:16px;padding:10px 12px}
+.link-box code{flex:1;font-family:Inter;font-size:15px;word-break:break-all;font-weight:600}
+.ok{background:var(--sage-soft);color:var(--sage);border-radius:16px;padding:14px;font-weight:700;margin-top:12px}
+.bad{background:var(--rose-soft);color:var(--rose);border-radius:16px;padding:14px;font-weight:700;margin-top:12px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="card.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, uid, dateTh, today} = AKP;
+const ICON = '<path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M14 7v12"/>';
+let tab = 'list', check = '';
+const D = () => AKP.data, P = () => AKP.data.public;
+function blank(){ return {v:1, public:{shop:'', chat:'', theme:'rose', vouchers:[]}, uses:[]}; }
+function demo(){ const d = blank(); d.public = {shop:'ร้านตัวอย่าง', chat:'@shopdemo', theme:'rose', vouchers:[{id:uid(), code:'WELCOME50', title:'ลด 50 บาท', detail:'สำหรับลูกค้าใหม่ ทักแชทแล้วแจ้งโค้ด', min:300, end:today(new Date(Date.now() + 14 * 864e5)), limit:100, hide:false}, {id:uid(), code:'FREESHIP', title:'ส่งฟรี ไม่มีขั้นต่ำ', detail:'เฉพาะเดือนนี้', min:0, end:today(new Date(Date.now() + 20 * 864e5)), limit:0, hide:false}]}; d.uses = [{id:uid(), code:'WELCOME50', t:Date.now() - 864e5, note:'คุณฝน'}]; return d; }
+function migrate(d){ d = d || blank(); d.public = Object.assign(blank().public, d.public || {}); d.public.vouchers = d.public.vouchers || []; d.uses = d.uses || []; return d; }
+const T = () => AKP.THEMES[P().theme] || AKP.THEMES.rose;
+const usedN = code => D().uses.filter(u => u.code === code).length;
+const state = v => v.hide ? ['ปิดอยู่','rose'] : v.end && v.end < today() ? ['หมดอายุ','rose'] : v.limit && usedN(v.code) >= v.limit ? ['ครบจำนวนแล้ว','rose'] : ['ใช้ได้','sage'];
+const syncFull = () => P().vouchers.forEach(v => v.full = !!(v.limit && usedN(v.code) >= v.limit));
+const vUrl = v => AKP.pubUrl() + '&v=' + encodeURIComponent(v.code);
+function renderTabs(){ document.getElementById('tabs').innerHTML = [['list','คูปอง', P().vouchers.length],['use','ตรวจ / บันทึกการใช้'],['shop','ร้าน & แชร์']].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b" style="background:var(--accent-soft);color:#2E3A63">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'list' ? viewList() : tab === 'use' ? viewUse() : viewShop(); }
+function viewList(){
+  const L = P().vouchers;
+  return `<button class="btn block" id="newv" style="margin-bottom:14px">+ สร้างคูปอง</button>` + (L.length ? L.slice().reverse().map(v => { const s = state(v); return `<div class="vc ${s[0] !== 'ใช้ได้' ? 'off' : ''}">${VoucherCard.html(v, P().shop, T())}
+    <div class="acts"><span class="pill ${s[1]}" style="margin-right:auto">${s[0]} · ใช้แล้ว ${usedN(v.code)}${v.limit ? '/' + v.limit : ''}</span><button class="btn sm soft" data-edit="${v.id}">แก้ไข</button><button class="btn sm soft" data-png="${v.id}">บันทึกเป็นรูป</button><button class="btn sm" data-link="${v.id}">คัดลอกลิงก์</button></div></div>`; }).join('') : `<div class="card empty"><b>ยังไม่มีคูปอง</b>${th('สร้างคูปอง แล้วส่งลิงก์ หรือรูป ให้ลูกค้าแคปหน้าจอ เก็บไว้ใช้สิทธิ์')}</div>`);
+}
+function viewUse(){
+  const code = check.trim().toUpperCase(), v = P().vouchers.find(x => x.code.toUpperCase() === code), s = v && state(v);
+  const U = D().uses.slice().reverse().slice(0, 50);
+  return `<div class="card"><label class="f"><span>โค้ดที่ลูกค้าแจ้งมา</span><input class="in num" id="chk" value="${esc(check)}" placeholder="เช่น WELCOME50" style="text-transform:uppercase;font-size:20px"></label>
+    ${code ? (v ? `<div class="${s[0] === 'ใช้ได้' ? 'ok' : 'bad'}">${esc(v.title)} — ${s[0]}${v.min ? ' · ขั้นต่ำ ' + baht(v.min) : ''}${v.end ? ' · ถึง ' + dateTh(v.end) : ''}</div>
+      ${s[0] === 'ใช้ได้' ? `<label class="f" style="margin-top:12px"><span>ใครใช้ (ไม่ใส่ก็ได้)</span><input class="in" id="who" placeholder="เช่น ชื่อลูกค้า / เลขออเดอร์"></label><button class="btn block green" id="douse">บันทึกว่าใช้สิทธิ์แล้ว</button>` : ''}` : `<div class="bad">ไม่พบโค้ดนี้</div>`) : ''}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>การใช้ล่าสุด</h2></div>${U.length ? U.map(u => `<div class="use"><span class="pill">${esc(u.code)}</span><span class="grow">${esc(u.note || '')}</span><span class="muted" style="font-size:14px">${dateTh(u.t, true)}</span><button class="icon-btn" data-unuse="${u.id}" aria-label="ลบรายการ">×</button></div>`).join('') : `<p class="muted">${th('ยังไม่มีการใช้สิทธิ์')}</p>`}</div>`;
+}
+function viewShop(){
+  const p = P(), url = AKP.pubUrl();
+  return `<div class="card"><label class="f"><span>ชื่อร้าน (ขึ้นบนคูปอง)</span><input class="in" data-p="shop" value="${esc(p.shop)}"></label>
+    <label class="f"><span>LINE ร้าน (@ไอดี หรือ ลิงก์) — ปุ่ม "ทักแชทใช้สิทธิ์"</span><input class="in" data-p="chat" value="${esc(p.chat)}" placeholder="เช่น @shopdemo"></label>
+    <div style="margin-bottom:8px"><span class="pill">โทนสีคูปอง</span></div>${AKP.themePick(p.theme)}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>หน้ารวมคูปอง</h2></div><p class="muted" style="margin-bottom:10px">${th('ลิงก์นี้แสดงคูปองที่ใช้ได้ทั้งหมด ส่วนลิงก์ของคูปองแต่ละใบ กด "คัดลอกลิงก์" ที่ตัวคูปอง')}</p>
+      <div class="link-box"><code>${esc(url)}</code></div><div class="grid2" style="margin-top:12px"><button class="btn soft" id="cpurl">คัดลอกลิงก์</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">เปิดดู</a></div></div>`;
+}
+function vSheet(v){
+  const isNew = !v, e = v || {code:'', title:'', detail:'', min:'', end:'', limit:'', hide:false};
+  if (isNew) e.code = 'SAVE' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  AKP.sheet(isNew ? 'สร้างคูปอง' : 'แก้ไขคูปอง', `<label class="f"><span>ข้อความหลัก</span><input class="in" id="vt" value="${esc(e.title)}" placeholder="เช่น ลด 50 บาท / ส่งฟรี / ซื้อ 1 แถม 1"></label>
+    <label class="f"><span>เงื่อนไข / รายละเอียด</span><input class="in" id="vd" value="${esc(e.detail)}" placeholder="เช่น สำหรับลูกค้าใหม่ ทักแชทแล้วแจ้งโค้ด"></label>
+    <label class="f"><span>โค้ด</span><input class="in num" id="vc" value="${esc(e.code)}" style="text-transform:uppercase"></label>
+    <div class="grid2"><label class="f"><span>ซื้อขั้นต่ำ (บาท)</span><input class="in num" type="number" id="vm" value="${esc(e.min)}" placeholder="0 = ไม่มี"></label><label class="f"><span>จำกัดจำนวนครั้ง</span><input class="in num" type="number" id="vl" value="${esc(e.limit)}" placeholder="0 = ไม่จำกัด"></label></div>
+    <label class="f"><span>ใช้ได้ถึงวันที่</span><input class="in" type="date" id="ve" value="${esc(e.end)}"></label>
+    ${isNew ? '' : `<label class="row" style="margin-bottom:14px;font-weight:600"><input type="checkbox" id="vh" ${e.hide ? 'checked' : ''} style="width:22px;height:22px"> ปิดคูปองนี้ (ไม่แสดงให้ลูกค้า)</label>`}
+    <button class="btn block" id="ok">${isNew ? 'สร้างคูปอง' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบคูปอง</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const code = sh.querySelector('#vc').value.trim().toUpperCase().replace(/[^A-Z0-9ก-๙-]/g, ''), title = sh.querySelector('#vt').value.trim();
+      if (!title) return AKP.toast('ใส่ข้อความหลักก่อน'); if (code.length < 3) return AKP.toast('โค้ดสั้นเกินไป');
+      if (P().vouchers.some(x => x !== v && x.code === code)) return AKP.toast('โค้ดนี้มีแล้ว');
+      const t = v || {id:uid()}; Object.assign(t, {code, title, detail: sh.querySelector('#vd').value.trim(), min: Number(sh.querySelector('#vm').value) || 0, limit: Number(sh.querySelector('#vl').value) || 0, end: sh.querySelector('#ve').value, hide: !!(sh.querySelector('#vh') && sh.querySelector('#vh').checked)});
+      if (isNew) P().vouchers.push(t); AKP.save(); AKP.closeSheet(); render();
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบคูปอง ' + v.code, () => { P().vouchers = P().vouchers.filter(x => x !== v); AKP.save(); render(); });
+  });
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  const find = id => P().vouchers.find(x => x.id === id);
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.theme) { P().theme = b.dataset.theme; AKP.save(); render(); return; }
+  if (b.id === 'newv') { vSheet(null); return; }
+  if (b.dataset.edit) { vSheet(find(b.dataset.edit)); return; }
+  if (b.dataset.link) { AKP.copy(vUrl(find(b.dataset.link)), 'คัดลอกลิงก์คูปองแล้ว'); return; }
+  if (b.dataset.png) { const v = find(b.dataset.png); const url = await VoucherCard.png(v, P().shop, T()); const a = document.createElement('a'); a.href = url; a.download = 'คูปอง-' + v.code + '.png'; document.body.appendChild(a); a.click(); a.remove(); AKP.toast('บันทึกรูปแล้ว'); return; }
+  if (b.id === 'douse') { const v = P().vouchers.find(x => x.code.toUpperCase() === check.trim().toUpperCase()); D().uses.push({id:uid(), code:v.code, t:Date.now(), note:(document.getElementById('who').value || '').trim()}); if (D().uses.length > 3000) D().uses.shift(); syncFull(); AKP.save(); check = ''; render(); AKP.toast('บันทึกการใช้สิทธิ์แล้ว'); return; }
+  if (b.dataset.unuse) { D().uses = D().uses.filter(u => u.id !== b.dataset.unuse); syncFull(); AKP.save(); render(); return; }
+  if (b.id === 'cpurl') { AKP.copy(AKP.pubUrl(), 'คัดลอกลิงก์แล้ว'); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'chk') { check = t.value; const p = t.selectionStart; render(); const s = document.getElementById('chk'); s.focus(); s.setSelectionRange(p, p); }
+  if (t.dataset.p) { P()[t.dataset.p] = t.value; AKP.save(); }
+});
+AKP.start({tool:'voucher', name:'คูปอง ส่วนลด', color:'#9A6268', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

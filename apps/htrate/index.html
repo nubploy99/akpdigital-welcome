@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ราคาตามฤดูกาล — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{min-width:46px;padding:8px 0;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.days button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-weight:700;color:var(--mute);font-size:13px}
+.cal .d{background:#fff;border-radius:10px;padding:5px 3px;text-align:center;border:1px solid var(--line);min-height:60px}
+.cal .d.we{background:#FBF5EA}.cal .d.up{border-color:#C9A66B;border-width:2px}.cal .d.past{opacity:.4}
+.cal .d i{display:block;font-style:normal;font-weight:700;font-size:13px;color:var(--mute)}
+.cal .d b{display:block;font-family:Inter,sans-serif;font-size:13.5px}
+.cal .d small{display:block;font-size:11.5px;color:#7A4E1E;font-weight:700}
+.tag{font-size:12.5px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-sha.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../hotel-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 16l2 2 4-4"/>';
+const D = () => AKP.data, R = () => AKP.data.rates;
+const WD = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+let tab = 'cal', calType = '', calMonth = today().slice(0, 7);
+function render(){
+  document.getElementById('tabs').innerHTML = [['cal','ปฏิทินราคา'],['base','ราคาห้อง'],['season','ฤดูกาล & วันหยุด'],['pkg','บริการเสริม']]
+    .map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  if (!calType && D().types[0]) calType = D().types[0].id;
+  document.getElementById('app').innerHTML = !D().types.length && tab !== 'base' ? `<div class="card empty"><b>ยังไม่มีประเภทห้อง</b><br><button class="btn" data-tab="base">ไปตั้งห้อง</button></div>` : tab === 'cal' ? vCal() : tab === 'base' ? vBase() : tab === 'season' ? vSeason() : vPkg();
+}
+AKP.rerender = render;
+function vCal(){
+  const [y, m] = calMonth.split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), ty = HOTEL.type(calType), t = today();
+  let cells = WD.map(w => `<div class="h">${w}</div>`).join('') + '<div></div>'.repeat(first.getDay());
+  for (let d = 1; d <= n; d++) {
+    const k = calMonth + '-' + String(d).padStart(2, '0'), p = HOTEL.nightPrice(D(), calType, k), dow = new Date(k + 'T12:00:00').getDay();
+    const up = p > (ty.base || 0) && !((R().weekendDays || []).includes(dow) && p === Number(ty.weekend)), free = k >= t ? HOTEL.freeCount(D(), calType, k) : null;
+    cells += `<div class="d${(R().weekendDays || []).includes(dow) ? ' we' : ''}${up ? ' up' : ''}${k < t ? ' past' : ''}"><i>${d}</i><b>${p.toLocaleString()}</b>${free !== null ? `<small>${free ? 'ว่าง ' + free : 'เต็ม'}</small>` : ''}</div>`;
+  }
+  const mv = k => { const dd = new Date(y, m - 1 + k, 1); return dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0'); };
+  const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  return `<select class="in" id="ct" style="margin-bottom:10px">${D().types.map(x => `<option value="${x.id}"${x.id === calType ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm soft" data-mv="${mv(-1)}">←</button><span class="pill lg">${TH_M[m - 1]} ${y + 543}</span><button class="btn sm soft" data-mv="${mv(1)}">→</button></div>
+    <div class="card"><div class="cal">${cells}</div></div>
+    <p class="note">${th('ราคา/คืน ที่แขกเห็นในหน้าจองจริง · พื้นครีม = สุดสัปดาห์ · กรอบทอง = ราคาฤดูกาลหรือวันหยุด · "ว่าง" = ห้องที่ยังขายได้')}</p>`;
+}
+function vBase(){
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>คืนที่คิดราคาสุดสัปดาห์</h2></div><div class="days">${WD.map((w, i) => `<button data-wd="${i}" class="${(R().weekendDays || []).includes(i) ? 'on' : ''}">${w}</button>`).join('')}</div>
+    <p class="note" style="margin-top:8px">${th('นับตามคืนที่เข้าพัก เช่น ศ. = คืนวันศุกร์')}</p>
+    <label class="f" style="margin-top:12px"><span>มัดจำกี่คืน (ตอนจองออนไลน์)</span><input class="in" type="number" min="0" max="5" id="dep" value="${esc(R().depositNights)}"></label></div>
+    ${HOTEL.setupView()}`;
+}
+function vSeason(){
+  const tn = ids => !ids || !ids.length ? 'ทุกประเภท' : ids.map(id => HOTEL.type(id).name).join(', ');
+  return `<div class="sec-h" style="margin-top:0"><h2>ช่วงฤดูกาล</h2><button class="btn sm" id="adds">+ เพิ่ม</button></div>
+    <div class="card">${R().seasons.map(s => `<div class="li"><div class="b"><b>${th(s.name || 'ฤดูกาล')}</b><div class="m">${th(dateTh(s.from) + ' – ' + dateTh(s.to) + ' · ' + tn(s.types))}</div></div><span class="st ${s.pct >= 0 ? 'wait' : 'ok'}">${s.pct >= 0 ? '+' : ''}${s.pct}%</span><button class="btn sm soft" data-s="${s.id}">แก้</button></div>`).join('') || `<div class="empty">${th('เช่น ไฮซีซั่น +30% · โลว์ซีซั่น -20%')}</div>`}</div>
+    <div class="sec-h"><h2>วันหยุดพิเศษ</h2><button class="btn sm" id="addh">+ เพิ่ม</button></div>
+    <div class="card">${R().holidays.slice().sort((a, b) => a.date < b.date ? -1 : 1).map(h => `<div class="li"><div class="b"><b>${th(h.name || 'วันหยุด')}</b><div class="m">${dateTh(h.date)}</div></div><span class="st wait">+${h.pct}%</span><button class="btn sm soft" data-h="${h.id}">แก้</button></div>`).join('') || `<div class="empty">${th('เช่น สงกรานต์ ปีใหม่ วันหยุดยาว')}</div>`}</div>
+    <p class="note">${th('ถ้าวันไหนตรงทั้งฤดูกาลและวันหยุด ระบบคูณทั้งสองอย่าง แล้วปัดเป็นหลักสิบ')}</p>`;
+}
+function vPkg(){
+  const PER = {'person-night': '/คน/คืน', night: '/คืน', stay: '/ครั้ง'};
+  return `<div class="sec-h" style="margin-top:0"><h2>บริการเสริม</h2><button class="btn sm" id="addp">+ เพิ่ม</button></div>
+    <div class="card">${R().packages.map(p => `<div class="li"><div class="b"><b>${th(p.name)}</b><div class="m">${baht(p.price)} ${PER[p.per]}</div></div><button class="btn sm soft" data-p="${p.id}">แก้</button></div>`).join('') || `<div class="empty">${th('เช่น อาหารเช้า เตียงเสริม รถรับส่ง')}</div>`}</div>
+    <p class="note">${th('แขกติ๊กเลือกได้ในหน้าจองออนไลน์ และเคาน์เตอร์เพิ่มให้ได้ตอนจอง')}</p>`;
+}
+function form(title, fields, x, list, onSave){
+  AKP.sheet(title, fields + `<button class="btn block" id="ok">บันทึก</button>${list.includes(x) ? '<button class="btn rose block" id="del" style="margin-top:10px">ลบ</button>' : ''}`, sh => {
+    sh.querySelector('#ok').onclick = () => { if (onSave(sh) === false) return; if (!list.includes(x)) list.push(x); HOTEL.save(); AKP.closeSheet(); render(); };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => { list.splice(list.indexOf(x), 1); HOTEL.save(); AKP.closeSheet(); render(); };
+  });
+}
+function seasonSheet(s){
+  const x = s || {id: uid(), name: '', from: today(), to: HOTEL.addDays(today(), 30), pct: 20, types: []};
+  form(s ? 'แก้ฤดูกาล' : 'ฤดูกาลใหม่', `<label class="f"><span>ชื่อ</span><input class="in" id="n" value="${esc(x.name)}" placeholder="ไฮซีซั่น"></label>
+    <div class="grid2"><label class="f"><span>ตั้งแต่</span><input class="in" type="date" id="f" value="${x.from}"></label><label class="f"><span>ถึง</span><input class="in" type="date" id="t" value="${x.to}"></label></div>
+    <label class="f"><span>ปรับราคา % (ลดใส่ติดลบ เช่น -20)</span><input class="in" type="number" id="p" value="${esc(x.pct)}"></label>
+    <p class="note">ใช้กับประเภท (ไม่ติ๊ก = ทุกประเภท)</p>${D().types.map(t => `<label class="row" style="gap:8px;margin:6px 0;font-weight:600"><input type="checkbox" data-ty="${t.id}" ${x.types.includes(t.id) ? 'checked' : ''} style="width:20px;height:20px"> ${esc(t.name)}</label>`).join('')}`, x, R().seasons, sh => {
+    const f = sh.querySelector('#f').value, t = sh.querySelector('#t').value; if (!f || !t || t < f) { AKP.toast('ช่วงวันไม่ถูกต้อง'); return false; }
+    Object.assign(x, {name: sh.querySelector('#n').value.trim(), from: f, to: t, pct: Math.max(-90, Math.min(300, Number(sh.querySelector('#p').value) || 0)), types: [...sh.querySelectorAll('[data-ty]:checked')].map(i => i.dataset.ty)});
+  });
+}
+function holSheet(h){
+  const x = h || {id: uid(), name: '', date: today(), pct: 30};
+  form(h ? 'แก้วันหยุด' : 'วันหยุดใหม่', `<label class="f"><span>ชื่อ</span><input class="in" id="n" value="${esc(x.name)}" placeholder="สงกรานต์"></label>
+    <div class="grid2"><label class="f"><span>คืนวันที่</span><input class="in" type="date" id="d" value="${x.date}"></label><label class="f"><span>เพิ่มราคา %</span><input class="in" type="number" id="p" value="${esc(x.pct)}"></label></div>`, x, R().holidays, sh => {
+    Object.assign(x, {name: sh.querySelector('#n').value.trim(), date: sh.querySelector('#d').value, pct: Math.max(-90, Math.min(300, Number(sh.querySelector('#p').value) || 0))}); if (!x.date) { AKP.toast('เลือกวันก่อน'); return false; }
+  });
+}
+function pkgSheet(p){
+  const x = p || {id: uid(), name: '', price: '', per: 'stay'};
+  form(p ? 'แก้บริการเสริม' : 'บริการเสริมใหม่', `<label class="f"><span>ชื่อ</span><input class="in" id="n" value="${esc(x.name)}"></label>
+    <div class="grid2"><label class="f"><span>ราคา</span><input class="in" type="number" id="pr" value="${esc(x.price)}"></label><label class="f"><span>คิดแบบ</span><select class="in" id="per">${[['person-night','ต่อคน ต่อคืน'],['night','ต่อคืน'],['stay','ครั้งเดียว']].map(([k, l]) => `<option value="${k}"${x.per === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`, x, R().packages, sh => {
+    Object.assign(x, {name: sh.querySelector('#n').value.trim(), price: Number(sh.querySelector('#pr').value) || 0, per: sh.querySelector('#per').value}); if (!x.name) { AKP.toast('ใส่ชื่อก่อน'); return false; }
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.dataset.mv) { calMonth = b.dataset.mv; render(); }
+  if (b.dataset.wd) { const i = Number(b.dataset.wd), w = R().weekendDays || []; R().weekendDays = w.includes(i) ? w.filter(x => x !== i) : w.concat(i); HOTEL.save(); render(); }
+  if (b.id === 'adds') seasonSheet(null);
+  if (b.dataset.s) seasonSheet(R().seasons.find(s => s.id === b.dataset.s));
+  if (b.id === 'addh') holSheet(null);
+  if (b.dataset.h) holSheet(R().holidays.find(h => h.id === b.dataset.h));
+  if (b.id === 'addp') pkgSheet(null);
+  if (b.dataset.p) pkgSheet(R().packages.find(p => p.id === b.dataset.p));
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'ct') { calType = e.target.value; render(); }
+  if (e.target.id === 'dep') { R().depositNights = Math.max(0, Math.min(5, Number(e.target.value) || 0)); HOTEL.save(); }
+});
+AKP.start({tool:'htrate', store:'hotel', name:'ราคาตามฤดูกาล', color:'#A07A4E', icon:ICON, blank:HOTEL.blank, demo:HOTEL.demo, migrate:HOTEL.migrate, render: () => { HOTEL.persistDemo(); render(); HOTEL.pull().then(r => { if (r.n) render(); }); }});
+}
+</script>
+</body>
+</html>

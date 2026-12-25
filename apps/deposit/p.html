@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>จองคิว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+.step{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.step b{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:Inter;font-size:15px;flex:none}
+.step span{font-weight:700;font-size:18px}
+.svc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.svc.on{border-color:var(--c);background:var(--soft)}
+.svc .g{flex:1}
+.svc b{display:block;font-size:17.5px}
+.svc small{color:var(--mute);font-size:14.5px}
+.dates{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+.dates::-webkit-scrollbar{display:none}
+.dates button{flex:none;width:68px;border-radius:16px;background:#fff;border:2px solid var(--line);padding:8px 4px;text-align:center}
+.dates button.on{border-color:var(--c);background:var(--c);color:#fff}
+.dates button[disabled]{opacity:.35}
+.dates .w{font-size:13px;font-weight:700}
+.dates .d{font-family:Inter;font-weight:700;font-size:22px;line-height:1.2}
+.dates .m{font-size:12px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.times button{border-radius:14px;background:#fff;border:2px solid var(--line);padding:11px 4px;font-family:Inter;font-weight:700;font-size:16.5px}
+.times button.on{background:var(--c);border-color:var(--c);color:#fff}
+.times button[disabled]{opacity:.35;text-decoration:line-through}
+.qr{display:flex;justify-content:center;background:#fff;border-radius:18px;padding:12px;margin:12px 0}
+.sum{background:#fff;border-radius:16px;padding:14px;font-size:16.5px;line-height:1.7}
+.note{font-size:15px;color:var(--ink2);background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script src="../akp-qr.js"></script>
+<script>
+{
+const {esc, th, baht} = AKPPub;
+const WD = ['อา','จ','อ','พ','พฤ','ศ','ส'], MO = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+let P = null, taken = {}, sel = {svc:null, date:'', time:''};
+const DEMO = () => ({public:{shop:'Nail Room by Fah', theme:'sage', promptpay:'0812345678', accName:'ฟ้า นิลสวัสดิ์', chat:'@nailroom', services:[{id:'a', name:'ทาสีเจล มือ', min:60, price:450, dep:100}, {id:'b', name:'ต่อเล็บเจล', min:120, price:1200, dep:300}], days:[1,2,3,4,5,6], open:'10:00', close:'19:00', step:60, cap:1, off:[], ahead:30, note:'มัดจำหักจากค่าบริการวันมาใช้บริการ · ยกเลิกล่วงหน้า 24 ชม. เลื่อนนัดได้ 1 ครั้ง'}});
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const hm = m => String(Math.floor(m / 60)).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0');
+const dTh = s => { const d = new Date(s + 'T00:00:00'); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]; };
+function slots(date){
+  const out = [], now = new Date(), isToday = date === ymd(now), nowM = now.getHours() * 60 + now.getMinutes();
+  for (let m = toMin(P.open); m < toMin(P.close); m += Number(P.step) || 60) {
+    const k = date + ' ' + hm(m), full = (taken[k] || 0) >= (Number(P.cap) || 1), past = isToday && m <= nowM + 30;
+    out.push({t: hm(m), k, off: full || past, full});
+  }
+  return out;
+}
+function dates(){
+  const out = []; const n = new Date();
+  for (let i = 0; i < (Number(P.ahead) || 30); i++) { const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i), k = ymd(d); const closed = !P.days.includes(d.getDay()) || (P.off || []).includes(k); out.push({d, k, closed: closed || slots(k).every(s => s.off)}); }
+  return out;
+}
+function render(){
+  AKPPub.theme(P.theme); document.title = 'จองคิว · ' + (P.shop || '');
+  const svc = P.services || [], S = sel.svc;
+  let h = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าจองคิว</div>' : '') + `<header class="hero"><div class="av">${esc((P.shop || '★')[0])}</div><h1>${th(P.shop || 'จองคิว')}</h1><p>${th('เลือกบริการ วัน และเวลา แล้วโอนมัดจำ เพื่อยืนยันคิว')}</p></header><main class="wrap" style="padding-top:18px">`;
+  h += `<div class="step"><b>1</b><span>เลือกบริการ</span></div>` + svc.map(s => `<button class="svc ${S && S.id === s.id ? 'on' : ''}" data-svc="${esc(s.id)}"><div class="g"><b>${th(s.name)}</b><small>${s.min} นาที · ${baht(s.price)}</small></div><span class="pill">มัดจำ ${baht(s.dep)}</span></button>`).join('');
+  if (S) {
+    h += `<div class="step" style="margin-top:18px"><b>2</b><span>เลือกวัน</span></div><div class="dates">${dates().map(x => `<button data-date="${x.k}" class="${sel.date === x.k ? 'on' : ''}" ${x.closed ? 'disabled' : ''}><div class="w">${WD[x.d.getDay()]}</div><div class="d">${x.d.getDate()}</div><div class="m">${MO[x.d.getMonth()]}</div></button>`).join('')}</div>`;
+  }
+  if (S && sel.date) {
+    h += `<div class="step" style="margin-top:18px"><b>3</b><span>เลือกเวลา</span></div><div class="times">${slots(sel.date).map(s => `<button data-time="${s.t}" class="${sel.time === s.t ? 'on' : ''}" ${s.off ? 'disabled' : ''} title="${s.full ? 'เต็มแล้ว' : ''}">${s.t}</button>`).join('')}</div>`;
+  }
+  if (S && sel.date && sel.time) {
+    h += `<div class="step" style="margin-top:18px"><b>4</b><span>ข้อมูลผู้จอง</span></div><div class="card">
+      <label class="f"><span>ชื่อ</span><input class="in" id="nm" autocomplete="name"></label><label class="f"><span>เบอร์โทร</span><input class="in" id="ph" inputmode="tel" autocomplete="tel"></label>
+      <label class="f"><span>หมายเหตุ (ไม่ใส่ก็ได้)</span><input class="in" id="nt"></label>
+      <div class="sum">${th(S.name)}<br><b>${esc(dTh(sel.date))} เวลา ${esc(sel.time)}</b><br>มัดจำ <b>${baht(S.dep)}</b> (จากค่าบริการ ${baht(S.price)})</div>
+      ${P.note ? `<div class="note">${th(P.note)}</div>` : ''}
+      <p id="err" style="color:#8A4F55;font-weight:700;margin-top:10px;display:none"></p><button class="btn" id="go" style="margin-top:14px">ยืนยัน แล้วไปหน้าโอนมัดจำ</button></div>`;
+  }
+  h += `<footer>ระบบจองคิวโดย <a href="https://akpdigital.com/tools-th.html?tool=deposit&src=booking" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+  document.getElementById('root').innerHTML = h;
+}
+async function book(){
+  const S = sel.svc, name = document.getElementById('nm').value.trim(), phone = document.getElementById('ph').value.trim(), note = document.getElementById('nt').value.trim(), err = document.getElementById('err');
+  if (!name || phone.replace(/\D/g, '').length < 9) { err.textContent = 'ใส่ชื่อ และเบอร์โทรให้ครบ'; err.style.display = 'block'; return; }
+  const b = document.getElementById('go'); b.disabled = true; b.textContent = 'กำลังจอง…';
+  const slot = sel.date + ' ' + sel.time;
+  const r = await AKPPub.submit({slot, service: S.name, dep: S.dep, price: S.price, name, phone, note});
+  if (!r.ok) { if (r.full) { taken[slot] = 99; sel.time = ''; render(); alert2('ช่วงเวลานี้เพิ่งเต็ม เลือกเวลาอื่นนะคะ'); return; } b.disabled = false; b.textContent = 'ยืนยัน แล้วไปหน้าโอนมัดจำ'; err.textContent = r.error || 'จองไม่ได้'; err.style.display = 'block'; return; }
+  const msg = `แจ้งโอนมัดจำ\n${S.name}\n${dTh(sel.date)} เวลา ${sel.time}\nชื่อ ${name} โทร ${phone}\nมัดจำ ${baht(S.dep)}\n(แนบสลิป)`;
+  const link = AKPPub.chatLink(P.chat, msg), qr = AKPQR.svg(P.promptpay, S.dep, 240);
+  document.querySelector('main').innerHTML = `<div class="card" style="text-align:center"><span class="pill solid">จองแล้ว · รอยืนยันมัดจำ</span>
+    <h2 style="font-size:22px;margin:12px 0 4px">${esc(dTh(sel.date))} เวลา ${esc(sel.time)}</h2><p>${th(S.name)}</p>
+    ${qr ? `<div class="qr">${qr}</div><div style="font-family:Inter;font-weight:700;font-size:30px;color:var(--c)">${baht(S.dep)}</div><p style="color:var(--mute)">${th('สแกนจ่ายพร้อมเพย์' + (P.accName ? ' ชื่อบัญชี ' + P.accName : ''))}</p>
+      <button class="btn soft" id="saveqr" style="margin-top:10px">บันทึกรูป QR</button>` : `<p class="note">${th('ร้านจะส่งช่องทางโอนมัดจำให้ทางแชท')}</p>`}
+    ${link ? `<a class="btn line" style="margin-top:10px" href="${esc(link)}" target="_blank" rel="noopener">โอนแล้ว ส่งสลิปทาง LINE</a>` : ''}
+    <button class="btn soft" id="addcal" style="margin-top:10px">📅 เพิ่มลงปฏิทิน (เตือนก่อนถึงนัด)</button>
+    <p class="note" style="text-align:left">${th('คิวจะยืนยันเมื่อร้านได้รับมัดจำ' + (AKPPub.demo ? ' (ตัวอย่าง — ยังไม่ได้จองจริง)' : ''))}</p></div>`;
+  window.scrollTo(0, 0);
+  document.getElementById('addcal').onclick = () => AKPPub.ics({title: S.name + (P.shop ? ' · ' + P.shop : ''), start: sel.date + ' ' + sel.time, mins: Number(S.min) || 60, place: P.addr || P.shop || '', note: 'ชื่อผู้จอง ' + name + (P.phone ? '\nโทรร้าน ' + P.phone : ''), file: 'นัด-' + sel.date});
+  const sq = document.getElementById('saveqr');
+  if (sq) sq.onclick = () => { const u = AKPQR.png(P.promptpay, S.dep, 'มัดจำ ' + (P.shop || ''), P.accName || ''); const a = document.createElement('a'); a.href = u; a.download = 'มัดจำ-' + sel.date + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+}
+function alert2(t){ const e = document.createElement('div'); e.textContent = t; e.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2E3A63;color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:50'; document.body.appendChild(e); setTimeout(() => e.remove(), 3000); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.svc) { sel = {svc: P.services.find(s => s.id === b.dataset.svc), date:'', time:''}; render(); return; }
+  if (b.dataset.date) { sel.date = b.dataset.date; sel.time = ''; render(); document.querySelector('.times').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if (b.dataset.time) { sel.time = b.dataset.time; render(); document.getElementById('nm').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if (b.id === 'go') book();
+});
+(async () => {
+  const j = await AKPPub.load('deposit', DEMO);
+  if (!j.ok) return AKPPub.msg(document.getElementById('root'), j.closed ? 'ปิดรับจองชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = Object.assign({shop:'', theme:'sage', promptpay:'', accName:'', chat:'', services:[], days:[1,2,3,4,5,6], open:'10:00', close:'19:00', step:60, cap:1, off:[], ahead:30, note:''}, j.page); taken = j.taken || {};
+  if (!P.services.length) return AKPPub.msg(document.getElementById('root'), 'ยังไม่เปิดรับจอง', 'ร้านกำลังตั้งค่าบริการ');
+  render();
+})();
+}
+</script>
+</body>
+</html>

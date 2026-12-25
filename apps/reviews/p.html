@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รีวิว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+.starpick{display:flex;gap:6px;justify-content:center;margin:6px 0 16px}
+.starpick button{font-size:42px;line-height:1;color:#D9CDB4;padding:2px}
+.starpick button.on{color:#C9A15A}
+.stars{color:#C9A15A;font-size:18px;letter-spacing:1px}
+.rv p{white-space:pre-wrap;margin-top:6px;color:var(--ink2)}
+.rv img{width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin-top:10px}
+.photo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.photo img{width:84px;height:84px;object-fit:cover;border-radius:14px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;margin-bottom:14px}
+.ck input{width:22px;height:22px;accent-color:var(--c);flex:none;margin-top:2px}
+.avg{text-align:center;margin:-8px 0 16px}
+.avg b{font-family:Inter;font-size:40px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, Q, safeUrl} = AKPPub;
+let P = null, rate = 5, img = '';
+const DEMO = () => ({public:{shop:'ร้านตัวอย่าง', theme:'sand', products:'เสื้อยืด คอกลม\nกางเกง ขากว้าง', reviews:[{id:'r0', name:'คุณแพร', stars:5, text:'ผ้านุ่มมาก ใส่สบาย ส่งไวค่ะ', product:'เสื้อยืด คอกลม', img:'', t:Date.now() - 3 * 864e5}]}});
+const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const head = sub => (AKPPub.demo ? '<div class="demo">ตัวอย่าง</div>' : '') + `<header class="hero"><div class="av">${esc((P.shop || '★')[0])}</div><h1>${th(P.shop || '')}</h1><p>${th(sub)}</p></header>`;
+function wall(){
+  const R = (P.reviews || []).slice().reverse(), avg = R.length ? R.reduce((a,r) => a + (r.stars || 5), 0) / R.length : 0;
+  document.getElementById('root').innerHTML = head('รีวิวจากลูกค้าจริง') + `<main class="wrap" style="padding-top:18px">${R.length ? `<div class="avg"><b>${avg.toFixed(1)}</b> <span class="stars" style="font-size:24px">${stars(Math.round(avg))}</span><div style="color:var(--mute)">${R.length} รีวิว</div></div>` : ''}
+    ${R.map(r => `<div class="card rv"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${th(r.name || 'ลูกค้า')}</b><span class="stars">${stars(r.stars || 5)}</span></div>${r.product ? `<div style="color:var(--mute);font-size:14.5px">${th(r.product)}</div>` : ''}<p>${esc(r.text)}</p>${safeUrl(r.img) ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ''}</div>`).join('') || '<div class="msg">ยังไม่มีรีวิว</div>'}
+    <a class="btn soft" href="?${Q.get('id') ? 'id=' + encodeURIComponent(Q.get('id')) : 'demo=1'}">เขียนรีวิวของคุณ</a>
+    <footer>ระบบรีวิวโดย <a href="https://akpdigital.com/tools-th.html?tool=reviews&src=reviews" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+function form(){
+  const prods = String(P.products || '').split('\n').map(s => s.trim()).filter(Boolean);
+  document.getElementById('root').innerHTML = head('ขอบคุณที่อุดหนุนนะคะ รีวิวสั้นๆ ให้ร้านหน่อยได้ไหมคะ') + `<main class="wrap" style="padding-top:18px"><div class="card">
+    <div style="text-align:center;font-weight:700">ให้คะแนน</div><div class="starpick" id="sp">${[1,2,3,4,5].map(n => `<button type="button" data-s="${n}" class="${n <= rate ? 'on' : ''}" aria-label="${n} ดาว">★</button>`).join('')}</div>
+    ${prods.length ? `<label class="f"><span>สินค้าที่ซื้อ</span><select class="in" id="pd"><option value="">-</option>${prods.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>` : ''}
+    <label class="f"><span>รีวิว</span><textarea class="in" id="tx" placeholder="ชอบตรงไหน ใช้แล้วเป็นยังไงบ้าง"></textarea></label>
+    <div class="photo" id="ph"><button class="btn soft" type="button" id="pick" style="width:auto">แนบรูป (ไม่บังคับ)</button></div>
+    <label class="f"><span>ชื่อที่จะแสดง</span><input class="in" id="nm" placeholder="เช่น คุณแพร"></label>
+    <label class="ck"><input type="checkbox" id="cs" checked><span>ยินดีให้ร้านนำรีวิวนี้ ไปเผยแพร่</span></label>
+    <p id="err" style="color:#8A4F55;font-weight:700;display:none;margin-bottom:10px"></p><button class="btn" id="go">ส่งรีวิว</button></div>
+    <a class="btn soft" style="margin-top:4px" href="?${Q.get('id') ? 'id=' + encodeURIComponent(Q.get('id')) + '&' : 'demo=1&'}wall=1">ดูรีวิวทั้งหมด</a>
+    <footer>ระบบรีวิวโดย <a href="https://akpdigital.com/tools-th.html?tool=reviews&src=reviews" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+function pickImg(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const sc = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * sc; c.height = im.height * sc; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); let q = 0.68; img = c.toDataURL('image/jpeg', q); while (img.length > 40000 && q > 0.3) { q -= 0.1; img = c.toDataURL('image/jpeg', q); } URL.revokeObjectURL(u); document.getElementById('ph').innerHTML = `<img src="${img}" alt=""><button class="btn soft" type="button" id="pick" style="width:auto">เปลี่ยนรูป</button>`; }; im.src = u; };
+  inp.click();
+}
+async function send(){
+  const text = document.getElementById('tx').value.trim(), name = document.getElementById('nm').value.trim(), err = document.getElementById('err');
+  if (text.length < 3) { err.textContent = 'เขียนรีวิวสั้นๆ ก่อนนะคะ'; err.style.display = 'block'; return; }
+  const b = document.getElementById('go'); b.disabled = true; b.textContent = 'กำลังส่ง…';
+  const pd = document.getElementById('pd');
+  const r = await AKPPub.submit({stars: rate, text: text.slice(0, 1500), name: name.slice(0, 60) || 'ลูกค้า', product: pd ? pd.value : '', img, consent: document.getElementById('cs').checked});
+  if (!r.ok) { b.disabled = false; b.textContent = 'ส่งรีวิว'; err.textContent = r.error || 'ส่งไม่ได้'; err.style.display = 'block'; return; }
+  document.querySelector('main .card').innerHTML = `<div style="text-align:center;padding:16px 0"><div class="stars" style="font-size:34px">${stars(rate)}</div><h2 style="font-size:22px;margin-top:8px">ขอบคุณสำหรับรีวิวค่ะ</h2><p style="color:var(--ink2)">${th('รีวิวของคุณ ช่วยร้านเล็กๆ ได้มาก')}${AKPPub.demo ? '<br>(ตัวอย่าง — ยังไม่ได้ส่งจริง)' : ''}</p></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.s) { rate = +b.dataset.s; document.querySelectorAll('#sp button').forEach(x => x.classList.toggle('on', +x.dataset.s <= rate)); }
+  if (b.id === 'pick') pickImg();
+  if (b.id === 'go') send();
+});
+(async () => {
+  const j = await AKPPub.load('reviews', DEMO);
+  if (!j.ok) return AKPPub.msg(document.getElementById('root'), j.closed ? 'ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = Object.assign({shop:'', theme:'sand', products:'', reviews:[]}, j.page); AKPPub.theme(P.theme);
+  document.title = (Q.has('wall') ? 'รีวิว · ' : 'เขียนรีวิว · ') + (P.shop || '');
+  Q.has('wall') ? wall() : form();
+})();
+}
+</script>
+</body>
+</html>

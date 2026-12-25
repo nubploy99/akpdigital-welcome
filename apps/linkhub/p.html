@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รวมลิงก์สินค้า</title>
+<meta name="description" content="รวมลิงก์สินค้าที่แนะนำ กดไปร้านได้เลย">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* หน้ารวมลิงก์สาธารณะ (ลูกค้าของนายหน้าเห็น) · พื้นสว่าง โทนละมุน ตัวหนังสือใหญ่เข้ม */
+:root{--c:#4F5F8F;--soft:#E2E6F1;--bg:#F4F5F8;--ink:#1D2232;--ink2:#3A4156;--mute:#5A627A;--line:#DFE3EC}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'IBM Plex Sans Thai','Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.nw{white-space:nowrap}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+.hero{background:var(--soft);padding:34px 16px 26px;text-align:center;padding-top:calc(34px + env(safe-area-inset-top))}
+.av{width:84px;height:84px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:36px;font-weight:700;margin:0 auto 12px;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.hero h1{font-size:25px;line-height:1.4}
+.hero p{color:var(--ink2);font-size:16.5px;max-width:440px;margin:6px auto 0}
+.search{margin:-22px 0 12px;position:relative}
+.search input{width:100%;border:1.5px solid var(--line);border-radius:999px;padding:13px 18px 13px 46px;font-size:16.5px;background:#fff;box-shadow:0 6px 18px rgba(40,52,90,.08)}
+.search svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--mute)}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 14px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line);color:var(--ink2);cursor:pointer}
+.cats button.on{background:var(--c);border-color:var(--c);color:#fff}
+.lbl{display:inline-block;font-weight:700;font-size:14.5px;padding:5px 14px;border-radius:999px;background:var(--c);color:#fff;margin:6px 0 10px}
+.it{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 6px 18px rgba(40,52,90,.07);border:1.5px solid transparent;transition:transform .15s}
+.it:active{transform:scale(.985)}
+.it.pin{border-color:var(--c)}
+.tile{width:72px;height:72px;border-radius:16px;flex:none;display:grid;place-items:center;font-family:Inter;font-weight:700;font-size:26px;overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover}
+.it .b{flex:1}
+.it b{display:block;font-size:17.5px;line-height:1.4}
+.it .n{font-size:14.5px;color:var(--mute);margin-top:2px}
+.it .m{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pf{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pr{font-family:Inter;font-weight:700;font-size:17px;white-space:nowrap}
+.go{flex:none;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--c);display:grid;place-items:center;font-size:20px;font-weight:700}
+.msg{text-align:center;padding:60px 20px;color:var(--ink2)}
+.msg b{display:block;font-size:21px;color:var(--ink);margin-bottom:6px}
+footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 0 30px}
+footer a{color:var(--c);font-weight:700}
+.demo{background:#F2EBDD;color:#7A5F33;text-align:center;font-size:14px;font-weight:600;padding:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="demo.js"></script>
+<script>
+{
+const CFG = window.AKP_CFG || {}, Q = new URLSearchParams(location.search);
+const PLAT = window.LINKHUB_PLAT, THEMES = window.LINKHUB_THEMES;
+const STORE = 'https://akpdigital.com/tools-th.html?tool=linkhub&src=linkpage';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const th = s => esc(s).split(/ +/).filter(Boolean).map(w => '<span class="nw">' + w + '</span>').join(' ');
+const baht = n => '฿' + Number(n || 0).toLocaleString('en-US');
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '#';
+let D = null, cat = 'all', q = '';
+const demo = !CFG.api || Q.has('demo');
+
+function render(){
+  const root = document.getElementById('root');
+  const t = THEMES[D.profile.theme] || THEMES.slate;
+  document.documentElement.style.setProperty('--c', t.c); document.documentElement.style.setProperty('--soft', t.soft);
+  if (D.profile.name) document.title = D.profile.name;
+  let list = D.items.filter(i => (cat === 'all' || i.cat === cat) && (!q || (i.title + ' ' + (i.note || '')).toLowerCase().includes(q.toLowerCase())));
+  const pins = list.filter(i => i.pin), rest = list.filter(i => !i.pin);
+  const cats = (D.cats || []).filter(c => D.items.some(i => i.cat === c));
+  const card = i => { const p = PLAT[i.platform] || PLAT.other; return `<a class="it${i.pin?' pin':''}" href="${esc(safeUrl(i.url))}" data-id="${esc(i.id)}" rel="noopener nofollow">
+      <div class="tile" style="background:${p.soft};color:${p.c}">${i.img ? `<img src="${esc(safeUrl(i.img))}" alt="" loading="lazy" onerror="this.remove()">` : esc(p.t[0])}</div>
+      <div class="b"><b>${th(i.title)}</b>${i.note ? `<div class="n">${th(i.note)}</div>` : ''}<div class="m"><span class="pf" style="background:${p.soft};color:${p.c}">${p.t}</span>${i.price ? `<span class="pr">${baht(i.price)}</span>` : ''}</div></div>
+      <span class="go" aria-hidden="true">›</span></a>`; };
+  root.innerHTML = (demo ? '<div class="demo">ตัวอย่างหน้ารวมลิงก์</div>' : '') +
+    `<header class="hero"><div class="av">${esc((D.profile.name || '★').trim()[0])}</div><h1>${th(D.profile.name || 'รวมลิงก์สินค้า')}</h1>${D.profile.bio ? `<p>${th(D.profile.bio)}</p>` : ''}</header>
+    <main class="wrap"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="ค้นหาสินค้า" value="${esc(q)}" aria-label="ค้นหาสินค้า"></div>
+    ${cats.length ? `<div class="cats"><button class="${cat==='all'?'on':''}" data-cat="all">ทั้งหมด</button>${cats.map(c => `<button class="${cat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${pins.length ? `<div class="lbl">แนะนำ</div>${pins.map(card).join('')}` : ''}
+    ${rest.length ? (pins.length ? '<div class="lbl" style="background:#fff;color:var(--ink2)">สินค้าทั้งหมด</div>' : '') + rest.map(card).join('') : ''}
+    ${!list.length ? `<div class="msg">${th(q || cat !== 'all' ? 'ไม่พบสินค้าที่ค้นหา' : 'ยังไม่มีสินค้า')}</div>` : ''}
+    <footer>สร้างหน้านี้ด้วย <a href="${STORE}" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+function msg(t, s){ document.getElementById('root').innerHTML = `<div class="msg"><b>${th(t)}</b>${th(s || '')}</div>`; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; render(); return; }
+  const a = e.target.closest('a[data-id]');
+  if (a && !demo && CFG.api) {  // นับคลิก แล้วไปร้านตามปกติ
+    try { navigator.sendBeacon(CFG.api + '?action=t_click', JSON.stringify({id: Q.get('id'), item: a.dataset.id})); } catch (err) {}
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const s = document.getElementById('q'); s.focus(); s.setSelectionRange(pos, pos); } });
+
+(async () => {
+  if (demo) {
+    let d = null; try { d = JSON.parse(localStorage.getItem('akp_demo_linkhub') || 'null'); } catch (e) {}
+    D = d || window.LINKHUB_DEMO(); D.items = D.items.filter(i => !i.hide && i.url); render(); return;
+  }
+  if (!Q.get('id')) return msg('ไม่พบหน้านี้', 'ตรวจลิงก์อีกครั้ง');
+  try {
+    const r = await fetch(CFG.api + '?action=t_pub&id=' + encodeURIComponent(Q.get('id')));
+    const j = await r.json();
+    if (!j.ok) return msg(j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.closed ? 'ลองเข้ามาใหม่ภายหลังนะคะ' : 'ตรวจลิงก์อีกครั้ง');
+    D = {profile: j.profile || {}, cats: j.cats || [], items: j.items || []}; render();
+  } catch (e) { msg('โหลดไม่ได้', 'เช็กอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง'); }
+})();
+}
+</script>
+</body>
+</html>

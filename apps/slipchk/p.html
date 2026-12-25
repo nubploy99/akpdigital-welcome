@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>แจ้งโอนเงิน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+.prev{width:100%;max-height:420px;object-fit:contain;border-radius:14px;margin-top:10px;background:#fff}
+.err{color:#8A3B3B;font-weight:700;text-align:center;min-height:24px}
+.done{text-align:center;padding:40px 10px}
+.done .ok{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:50px;color:#fff;background:#5E7B62}
+.done .ok.w{background:#C9A66B}.done .ok.x{background:#8E5A50}
+.done h2{font-size:24px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, baht} = AKPPub;
+const root = document.getElementById('root');
+let P = null, st = {name: '', order: '', amount: '', phone: '', big: '', thumb: ''};
+function draw(){
+  root.innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าแจ้งโอนที่ลูกค้าเห็น</div>' : '') +
+    `<header class="hero">${AKPPub.safeUrl(P.logo) ? `<div class="av"><img src="${esc(AKPPub.safeUrl(P.logo))}" alt=""></div>` : ''}<div class="pill">${th(P.name || 'แจ้งโอนเงิน')}</div><h1 style="margin-top:10px">แจ้งโอนเงิน</h1><p>${th('แนบสลิป ระบบตรวจกับธนาคารให้ทันที ร้านได้รับแจ้งอัตโนมัติ')}</p></header>
+    <main class="wrap" style="padding-top:16px"><div class="card">
+      <label class="f"><span>ชื่อผู้โอน</span><input class="in" id="nm" maxlength="60" value="${esc(st.name)}"></label>
+      <label class="f"><span>${th(P.ask || 'เลขออเดอร์ หรือชื่อสินค้า')}</span><input class="in" id="od" maxlength="60" value="${esc(st.order)}"></label>
+      <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f"><span>ยอดที่โอน (บาท)</span><input class="in" id="am" type="number" value="${esc(st.amount)}"></label><label class="f"><span>เบอร์โทร</span><input class="in" id="ph" type="tel" maxlength="20" value="${esc(st.phone)}"></label></div>
+      <button class="btn soft" id="pick">${st.big ? 'เปลี่ยนรูปสลิป' : '📎 แนบสลิป'}</button>${st.thumb ? `<img class="prev" src="${esc(st.thumb)}" alt="">` : ''}
+      <p class="err" id="err" style="margin-top:10px"></p><button class="btn" id="send">ส่งแจ้งโอน</button></div>
+      <footer>${P.phone ? th('มีปัญหา โทร ' + P.phone) + '<br>' : ''}ตรวจสลิปโดย <a href="https://akpdigital.com/tools-th.html?tool=slipchk&src=pay" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+function shrink(file, max, q, cap){ return new Promise(res => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); let qq = q, u = c.toDataURL('image/jpeg', qq); while (cap && u.length > cap && qq > .3) { qq -= .1; u = c.toDataURL('image/jpeg', qq); } res(u); }; img.onerror = () => res(''); img.src = url; }); }
+const keep = () => { st.name = document.getElementById('nm').value; st.order = document.getElementById('od').value; st.amount = document.getElementById('am').value; st.phone = document.getElementById('ph').value; };
+document.addEventListener('click', async e => {
+  if (e.target.id === 'pick') { keep(); const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; st.big = await shrink(f, 1100, .85); st.thumb = await shrink(f, 320, .7, 40000); draw(); }; inp.click(); return; }
+  if (e.target.id === 'send') {
+    keep(); const err = document.getElementById('err');
+    if (!st.name.trim()) return err.textContent = 'ใส่ชื่อผู้โอนก่อน';
+    if (!st.big) return err.textContent = 'แนบสลิปก่อน';
+    const b = e.target; b.disabled = true; b.textContent = 'กำลังตรวจสลิป…';
+    let r;
+    if (AKPPub.demo) { await new Promise(z => setTimeout(z, 900)); r = {ok: true, status: 'ok', reason: 'สลิปถูกต้อง ร้านได้รับแจ้งแล้ว (ตัวอย่าง)', amount: Number(st.amount) || 0};
+      try { const box = JSON.parse(localStorage.getItem('akp_demo_slipchk_inbox') || '[]'); box.unshift({id: 'd' + Date.now().toString(36), time: new Date().toISOString(), data: {kind: 'pay', name: st.name, order: st.order, phone: st.phone, want: Number(st.amount) || 0, thumb: st.thumb, status: 'ok', reason: 'สลิปถูกต้อง (ตัวอย่าง)', amount: Number(st.amount) || 0}}); localStorage.setItem('akp_demo_slipchk_inbox', JSON.stringify(box.slice(0, 100))); } catch (x) {} }
+    else r = await AKPPub.submit({kind: 'pay', name: st.name.trim(), order: st.order.trim(), amount: Number(st.amount) || 0, phone: st.phone.trim(), img: st.big, thumb: st.thumb});
+    if (!r.ok) { b.disabled = false; b.textContent = 'ส่งแจ้งโอน'; err.textContent = r.error || 'ส่งไม่ได้ ลองใหม่อีกครั้ง'; return; }
+    const ic = r.status === 'ok' ? ['', '✓'] : r.status === 'warn' ? ['w', '!'] : ['x', '×'];
+    root.innerHTML = `<main class="wrap"><div class="done"><div class="ok ${ic[0]}">${ic[1]}</div><h2>${th(r.status === 'bad' ? 'ตรวจสลิปไม่ผ่าน' : 'ได้รับแจ้งโอนแล้วค่ะ')}</h2><p style="margin-top:8px">${th(r.reason || '')}</p>
+      ${r.status === 'bad' ? `<p style="margin-top:8px">${th('ลองแนบสลิปใหม่ที่เห็น QR ชัดๆ หรือติดต่อร้าน' + (P.phone ? ' โทร ' + P.phone : ''))}</p><button class="btn" style="margin-top:16px" onclick="location.reload()">แนบสลิปใหม่</button>` : ''}</div></main>`;
+    window.scrollTo(0, 0);
+  }
+});
+(async () => {
+  const j = await AKPPub.load('slipchk', () => ({}));
+  if (!j.ok) return AKPPub.msg(root, j.closed ? 'ปิดรับแจ้งโอนชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page || {};
+  if (P.on === false) return AKPPub.msg(root, 'ร้านปิดรับแจ้งโอนชั่วคราว', 'ส่งสลิปในแชตร้านแทนนะคะ');
+  AKPPub.theme(P.theme || 'sage'); document.title = 'แจ้งโอน' + (P.name ? ' · ' + P.name : '');
+  draw();
+})();
+}
+</script>
+</body>
+</html>

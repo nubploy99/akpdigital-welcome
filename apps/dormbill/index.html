@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>จดมิเตอร์ & ออกบิลหอพัก — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.mt{padding:12px 0;border-bottom:1px dashed var(--line)}
+.mt:last-child{border:0}
+.mt .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.mt .h b{font-size:18px}
+.mt .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt label{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.mt .in{min-height:44px;font-family:Inter,'IBM Plex Sans Thai';font-weight:600;font-size:17px}
+.mt .calc{font-size:14px;color:var(--ink2);margin-top:3px;font-weight:600}
+.mt.vac{opacity:.55}
+.bl{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.bl:last-child{border:0}
+.bl .b{flex:1}
+.bl .b b{font-size:17px}
+.bl .b .m{font-size:14.5px;color:var(--mute)}
+.slipimg{width:100%;border-radius:14px;border:1.5px solid var(--line)}
+.paybox{background:#FFF8EC;border:1.5px solid #E8D3AE;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.bill-print{font-size:15px}
+.bill-print .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dotted #ccc}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-qr.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../dorm-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M15 15.5l1.5 1.5 2.5-3"/>';
+const D = () => AKP.data;
+let tab = 'meter', month = DORM.ym(new Date()), bf = '', inbox = [];
+
+function render(){
+  const pend = D().bills.filter(b => b.status === 'review').length;
+  document.getElementById('tabs').innerHTML = [['meter','จดมิเตอร์'],['bills','บิล', pend],['rooms','ห้อง & เรท']]
+    .map(([k, l, n]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${n ? ` <span class="b">${n}</span>` : ''}</button>`).join('');
+  const el = document.getElementById('app');
+  el.innerHTML = tab === 'meter' ? vMeter() : tab === 'bills' ? vBills() : vRooms();
+}
+AKP.rerender = render;
+const bSeg = () => D().buildings.length > 1 ? `<div class="seg"><button class="${!bf ? 'on' : ''}" data-bf="">ทุกตึก</button>${D().buildings.map(b => `<button class="${bf === b.id ? 'on' : ''}" data-bf="${b.id}">${esc(b.name)}</button>`).join('')}</div>` : '';
+const mBar = () => `<div class="mbar"><input class="in" type="month" id="month" value="${month}"><span class="pill">${DORM.monthTh(month)}</span></div>`;
+
+function vMeter(){
+  if (!D().rooms.length) return `<div class="card empty"><b>ยังไม่มีห้อง</b>${th('ไปที่แท็บ "ห้อง & เรท" เพิ่มตึกและห้องก่อน แล้วค่อยกลับมาจดมิเตอร์')}<br><br><button class="btn" data-tab="rooms">ไปตั้งห้อง</button></div>`;
+  const rs = DORM.roomsOf(bf), done = rs.filter(r => DORM.calc(D(), month, r.id).ready).length;
+  return mBar() + bSeg() + `<div class="stats"><div class="stat"><span>จดแล้ว</span><b>${done}/${rs.length}</b></div><div class="stat"><span>ค่าน้ำ / ค่าไฟ</span><b style="font-size:18px">${D().rates.water} / ${D().rates.elec} บาท</b></div></div>
+    <div class="card">${rs.map(r => { const t = DORM.tenantOf(r.id), c = DORM.calc(D(), month, r.id); return `<div class="mt${t ? '' : ' vac'}">
+      <div class="h"><b>${esc(r.name)}</b><span class="note">${th(t ? t.name : 'ห้องว่าง')}</span></div>
+      <div class="two"><div><label>${th('น้ำ (ครั้งก่อน ' + c.x.prevW + ')')}</label><input class="in" type="number" inputmode="numeric" data-mw="${r.id}" value="${c.x.w ?? ''}" placeholder="เลขใหม่"><div class="calc">${c.wu != null ? c.wu + ' หน่วย · ' + baht(c.wAmt) : ''}</div></div>
+      <div><label>${th('ไฟ (ครั้งก่อน ' + c.x.prevE + ')')}</label><input class="in" type="number" inputmode="numeric" data-me="${r.id}" value="${c.x.e ?? ''}" placeholder="เลขใหม่"><div class="calc">${c.eu != null ? c.eu + ' หน่วย · ' + baht(c.eAmt) : ''}</div></div></div></div>`; }).join('')}</div>
+    <button class="btn block" id="mk">สร้างบิล ${DORM.monthTh(month)}</button>
+    <p class="note" style="margin-top:8px">${th('ระบบสร้างบิล ให้ห้องที่มีผู้เช่า และจดมิเตอร์ครบ · กดซ้ำได้ บิลที่ยังไม่จ่าย จะอัปเดตตามเลขใหม่')}</p>`;
+}
+/* บิลเลยกำหนด: กี่วัน + ค่าปรับตามที่ตั้ง (ใส่เข้าบิลเมื่อเจ้าของกดเท่านั้น) */
+const lateDays = b => b.status === 'paid' || !b.due ? 0 : Math.max(0, Math.floor((new Date(today()) - new Date(b.due)) / 864e5));
+const lateAmt = b => { const R = D().rates, f = Number(R.lateFee) || 0, mx = Number(R.lateMax) || 0, d = lateDays(b); if (!f || !d) return 0; return mx ? Math.min(mx, f * d) : f * d; };
+function applyLate(b){ const amt = lateAmt(b), d = lateDays(b); if (!amt) return; b.extra = (b.extra || []).filter(x => !x.late); b.extra.push({t: 'ค่าปรับจ่ายช้า ' + d + ' วัน', amt, late: 1}); b.total = DORM.billTotal(b); DORM.save(); }
+function vBills(){
+  const list = D().bills.filter(b => b.month === month && (!bf || DORM.room(b.room).b === bf)).sort((a, c) => DORM.room(a.room).name.localeCompare(DORM.room(c.room).name, 'th', {numeric: true}));
+  const sum = list.reduce((a, b) => a + b.total, 0), paid = list.filter(b => b.status === 'paid'), rev = D().bills.filter(b => b.status === 'review');
+  return mBar() + bSeg() + `<div class="stats"><div class="stat"><span>ยอดบิลรวม</span><b>${baht(sum)}</b></div><div class="stat"><span>จ่ายแล้ว</span><b>${paid.length}/${list.length}</b></div><div class="stat"><span>ค้างจ่าย</span><b>${baht(sum - paid.reduce((a, b) => a + b.total, 0))}</b>${list.filter(b => lateDays(b)).length ? `<span>เลยกำหนด ${list.filter(b => lateDays(b)).length} ห้อง</span>` : ''}</div></div>
+    ${rev.length ? `<div class="sec-h"><h2>แจ้งโอน รอตรวจ</h2></div>` + rev.map(b => `<div class="paybox"><b>${esc(DORM.room(b.room).name)} · ${esc(b.tenant)} · ${baht(b.total)}</b><div class="note">${th(DORM.monthTh(b.month) + (b.payNote ? ' · ' + b.payNote : ''))}</div>
+      <div class="grid2" style="margin-top:10px"><button class="btn sm soft" data-slip="${b.id}">ดูสลิป</button><button class="btn sm green" data-paid="${b.id}">ยืนยัน จ่ายแล้ว</button></div></div>`).join('') : ''}
+    <div class="card">${list.map(b => `<div class="bl"><div class="b"><b>${esc(DORM.room(b.room).name)}</b> <span class="note">${esc(b.tenant)}</span>
+      <div class="money">${baht(b.total)} ${b.status === 'paid' ? '<span class="st ok">จ่ายแล้ว</span>' : b.status === 'review' ? '<span class="st info">แจ้งโอนแล้ว</span>' : lateDays(b) ? `<span class="st wait" style="background:#F3DCDC;color:#7E3B3B">เลยกำหนด ${lateDays(b)} วัน</span>` : '<span class="st wait">ยังไม่จ่าย</span>'}</div>
+      ${lateAmt(b) && !(b.extra || []).some(x => x.late && x.amt === lateAmt(b)) ? `<button class="btn sm soft" style="margin-top:6px" data-late="${b.id}">+ ${th('ใส่ค่าปรับ ' + baht(lateAmt(b)))}</button>` : ''}</div>
+      <button class="btn sm" data-send="${b.id}">ส่งบิล</button><button class="btn sm soft" data-bill="${b.id}">ดู</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีบิลเดือนนี้ — ไปจดมิเตอร์ แล้วกด "สร้างบิล"')}</div>`}</div>
+    ${list.length ? '<button class="btn soft block" id="csv">ดาวน์โหลดสรุปบิล (CSV)</button>' : ''}`;
+}
+function vRooms(){
+  const R = D().rates, P = D().public, okQR = AKPQR.ok(P.promptpay);
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>ข้อมูลหอ & รับเงิน</h2></div>
+    <label class="f"><span>ชื่อหอ / อพาร์ตเมนต์</span><input class="in" data-p="name" value="${esc(P.name)}"></label>
+    <div class="grid2"><label class="f"><span>พร้อมเพย์ (เบอร์ / เลขบัตร)</span><input class="in" data-p="promptpay" value="${esc(P.promptpay)}"></label><label class="f"><span>ชื่อบัญชี</span><input class="in" data-p="accName" value="${esc(P.accName)}"></label></div>
+    ${P.promptpay && !okQR ? `<p style="color:var(--rose);font-weight:700">${th('เลขพร้อมเพย์ ไม่ถูกต้อง')}</p>` : ''}
+    <label class="f"><span>เบอร์ติดต่อหอ</span><input class="in" data-p="phone" value="${esc(P.phone)}"></label></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>อัตราค่าน้ำ ค่าไฟ</h2></div>
+    <div class="grid2"><label class="f"><span>ค่าน้ำ หน่วยละ (บาท)</span><input class="in" type="number" data-r="water" value="${esc(R.water)}"></label><label class="f"><span>ค่าน้ำขั้นต่ำ/เดือน</span><input class="in" type="number" data-r="waterMin" value="${esc(R.waterMin)}"></label></div>
+    <div class="grid2"><label class="f"><span>ค่าไฟ หน่วยละ (บาท)</span><input class="in" type="number" data-r="elec" value="${esc(R.elec)}"></label><label class="f"><span>ค่าส่วนกลาง (ค่าเริ่ม)</span><input class="in" type="number" data-r="common" value="${esc(R.common)}"></label></div>
+    <label class="f"><span>ครบกำหนดจ่าย วันที่ (ของเดือนถัดไป)</span><input class="in" type="number" data-r="dueDay" value="${esc(R.dueDay)}"></label>
+    <div class="grid2"><label class="f"><span>${th('ค่าปรับจ่ายช้า บาท/วัน (0 = ไม่คิด)')}</span><input class="in" type="number" data-r="lateFee" value="${esc(R.lateFee || 0)}"></label><label class="f"><span>${th('ค่าปรับสูงสุดต่อบิล (0 = ไม่จำกัด)')}</span><input class="in" type="number" data-r="lateMax" value="${esc(R.lateMax || 0)}"></label></div>
+    <p class="note">${th('บิลที่เลยกำหนดจะขึ้นป้าย "เลยกำหนด X วัน" และปุ่มใส่ค่าปรับให้ในคลิกเดียว — ไม่บวกเองโดยไม่ถาม')}</p></div>
+    ${DORM.roomsView()}`;
+}
+
+/* ---------- บิล ---------- */
+const billOf = id => D().bills.find(b => b.id === id);
+function billText(b){
+  const P = D().public;
+  return `🧾 บิล${P.name ? ' ' + P.name : ''}\nห้อง ${DORM.room(b.room).name} · ${DORM.monthTh(b.month)}\n` + DORM.billItems(b).map(i => `${i.t} ${baht(i.amt)}`).join('\n') +
+    `\nรวม ${baht(b.total)}\nกรุณาชำระภายใน ${dateTh(b.due)}\n\nดูบิล + สแกนจ่าย + ส่งสลิป:\n${DORM.billUrl(b)}`;
+}
+function sendSheet(b){
+  AKP.sheet('ส่งบิล ห้อง ' + DORM.room(b.room).name, `<p class="muted" style="margin-bottom:12px">${th('กดปุ่มเขียว เลือกแชตของผู้เช่าใน LINE แล้วส่งได้เลย ผู้เช่าเปิดลิงก์ จะเห็นบิล QR พร้อมยอด และส่งสลิปกลับมาได้')}</p>
+    <textarea class="in" style="min-height:220px;font-size:15px" readonly>${esc(billText(b))}</textarea>
+    <div class="grid2" style="margin-top:12px"><button class="btn soft" id="cp">คัดลอก</button><a class="btn green" href="${esc(DORM.lineShare(billText(b)))}" target="_blank" rel="noopener">ส่งทาง LINE</a></div>
+    <a class="btn soft block" style="margin-top:10px" href="${esc(DORM.billUrl(b))}" target="_blank" rel="noopener">เปิดดูหน้าบิล</a>`, sh => {
+    sh.querySelector('#cp').onclick = () => AKP.copy(billText(b), 'คัดลอกแล้ว');
+  });
+}
+function billSheet(b){
+  const draw = sh => {
+    const it = DORM.billItems(b);
+    sh.querySelector('#bx').innerHTML = `<div class="card" style="box-shadow:none;border:1.5px solid var(--line)">${it.map(i => `<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--line)"><span>${th(i.t)}${i.d ? `<br><span class="note">${esc(i.d)}</span>` : ''}</span><span class="money">${baht(i.amt)}</span></div>`).join('')}
+      <div class="row" style="justify-content:space-between;padding-top:10px;font-size:19px"><b>รวม</b><b class="money">${baht(b.total)}</b></div><div class="note">${th('ครบกำหนด ' + dateTh(b.due))}</div></div>`;
+  };
+  const extra = () => (b.extra || []).map((x, n) => `<div style="display:grid;grid-template-columns:1fr 100px 40px;gap:6px;margin-bottom:6px"><input class="in" data-ex="${n}" data-f="t" value="${esc(x.t)}" placeholder="เช่น ค่าปรับจ่ายช้า"><input class="in" type="number" data-ex="${n}" data-f="amt" value="${esc(x.amt)}"><button class="btn sm soft" data-rmx="${n}">×</button></div>`).join('');
+  const body = () => `<div id="bx"></div><span class="pill sand">รายการเพิ่ม</span><div style="height:8px"></div>${extra()}<button class="btn sm soft" id="addx">+ เพิ่มรายการ</button>
+    <div class="grid2" style="margin-top:16px"><button class="btn soft" id="pr">พิมพ์บิล</button>${b.status === 'paid' ? '<button class="btn soft" id="unpaid">ยกเลิก จ่ายแล้ว</button>' : '<button class="btn green" id="paid">จ่ายแล้ว (เงินสด/โอน)</button>'}</div>`;
+  AKP.sheet('บิล ' + DORM.room(b.room).name + ' · ' + DORM.monthTh(b.month), body(), sh => {
+    const redraw = () => { sh.querySelector('.sheet-b').innerHTML = body(); draw(sh); };
+    draw(sh);
+    sh.addEventListener('input', ev => { const t = ev.target; if (t.dataset.ex == null) return; b.extra[+t.dataset.ex][t.dataset.f] = t.dataset.f === 'amt' ? Number(t.value) || 0 : t.value; b.total = DORM.billTotal(b); DORM.save(); draw(sh); });
+    sh.addEventListener('click', ev => {
+      const x = ev.target.closest('button'); if (!x) return;
+      if (x.id === 'addx') { (b.extra = b.extra || []).push({t: '', amt: 0}); DORM.save(); redraw(); }
+      if (x.dataset.rmx) { b.extra.splice(+x.dataset.rmx, 1); b.total = DORM.billTotal(b); DORM.save(); redraw(); }
+      if (x.id === 'paid') { b.status = 'paid'; b.paidAt = today(); DORM.save(); redraw(); render(); }
+      if (x.id === 'unpaid') { b.status = 'unpaid'; b.paidAt = ''; DORM.save(); redraw(); render(); }
+      if (x.id === 'pr') DORM.printHtml(`<div class="bill-print"><h2>${esc(D().public.name || 'บิลค่าเช่า')}</h2><p>ห้อง ${esc(DORM.room(b.room).name)} · ${esc(b.tenant)} · ${DORM.monthTh(b.month)}</p>
+        ${DORM.billItems(b).map(i => `<div class="r"><span>${esc(i.t)}${i.d ? ' (' + esc(i.d) + ')' : ''}</span><b>${baht(i.amt)}</b></div>`).join('')}<div class="r" style="font-size:19px"><b>รวม</b><b>${baht(b.total)}</b></div>
+        <p>ชำระภายใน ${dateTh(b.due)} · พร้อมเพย์ ${esc(D().public.promptpay)} ${esc(D().public.accName)}</p>${AKPQR.ok(D().public.promptpay) ? AKPQR.svg(D().public.promptpay, b.total, 180) : ''}</div>`);
+    });
+  });
+}
+
+/* ---------- แจ้งโอนจากผู้เช่า ---------- */
+async function loadInbox(){
+  if (AKP.demo) { try { inbox = JSON.parse(localStorage.getItem('akp_demo_dorm_inbox') || '[]'); } catch (e) { inbox = []; } }
+  else { const j = await AKP.call('t_inbox').catch(() => ({})); inbox = j.ok ? j.inbox : inbox; }
+  const seen = new Set(D().seen); let n = 0;
+  inbox.forEach(x => { if (seen.has(x.id) || !x.data || x.data.kind !== 'pay') return;
+    const b = D().bills.find(z => z.token === x.data.token);
+    if (b && b.status !== 'paid') { b.status = 'review'; b.slip = x.id; b.payNote = String(x.data.note || '').slice(0, 200); n++; }
+    D().seen.push(x.id); });
+  if (n) { DORM.save(); render(); AKP.toast('มีแจ้งโอนใหม่ ' + n + ' รายการ'); }
+}
+const slipOf = id => { const x = inbox.find(i => i.id === id); return x && x.data && x.data.slip || ''; };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.dataset.bf != null) { bf = b.dataset.bf; render(); }
+  if (b.id === 'mk') { const n = DORM.makeBills(D(), month); DORM.save(); AKP.toast(n ? 'สร้าง/อัปเดตบิล ' + n + ' ห้องแล้ว' : 'ยังไม่มีห้องที่พร้อมออกบิล (มีผู้เช่า + จดมิเตอร์ครบ)'); if (n) { tab = 'bills'; render(); } }
+  if (b.dataset.send) sendSheet(billOf(b.dataset.send));
+  if (b.dataset.bill) billSheet(billOf(b.dataset.bill));
+  if (b.dataset.late) { const x = billOf(b.dataset.late); applyLate(x); render(); AKP.toast("ใส่ค่าปรับแล้ว ส่งบิลใหม่ให้ผู้เช่าได้เลย"); }
+  if (b.dataset.paid) { const x = billOf(b.dataset.paid); x.status = 'paid'; x.paidAt = today(); DORM.save(); render(); }
+  if (b.dataset.slip) { const s = slipOf(billOf(b.dataset.slip).slip); AKP.sheet('สลิปที่ผู้เช่าส่งมา', s ? `<img class="slipimg" src="${esc(s)}" alt="">` : `<p>${th('ไม่พบรูปสลิป (เก็บไว้ราว 300 รายการล่าสุด)')}</p>`); }
+  if (b.id === 'csv') {
+    const rows = [['ห้อง','ผู้เช่า','เดือน','ค่าเช่า','น้ำ (หน่วย)','ค่าน้ำ','ไฟ (หน่วย)','ค่าไฟ','ส่วนกลาง','อื่นๆ','รวม','สถานะ','วันที่จ่าย']];
+    D().bills.filter(x => x.month === month).forEach(x => rows.push([DORM.room(x.room).name, x.tenant, x.month, x.rent, x.w.units, x.w.amt, x.e.units, x.e.amt, x.common, (x.extra || []).reduce((a, y) => a + (Number(y.amt) || 0), 0), x.total, x.status === 'paid' ? 'จ่ายแล้ว' : 'ค้าง', x.paidAt || '']));
+    AKP.download('บิล-' + month + '.csv', AKP.csv(rows));
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'month') { month = t.value || DORM.ym(new Date()); render(); }
+  if (t.dataset.mw || t.dataset.me) {
+    const id = t.dataset.mw || t.dataset.me, k = t.dataset.mw ? 'w' : 'e', m = D().meters[month] = D().meters[month] || {}, r = m[id] = m[id] || {};
+    if (t.value === '') delete r[k]; else r[k] = Number(t.value);
+    const c = DORM.calc(D(), month, id);
+    if (k === 'w' && c.wu != null && r.w < c.x.prevW) AKP.toast('เลขน้ำน้อยกว่าครั้งก่อน เช็กอีกที');
+    if (k === 'e' && c.eu != null && r.e < c.x.prevE) AKP.toast('เลขไฟน้อยกว่าครั้งก่อน เช็กอีกที');
+    DORM.save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.dataset.p) { D().public[t.dataset.p] = t.value.trim(); DORM.save(); }
+  if (t.dataset.r) { D().rates[t.dataset.r] = Number(t.value) || 0; DORM.save(); }
+});
+AKP.start({tool:'dormbill', store:'dorm', name:'จดมิเตอร์ & ออกบิลหอพัก', color:'#6E7FA3', icon:ICON, blank:DORM.blank, demo:DORM.demo, migrate:DORM.migrate, render: () => { DORM.persistDemo(); render(); loadInbox(); }});
+}
+</script>
+</body>
+</html>

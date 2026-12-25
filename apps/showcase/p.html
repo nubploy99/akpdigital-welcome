@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>โปรโมชัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.head h2{font-size:24px;line-height:1.4;margin:6px 0}
+.cd{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.cd div{background:#fff;border-radius:14px;padding:8px 10px;min-width:62px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.cd b{display:block;font-family:Inter;font-size:24px;color:var(--c);line-height:1.2}
+.cd span{font-size:12.5px;color:var(--mute);font-weight:600}
+.it{padding:0;overflow:hidden}
+.it .img{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;color:var(--c);font-size:44px;font-weight:700}
+.it .img img{width:100%;height:100%;object-fit:cover}
+.it .bd{padding:16px}
+.it h3{font-size:21px;line-height:1.4}
+.it p{color:var(--ink2);margin-top:4px}
+.it ul{list-style:none;margin:10px 0 0;display:grid;gap:6px}
+.it li{display:flex;gap:8px;font-size:16.5px}
+.it li::before{content:"✓";color:var(--c);font-weight:700}
+.price{display:flex;align-items:baseline;gap:10px;margin:12px 0}
+.price s{color:var(--mute);font-family:Inter}
+.price b{font-family:Inter;font-size:28px;color:var(--c)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:20;box-shadow:0 -6px 18px rgba(40,52,90,.08)}
+.bar .btn{min-height:50px;font-size:16.5px;padding:10px}
+.ov{position:fixed;inset:0;background:rgba(29,34,50,.35);z-index:30;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{font-size:21px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, baht, safeUrl} = AKPPub;
+let P = null, timer = null;
+const DEMO = () => ({public:{shop:{name:'บ้านขนมแม่น้อย', tagline:'ขนมไทยทำสดทุกเช้า', logo:''}, theme:'rose', headline:'โปรต้อนรับเปิดร้าน ลดสูงสุด 20%', sub:'สั่งล่วงหน้า 1 วัน รับเองที่ร้าน หรือส่งในเมือง', end:new Date(Date.now() + 5 * 864e5).toISOString().slice(0,10),
+  items:[{id:'a', title:'ขนมชั้น ใบเตย (กล่อง 12 ชิ้น)', detail:'หอมใบเตยแท้ เนื้อนุ่ม หวานน้อย', highlights:['ไม่ใส่สารกันบูด','ทำสดวันต่อวัน'], price:150, promo:120, badge:'ขายดี', img:''}], contact:{line:'@baankhanom', phone:'0812345678', fb:'', reserve:true, label:'จองสิทธิ์'}}});
+const chat = item => AKPPub.chatLink(P.contact.line, 'สนใจ ' + (item || P.headline || 'โปรโมชัน') + ' ค่ะ');
+function countdown(){
+  const el = document.getElementById('cd'); if (!el || !P.end) return;
+  const ms = new Date(P.end + 'T23:59:59').getTime() - Date.now();
+  if (ms <= 0) { el.innerHTML = '<div style="padding:8px 16px"><b style="font-size:18px">โปรหมดแล้ว</b></div>'; clearInterval(timer); return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  el.innerHTML = [[d,'วัน'],[h,'ชั่วโมง'],[m,'นาที'],[s,'วินาที']].map(([v,l]) => `<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+}
+function render(){
+  AKPPub.theme(P.theme);
+  document.title = (P.headline || 'โปรโมชัน') + (P.shop.name ? ' · ' + P.shop.name : '');
+  const c = P.contact, logo = safeUrl(P.shop.logo);
+  document.getElementById('root').innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าโปรโมท</div>' : '') +
+    `<header class="hero head"><div class="av">${logo ? `<img src="${esc(logo)}" alt="">` : esc((P.shop.name || '★')[0])}</div>
+      <div class="pill">${th(P.shop.name || '')}</div>${P.headline ? `<h2>${th(P.headline)}</h2>` : ''}${P.sub ? `<p>${th(P.sub)}</p>` : ''}
+      ${P.end ? `<div style="margin-top:14px;font-weight:700;font-size:15px;color:var(--c)">โปรเหลือเวลาอีก</div><div class="cd" id="cd"></div>` : ''}</header>
+    <main class="wrap" style="padding-top:16px">${(P.items || []).map(it => { const img = safeUrl(it.img); return `<div class="card it"><div class="img">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc((it.title || '★')[0])}</div><div class="bd">
+      ${it.badge ? `<span class="pill solid">${esc(it.badge)}</span>` : ''}<h3 style="margin-top:${it.badge ? 8 : 0}px">${th(it.title)}</h3>${it.detail ? `<p>${th(it.detail)}</p>` : ''}
+      ${(it.highlights || []).length ? `<ul>${it.highlights.map(h => `<li><span>${th(h)}</span></li>`).join('')}</ul>` : ''}
+      ${it.price || it.promo ? `<div class="price">${it.promo && it.price ? `<s>${baht(it.price)}</s>` : ''}<b>${baht(it.promo || it.price)}</b>${it.promo && it.price > it.promo ? `<span class="pill">ประหยัด ${baht(it.price - it.promo)}</span>` : ''}</div>` : ''}
+      ${chat(it.title) ? `<a class="btn soft" href="${esc(chat(it.title))}" target="_blank" rel="noopener">สนใจตัวนี้ ทักแชท</a>` : c.reserve ? `<button class="btn soft" data-rsv="${esc(it.title)}">${esc(c.label || 'จองสิทธิ์')}</button>` : ''}</div></div>`; }).join('')}
+      <footer>สร้างหน้านี้ด้วย <a href="https://akpdigital.com/tools-th.html?tool=showcase&src=showcase" target="_blank" rel="noopener">AKP Tools</a></footer></main>
+    <div class="bar">${chat() ? `<a class="btn line" href="${esc(chat())}" target="_blank" rel="noopener">ทักแชท</a>` : ''}${c.fb ? `<a class="btn soft" href="${esc(safeUrl(c.fb) || '#')}" target="_blank" rel="noopener">Messenger</a>` : ''}${c.phone ? `<a class="btn soft" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">โทร</a>` : ''}${c.reserve ? `<button class="btn" data-rsv="">${esc(c.label || 'จองสิทธิ์')}</button>` : ''}</div>`;
+  if (P.end) { countdown(); clearInterval(timer); timer = setInterval(countdown, 1000); }
+}
+function reserve(item){
+  const ov = document.getElementById('ov'), sh = document.getElementById('sheet');
+  sh.innerHTML = `<h3>${th(P.contact.label || 'จองสิทธิ์')}</h3>
+    <label class="f"><span>ชื่อ</span><input class="in" id="rn" autocomplete="name"></label>
+    <label class="f"><span>เบอร์โทร</span><input class="in" id="rp" inputmode="tel" autocomplete="tel"></label>
+    <label class="f"><span>สนใจ</span><select class="in" id="ri"><option value="">ทั้งหมด / ยังไม่แน่ใจ</option>${(P.items || []).map(it => `<option ${it.title === item ? 'selected' : ''}>${esc(it.title)}</option>`).join('')}</select></label>
+    <label class="f"><span>หมายเหตุ (ไม่ใส่ก็ได้)</span><input class="in" id="rx" placeholder="เช่น วันที่สะดวกรับ"></label>
+    <button class="btn" id="rok">ส่งข้อมูลจอง</button><button class="btn soft" id="rx2" style="margin-top:10px">ปิด</button>`;
+  ov.classList.add('on');
+  sh.querySelector('#rx2').onclick = () => ov.classList.remove('on');
+  sh.querySelector('#rok').onclick = async () => {
+    const d = {name: sh.querySelector('#rn').value.trim(), phone: sh.querySelector('#rp').value.trim(), item: sh.querySelector('#ri').value, note: sh.querySelector('#rx').value.trim()};
+    if (!d.name || d.phone.replace(/\D/g, '').length < 9) return alertIn(sh, 'ใส่ชื่อ และเบอร์โทรให้ครบ');
+    const b = sh.querySelector('#rok'); b.disabled = true; b.textContent = 'กำลังส่ง…';
+    const r = await AKPPub.submit(d);
+    if (!r.ok) { b.disabled = false; b.textContent = 'ส่งข้อมูลจอง'; return alertIn(sh, r.error || 'ส่งไม่ได้'); }
+    const link = AKPPub.chatLink(P.contact.line, `จองสิทธิ์${d.item ? ' ' + d.item : ''}\nชื่อ ${d.name} โทร ${d.phone}${d.note ? '\n' + d.note : ''}`);
+    sh.innerHTML = `<h3>ส่งข้อมูลแล้ว ขอบคุณค่ะ</h3><p style="margin-bottom:16px">${th('ร้านจะติดต่อกลับ ทางเบอร์ที่ให้ไว้')}${AKPPub.demo ? ' (ตัวอย่าง — ยังไม่ได้ส่งจริง)' : ''}</p>${link ? `<a class="btn line" href="${esc(link)}" target="_blank" rel="noopener">แจ้งร้านทาง LINE ด้วย</a>` : ''}<button class="btn soft" style="margin-top:10px" id="rc">ปิด</button>`;
+    sh.querySelector('#rc').onclick = () => ov.classList.remove('on');
+  };
+}
+function alertIn(sh, t){ let el = sh.querySelector('.err'); if (!el) { el = document.createElement('p'); el.className = 'err'; el.style.cssText = 'color:#8A4F55;font-weight:700;margin:-4px 0 12px'; sh.querySelector('#rok').before(el); } el.textContent = t; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-rsv]'); if (b) reserve(b.dataset.rsv); if (e.target.id === 'ov') e.target.classList.remove('on'); });
+(async () => {
+  const j = await AKPPub.load('showcase', DEMO);
+  if (!j.ok) return AKPPub.msg(document.getElementById('root'), j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = Object.assign({shop:{}, contact:{}, items:[]}, j.page); P.shop = P.shop || {}; P.contact = P.contact || {}; render();
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบฟอร์ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+.opts{display:grid;gap:8px}
+.opts label{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16.5px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--c);flex:none}
+.opts label:has(input:checked){border-color:var(--c);background:var(--soft)}
+.req{color:#8A4F55}
+.err{color:#8A4F55;font-weight:700;margin:-4px 0 12px;display:none}
+.sum{white-space:pre-wrap;background:#fff;border-radius:16px;padding:14px;font-size:16.5px;margin:14px 0}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th} = AKPPub;
+let P = null;
+const DEMO = () => ({public:{shop:'Glow Clinic', title:'ปรึกษาก่อนจองคิว', intro:'ตอบ 3 ข้อสั้นๆ แอดมินจะแนะนำบริการที่เหมาะ และเวลาว่างให้ทันที', theme:'sage', chat:'@glowclinic', askName:true, askPhone:true,
+  qs:[{id:'a', label:'สนใจบริการไหน', type:'multi', opts:['ทรีตเมนต์หน้าใส','กำจัดขน','นวดหน้า','ยังไม่แน่ใจ'], req:true},{id:'b', label:'งบประมาณ', type:'one', opts:['ไม่เกิน 1,000','1,000–3,000','มากกว่า 3,000'], req:true},{id:'c', label:'วันที่สะดวก', type:'date', opts:[], req:false}], thanks:'ขอบคุณค่ะ แอดมินจะทักกลับภายใน 30 นาที'}});
+function field(q){
+  const lab = `<span>${th(q.label)}${q.req ? ' <b class="req">*</b>' : ''}</span>`;
+  if (q.type === 'one' || q.type === 'multi') return `<div class="f" style="margin-bottom:16px"><div style="font-weight:700;margin-bottom:8px">${lab}</div><div class="opts">${q.opts.map(o => `<label><input type="${q.type === 'one' ? 'radio' : 'checkbox'}" name="${esc(q.id)}" value="${esc(o)}">${th(o)}</label>`).join('')}</div></div>`;
+  if (q.type === 'date') return `<label class="f">${lab}<input class="in" type="date" name="${esc(q.id)}"></label>`;
+  return `<label class="f">${lab}<textarea class="in" name="${esc(q.id)}"></textarea></label>`;
+}
+function render(){
+  AKPPub.theme(P.theme); document.title = P.title || 'แบบฟอร์ม';
+  document.getElementById('root').innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างฟอร์ม</div>' : '') +
+    `<header class="hero"><div class="av">${esc((P.shop || '★')[0])}</div><div class="pill">${th(P.shop || '')}</div><h1 style="margin-top:8px">${th(P.title || 'แบบฟอร์ม')}</h1>${P.intro ? `<p>${th(P.intro)}</p>` : ''}</header>
+    <main class="wrap" style="padding-top:16px"><form class="card" id="fm" novalidate>
+      ${P.askName ? `<label class="f"><span>ชื่อ <b class="req">*</b></span><input class="in" name="_name" autocomplete="name"></label>` : ''}
+      ${P.askPhone ? `<label class="f"><span>เบอร์โทร <b class="req">*</b></span><input class="in" name="_phone" inputmode="tel" autocomplete="tel"></label>` : ''}
+      ${(P.qs || []).map(field).join('')}
+      <p class="err" id="err"></p><button class="btn" type="submit" id="go">ส่งข้อมูล</button></form>
+      <footer>สร้างฟอร์มนี้ด้วย <a href="https://akpdigital.com/tools-th.html?tool=inquiry&src=form" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+  document.getElementById('fm').onsubmit = submit;
+}
+async function submit(e){
+  e.preventDefault();
+  const fm = e.target, fd = new FormData(fm), err = document.getElementById('err');
+  const bad = t => { err.textContent = t; err.style.display = 'block'; };
+  const name = (fd.get('_name') || '').trim(), phone = (fd.get('_phone') || '').trim();
+  if (P.askName && !name) return bad('กรุณาใส่ชื่อ');
+  if (P.askPhone && phone.replace(/\D/g, '').length < 9) return bad('กรุณาใส่เบอร์โทรให้ถูกต้อง');
+  const answers = [];
+  for (const q of P.qs || []) {
+    const v = q.type === 'multi' ? fd.getAll(q.id).join(', ') : String(fd.get(q.id) || '').trim();
+    if (q.req && !v) return bad('กรุณาตอบ: ' + q.label);
+    if (v) answers.push([q.label, v]);
+  }
+  const b = document.getElementById('go'); b.disabled = true; b.textContent = 'กำลังส่ง…';
+  const r = await AKPPub.submit({name, phone, answers});
+  if (!r.ok) { b.disabled = false; b.textContent = 'ส่งข้อมูล'; return bad(r.error || 'ส่งไม่ได้'); }
+  const sum = `${P.title || 'แบบฟอร์ม'}\n${name ? 'ชื่อ ' + name + '\n' : ''}${phone ? 'โทร ' + phone + '\n' : ''}${answers.map(([q, a]) => q + ': ' + a).join('\n')}`;
+  const link = AKPPub.chatLink(P.chat, sum);
+  fm.outerHTML = `<div class="card"><h2 style="font-size:22px">${th(P.thanks || 'ส่งข้อมูลแล้ว ขอบคุณค่ะ')}</h2>${AKPPub.demo ? '<p class="msg" style="padding:6px 0;text-align:left">(ตัวอย่าง — ยังไม่ได้ส่งจริง)</p>' : ''}
+    <div class="sum">${esc(sum)}</div>${link ? `<a class="btn line" href="${esc(link)}" target="_blank" rel="noopener">ส่งสรุปนี้ไปที่ LINE ร้าน</a>` : ''}<button class="btn soft" style="margin-top:10px" id="cp">คัดลอกสรุป</button></div>`;
+  document.getElementById('cp').onclick = ev => AKPPub.copy(sum, ev.target);
+}
+(async () => {
+  const j = await AKPPub.load('inquiry', DEMO);
+  if (!j.ok) return AKPPub.msg(document.getElementById('root'), j.closed ? 'ฟอร์มนี้ปิดชั่วคราว' : 'ไม่พบฟอร์มนี้', j.error || '');
+  P = j.page; render();
+})();
+}
+</script>
+</body>
+</html>

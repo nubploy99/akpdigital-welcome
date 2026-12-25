@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP ทีมช่าง</title>
+<meta name="claude:search" content="โปรแกรมจัดการทีมช่างและผู้รับเหมาช่วง จ้างเหมาเป็นงวด ขอตรวจงานพร้อมเช็กลิสต์และรูป เจ้าของกดผ่านหรือไม่ผ่าน จ่ายตามงวดหักเงินประกันผลงาน หัก ณ ที่จ่าย และหักเงินเบิกล่วงหน้าให้อัตโนมัติ โทนเขียวเข้มกับส้มแบบเดียวกับ AKP BOQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.job{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.stg{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px dashed #e3dccd;font-size:14.5px}
+@media(max-width:600px){.stg{grid-template-columns:1fr auto}.stg .act{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,thDate,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+let V='jobs';
+const ST={req:['รอตรวจ','warn'],ok:['ผ่านแล้ว','ok'],no:['ไม่ผ่าน','bad']};
+function stageState(j,k){const L=recs('insp').filter(i=>i.data.job===j.id&&num(i.data.stage)===k).sort((a,b)=>a.created_at<b.created_at?-1:1);const last=L[L.length-1];return{L,last,ok:L.find(i=>i.status==='ok'),req:L.find(i=>i.status==='req')}}
+function jobSum(j){let passed=0,paid=0,ret=0;(j.data.stages||[]).forEach((st,k)=>{const s=stageState(j,k);if(s.ok){const c=A.inspPay(s.ok);passed+=c.g;if(s.ok.data.pay){paid+=num(s.ok.data.pay.amt);ret+=num(s.ok.data.pay.ret)}}});return{passed,paid,ret,adv:A.advLeft({job:j.id}),retPaid:num(j.data.retPaid&&j.data.retPaid.amt)}}
+
+function render(){const p=P();if(!p){$('#main').innerHTML=A.emptyHTML('AKP ทีมช่าง');return}
+ const J=recs('job',p.id);const tot=J.reduce((s,j)=>s+num(j.data.amt),0);const sums=J.map(jobSum);
+ const passed=sums.reduce((s,x)=>s+x.passed,0),paid=sums.reduce((s,x)=>s+x.paid,0),held=sums.reduce((s,x)=>s+x.ret-x.retPaid,0),adv=sums.reduce((s,x)=>s+x.adv,0);
+ const wait=recs('insp',p.id).filter(i=>i.status==='req').length;
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${J.length?`จ้างเหมา ${J.length} งาน ตรวจผ่านแล้ว ${fm(passed,0)} จาก ${fm(tot,0)} บาท`:'ยังไม่มีงานจ้างเหมาในโครงการนี้'}</h1><p class="lead">${esc(p.name)} · จ่ายช่างตามงวดเมื่อตรวจงานผ่านเท่านั้น ระบบหักเงินประกันผลงาน หัก ณ ที่จ่าย และเงินเบิกล่วงหน้าให้เอง</p>
+ <div class="kpis sec"><div><span>มูลค่าจ้างเหมารวม</span><b>${fm(tot,0)}</b></div><div><span>ตรวจผ่านแล้ว</span><b>${fm(passed,0)}</b><small>${wait?`รอตรวจ ${wait} งวด`:'ไม่มีงวดรอตรวจ'}</small></div><div><span>จ่ายช่างแล้ว (สุทธิ)</span><b>${fm(paid,0)}</b></div><div><span>เงินประกันที่เก็บไว้</span><b>${fm(held,0)}</b><small>${adv?`ช่างเบิกล่วงหน้าค้างหัก ${fm(adv,0)}`:'ไม่มีเงินเบิกค้าง'}</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}<div class="row sp"><div class="tabs">${[['jobs','งานเหมาในโครงการนี้'],['subs','รายชื่อช่างและผู้รับเหมาช่วง'],['adv','เบิกล่วงหน้า']].map(([k,n])=>`<button data-v="${k}" aria-selected="${V===k}">${n}</button>`).join('')}</div>
+ <div class="row"><button class="btn s" data-a="adv">ขอเบิกล่วงหน้า</button><button class="btn s" data-a="insp" ${J.length?'':'disabled'}>ขอตรวจงาน</button><button class="btn g" data-a="job">+ จ้างเหมางานใหม่</button></div></div><div class="sec" id="body"></div></div>`;
+ $('#body').innerHTML=({jobs:vJobs,subs:vSubs,adv:vAdv})[V](p);A.hydrate($('#body'))}
+
+function vJobs(p){const J=recs('job',p.id);if(!J.length)return'<p class="note">จ้างช่างเหมาเป็นงาน เช่น "ปูกระเบื้องห้องน้ำทั้งหมด 18,000 บาท แบ่ง 2 งวด" กด "จ้างเหมางานใหม่" แล้วกำหนดงวด ช่างหรือหัวหน้างานกดขอตรวจงานเมื่อทำเสร็จแต่ละงวด</p>';
+ return J.map(j=>{const sb=A.subOf(j.data.sub),s=jobSum(j);return`<div class="job"><div class="row sp"><div><b style="font-size:17px">${esc(j.data.title)}</b><p class="muted small">${esc(sb?sb.data.name:'-')}${sb&&sb.data.trade?' · '+esc(sb.data.trade):''} · ${esc(A.catName(p,j.data.c))}${num(j.data.whr)?` · หัก ณ ที่จ่าย ${fq(j.data.whr)}%`:''}${num(j.data.ret)?` · เงินประกัน ${fq(j.data.ret)}%`:''}</p></div><div class="row"><b style="font-size:18px">${fm(num(j.data.amt),0)}</b><button class="btn s" data-ej="${esc(j.id)}">แก้ไข</button></div></div>
+ ${(j.data.stages||[]).map((st,k)=>{const ss=stageState(j,k);const g=r2(num(j.data.amt)*num(st.pct)/100);const o=ss.ok;
+  const chip=o?(o.data.pay?`<span class="chip ok">จ่ายแล้ว ${esc(thDate(o.data.pay.d))}</span>`:'<span class="chip ok">ผ่านแล้ว รอจ่าย</span>'):ss.req?'<span class="chip warn">รอตรวจ</span>':ss.last&&ss.last.status==='no'?`<span class="chip bad">ไม่ผ่าน: ${esc(ss.last.data.reason||'')}</span>`:'<span class="chip">ยังไม่ขอตรวจ</span>';
+  return`<div class="stg"><span>งวด ${k+1} · ${esc(st.t||'')} <span class="muted">${fq(st.pct)}%</span></span><span class="num">${fm(g,0)}</span><div class="act row" style="justify-content:flex-end">${chip}${!o&&!ss.req?`<button class="btn s g" data-ins="${esc(j.id)}" data-k="${k}">ขอตรวจงานงวดนี้</button>`:''}${ss.last?`<button class="btn s" data-vi="${esc((o||ss.req||ss.last).id)}">ดูการตรวจ</button>`:''}</div></div>`}).join('')}
+ <p class="muted small" style="margin-top:6px">ตรวจผ่าน ${fm(s.passed,0)} · จ่ายแล้ว ${fm(s.paid,0)}${s.ret?` · เก็บเงินประกัน ${fm(s.ret,0)}${s.retPaid?` (คืนแล้ว ${fm(s.retPaid,0)})`:''}`:''}${s.adv?` · เบิกล่วงหน้าค้างหัก ${fm(s.adv,0)}`:''}</p>
+ ${s.ret>s.retPaid&&S.admin?`<button class="btn s" data-rel="${esc(j.id)}">คืนเงินประกันผลงาน</button>`:''}</div>`}).join('')}
+function vSubs(){const L=recs('sub').sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name),'th'));
+ return`<div class="row sp"><p class="muted small">ใช้ร่วมกันทุกโครงการ ข้อมูลเลขผู้เสียภาษีใช้ออกหนังสือรับรองหัก ณ ที่จ่าย</p><button class="btn g s" data-sb="new">+ เพิ่มช่าง/ผู้รับเหมาช่วง</button></div>
+ ${L.length?`<table class="tbl stack sec"><thead><tr><th>ชื่อ</th><th>งาน</th><th>โทร</th><th class="num">งานที่จ้าง</th><th class="num">จ่ายแล้ว</th><th></th></tr></thead><tbody>${L.map(b=>{const J=recs('job').filter(j=>j.data.sub===b.id);const pd=J.reduce((s,j)=>s+jobSum(j).paid,0);return`<tr><td><b>${esc(b.data.name)}</b><br><small class="muted">${b.data.type==='c'?'นิติบุคคล':'บุคคลธรรมดา'}</small></td><td>${esc(b.data.trade||'-')}</td><td>${esc(b.data.phone||'-')}</td><td class="num">${J.length} งาน · ${fm(J.reduce((s,j)=>s+num(j.data.amt),0),0)}</td><td class="num">${fm(pd,0)}</td><td><button class="btn s" data-sb="${esc(b.id)}">แก้ไข</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note sec">ยังไม่มีรายชื่อ</p>'}`}
+function vAdv(p){const L=recs('adv').filter(a=>!a.project_id||a.project_id===p.id).sort((a,b)=>a.created_at<b.created_at?1:-1);
+ return L.length?`<div class="cards">${L.map(a=>{const who=a.data.job?(A.subOf(A.jobOf({data:{job:a.data.job}})?.data.sub)?.data.name||'-'):(A.worker(a.data.w)?.data.name||'-');return`<div class="card"><div class="row sp"><b>${esc(who)}</b><span class="amt">${fm(num(a.data.amt),0)}</span></div><p class="muted small">${esc(thDate(a.d))} · ${esc(a.data.why||'')}${a.data.job?' · หักคืนจากงวดงานเหมา':' · หักคืนจากค่าแรงรายวัน'}</p><div class="row">${A.statusChip(a)}${a.data.paid?`<span class="chip ok">จ่ายแล้ว ${esc(thDate(a.data.paid))}</span>`:''}</div>${A.trail(a)}</div>`}).join('')}</div>`:'<p class="note">ยังไม่มีการขอเบิกล่วงหน้า</p>'}
+
+/* ---------- forms ---------- */
+function formSub(b0){const d=b0?b0.data:{name:'',trade:'',phone:'',type:'p',tax:'',addr:'',bank:'',acct:''};
+ const b=openDlg(b0?'แก้ไขข้อมูลช่าง':'เพิ่มช่าง/ผู้รับเหมาช่วง',`<div class="grid2"><label class="f">ชื่อ<input id="sn" value="${esc(d.name)}"></label><label class="f">ทำงานด้าน<input id="st" value="${esc(d.trade||'')}" placeholder="เช่น ปูกระเบื้อง ไฟฟ้า"></label><label class="f">โทร<input id="sp" inputmode="tel" value="${esc(d.phone||'')}"></label><label class="f">ประเภท<select id="sy"><option value="p">บุคคลธรรมดา</option><option value="c"${d.type==='c'?' selected':''}>นิติบุคคล</option></select></label><label class="f">เลขผู้เสียภาษี 13 หลัก<input id="sx" inputmode="numeric" value="${esc(d.tax||'')}"></label><label class="f">ธนาคารและเลขบัญชี<input id="sa" value="${esc(d.acct||'')}"></label></div><label class="f">ที่อยู่<input id="sd" value="${esc(d.addr||'')}"></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const n=b.querySelector('#sn').value.trim();if(!n){toast('ใส่ชื่อ');return}const r=b0||{module:'crew',kind:'sub',project_id:null};r.data={...d,name:n,trade:b.querySelector('#st').value.trim(),phone:b.querySelector('#sp').value.trim(),type:b.querySelector('#sy').value,tax:b.querySelector('#sx').value.replace(/\D/g,''),acct:b.querySelector('#sa').value.trim(),addr:b.querySelector('#sd').value.trim()};await saveRec(r);closeDlg();render()}}
+function formJob(p,j){const d=j?JSON.parse(JSON.stringify(j.data)):{sub:'',title:'',c:(p.cats||[])[0]?.id,amt:'',whr:3,ret:5,stages:[{t:'ทำงานเสร็จครึ่งหนึ่ง',pct:50},{t:'งานเสร็จ ตรวจรับเรียบร้อย',pct:50}]};const subs=recs('sub');
+ const draw=()=>`<div class="grid2"><label class="f">ช่าง/ผู้รับเหมาช่วง<select id="js"><option value="">+ เพิ่มคนใหม่</option>${subs.map(s=>`<option value="${esc(s.id)}"${d.sub===s.id?' selected':''}>${esc(s.data.name)}</option>`).join('')}</select></label><label class="f" id="jnw">ชื่อช่างคนใหม่<input id="jn"></label></div>
+ <label class="f">งานที่จ้าง<input id="jt" value="${esc(d.title)}" placeholder="เช่น ปูกระเบื้องพื้นและผนังห้องน้ำ"></label>
+ <div class="grid2"><label class="f">หมวดใน BOQ<select id="jc">${A.catOptions(p,d.c)}</select></label><label class="f">ค่าจ้างเหมารวม (บาท)<input id="ja" inputmode="decimal" value="${esc(d.amt)}"></label><label class="f">หัก ณ ที่จ่าย<select id="jw">${[[0,'ไม่หัก'],[1,'1%'],[3,'3% (ค่าจ้างทำของ)']].map(([v,l])=>`<option value="${v}"${num(d.whr)===v?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">เก็บเงินประกันผลงาน<select id="jr">${[0,5,10].map(v=>`<option value="${v}"${num(d.ret)===v?' selected':''}>${v?v+'% ของแต่ละงวด':'ไม่เก็บ'}</option>`).join('')}</select></label></div>
+ <div><b class="small">งวดจ่าย (รวมต้องได้ 100%)</b>${d.stages.map((s,k)=>`<div class="row" style="margin-top:6px"><input data-stt="${k}" value="${esc(s.t)}" style="flex:1;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:16px"><input data-stp="${k}" value="${esc(s.pct)}" inputmode="decimal" style="width:70px;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font-size:16px;text-align:right"><span>%</span><button type="button" class="ib" data-sdel="${k}" aria-label="ลบงวด">✕</button></div>`).join('')}<button type="button" class="btn s" data-a="sadd" style="margin-top:8px">+ เพิ่มงวด</button> <span class="muted small" id="sum"></span></div>
+ <div class="row sp">${j?'<button class="btn red" data-a="del">ลบงานนี้</button>':'<span></span>'}<button class="btn d" data-a="ok">บันทึก</button></div>`;
+ const b=openDlg(j?'แก้ไขงานจ้างเหมา':'จ้างเหมางานใหม่',draw());
+ const read=()=>{d.stages=d.stages.map((s,k)=>({t:b.querySelector(`[data-stt="${k}"]`).value,pct:num(b.querySelector(`[data-stp="${k}"]`).value)}));['sub:#js','title:#jt','c:#jc','amt:#ja','whr:#jw','ret:#jr'].forEach(x=>{const[k,q]=x.split(':');d[k]=b.querySelector(q).value});d.nw=b.querySelector('#jn').value};
+ const upd=()=>{b.querySelector('#jnw').style.display=b.querySelector('#js').value?'none':'';const t=d.stages.reduce((s,x,k)=>s+num(b.querySelector(`[data-stp="${k}"]`)?.value),0);b.querySelector('#sum').textContent='รวม '+fq(t)+'%'};upd();
+ b.oninput=upd;b.onchange=upd;
+ b.onclick=async e=>{const a=e.target.closest('[data-a],[data-sdel]');if(!a)return;
+  if(a.dataset.sdel!==undefined){read();d.stages.splice(+a.dataset.sdel,1);b.innerHTML=draw();upd();return}
+  if(a.dataset.a==='sadd'){read();d.stages.push({t:'',pct:0});b.innerHTML=draw();upd();return}
+  if(a.dataset.a==='del'){if(recs('insp').some(i=>i.data.job===j.id)){toast('งานนี้มีการตรวจงานแล้ว ลบไม่ได้');return}if(await ask('ลบงานจ้างเหมานี้?','ลบ',true)){await delRec(j);closeDlg();render()}return}
+  read();if(!d.title.trim()){toast('ใส่ชื่องาน');return}if(!(num(d.amt)>0)){toast('ใส่ค่าจ้าง');return}const t=d.stages.reduce((s,x)=>s+num(x.pct),0);if(Math.abs(t-100)>.01){toast('งวดรวมต้องได้ 100% ตอนนี้ '+fq(t)+'%');return}
+  if(!d.sub){if(!d.nw.trim()){toast('เลือกหรือใส่ชื่อช่าง');return}const sb=await saveRec({module:'crew',kind:'sub',project_id:null,data:{name:d.nw.trim(),type:'p'}});d.sub=sb.id}
+  const r=j||{module:'crew',kind:'job',project_id:p.id,d:today()};const{nw,...rest}=d;r.data={...rest,title:d.title.trim(),amt:num(d.amt),whr:num(d.whr),ret:num(d.ret),stages:d.stages.filter(s=>num(s.pct)>0)};await saveRec(r);closeDlg();render();toast('บันทึกแล้ว')}}
+function formInsp(p,jid,k){const J=recs('job',p.id);if(!J.length){toast('ยังไม่มีงานจ้างเหมา');return}let j=J.find(x=>x.id===jid)||J[0];
+ const nextStage=j=>{const L=j.data.stages||[];for(let i=0;i<L.length;i++){const s=stageState(j,i);if(!s.ok&&!s.req)return i}return-1};
+ let st=k!==undefined?+k:nextStage(j);const data={photos:[],note:''};
+ const draw=()=>{const items=A.checklistFor(p,j.data.c);const stg=(j.data.stages||[])[st];return`<label class="f">งานจ้างเหมา<select id="ij">${J.map(x=>`<option value="${esc(x.id)}"${x.id===j.id?' selected':''}>${esc(x.data.title)} · ${esc(A.subOf(x.data.sub)?.data.name||'')}</option>`).join('')}</select></label>
+  ${st<0?'<p class="note">งานนี้ขอตรวจครบทุกงวดแล้ว</p>':`<label class="f">งวดที่ขอตรวจ<select id="is">${(j.data.stages||[]).map((s,i)=>{const ss=stageState(j,i);return`<option value="${i}"${i===st?' selected':''}${ss.ok||ss.req?' disabled':''}>งวด ${i+1} · ${esc(s.t)} · ${fm(num(j.data.amt)*num(s.pct)/100,0)} บาท${ss.ok?' (ผ่านแล้ว)':ss.req?' (รอตรวจ)':''}</option>`}).join('')}</select></label>
+  <div><b class="small">ตรวจตามรายการ (ติ๊กข้อที่ดูแล้วเรียบร้อย)</b><div class="chk" style="margin-top:6px">${items.map((t,i)=>`<label><input type="checkbox" data-ck="${i}"> ${esc(t)}</label>`).join('')}</div></div>
+  <div><b class="small">รูปงานที่ทำเสร็จ</b>${A.photoBox(data.photos)}</div>
+  <label class="f">หมายเหตุ<textarea id="in" style="min-height:60px">${esc(data.note)}</textarea></label>
+  <div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">ส่งขอตรวจงาน${stg?' '+fm(num(j.data.amt)*num(stg.pct)/100,0)+' บาท':''}</button></div>`}`};
+ const b=openDlg('ขอตรวจงานช่าง',draw());const bind=()=>{if(b.querySelector('#phs'))A.bindPhotos(b,data.photos,p.id)};bind();
+ b.onchange=e=>{if(e.target.id==='ij'){j=J.find(x=>x.id===e.target.value);st=nextStage(j);data.photos.length=0;b.innerHTML=draw();bind()}if(e.target.id==='is'){st=+e.target.value}};
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const items=A.checklistFor(p,j.data.c);const chk=items.map((t,i)=>({t,ok:b.querySelector(`[data-ck="${i}"]`).checked}));
+  if(!data.photos.length&&!data.warned){data.warned=1;toast('ยังไม่มีรูปงาน ใส่รูปจะช่วยให้ตรวจง่ายขึ้น หรือกดส่งอีกครั้งเพื่อส่งเลย');return}
+  const r={module:'crew',kind:'insp',project_id:p.id,d:today(),status:'req',data:{job:j.id,stage:st,chk,photos:data.photos.slice(),note:b.querySelector('#in').value.trim()}};A.logStep(r,'ขอตรวจงาน',`งวด ${st+1} · ติ๊กผ่าน ${chk.filter(x=>x.ok).length}/${chk.length} ข้อ`);
+  await saveRec(r);closeDlg();render();toast('ส่งขอตรวจแล้ว รอเจ้าของกดผ่านในหน้าอนุมัติ')}}
+function formAdv(p){const J=recs('job',p.id),W=A.activeWorkers();const st={to:J.length?'job':'w'};
+ const b=openDlg('ขอเบิกเงินล่วงหน้า',`${A.seg('to',{job:'ช่างเหมา',w:'คนงานรายวัน'},st.to)}<label class="f" id="aj">งานเหมาของช่าง<select id="ajs">${J.map(j=>`<option value="${esc(j.id)}">${esc(A.subOf(j.data.sub)?.data.name||'')} · ${esc(j.data.title)}</option>`).join('')}</select></label><label class="f" id="aw" style="display:none">คนงาน<select id="aws">${W.map(w=>`<option value="${esc(w.id)}">${esc(w.data.name)}</option>`).join('')}</select></label>
+ <div class="grid2"><label class="f">จำนวนเงิน<input id="aa" inputmode="decimal"></label><label class="f">เหตุผล<input id="ay" placeholder="เช่น ค่ารถกลับบ้าน"></label></div><p class="muted small">เมื่ออนุมัติและจ่ายแล้ว ระบบจะหักคืนจากงวดงานเหมาหรือค่าแรงรอบถัดไปให้เอง</p><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">ส่งขอเบิก</button></div>`);
+ A.bindSeg(b,st);const vis=()=>{b.querySelector('#aj').style.display=st.to==='job'?'':'none';b.querySelector('#aw').style.display=st.to==='w'?'':'none'};vis();
+ b.onclick=async e=>{vis();if(!e.target.closest('[data-a=ok]'))return;const amt=num(b.querySelector('#aa').value);if(!(amt>0)){toast('ใส่จำนวนเงิน');return}const to=st.to==='job'?{job:b.querySelector('#ajs').value}:{w:b.querySelector('#aws').value};if(!to.job&&!to.w){toast('ยังไม่มีชื่อให้เลือก');return}
+  const r={module:'crew',kind:'adv',project_id:p.id,d:today(),status:'req',data:{...to,amt,why:b.querySelector('#ay').value.trim()}};A.logStep(r,'ขอเบิกล่วงหน้า',fm(amt,0)+' บาท');await saveRec(r);closeDlg();render();toast('ส่งขอเบิกแล้ว รออนุมัติ')}}
+function viewInsp(i){const j=A.jobOf(i);const c=A.inspPay(i);openDlg('การตรวจงาน',`<p><b>${esc(j?.data.title||'')}</b> งวด ${num(i.data.stage)+1} · ${fm(c.g,0)} บาท ${A.statusChip(i)}</p>${(i.data.chk||[]).length?`<div class="chk">${i.data.chk.map(x=>`<label><input type="checkbox" disabled ${x.ok?'checked':''}> ${esc(x.t)}</label>`).join('')}</div>`:''}${A.thumbs(i.data.photos)}${i.data.note?`<p>${esc(i.data.note)}</p>`:''}${i.data.reason?`<p class="note red">ไม่ผ่านเพราะ: ${esc(i.data.reason)}</p>`:''}${i.data.pay?`<p class="note">จ่ายแล้ว ${esc(thDate(i.data.pay.d))} สุทธิ ${fm(num(i.data.pay.amt))} บาท (หักประกัน ${fm(num(i.data.pay.ret))} · หัก ณ ที่จ่าย ${fm(num(i.data.pay.wht))} · หักเบิก ${fm(num(i.data.pay.adv))})</p>${A.thumbs(i.data.pay.slip)}`:''}<h3>ประวัติ</h3>${A.trail(i)}`)}
+async function release(j){const s=jobSum(j);const amt=r2(s.ret-s.retPaid);const b=openDlg('คืนเงินประกันผลงาน',`<p>คืนเงินประกันให้ ${esc(A.subOf(j.data.sub)?.data.name||'')} งาน ${esc(j.data.title)} จำนวน <b>${fm(amt)}</b> บาท</p><p class="muted small">ปกติคืนเมื่อพ้นช่วงรับประกันงานแล้วไม่มีปัญหา</p><label class="f">วันที่คืน<input type="date" id="rd" value="${today()}"></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกว่าคืนแล้ว</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;j.data.retPaid={d:b.querySelector('#rd').value||today(),amt:r2(s.retPaid+amt)};A.logStep(j,'คืนเงินประกันผลงาน',fm(amt)+' บาท');await saveRec(j);closeDlg();render()}}
+
+document.addEventListener('click',e=>{const p=P();if(!p||e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-a],[data-ej],[data-ins],[data-vi],[data-sb],[data-rel]');if(!t)return;const d=t.dataset;
+ if(d.v){V=d.v;render();return}if(d.a==='job')formJob(p);if(d.a==='insp')formInsp(p);if(d.a==='adv')formAdv(p);
+ if(d.ej)formJob(p,S.recs.find(x=>x.id===d.ej));if(d.ins)formInsp(p,d.ins,d.k);if(d.vi)viewInsp(S.recs.find(x=>x.id===d.vi));if(d.sb)formSub(d.sb==='new'?null:A.subOf(d.sb));if(d.rel)release(S.recs.find(x=>x.id===d.rel))});
+A.init('crew','AKP ทีมช่าง',()=>{render();const h=A.hashAct();const p=P();if(p&&h){A.clearHash();if(h==='insp')formInsp(p);if(h==='adv')formAdv(p);if(h==='job')formJob(p)}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKP Tools — โปรแกรมช่วยงานหลังร้าน สำหรับพ่อค้าแม่ค้า</title>
+<meta name="description" content="นับ CF ไลฟ์ จองคิวพร้อมมัดจำ เช็กสต๊อก เก็บรีวิวจริง และอีก 11 โปรแกรม ลองใช้ฟรี ซื้อผ่าน LINE">
+<meta property="og:title" content="AKP Tools — โปรแกรมช่วยงานหลังร้าน สำหรับพ่อค้าแม่ค้า">
+<meta property="og:description" content="ลองใช้ฟรีทุกตัว ซื้อผ่าน LINE ได้สิทธิ์ทันที">
+<meta property="og:image" content="https://akpdigital.com/tools-img/sale-og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* หน้าเซลส์ AKP Tools (แยกจากหน้าแค็ตตาล็อก tools-th.html) — ไว้ยิงแอด / แปะลิงก์ · เชื่อมกับ akpdigital.com ภายหลัง
+   โทนเดียวกับหน้าแค็ตตาล็อก: พื้นสว่าง สีละมุน ตัวหนังสือใหญ่และเข้ม หัวข้อเป็นป้ายแคปซูล
+   ช่องรูป: tools-img/sale-hero.jpg, sale-cf.jpg, sale-deposit.jpg, sale-stock.jpg, sale-reviews.jpg (ไม่มีรูป = กราฟิกสำรอง) */
+:root{--bg:#F2F3F7;--card:#fff;--ink:#1D2232;--ink2:#363D52;--mute:#565E75;--line:#DCE0EA;--accent:#4F5F8F;--accent-soft:#E2E6F1;
+  --sage:#3F6E5E;--sage-soft:#E3EDE8;--sand:#7A5F33;--sand-soft:#F2EBDD;--rose:#8A4F55;--rose-soft:#F3E7E8;--green:#4E9A6B;--shadow:0 10px 30px rgba(40,52,90,.08),0 2px 6px rgba(40,52,90,.05)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'IBM Plex Sans Thai','Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.nw{white-space:nowrap}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-weight:700;font-size:15px;background:var(--accent-soft);color:#2E3A63}
+.pill.sage{background:var(--sage-soft);color:var(--sage)}.pill.sand{background:var(--sand-soft);color:var(--sand)}.pill.rose{background:var(--rose-soft);color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 28px;border-radius:999px;font-weight:700;font-size:18px;background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(79,95,143,.22)}
+.btn.soft{background:#fff;color:#2E3A63;box-shadow:none;border:1.5px solid var(--line)}
+.btn.line{background:var(--green);box-shadow:0 8px 20px rgba(78,154,107,.25)}
+.sec{padding:64px 0}
+.sec-h{max-width:720px;margin-bottom:28px}
+.sec-h h2{font-size:clamp(28px,3.8vw,40px);line-height:1.3;margin-top:12px}
+.sec-h p{color:var(--ink2);font-size:18.5px;margin-top:8px}
+.shot{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:var(--accent-soft);aspect-ratio:4/3}
+.shot img,.shot svg{width:100%;height:100%;object-fit:cover}
+/* hero */
+.hero{padding:56px 0 40px;background:linear-gradient(180deg,#E8EBF3,var(--bg))}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.22;margin:16px 0 14px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:20px;color:var(--ink2);max-width:560px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero .note{color:var(--mute);font-size:15.5px;margin-top:14px}
+/* pain */
+.pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pain{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.pain q{font-size:19px;font-weight:700;line-height:1.5;quotes:"“" "”"}
+.pain .fix{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:16px;color:var(--ink2)}
+.pain .fix b{color:var(--accent)}
+/* highlight rows */
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-bottom:56px}
+.hl:nth-child(even) .shot{order:2}
+.hl h3{font-size:clamp(26px,3.2vw,34px);line-height:1.35;margin:12px 0 10px}
+.hl p{color:var(--ink2)}
+.hl ul{list-style:none;margin:16px 0 22px;display:grid;gap:10px}
+.hl li{display:flex;gap:12px;font-size:17.5px}
+.hl li::before{content:"";flex:none;width:24px;height:24px;margin-top:3px;border-radius:8px;background:var(--sage-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%233F6E5E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.hl .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hl .price{font-family:Inter,'IBM Plex Sans Thai';font-weight:700;color:var(--mute);font-size:16px}
+/* groups */
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.group{background:var(--card);border-radius:24px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.group h3{font-size:22px;margin:12px 0 6px;line-height:1.4}
+.group p{color:var(--ink2);font-size:16.5px}
+.group ul{list-style:none;margin:14px 0 18px;display:grid;gap:8px}
+.group li{font-size:16.5px;padding:9px 12px;background:#F7F8FC;border-radius:12px}
+.group .btn{margin-top:auto}
+/* why */
+.why{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.why div{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.why b{display:block;font-size:18.5px;margin-bottom:6px;line-height:1.4}
+.why span{color:var(--ink2);font-size:16px}
+/* price */
+.price-box{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.price-box .big{font-family:Inter,'IBM Plex Sans Thai';font-weight:700;font-size:56px;line-height:1;color:var(--accent)}
+.price-box .big small{font-size:20px;color:var(--mute);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.step{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.step .no{font-family:Inter;font-weight:700;color:#fff;background:var(--accent);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+.step h4{font-size:20px;line-height:1.4}
+.step p{color:var(--ink2);font-size:16.5px}
+.faq{display:grid;gap:12px;max-width:820px}
+.faq details{background:var(--card);border-radius:18px;padding:16px 20px;box-shadow:var(--shadow)}
+.faq summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";font-family:Inter;color:var(--accent);font-size:22px}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin-top:10px;color:var(--ink2);font-size:16.5px}
+.final{background:var(--accent);color:#fff;border-radius:32px;padding:48px 32px;text-align:center}
+.final h2{font-size:clamp(28px,4vw,42px);line-height:1.3}
+.final p{opacity:.92;margin:10px auto 24px;max-width:560px}
+.final .btn{background:#fff;color:#2E3A63}
+.final .btn.line{background:var(--green);color:#fff}
+.mockbar{background:var(--sand-soft);color:var(--sand);text-align:center;font-weight:600;font-size:15px;padding:8px}
+footer{text-align:center;color:var(--mute);font-size:15px;padding:36px 0 60px}
+footer a{color:var(--accent);font-weight:600}
+@media(max-width:900px){.hero .grid,.hl,.price-box{grid-template-columns:minmax(0,1fr)}.hl:nth-child(even) .shot{order:0}.pains,.groups,.steps{grid-template-columns:minmax(0,1fr)}.why{grid-template-columns:repeat(2,minmax(0,1fr))}.sec{padding:44px 0}body{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mockbar"><span class="nw">ราคาตัวอย่าง —</span> <span class="nw">ยังไม่เปิดขายจริง</span></div>
+
+<header class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="pill">AKP Tools · โปรแกรมช่วยงานหลังร้าน</span>
+      <h1 id="h1"></h1>
+      <p class="lead" id="lead"></p>
+      <div class="ctas"><a class="btn" href="#highlights">ลองใช้ฟรี ตอนนี้</a><a class="btn soft" href="tools-th.html">ดูโปรแกรมทั้งหมด</a></div>
+      <p class="note" id="note"></p>
+    </div>
+    <div class="shot" data-img="tools-img/sale-hero.jpg" data-art="hero"></div>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-h"><span class="pill rose">เคยเป็นแบบนี้ไหม</span><h2 id="pain-h"></h2></div>
+    <div class="pains" id="pains"></div>
+  </div>
+</section>
+
+<section class="sec" id="highlights" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-h"><span class="pill sage">ตัวเด่น ที่ตลาดยังไม่ค่อยมี</span><h2 id="hl-h"></h2><p id="hl-p"></p></div>
+    <div id="hls"></div>
+  </div>
+</section>
+
+<section class="sec" style="background:#E9ECF3">
+  <div class="wrap">
+    <div class="sec-h"><span class="pill">เลือกตามแบบที่คุณขาย</span><h2 id="grp-h"></h2></div>
+    <div class="groups" id="groups"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-h"><span class="pill sand">ทำไมต้อง AKP Tools</span><h2 id="why-h"></h2></div>
+    <div class="why" id="why"></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:10px">
+  <div class="wrap">
+    <div class="price-box">
+      <div><span class="pill sage">ราคา</span><h2 style="font-size:clamp(26px,3.4vw,36px);line-height:1.35;margin:12px 0 8px" id="price-h"></h2><p style="color:var(--ink2)" id="price-p"></p></div>
+      <div style="text-align:center"><div class="big" style="font-size:34px">รายเดือน<small> หรือ </small>ครั้งเดียว</div><div style="color:var(--mute);font-weight:600;margin-top:8px">ทีละโปรแกรม หรือชุดตามอาชีพ</div></div>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-h"><span class="pill">คำถามที่พบบ่อย</span></div>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:10px">
+  <div class="wrap"><div class="final"><h2 id="fin-h"></h2><p id="fin-p"></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn" href="tools-th.html">เลือกโปรแกรม</a><a class="btn line" id="line" href="#" target="_blank" rel="noopener">ทักถาม LINE @akpdigital</a></div></div></div>
+</section>
+
+<footer><div class="wrap">AKP Digital · <a href="tools-th.html">ดูโปรแกรมทั้งหมด</a></div></footer>
+
+<script>
+{
+const CONFIG = {line:'@akpdigital'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ข้อความไทย: ขึ้นบรรทัดใหม่เฉพาะตรงช่องว่าง — เว้นวรรคตรงจุดที่ยอมให้ตัดบรรทัด */
+/* ก้อนข้อความยาว (ไม่มีช่องว่าง เช่นข้อความที่ลูกค้าพิมพ์เอง) ตัดเป็นวลี ตรงขอบเขตคำเท่านั้น — กันล้นจอมือถือ ไม่ตัดกลางคำ
+   ตัดก่อนคำขึ้นต้นวลี (ที่ ใน ประจำ สรุป …) · คำที่ต้องติดคำถัดไป (ค่า การ ความ …) ไม่แยก */
+const nwSeg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', {granularity: 'word'}) : null;
+const NW_START = new Set(['ที่','ใน','และ','ของ','ให้','ได้','แม้','จาก','กับ','แล้ว','ประจำ','สำหรับ','เพื่อ','โดย','แบบ','ทุก','หรือ','จะ','ไม่','ก็','ว่า','ตาม','ถึง','ต่อ','เมื่อ','ซึ่ง','อย่าง','กด','สรุป','แยก','พร้อม','ส่ง','เช่น','ทั้ง','แต่','เพราะ','ถ้า']);
+const NW_GLUE = new Set(['ค่า','การ','ความ','ผู้','นัก','ใบ','เครื่อง','ห้อง','ร้าน','คณะ','ราย','ตัว','หน้า','ฝ่าย']);
+const nwOne = w => { if (w.length <= 16 || !nwSeg || w.indexOf('<') >= 0 || w.indexOf('&') >= 0) return '<span class="nw">' + w + '</span>';
+  const seg = [...nwSeg.segment(w)].map(s => s.segment), parts = []; let cur = [];
+  seg.forEach((s, i) => { if (i && NW_START.has(s) && cur.join('').length >= 2 && !NW_GLUE.has(cur[cur.length - 1])) { parts.push(cur); cur = []; } cur.push(s); }); parts.push(cur);
+  const g = [];
+  parts.forEach(p => { const t = p.join(''); if (t.length <= 22) return g.push(t); let c = '', last = ''; p.forEach(s => { if (c && c.length + s.length > 14 && !NW_GLUE.has(last)) { g.push(c); c = ''; } c += s; last = s; }); if (c) g.push(c); });
+  for (let i = g.length - 1; i > 0; i--) if (g[i].length <= 3) { g[i - 1] += g[i]; g.splice(i, 1); }
+  return g.map(x => '<span class="nw">' + x + '</span>').join('<wbr>'); };
+const th = (s, tags) => (tags ? String(s) : esc(s)).split(/ +/).filter(Boolean).map(nwOne).join(' ');
+const $ = s => document.querySelector(s);
+
+const TXT = {
+  h1: 'งานหลังร้าน ที่กินเวลา <em>ให้โปรแกรม</em> ทำแทน',
+  lead: 'นับ CF ไลฟ์ จองคิวพร้อมมัดจำ เช็กสต๊อก เก็บรีวิวจริง และอีกหลายงาน ที่แม่ค้าต้องทำเองทุกวัน รวมไว้ในที่เดียว ใช้บนมือถือได้เลย',
+  note: 'ลองใช้ฟรีทุกตัว ไม่ต้องสมัคร · ซื้อผ่าน LINE ได้สิทธิ์ทันที · ซื้อเฉพาะตัวที่ใช้',
+  painH: 'ปัญหาเล็กๆ ที่กินเวลา ทุกวัน',
+  hlH: 'สี่ตัวนี้ ช่วยร้านเล็ก ได้มากที่สุด',
+  hlP: 'กดลองใช้ได้เลย ข้อมูลตัวอย่าง เก็บในเครื่องคุณเท่านั้น',
+  grpH: 'โปรแกรม จัดตามกลุ่ม ให้เลือกง่าย',
+  whyH: 'ใช้ง่าย จ่ายเท่าที่ใช้ ข้อมูลไม่หาย',
+  priceH: 'ซื้อแยก หรือซื้อเป็นชุด ก็ได้',
+  priceP: 'ซื้อแยกทีละโปรแกรม หรือซื้อเป็นชุด ตามอาชีพ เลือกจ่ายรายเดือน หรือจ่ายครั้งเดียว ใช้ได้ตลอด',
+  finH: 'ลองตัวที่ตรงกับ ปัญหาคุณ วันนี้เลย',
+  finP: 'ไม่ต้องสมัคร ไม่ต้องติดตั้ง กดลองได้ทันที ชอบแล้วค่อยซื้อผ่าน LINE'
+};
+const PAINS = [
+  ['ปิดไลฟ์ทีไร ต้องนั่งนับ CF จนดึก แล้วยังตกหล่น', 'สรุปยอด CF จากไลฟ์', 'livecf'],
+  ['ลูกค้าจองคิวแล้ว ไม่มา ไม่บอก เสียทั้งช่วงเวลา', 'จองคิว + มัดจำ กันเบี้ยว', 'deposit'],
+  ['ทั้งวัน ตอบแต่ "สีนี้ไซซ์นี้ ยังมีไหมคะ"', 'สต๊อก + หน้าเช็กสต๊อกสด', 'stock'],
+  ['ลูกค้าใหม่ไม่กล้าซื้อ เพราะร้านยัง ไม่มีรีวิว', 'เก็บรีวิวจริง จากลูกค้า', 'reviews'],
+  ['ลิงก์นายหน้า เป็นร้อย จำไม่ได้ว่าโปรไหน หมดวันไหน', 'คลังลิงก์ นายหน้า', 'linkhub'],
+  ['จัดโปรลดราคา ขายดี แต่สิ้นเดือน ไม่เหลือกำไร', 'คำนวณต้นทุน กำไร ราคาขาย', 'profit']
+];
+const HLS = [
+  {id:'livecf', pill:'ร้านไลฟ์ขาย', color:'#B38A73', h:'ปิดไลฟ์ 30 วินาที ได้บิลลูกค้า ครบทุกคน', p:'ก๊อปคอมเมนต์จากไลฟ์ มาวาง ระบบแยกให้ว่าใคร CF อะไร กี่ชิ้น แล้วเขียนบิล พร้อมเลขบัญชีให้',
+   li:['เข้าใจ CF A1 · A1 x2 · A1+1 · หลายรหัส ในคอมเมนต์เดียว','ยอดต่อสินค้า เอาไปเช็กของ ก่อนแพ็ก','บิลรายคน ก๊อปส่งแชต ได้ทันที']},
+  {id:'deposit', pill:'ร้านบริการ', color:'#7E86B0', h:'จองแล้ว ต้องโอนมัดจำ ลูกค้าเบี้ยวน้อยลง', p:'ลูกค้าเลือกวัน เวลาที่ว่างเอง แล้วสแกน QR พร้อมเพย์ ที่ยอดมัดจำขึ้นให้อัตโนมัติ',
+   li:['ช่องเวลาที่เต็ม ระบบปิดให้เอง ไม่จองซ้ำ','ร้านกดยืนยันมัดจำ หรือยกเลิกคิวได้ในที่เดียว','เหมาะกับร้านทำเล็บ ต่อขนตา สปา คลินิก ช่างภาพ']},
+  {id:'stock', pill:'ร้านค้าออนไลน์', color:'#6D7FA8', h:'ให้ลูกค้าเช็กสต๊อกเอง เลิกตอบ "มีไหมคะ"', p:'ตัดสต๊อกด้วยการแตะ บนมือถือ แล้วส่งลิงก์ ให้ลูกค้าดูเองว่าสีไหน ไซซ์ไหน ยังมี',
+   li:['ลูกค้าเห็น มีของ / เหลือน้อย / หมด ไม่เห็นต้นทุน','เตือนของใกล้หมด สรุปตัวขายดี รายเดือน','ปุ่มสั่งตัวนี้ พาลูกค้าทัก LINE ร้าน']},
+  {id:'reviews', pill:'ทุกร้าน', color:'#B9A07A', h:'รีวิวจริง จากลูกค้าจริง ร้านแก้ข้อความไม่ได้', p:'ส่งลิงก์ให้ลูกค้า หลังได้ของ ลูกค้าให้ดาว เขียนรีวิว แนบรูป แล้วได้การ์ดรีวิวสวยๆ ไว้โพสต์',
+   li:['ถามความยินยอม ก่อนเผยแพร่ทุกครั้ง','หน้ารวมรีวิว พร้อมคะแนนเฉลี่ย ไว้แปะ bio','ทำการ์ดรีวิว 1080×1080 ในคลิกเดียว']}
+];
+const GROUPS = [
+  {cat:'affiliate', pill:'rose', h:'นายหน้า / สายรีวิว', p:'ทำคอนเทนต์ไม่ตัน จัดการลิงก์ไม่สับสน', tools:['คลังลิงก์ นายหน้า','สคริปต์ & แคปชันป้ายยา','วางแผนคิวทำคลิป','คำนวณค่าคอม & ความคุ้มแอด']},
+  {cat:'shop', pill:'sage', h:'พ่อค้าแม่ค้า เจ้าของกิจการ', p:'คุมหลังบ้าน ลดความผิดพลาด ปิดการขายไว', tools:['สต๊อก ง่ายๆ','สรุปยอด CF จากไลฟ์','จดออเดอร์ & เช็กโอน-ส่ง','คลังข้อความ ตอบแชท','เก็บรีวิวจริง จากลูกค้า','คำนวณต้นทุน กำไร ราคาขาย']},
+  {cat:'promo', pill:'sand', h:'ร้านที่ขายผ่านแชท ไม่มีตะกร้า', p:'หน้าโชว์โปร และพาลูกค้าเข้ามาทักแชท', tools:['จองคิว + มัดจำ กันเบี้ยว','หน้าโปรโมท หน้าเดียว','จัดเซต โปรโมชัน','ฟอร์มคัดกรอง ก่อนทักแชท','คูปอง ส่วนลด']}
+];
+const WHY = [
+  ['ลองก่อนซื้อ', 'ทุกโปรแกรม กดลองได้ทันที ไม่ต้องสมัคร'],
+  ['ซื้อผ่าน LINE', 'โอน ส่งสลิป ได้สิทธิ์ทันที ไม่ต้องกรอกบัตร'],
+  ['ไม่ต้องติดตั้ง', 'เปิดบนมือถือ หรือคอม ใช้พร้อมกัน 3 เครื่อง'],
+  ['ข้อมูลไม่หาย', 'เก็บออนไลน์ ผูกกับ LINE ของคุณ'],
+  ['ซื้อแยก หรือเป็นชุด', 'เลือกทีละตัว หรือชุดตามอาชีพ']
+];
+const STEPS = [['เลือก และลองใช้', 'กดลองใช้ตัวอย่าง จนแน่ใจว่า ตรงกับงานของคุณ'], ['สั่งซื้อผ่าน LINE', 'กดปุ่มสั่งซื้อ สแกน QR พร้อมเพย์ แล้วส่งสลิป'], ['ใช้ได้ทันที', 'บอทส่งลิงก์ "โปรแกรมของฉัน" ให้ในแชต กดเปิดได้เลย']];
+const FAQ = [
+  ['ต้องซื้อทั้งชุดไหม', 'ไม่ต้อง ซื้อทีละโปรแกรม เฉพาะตัวที่ใช้ได้ หรือจะซื้อเป็นชุด ตามอาชีพ ที่รวมโปรแกรม ที่ใช้คู่กันบ่อย ก็ได้'],
+  ['ใช้กับมือถือได้ไหม', 'ได้ ทุกโปรแกรม เปิดผ่านเว็บ บนมือถือ แท็บเล็ต และคอม ไม่ต้องติดตั้ง'],
+  ['ข้อมูลที่ใส่ไว้ หายไหม', 'ไม่หาย ข้อมูลเก็บออนไลน์ ผูกกับ LINE ของคุณ เปลี่ยนเครื่องก็เห็นข้อมูลเดิม'],
+  ['แบบรายเดือน ต่ออายุยังไง', 'ก่อนหมดอายุ 3 วัน บอททักเตือนใน LINE กดต่ออายุ แล้ววันใช้งาน ต่อจากวันเดิม'],
+  ['ขอคืนเงินได้ไหม', 'โปรแกรมเป็นสินค้าดิจิทัล ซื้อแล้ว ไม่รับคืนเงิน แนะนำให้ลองใช้ตัวอย่าง ให้แน่ใจก่อนซื้อ']
+];
+
+/* กราฟิกสำรอง (ใช้จนกว่าจะมีรูปจริง) */
+function mix(hex, a){ const n = parseInt(hex.slice(1),16), r=n>>16, g=n>>8&255, b=n&255, f=v=>Math.round(255-(255-v)*a).toString(16).padStart(2,'0'); return '#'+f(r)+f(g)+f(b); }
+function art(c, label){
+  const soft = mix(c,.18), mid = mix(c,.45);
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}">
+    <rect width="400" height="300" fill="${soft}"/>
+    <g transform="translate(130 26)"><rect width="140" height="250" rx="26" fill="#fff" stroke="${mid}" stroke-width="4"/>
+      <rect x="16" y="22" width="108" height="16" rx="8" fill="${soft}"/>
+      ${[0,1,2,3].map(i => `<rect x="16" y="${54+i*40}" width="108" height="30" rx="10" fill="${i===1?mix(c,.3):'#F1F3F8'}"/><rect x="26" y="${64+i*40}" width="${[60,74,50,66][i]}" height="10" rx="5" fill="${i===1?c:mid}"/>`).join('')}
+      <rect x="16" y="214" width="108" height="22" rx="11" fill="${c}"/></g>
+    <g transform="translate(40 60)"><rect width="74" height="74" rx="22" fill="#fff" opacity=".9"/><circle cx="37" cy="37" r="16" fill="${c}"/></g>
+    <g transform="translate(290 180)"><rect width="74" height="54" rx="16" fill="#fff" opacity=".9"/><rect x="14" y="16" width="46" height="8" rx="4" fill="${mid}"/><rect x="14" y="30" width="30" height="8" rx="4" fill="${c}"/></g>
+  </svg>`;
+}
+function slot(el, src, fb){ el.innerHTML = fb; const i = new Image(); i.alt = ''; i.onload = () => { el.innerHTML = ''; el.appendChild(i); }; i.src = src; }
+
+$('#h1').innerHTML = th(TXT.h1, true); $('#lead').innerHTML = th(TXT.lead); $('#note').innerHTML = th(TXT.note);
+['pain','hl','grp','why','price','fin'].forEach(k => { const h = $('#' + k + '-h'); if (h) h.innerHTML = th(TXT[k + 'H']); });
+$('#hl-p').innerHTML = th(TXT.hlP); $('#price-p').innerHTML = th(TXT.priceP); $('#fin-p').innerHTML = th(TXT.finP);
+slot(document.querySelector('.hero .shot'), 'tools-img/sale-hero.jpg', art('#6D7FA8', 'AKP Tools'));
+$('#pains').innerHTML = PAINS.map(([q, t, id]) => `<div class="pain"><q>${th(q)}</q><div class="fix">ใช้ <b>${th(t)}</b> · <a href="apps/${id}/index.html?demo=1" style="color:var(--accent);font-weight:700">ลองเลย →</a></div></div>`).join('');
+$('#hls').innerHTML = HLS.map(h => `<div class="hl"><div class="shot" data-hl="${h.id}"></div><div><span class="pill sage">${esc(h.pill)}</span><h3>${th(h.h)}</h3><p>${th(h.p)}</p>
+  <ul>${h.li.map(x => `<li><span>${th(x)}</span></li>`).join('')}</ul>
+  <div class="row"><a class="btn" href="apps/${h.id}/index.html?demo=1">ลองใช้ฟรี</a><a class="btn soft" href="tools-th.html?tool=${h.id}">ดูรายละเอียด</a></div></div></div>`).join('');
+document.querySelectorAll('[data-hl]').forEach(el => { const h = HLS.find(x => x.id === el.dataset.hl); slot(el, 'tools-img/sale-' + (h.id === 'livecf' ? 'cf' : h.id) + '.jpg', art(h.color, h.h)); });
+$('#groups').innerHTML = GROUPS.map(g => `<div class="group"><span class="pill ${g.pill}" style="align-self:flex-start">${g.tools.length} โปรแกรม</span><h3>${th(g.h)}</h3><p>${th(g.p)}</p><ul>${g.tools.map(t => `<li>${th(t)}</li>`).join('')}</ul><a class="btn soft" href="tools-th.html?cat=${g.cat}">ดูโปรแกรมกลุ่มนี้</a></div>`).join('');
+$('#why').innerHTML = WHY.map(([b, s]) => `<div><b>${th(b)}</b><span>${th(s)}</span></div>`).join('');
+$('#steps').innerHTML = STEPS.map(([h, p], i) => `<div class="step"><div class="no">0${i + 1}</div><h4>${th(h)}</h4><p>${th(p)}</p></div>`).join('');
+$('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary><span>${th(q)}</span></summary><p>${th(a)}</p></details>`).join('');
+$('#line').href = 'https://line.me/R/oaMessage/' + encodeURIComponent(CONFIG.line) + '/?' + encodeURIComponent('สวัสดีค่ะ สนใจโปรแกรมช่วยขาย อยากปรึกษาก่อนเลือกค่ะ (AKP Tools)');
+}
+</script>
+</body>
+</html>

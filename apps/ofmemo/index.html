@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>บันทึกข้อความ & หนังสือ — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+{
+const {esc, th, uid, dateTh} = AKP, O = OFFICE;
+const ICON = '<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/><circle cx="8" cy="5.8" r=".6"/>';
+const D = () => AKP.data;
+const TYPES = {memo: ['บันทึกข้อความ', 'ใช้ติดต่อภายในหน่วยงาน ตามแบบราชการ'], ext: ['หนังสือภายนอก', 'หนังสือราชการ ส่งถึงหน่วยงานภายนอก มีตราครุฑ/ตราหน่วยงานกลางหน้า'], biz: ['หนังสือบริษัท', 'จดหมายธุรกิจ ใช้หัวกระดาษบริษัท']};
+let tab = 'docs', edit = null, aiBusy = false;
+function newDoc(type){ const k = O.kit(); return {id: uid(), type: type || 'memo', created: new Date().toISOString(), date: O.today(), kit: '', dept: '', tel: '', no: '', subject: '', to: '', ref: '', att: '', body: '', closing: 'ขอแสดงความนับถือ', signName: (k && k.sign && k.sign.name) || '', signPos: (k && k.sign && k.sign.pos) || '', addr: '', unit: ''}; }
+const paras = s => String(s || '').split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean);
+/* ---------- รูปแบบตามระเบียบงานสารบรรณ (โดยประมาณ) ---------- */
+function model(x){
+  const k = x.kit === 'none' ? null : O.kit(x.kit), dig = D().conf.thaiDigits, L = (l, v) => [{s: l + '  ', b: true, sz: 20}, {s: v || ''}];
+  const sign = {t: 'sign', img: k && k.sign && k.sign.img, name: x.signName, pos: x.signPos, x: 7.5, line: x.type === 'memo', before: x.type === 'memo' ? 20 : 6};
+  const body = paras(x.body).map(t => ({t: 'p', s: t, ind: 2.5, a: 'justify', after: 6}));
+  let blocks;
+  if (x.type === 'memo') blocks = [
+    {t: 'lt', src: k && k.logo, w: 1.5, s: 'บันทึกข้อความ', sz: 29},
+    {t: 'p', runs: L('ส่วนราชการ', x.dept + (x.tel ? '  โทร. ' + x.tel : ''))},
+    {t: 'tab', pos: 8, left: L('ที่', x.no), right: L('วันที่', O.thDate(x.date))},
+    {t: 'p', runs: L('เรื่อง', x.subject), after: 8},
+    {t: 'p', runs: [{s: 'เรียน  '}, {s: x.to}], after: 6},
+    x.ref ? {t: 'p', runs: [{s: 'อ้างถึง  '}, {s: x.ref}], after: 2} : null, x.att ? {t: 'p', runs: [{s: 'สิ่งที่ส่งมาด้วย  '}, {s: x.att}], after: 6} : null,
+    ...body, sign];
+  else if (x.type === 'ext') { const addr = paras(x.addr);
+    blocks = [{t: 'img', src: k && k.logo, h: 3, a: 'center'}, {t: 'gap', pt: 6},
+      {t: 'tab', pos: 10, left: 'ที่ ' + x.no, right: addr[0] || ''}, ...addr.slice(1).map(a => ({t: 'tab', pos: 10, left: '', right: a})),
+      {t: 'gap', pt: 6}, {t: 'p', s: O.thDate(x.date), li: 8.5, after: 8},
+      {t: 'p', runs: [{s: 'เรื่อง  '}, {s: x.subject}], after: 6}, {t: 'p', runs: [{s: 'เรียน  '}, {s: x.to}], after: 6},
+      x.ref ? {t: 'p', runs: [{s: 'อ้างถึง  '}, {s: x.ref}], after: 2} : null, x.att ? {t: 'p', runs: [{s: 'สิ่งที่ส่งมาด้วย  '}, {s: x.att}], after: 6} : null,
+      ...body, {t: 'p', s: x.closing || 'ขอแสดงความนับถือ', li: 8.5, before: 6}, sign, {t: 'gap', pt: 24},
+      ...paras(x.unit).map(u => ({t: 'p', s: u, sz: 16})), x.tel ? {t: 'p', s: 'โทร. ' + x.tel} : null]; }
+  else blocks = [{t: 'p', s: O.thDate(x.date), a: 'right', after: 8}, x.no ? {t: 'p', s: 'ที่ ' + x.no, after: 4} : null,
+      {t: 'p', runs: [{s: 'เรื่อง  ', b: true}, {s: x.subject}], after: 4}, {t: 'p', runs: [{s: 'เรียน  ', b: true}, {s: x.to}], after: 6},
+      x.ref ? {t: 'p', runs: [{s: 'อ้างถึง  ', b: true}, {s: x.ref}], after: 2} : null, x.att ? {t: 'p', runs: [{s: 'สิ่งที่ส่งมาด้วย  ', b: true}, {s: x.att}], after: 6} : null,
+      ...body, {t: 'p', s: x.closing || 'ขอแสดงความนับถือ', li: 8.5, before: 6}, sign];
+  return {kit: k, band: x.type === 'biz', margin: {t: x.type === 'biz' ? 2 : 1.5, r: 2, b: 2, l: 3}, thaiDigits: dig, blocks: blocks.filter(Boolean)};
+}
+O.onExport(id => { const x = D().memos.find(m => m.id === id) || (edit && edit.id === id ? edit : null); if (!x) return null; return {model: model(x), name: (TYPES[x.type][0] + ' ' + (x.subject || '')).trim()}; });
+
+function render(){
+  document.getElementById('tabs').innerHTML = [['docs', 'เอกสารของฉัน', D().memos.length], ['kit', 'หัวกระดาษ & ตรา'], ['conf', 'ตั้งค่า']].map(([k, l, c]) => `<button class="tab${tab === k && !edit ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const app = document.getElementById('app');
+  app.innerHTML = edit ? vEdit() : tab === 'docs' ? vDocs() : tab === 'kit' ? O.kitView() : vConf();
+  O.fitPreview(app);
+}
+AKP.rerender = render;
+function vDocs(){
+  return `${O.noKitNote()}<div class="tiles" style="margin-bottom:14px">${Object.entries(TYPES).map(([k, v]) => `<button data-new="${k}"><i>${k === 'memo' ? '📝' : k === 'ext' ? '🏛️' : '🏢'}</i>${v[0]}<small>${th(v[1])}</small></button>`).join('')}</div>
+    <div class="card">${D().memos.slice().reverse().map(x => `<div class="li"><div class="b"><b>${th(x.subject || 'ยังไม่มีเรื่อง')}</b><div class="m">${th(TYPES[x.type][0] + ' · ' + O.thDate(x.date) + (x.no ? ' · ที่ ' + x.no : ''))}</div></div><button class="btn sm" data-ed="${x.id}">เปิด</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีเอกสาร · เลือกแบบด้านบนเพื่อเริ่ม')}</div>`}</div>`;
+}
+function vEdit(){
+  const x = edit, f = (k, l, ph, ta) => `<label class="f"><span>${l}</span>${ta ? `<textarea class="in" data-x="${k}" rows="${ta}" placeholder="${esc(ph || '')}">${esc(x[k])}</textarea>` : `<input class="in" data-x="${k}" value="${esc(x[k])}" placeholder="${esc(ph || '')}">`}</label>`;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm soft" id="back">← กลับ</button><div class="chips">${Object.entries(TYPES).map(([k, v]) => `<button data-type="${k}" class="${x.type === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div></div>
+  <div class="ofcols"><div>
+    <div class="card">${O.kitPick(x.kit, 'data-x="kit"')}
+      ${x.type === 'memo' ? `<div class="grid2">${f('dept', 'ส่วนราชการ', 'เช่น กองคลัง ฝ่ายพัสดุ')}${f('tel', 'โทร', '')}</div>` : ''}
+      ${x.type === 'ext' ? f('addr', 'ส่วนราชการเจ้าของหนังสือ + ที่อยู่ (ขึ้นบรรทัดใหม่ได้)', 'สำนักงานเขตตัวอย่าง\n1 ถนนตัวอย่าง กรุงเทพฯ 10200', 3) : ''}
+      <div class="grid2">${f('no', 'ที่ (เลขที่หนังสือ)', 'เช่น กท 0001/123')}<label class="f"><span>วันที่</span><input class="in" type="date" data-x="date" value="${x.date}"></label></div>
+      ${f('subject', 'เรื่อง', '')}${f('to', 'เรียน', 'เช่น ผู้อำนวยการ')}
+      <div class="grid2">${f('ref', 'อ้างถึง (ถ้ามี)', '')}${f('att', 'สิ่งที่ส่งมาด้วย (ถ้ามี)', '')}</div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>เนื้อหา</h2><button class="btn sm" id="ai" ${aiBusy ? 'disabled' : ''}>${aiBusy ? 'กำลังเรียบเรียง…' : '✨ ช่วยเรียบเรียง'}</button></div>
+      <textarea class="in" data-x="body" rows="9" placeholder="พิมพ์ทีละย่อหน้า ขึ้นบรรทัดใหม่ = ย่อหน้าใหม่ · หรือจดใจความสั้นๆ แล้วกด ✨ ช่วยเรียบเรียง">${esc(x.body)}</textarea>
+      <p class="note" style="margin-top:6px">${th('ย่อหน้าแรกเว้นระยะ 2.5 ซม. และจัดกระจายแบบไทยให้เอง · ✨ เรียบเรียงเป็นภาษาราชการ (ภาคเหตุ ภาควัตถุประสงค์ ภาคสรุป) จากใจความที่ใส่ ไม่เติมข้อมูลเอง')}</p>${O.aiNote()}</div>
+    <div class="card">${x.type !== 'memo' ? f('closing', 'คำลงท้าย', 'ขอแสดงความนับถือ') : ''}<div class="grid2">${f('signName', 'ชื่อผู้ลงนาม', '')}${f('signPos', 'ตำแหน่ง', '')}</div>
+      ${x.type === 'ext' ? f('unit', 'ท้ายหนังสือ: ส่วนราชการเจ้าของเรื่อง', 'ฝ่ายพัสดุ', 2) : ''}
+      <div class="grid2" style="margin-top:6px"><button class="btn soft" id="dup">คัดลอกเป็นฉบับใหม่</button><button class="btn rose" id="del">ลบ</button></div></div>
+  </div><div><div class="ofstick"><span class="pill">ตัวอย่างเอกสาร</span><div class="ofwrap" style="margin-top:8px">${O.preview(model(x))}</div>${O.exportBar(x.id).replace(/<button class="btn soft" data-ox="xlsx"[^]*?<\/button>/, '')}</div></div></div>`;
+}
+function vConf(){ return `<div class="card"><label class="chk"><input type="checkbox" id="td" ${D().conf.thaiDigits ? 'checked' : ''}> ${th('ใช้เลขไทยในเอกสาร (๑ ๒ ๓) ตามแบบหนังสือราชการ')}</label></div>`; }
+function saveEdit(){ const i = D().memos.findIndex(m => m.id === edit.id); if (i >= 0) D().memos[i] = edit; else D().memos.push(edit); if (D().memos.length > 300) D().memos.shift(); AKP.save(); }
+let tm = null;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; edit = null; render(); return; }
+  if (b.dataset.new) { edit = newDoc(b.dataset.new); render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.ed) { edit = JSON.parse(JSON.stringify(D().memos.find(m => m.id === b.dataset.ed))); render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.type) { edit.type = b.dataset.type; saveEdit(); render(); return; }
+  if (b.id === 'back') { saveEdit(); edit = null; render(); return; }
+  if (b.id === 'dup') { saveEdit(); edit = Object.assign(JSON.parse(JSON.stringify(edit)), {id: uid(), created: new Date().toISOString(), date: O.today(), no: ''}); render(); AKP.toast('คัดลอกแล้ว แก้เป็นฉบับใหม่ได้เลย'); return; }
+  if (b.id === 'del') { AKP.confirm('ลบเอกสารนี้', () => { D().memos = D().memos.filter(m => m.id !== edit.id); edit = null; AKP.save(); render(); }); return; }
+  if (b.id === 'ai') {
+    if (!edit.body.trim() && !edit.subject.trim()) return AKP.toast('ใส่เรื่อง หรือใจความสั้นๆ ก่อน');
+    aiBusy = true; render();
+    let r = await O.ai('memo', {doc: {type: TYPES[edit.type][0], subject: edit.subject, to: edit.to, ref: edit.ref, att: edit.att, points: edit.body}});
+    if (r.demo) { await new Promise(z => setTimeout(z, 700)); const pts = paras(edit.body).join(' '); r = {ok: true, text: `ด้วย${edit.dept || 'หน่วยงาน'}มีความประสงค์${edit.subject ? 'เรื่อง' + edit.subject : ''} ${pts ? 'โดยมีรายละเอียด ดังนี้ ' + pts : ''}\n\nในการนี้ จึงขอความอนุเคราะห์${edit.to ? edit.to : 'ท่าน'}โปรดพิจารณาดำเนินการในส่วนที่เกี่ยวข้องต่อไป\n\nจึงเรียนมาเพื่อโปรดพิจารณา\n\n(ตัวอย่างการเรียบเรียง · ของจริงใช้ AI)`}; }
+    aiBusy = false;
+    if (r.ok) { edit.body = r.text; saveEdit(); } else AKP.toast(r.error || 'AI ไม่ตอบ');
+    render(); return;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!edit || t.closest('#akp-sheet') || !t.dataset.x || t.tagName === 'SELECT') return;
+  edit[t.dataset.x] = t.value;
+  clearTimeout(tm); tm = setTimeout(() => { saveEdit(); const w = document.querySelector('.ofwrap'); if (w) { w.innerHTML = O.preview(model(edit)); O.fitPreview(); } }, 400);
+});
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'td') { D().conf.thaiDigits = t.checked; AKP.save(); } if (edit && t.dataset.x === 'kit') { edit.kit = t.value; saveEdit(); render(); } });
+AKP.start({tool:'ofmemo', store:'office', name:'บันทึกข้อความ & หนังสือ', color:'#5B6E8C', icon:ICON, blank:O.blank, demo:O.blank, migrate:O.migrate, render: async () => {
+  if (AKP.demo && !D().kits.length) {
+    const k = await O.demoKit(); k.name = 'สำนักงานตัวอย่าง (ตราสมมติ)'; k.sign = {img: '', name: 'นางสาวสมศรี ใจดี', pos: 'หัวหน้าฝ่ายพัสดุ'}; D().kits.push(k); D().kit = k.id;
+    D().memos.push(Object.assign(newDoc('memo'), {dept: 'ฝ่ายพัสดุ สำนักงานตัวอย่าง', tel: '0 2000 0000 ต่อ 123', no: 'ตย 0001/045', subject: 'ขออนุมัติจัดซื้อวัสดุสำนักงาน', to: 'ผู้อำนวยการสำนักงานตัวอย่าง', att: 'ตารางเปรียบเทียบราคา จำนวน 1 ฉบับ',
+      body: 'ด้วยฝ่ายพัสดุ มีความจำเป็นต้องจัดซื้อวัสดุสำนักงาน ได้แก่ กระดาษ A4 และหมึกพิมพ์ เพื่อใช้ในการปฏิบัติงานประจำเดือน\n\nฝ่ายพัสดุได้สืบราคาจากผู้ขาย 3 ราย ปรากฏว่า บริษัท ออฟฟิศพลัส จำกัด เสนอราคาต่ำสุด เป็นเงินทั้งสิ้น 7,840 บาท (เจ็ดพันแปดร้อยสี่สิบบาทถ้วน) รายละเอียดตามสิ่งที่ส่งมาด้วย\n\nจึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ'}));
+    AKP.save();
+  }
+  render();
+}});
+}
+</script>
+</body>
+</html>

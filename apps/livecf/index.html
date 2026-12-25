@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>สรุปยอด CF จากไลฟ์ — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.cus{padding:16px}
+.cus .h{display:flex;align-items:center;gap:10px}
+.cus .h b{flex:1;font-size:18.5px}
+.cus .tot{font-family:Inter;font-weight:700;font-size:21px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.li:last-child{border:0}
+.qty{display:flex;align-items:center;gap:4px}
+.qty b{min-width:26px;text-align:center;font-family:Inter}
+.qty .icon-btn{width:34px;height:34px;font-size:18px}
+.code{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.code:last-child{border:0}
+.code .k{font-family:Inter;font-weight:700;font-size:16px;background:var(--accent-soft);color:#2E3A63;border-radius:10px;padding:4px 10px;min-width:56px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 6px;border-bottom:1px dashed var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute)}
+.unk{background:var(--sand-soft);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--sand);margin-bottom:14px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid, dateTh} = AKP;
+const ICON = '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8 M18.4 5.6a9 9 0 0 1 0 12.8 M8.5 8.5a5 5 0 0 0 0 7 M15.5 8.5a5 5 0 0 1 0 7"/>';
+let tab = 'live', cur = null;
+const D = () => AKP.data;
+function blank(){ return {v:1, shop:{name:'', pay:'', ship:0}, codes:[], rounds:[]}; }
+function demo(){
+  const d = blank(); d.shop = {name:'ร้านตัวอย่าง', pay:'โอนเข้า กสิกร 123-4-56789-0 ชื่อบัญชี ร้านตัวอย่าง', ship:40};
+  d.codes = [{id:uid(), code:'A1', name:'เสื้อยืด ขาว', price:250}, {id:uid(), code:'A2', name:'เสื้อยืด ดำ', price:250}, {id:uid(), code:'B1', name:'กางเกงขากว้าง', price:450}, {id:uid(), code:'C1', name:'ต่างหูมุก', price:190}];
+  d.draft = 'สมหญิง ใจดี\nCF A1\n2 นาที\nมาลี สุขใจ\ncf B1 x2\nนิด ร้านกาแฟ CF A2 1 C1 2\nสมหญิง ใจดี\nเพิ่ม C1\nแพร ปลายฟ้า\nA1+1 ค่ะ\nตอบกลับ';
+  return d;
+}
+function migrate(d){ d = d || blank(); d.shop = Object.assign(blank().shop, d.shop || {}); d.codes = d.codes || []; d.rounds = d.rounds || []; return d; }
+const codeOf = c => D().codes.find(x => x.code.toUpperCase() === String(c).toUpperCase()) || {code:c, name:'', price:0};
+
+/* ---------- แยกคอมเมนต์ ---------- */
+const NOISE = /^(\d+\s*(วิ|วินาที|นาที|น\.|ชม\.?|ชั่วโมง|วัน|สัปดาห์|w|d|h|m)\b|ตอบกลับ|ถูกใจ|like|reply|แก้ไขแล้ว|edited|ดูการตอบกลับ|ผู้เขียน|top fan|แฟนตัวยง)/i;
+function parse(raw){
+  const codes = D().codes.slice().sort((a,b) => b.code.length - a.code.length);
+  if (!codes.length) return {cus:[], unknown:[]};
+  const esc2 = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('(?<![A-Za-z0-9])(' + codes.map(c => esc2(c.code)).join('|') + ')(?![A-Za-z0-9])\\s*(?:[x×*=+]|จำนวน)?\\s*(\\d{1,2}(?!\\d))?', 'gi');
+  const map = new Map(), unknown = [];
+  let last = '';
+  String(raw || '').split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(line => {
+    if (NOISE.test(line)) return;
+    re.lastIndex = 0; const ms = [...line.matchAll(re)];
+    if (!ms.length) { if (line.length <= 40) last = line; else unknown.push(line); return; }
+    let name = line.slice(0, ms[0].index).replace(/\b(cf|c\.f\.|F)\b/gi, '').replace(/[:：\-–]+\s*$/, '').trim();
+    name = name.replace(/(เพิ่ม|เอา|ขอ|รับ|จอง|สั่ง|ด้วย|อีก|ค่ะ|คะ|ครับ|จ้า|นะ)/g, ' ').replace(/\s+/g, ' ').trim();
+    if (name.length < 2) name = last;
+    if (!name) { unknown.push(line); return; }
+    const key = name.replace(/\s+/g, ' ').toLowerCase();
+    if (!map.has(key)) map.set(key, {name: name.replace(/\s+/g, ' '), items: {}});
+    const c = map.get(key);
+    ms.forEach(m => { const k = codeOf(m[1]).code, q = Number(m[2]) || 1; c.items[k] = (c.items[k] || 0) + q; });
+    last = name;
+  });
+  return {cus: [...map.values()].map(c => ({id: uid(), name: c.name, items: Object.entries(c.items).map(([code, qty]) => ({code, qty}))})), unknown};
+}
+const sum = c => c.items.reduce((a,i) => a + codeOf(i.code).price * i.qty, 0);
+function bill(c, title){
+  const sh = D().shop, s = sum(c), ship = Number(sh.ship) || 0;
+  return `สรุปยอด${title ? ' ' + title : 'ไลฟ์'}\nคุณ ${c.name}\n` + c.items.map(i => { const p = codeOf(i.code); return `• ${p.code} ${p.name} x${i.qty} = ${baht(p.price * i.qty)}`; }).join('\n') +
+    (ship ? `\nค่าส่ง ${baht(ship)}` : '') + `\nรวม ${baht(s + ship)}` + (sh.pay ? `\n\n${sh.pay}` : '') + '\nโอนแล้วส่งสลิป พร้อมชื่อ ที่อยู่ เบอร์โทร ได้เลยค่ะ ขอบคุณค่ะ';
+}
+
+function renderTabs(){ document.getElementById('tabs').innerHTML = [['live','สรุปไลฟ์'],['codes','รหัสสินค้า', D().codes.length],['rounds','รอบที่ผ่านมา', D().rounds.length],['shop','การโอน & ค่าส่ง']].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b" style="background:var(--accent-soft);color:#2E3A63">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'live' ? viewLive() : tab === 'codes' ? viewCodes() : tab === 'rounds' ? viewRounds() : viewShop(); }
+function viewLive(){
+  if (!D().codes.length) return `<div class="card empty"><b>ตั้งรหัสสินค้าก่อน</b>${th('เช่น A1 = เสื้อขาว 250 บาท ลูกค้าพิมพ์ CF A1 ระบบจะนับให้')}<div style="margin-top:14px"><button class="btn" data-tab="codes">ไปตั้งรหัสสินค้า</button></div></div>`;
+  let h = `<div class="card"><label class="f"><span>ชื่อรอบไลฟ์</span><input class="in" id="title" value="${esc(cur ? cur.title : 'ไลฟ์ ' + dateTh(Date.now()))}"></label>
+    <label class="f"><span>วางคอมเมนต์จากไลฟ์</span><textarea class="in" id="raw" style="min-height:200px" placeholder="ก๊อปคอมเมนต์ทั้งหมดจากไลฟ์ มาวางที่นี่">${esc(cur ? cur.raw : (D().draft || ''))}</textarea></label>
+    <p class="muted" style="font-size:14.5px;margin:-4px 0 12px">${th('รองรับ: CF A1 · A1 x2 · A1+1 · A1 2 · หลายรหัสในคอมเมนต์เดียว · ชื่ออยู่บรรทัดก่อนหน้า หรือบรรทัดเดียวกันก็ได้')}</p>
+    <button class="btn block" id="run">แยกยอดลูกค้า</button></div>`;
+  if (cur) {
+    const tot = cur.cus.reduce((a,c) => a + sum(c), 0), byCode = {};
+    cur.cus.forEach(c => c.items.forEach(i => byCode[i.code] = (byCode[i.code] || 0) + i.qty));
+    h += `<div class="stats"><div class="stat"><span>ลูกค้า</span><b class="num">${cur.cus.length}</b></div><div class="stat"><span>ยอดรวม (ไม่รวมส่ง)</span><b class="num">${baht(tot)}</b></div></div>`;
+    if (cur.unknown && cur.unknown.length) h += `<div class="unk">${th('มี ' + cur.unknown.length + ' คอมเมนต์ที่ระบบไม่แน่ใจ ตรวจด้วยตาอีกครั้ง:')}<br>${cur.unknown.slice(0, 5).map(esc).join('<br>')}</div>`;
+    h += `<div class="card"><h3 style="margin-bottom:8px"><span class="pill">ยอดต่อสินค้า (เอาไปเช็กของ)</span></h3><table><thead><tr><th>สินค้า</th><th>ชิ้น</th><th>ยอด</th></tr></thead><tbody>${Object.entries(byCode).map(([k, q]) => { const p = codeOf(k); return `<tr><td><b>${esc(k)}</b> ${th(p.name)}</td><td class="num">${q}</td><td class="num">${baht(p.price * q)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    h += cur.cus.map(c => `<div class="card cus"><div class="h"><b>${th(c.name)}</b><span class="tot">${baht(sum(c))}</span></div>
+      ${c.items.map((i, n) => { const p = codeOf(i.code); return `<div class="li"><span><b>${esc(p.code)}</b> ${th(p.name || 'ไม่มีในรายการ')}</span><span class="qty"><button class="icon-btn" data-q="${c.id}|${n}|-1">−</button><b>${i.qty}</b><button class="icon-btn" data-q="${c.id}|${n}|1">+</button></span><span class="num">${baht(p.price * i.qty)}</span></div>`; }).join('')}
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn sm rose" data-rmc="${c.id}">ลบ</button><button class="btn sm" data-bill="${c.id}">คัดลอกบิล</button></div></div>`).join('');
+    h += `<div class="grid2"><button class="btn soft" id="csv">ดาวน์โหลด Excel</button><button class="btn" id="saveround">บันทึกรอบนี้</button></div>`;
+  }
+  return h;
+}
+function viewCodes(){
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>รหัสสินค้า</h2><button class="btn sm" id="addc">+ เพิ่ม</button></div>
+    <p class="muted" style="font-size:14.5px">${th('ใช้รหัสสั้นๆ ที่ลูกค้าพิมพ์ง่าย เช่น A1 B2 · ประกาศรหัสในไลฟ์ หรือติดป้ายที่สินค้า')}</p>
+    ${D().codes.length ? D().codes.map(c => `<div class="code"><span class="k">${esc(c.code)}</span><b class="grow">${th(c.name)}</b><b class="num">${baht(c.price)}</b><button class="btn sm soft" data-editc="${c.id}">แก้ไข</button></div>`).join('') : `<div class="empty">${th('ยังไม่มีรหัส')}</div>`}</div>`;
+}
+function viewRounds(){
+  const R = D().rounds.slice().reverse();
+  if (!R.length) return `<div class="card empty">${th('ยังไม่มีรอบที่บันทึก')}</div>`;
+  return R.map(r => `<div class="card"><div class="row"><b class="grow" style="font-size:18px">${th(r.title)}</b><span class="muted">${dateTh(r.t, true)}</span></div><div class="muted">${r.cus.length} ลูกค้า · ${baht(r.cus.reduce((a,c) => a + sum(c), 0))}</div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn sm rose" data-delr="${r.id}">ลบ</button><button class="btn sm" data-openr="${r.id}">เปิด</button></div></div>`).join('');
+}
+function viewShop(){ const s = D().shop; return `<div class="card"><label class="f"><span>ข้อความการโอน (ต่อท้ายบิล)</span><textarea class="in" data-s="pay">${esc(s.pay)}</textarea></label><label class="f"><span>ค่าส่งต่อบิล (0 = ไม่คิด)</span><input class="in num" type="number" data-s="ship" value="${esc(s.ship)}"></label></div>`; }
+function codeSheet(c){
+  const isNew = !c, e = c || {code:'', name:'', price:''};
+  AKP.sheet(isNew ? 'เพิ่มรหัสสินค้า' : 'แก้ไขรหัสสินค้า', `<label class="f"><span>รหัส</span><input class="in num" id="cc" value="${esc(e.code)}" placeholder="A1" style="text-transform:uppercase"></label><label class="f"><span>ชื่อสินค้า</span><input class="in" id="cn" value="${esc(e.name)}"></label><label class="f"><span>ราคา</span><input class="in num" type="number" id="cp" value="${esc(e.price)}"></label>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่ม' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบ</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => { const code = sh.querySelector('#cc').value.trim().toUpperCase().replace(/\s+/g, ''); if (!code) return AKP.toast('ใส่รหัส'); if (D().codes.some(x => x !== c && x.code === code)) return AKP.toast('รหัสนี้มีแล้ว'); const t = c || {id:uid()}; Object.assign(t, {code, name: sh.querySelector('#cn').value.trim(), price: Number(sh.querySelector('#cp').value) || 0}); if (isNew) D().codes.push(t); AKP.save(); AKP.closeSheet(); render(); };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบรหัส ' + c.code, () => { D().codes = D().codes.filter(x => x !== c); AKP.save(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.id === 'run') { const raw = document.getElementById('raw').value; if (!raw.trim()) return AKP.toast('วางคอมเมนต์ก่อน'); const r = parse(raw); cur = {id: cur && cur.id || uid(), t: Date.now(), title: document.getElementById('title').value.trim(), raw, cus: r.cus, unknown: r.unknown}; render(); AKP.toast('แยกได้ ' + r.cus.length + ' ลูกค้า'); return; }
+  if (b.dataset.q && cur) { const [cid, n, d] = b.dataset.q.split('|'), c = cur.cus.find(x => x.id === cid); c.items[+n].qty = Math.max(0, c.items[+n].qty + Number(d)); c.items = c.items.filter(i => i.qty > 0); if (!c.items.length) cur.cus = cur.cus.filter(x => x !== c); render(); return; }
+  if (b.dataset.rmc && cur) { cur.cus = cur.cus.filter(x => x.id !== b.dataset.rmc); render(); return; }
+  if (b.dataset.bill && cur) { AKP.copy(bill(cur.cus.find(x => x.id === b.dataset.bill), cur.title), 'คัดลอกบิลแล้ว วางในแชตลูกค้าได้เลย'); return; }
+  if (b.id === 'saveround' && cur) { cur.title = document.getElementById('title').value.trim() || cur.title; const i = D().rounds.findIndex(r => r.id === cur.id); if (i >= 0) D().rounds[i] = JSON.parse(JSON.stringify(cur)); else D().rounds.push(JSON.parse(JSON.stringify(cur))); if (D().rounds.length > 60) D().rounds.shift(); delete D().draft; AKP.save(); renderTabs(); AKP.toast('บันทึกรอบแล้ว'); return; }
+  if (b.id === 'csv' && cur) { const rows = [['ลูกค้า','รหัส','สินค้า','จำนวน','ราคา','รวม']]; cur.cus.forEach(c => c.items.forEach(i => { const p = codeOf(i.code); rows.push([c.name, p.code, p.name, i.qty, p.price, p.price * i.qty]); })); AKP.download((cur.title || 'ไลฟ์') + '.csv', AKP.csv(rows)); return; }
+  if (b.id === 'addc') { codeSheet(null); return; }
+  if (b.dataset.editc) { codeSheet(D().codes.find(x => x.id === b.dataset.editc)); return; }
+  if (b.dataset.openr) { cur = JSON.parse(JSON.stringify(D().rounds.find(r => r.id === b.dataset.openr))); tab = 'live'; render(); return; }
+  if (b.dataset.delr) { AKP.confirm('ลบรอบนี้', () => { D().rounds = D().rounds.filter(r => r.id !== b.dataset.delr); AKP.save(); render(); }); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.s) { D().shop[t.dataset.s] = t.dataset.s === 'ship' ? Number(t.value) || 0 : t.value; AKP.save(); } });
+window.__parse = parse;
+AKP.start({tool:'livecf', name:'สรุปยอด CF จากไลฟ์', color:'#B38A73', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

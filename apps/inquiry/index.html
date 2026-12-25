@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ฟอร์มคัดกรอง ก่อนทักแชท — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.q{padding:14px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+.q:last-child{border:0}
+.q .b{flex:1}
+.q .b b{display:block;font-size:17px;line-height:1.45}
+.q .b .m{font-size:14.5px;color:var(--mute)}
+.link-box{display:flex;gap:8px;align-items:center;background:#F7F8FC;border:1.5px dashed var(--line);border-radius:16px;padding:10px 12px}
+.link-box code{flex:1;font-family:Inter;font-size:15px;word-break:break-all;font-weight:600}
+.inb{padding:14px 0;border-bottom:1px dashed var(--line)}
+.inb:last-child{border:0}
+.inb.done{opacity:.55}
+.inb .ans{white-space:pre-wrap;font-size:16px;color:var(--ink2);margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--accent-soft);padding:5px;border-radius:999px;margin-bottom:14px}
+.seg button{padding:9px 4px;border-radius:999px;font-weight:700;font-size:14px;color:#2E3A63}
+.seg button.on{background:#fff;box-shadow:var(--shadow)}
+.sw{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, uid, dateTh} = AKP;
+const ICON = '<path d="M6 3h12v18H6z M9 7h6 M9 11l1 1 2-2 M9 16l1 1 2-2 M14 11h1 M14 16h1"/>';
+const QT = {one:'เลือก 1 ข้อ', multi:'เลือกได้หลายข้อ', text:'พิมพ์ตอบ', date:'วันที่'};
+let tab = 'form', inbox = null;
+const D = () => AKP.data, P = () => AKP.data.public;
+function blank(){ return {v:1, public:{shop:'', title:'', intro:'', theme:'sage', chat:'', askName:true, askPhone:true, qs:[], thanks:'ขอบคุณค่ะ ร้านได้รับข้อมูลแล้ว'}, done:[]}; }
+function demo(){
+  const d = blank();
+  d.public = {shop:'Glow Clinic', title:'ปรึกษาก่อนจองคิว', intro:'ตอบ 3 ข้อสั้นๆ แอดมินจะแนะนำบริการที่เหมาะ และเวลาว่างให้ทันที', theme:'sage', chat:'@glowclinic', askName:true, askPhone:true,
+    qs:[{id:uid(), label:'สนใจบริการไหน', type:'multi', opts:['ทรีตเมนต์หน้าใส','กำจัดขน','นวดหน้า','ยังไม่แน่ใจ'], req:true},
+        {id:uid(), label:'งบประมาณ', type:'one', opts:['ไม่เกิน 1,000','1,000–3,000','มากกว่า 3,000'], req:true},
+        {id:uid(), label:'วันที่สะดวก', type:'date', opts:[], req:false},
+        {id:uid(), label:'อยากบอกอะไรเพิ่มเติม', type:'text', opts:[], req:false}], thanks:'ขอบคุณค่ะ แอดมินจะทักกลับภายใน 30 นาที'};
+  return d;
+}
+function migrate(d){ d = d || blank(); d.public = Object.assign(blank().public, d.public || {}); d.public.qs = d.public.qs || []; d.done = d.done || []; return d; }
+function renderTabs(){ const n = inbox ? inbox.filter(x => !D().done.includes(x.id)).length : 0; document.getElementById('tabs').innerHTML = [['form','ตั้งค่าฟอร์ม'],['qs','คำถาม', P().qs.length],['inbox','ที่ลูกค้าส่งมา', n],['share','แชร์']].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); const el = document.getElementById('app'); el.innerHTML = tab === 'form' ? viewForm() : tab === 'qs' ? viewQs() : tab === 'inbox' ? viewInbox() : viewShare(); if (tab === 'inbox' && !inbox) loadInbox(); }
+function viewForm(){
+  const p = P();
+  return `<div class="card"><label class="f"><span>ชื่อร้าน</span><input class="in" data-p="shop" value="${esc(p.shop)}"></label>
+    <label class="f"><span>หัวข้อฟอร์ม</span><input class="in" data-p="title" value="${esc(p.title)}" placeholder="เช่น ปรึกษาก่อนจองคิว"></label>
+    <label class="f"><span>คำอธิบายสั้นๆ</span><textarea class="in" data-p="intro" style="min-height:80px">${esc(p.intro)}</textarea></label>
+    <label class="f"><span>LINE ร้าน (@ไอดี LINE OA หรือลิงก์)</span><input class="in" data-p="chat" value="${esc(p.chat)}" placeholder="เช่น @glowclinic"></label>
+    <label class="sw"><input type="checkbox" data-c="askName" ${p.askName ? 'checked' : ''}> ถามชื่อลูกค้า</label>
+    <label class="sw"><input type="checkbox" data-c="askPhone" ${p.askPhone ? 'checked' : ''}> ถามเบอร์โทร</label>
+    <label class="f"><span>ข้อความหลังส่งฟอร์ม</span><input class="in" data-p="thanks" value="${esc(p.thanks)}"></label>
+    <div style="margin-bottom:8px"><span class="pill">โทนสี</span></div>${AKP.themePick(p.theme)}</div>
+    <p class="muted" style="font-size:14.5px">${th('ลูกค้ากดส่งแล้ว ข้อมูลจะเข้าแท็บ "ที่ลูกค้าส่งมา" และมีปุ่มส่งสรุปเข้า LINE ร้าน พร้อมข้อความที่พิมพ์ไว้ให้')}</p>`;
+}
+function viewQs(){
+  const Q = P().qs;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>คำถามในฟอร์ม</h2><button class="btn sm" id="addq">+ เพิ่มคำถาม</button></div>
+    ${Q.length ? Q.map((q, i) => `<div class="q"><div class="b"><b>${th(q.label)}${q.req ? ' <span style="color:var(--rose)">*</span>' : ''}</b><div class="m">${QT[q.type]}${q.opts.length ? ' · ' + esc(q.opts.join(' / ')) : ''}</div></div>
+      <div class="row" style="gap:6px">${i > 0 ? `<button class="btn sm soft" data-up="${q.id}">↑</button>` : ''}<button class="btn sm soft" data-edit="${q.id}">แก้ไข</button></div></div>`).join('') : `<div class="empty">${th('ยังไม่มีคำถาม')}</div>`}</div>
+    <a class="btn soft block" href="${esc(AKP.pubUrl())}" target="_blank" rel="noopener">ดูฟอร์มจริง</a>`;
+}
+async function loadInbox(){
+  if (AKP.demo) inbox = [{id:'x1', time:new Date().toISOString(), data:{name:'คุณฝน', phone:'0891234567', answers:[['สนใจบริการไหน','ทรีตเมนต์หน้าใส'],['งบประมาณ','1,000–3,000'],['วันที่สะดวก','20 ธ.ค.']]}}];
+  else { const j = await AKP.call('t_inbox').catch(() => ({})); inbox = j.ok ? j.inbox : []; }
+  if (tab === 'inbox') render(); else renderTabs();
+}
+function viewInbox(){
+  if (!inbox) return `<div class="card empty"><div class="spin"></div>กำลังโหลด…</div>`;
+  if (!inbox.length) return `<div class="card empty"><b>ยังไม่มีคนส่งฟอร์ม</b>${th('แชร์ลิงก์ฟอร์ม ที่แท็บ "แชร์"')}</div>`;
+  return `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sm soft" id="reload">โหลดใหม่</button></div><div class="card">` + inbox.map(x => { const d = x.data || {}, done = D().done.includes(x.id); return `<div class="inb${done ? ' done' : ''}"><div class="row"><b class="grow" style="font-size:17.5px">${th(d.name || 'ไม่ระบุชื่อ')}</b><span class="muted" style="font-size:14px">${dateTh(x.time, true)}</span></div>
+    ${d.phone ? `<a href="tel:${esc(d.phone)}" class="num" style="font-weight:700">${esc(d.phone)}</a>` : ''}<div class="ans">${(Array.isArray(d.answers) ? d.answers : []).filter(Array.isArray).map(([q, a]) => esc(q) + ': ' + esc(a)).join('\n')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm ${done ? 'soft' : ''}" data-done="${x.id}">${done ? 'ยังไม่ได้ติดต่อ' : 'ติดต่อแล้ว'}</button></div></div>`; }).join('') + '</div>';
+}
+function viewShare(){
+  const url = AKP.pubUrl();
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ลิงก์ฟอร์ม ของคุณ')}</h2></div>
+    <p class="muted" style="margin-bottom:10px">${th('ใส่ลิงก์นี้ ในโพสต์ ข้อความตอบกลับอัตโนมัติ หรือ bio ลูกค้าจะกรอกก่อนทักแชท')}</p>
+    <div class="link-box"><code>${esc(url)}</code></div>
+    <div class="grid2" style="margin-top:12px"><button class="btn soft" id="cpurl">คัดลอกลิงก์</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">เปิดดูฟอร์ม</a></div></div>`;
+}
+function qSheet(q){
+  const isNew = !q, e = q ? JSON.parse(JSON.stringify(q)) : {label:'', type:'one', opts:[], req:true};
+  AKP.sheet(isNew ? 'เพิ่มคำถาม' : 'แก้ไขคำถาม', `<label class="f"><span>คำถาม</span><input class="in" id="ql" value="${esc(e.label)}" placeholder="เช่น สนใจบริการไหน"></label>
+    <div class="seg" id="qt">${Object.entries(QT).map(([k,l]) => `<button class="${e.type===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <label class="f" id="qob" ${['one','multi'].includes(e.type) ? '' : 'hidden'}><span>ตัวเลือก (บรรทัดละ 1 ข้อ)</span><textarea class="in" id="qo">${esc(e.opts.join('\n'))}</textarea></label>
+    <label class="sw"><input type="checkbox" id="qr" ${e.req ? 'checked' : ''}> ต้องตอบ</label>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่ม' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบคำถาม</button>'}`, sh => {
+    sh.querySelector('#qt').onclick = ev => { const b = ev.target.closest('[data-t]'); if (!b) return; e.type = b.dataset.t; sh.querySelectorAll('#qt button').forEach(x => x.classList.toggle('on', x === b)); sh.querySelector('#qob').hidden = !['one','multi'].includes(e.type); };
+    sh.querySelector('#ok').onclick = () => {
+      const label = sh.querySelector('#ql').value.trim(), opts = sh.querySelector('#qo').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!label) return AKP.toast('ใส่คำถามก่อน'); if (['one','multi'].includes(e.type) && opts.length < 2) return AKP.toast('ใส่ตัวเลือกอย่างน้อย 2 ข้อ');
+      const t = q || {id:uid()}; Object.assign(t, {label, type:e.type, opts: ['one','multi'].includes(e.type) ? opts : [], req: sh.querySelector('#qr').checked});
+      if (isNew) P().qs.push(t); AKP.save(); AKP.closeSheet(); render();
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบคำถาม "' + q.label + '"', () => { P().qs = P().qs.filter(x => x !== q); AKP.save(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  const Q = P().qs;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.theme) { P().theme = b.dataset.theme; AKP.save(); render(); return; }
+  if (b.id === 'addq') { qSheet(null); return; }
+  if (b.dataset.edit) { qSheet(Q.find(x => x.id === b.dataset.edit)); return; }
+  if (b.dataset.up) { const i = Q.findIndex(x => x.id === b.dataset.up); [Q[i-1], Q[i]] = [Q[i], Q[i-1]]; AKP.save(); render(); return; }
+  if (b.id === 'cpurl') { AKP.copy(AKP.pubUrl(), 'คัดลอกลิงก์แล้ว'); return; }
+  if (b.id === 'reload') { inbox = null; render(); return; }
+  if (b.dataset.done) { const d = D().done, i = d.indexOf(b.dataset.done); i >= 0 ? d.splice(i, 1) : d.push(b.dataset.done); AKP.save(); render(); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.p) { P()[t.dataset.p] = t.value; AKP.save(); } });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.c) { P()[t.dataset.c] = t.checked; AKP.save(); } });
+AKP.start({tool:'inquiry', name:'ฟอร์มคัดกรอง ก่อนทักแชท', color:'#6E9284', icon:ICON, blank, demo, migrate, render: () => { render(); loadInbox(); }});
+}
+</script>
+</body>
+</html>

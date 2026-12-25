@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>เซ็นสัญญาออนไลน์</title>
+<meta name="claude:search" content="หน้าให้ลูกค้าของผู้รับเหมาเปิดอ่านสัญญาจ้างและเซ็นด้วยนิ้วบนมือถือ ไม่ต้องสมัครสมาชิก เก็บชื่อและเวลาที่เซ็นเป็นหลักฐาน">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+body{background:var(--cream,#F5ECDF)}
+.sh{background:#2B1D13;color:#fff;padding:16px 0}.sh b{font-size:18px}
+.docf{width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;background:#d8d2c6}
+.pad{width:100%;height:180px;background:#fff;border:1.5px dashed #c9bfa9;border-radius:12px;display:block;touch-action:none}
+.ok{background:#E3EEE6;border:1px solid #9cc3a6;border-radius:12px;padding:16px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:15px}.agree input{width:22px;height:22px;flex:none;margin-top:2px}
+</style>
+</head>
+<body>
+<header class="sh"><div class="wrap"><b id="co">สัญญาจ้าง</b><br><small style="opacity:.8">เซ็นสัญญาออนไลน์ · ระบบ AKP</small></div></header>
+<main id="main" class="wrap sec"><p class="muted">กำลังเปิดสัญญา…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,toast}=A;const LSS='akp-sign-v1',LSR='akp-rec-v1';
+const token=String(location.hash||'').slice(1).replace(/[^A-Za-z0-9]/g,'');
+const local=!A.SB;
+async function get(){if(!token)return null;if(local){const v=A.lsJ(LSS,{})[token];if(!v)return null;return{...v,state:v.revoked?'revoked':v.signed_at?'signed':v.expires_at<new Date().toISOString()?'expired':'open'}}
+ const r=await A.SB.rpc('sign_get',{p_token:token});if(r.error)throw r.error;return r.data}
+async function put(sig,name){const meta={agree:true,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,screen:screen.width+'x'+screen.height};
+ if(!local){const r=await A.SB.rpc('sign_put',{p_token:token,p_sig:sig,p_name:name,p_meta:meta});if(r.error)throw r.error;return}
+ const L=A.lsJ(LSS,{});const v=L[token];const at=new Date().toISOString();Object.assign(v,{signed_at:at,sig,sig_name:name,sig_meta:{...meta,ua:navigator.userAgent.slice(0,300)}});localStorage.setItem(LSS,JSON.stringify(L));
+ const R=A.lsJ(LSR,{recs:[]});const c=(R.recs||[]).find(x=>x.id===v.record_id);if(c){Object.assign(c.data,{sigCu:sig,sigCuAt:at,sigCuName:name,sigOnline:{at}});c.data.log=(c.data.log||[]).concat([{at,by:name,act:'ลูกค้าเซ็นสัญญาออนไลน์',note:''}]);c.updated_at=at;localStorage.setItem(LSR,JSON.stringify(R))}}
+function show(d){if(d&&d.company)$('#co').textContent=d.company;
+ if(!d||!d.state){$('#main').innerHTML='<div class="empty"><h2>ไม่พบสัญญา</h2><p class="muted">ลิงก์อาจไม่ครบ ลองเปิดจากข้อความที่ได้รับอีกครั้ง หรือติดต่อผู้รับเหมา</p></div>';return}
+ if(d.state==='signed'){$('#main').innerHTML=`<div class="ok"><h2 style="margin:0 0 6px">เซ็นสัญญาเรียบร้อยแล้ว</h2><p>${esc(d.title||'')}</p><p>เซ็นโดย <b>${esc(d.sig_name||'')}</b> เมื่อ ${esc(A.thTime(d.signed_at))}</p>${d.sig?`<img src="${esc(d.sig)}" alt="ลายเซ็น" style="max-height:80px;background:#fff;border-radius:8px;padding:6px">`:''}<p class="muted small">ผู้รับเหมาจะส่งสำเนาสัญญาที่มีลายเซ็นครบให้อีกครั้ง</p></div>`;return}
+ if(d.state!=='open'){$('#main').innerHTML=`<div class="empty"><h2>${d.state==='expired'?'ลิงก์นี้หมดอายุแล้ว':'ลิงก์นี้ใช้ไม่ได้แล้ว'}</h2><p class="muted">${d.state==='expired'?'ลิงก์เซ็นสัญญาใช้ได้ 30 วัน':'ผู้รับเหมาส่งลิงก์ใหม่ที่แก้ไขแล้ว'} กรุณาขอลิงก์ใหม่จากผู้รับเหมา</p></div>`;return}
+ $('#main').innerHTML=`<h1 style="font-size:22px;margin:0 0 4px">${esc(d.title||'สัญญา')}</h1><p class="muted small">อ่านสัญญาให้ครบ แล้วเซ็นด้านล่าง เลื่อนดูในกรอบได้</p>
+ <iframe class="docf sec" sandbox title="สัญญา"></iframe>
+ <div class="panel sec"><label class="f">ชื่อ-นามสกุลผู้ว่าจ้าง<input id="nm" value="${esc(d.signer||'')}" autocomplete="name"></label>
+ <label class="agree sec"><input type="checkbox" id="ag"> <span>ข้าพเจ้าได้อ่านและเข้าใจสัญญานี้ครบทุกข้อ และตกลงลงลายมือชื่ออิเล็กทรอนิกส์นี้แทนการลงนามด้วยมือ</span></label>
+ <p class="small sec" style="margin-bottom:6px"><b>เซ็นชื่อในกรอบ</b> ด้วยนิ้วหรือปากกา</p><canvas class="pad" id="pad" aria-label="กรอบเซ็นชื่อ"></canvas>
+ <div class="row sp sec"><button class="btn" id="clr">ล้างลายเซ็น</button><button class="btn d" id="go">ยืนยันเซ็นสัญญา</button></div>
+ <p class="muted small">ระบบเก็บชื่อ เวลา และข้อมูลอุปกรณ์ที่ใช้เซ็นไว้เป็นหลักฐาน</p></div>`;
+ $('.docf').srcdoc=d.html;const pad=A.sigPad($('#pad'));$('#clr').onclick=()=>pad.clear();
+ $('#go').onclick=async()=>{const name=$('#nm').value.trim();if(!name){toast('ใส่ชื่อ-นามสกุล');return}if(!$('#ag').checked){toast('ติ๊กยอมรับสัญญาก่อน');return}const sig=pad.get();if(!sig){toast('ยังไม่ได้เซ็นชื่อในกรอบ');return}
+  $('#go').disabled=true;try{await put(sig,name);show(await get())}catch(e){$('#go').disabled=false;toast('ส่งไม่สำเร็จ: '+(e.message||e))}}}
+get().then(show).catch(e=>{$('#main').innerHTML=`<p class="note">เปิดสัญญาไม่ได้ ลองใหม่อีกครั้ง (${esc(e.message||String(e))})</p>`});
+}
+</script>
+</body>
+</html>

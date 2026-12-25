@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP หน้างาน</title>
+<meta name="claude:search" content="โปรแกรมหน้างานสำหรับผู้รับเหมาบนมือถือ หัวหน้าช่างกดสี่ปุ่ม รายงานประจำวันพร้อมรูป เช็กชื่อคนงานและค่าแรง บันทึกค่าใช้จ่ายหรือขอเบิก และแจ้งปัญหาหน้างาน ดูไทม์ไลน์ย้อนหลังและคัดลอกรายงานส่งลูกค้าทาง LINE โทนเขียวเข้มกับส้มแบบเดียวกับ AKP BOQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.more .btn{justify-content:center}
+.wrap{max-width:860px}
+.hero{background:var(--ch);color:#fff;padding:14px 0 18px}
+.hero h1{font-size:clamp(20px,5vw,28px);font-weight:800}
+.hero .muted{color:#cfcac0}
+.hero .bar{background:#4A3727;height:12px;margin-top:6px}
+.today{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.today .chip{background:#3A281B;color:#e8e4da}.today .chip.ok{background:#2f4f3a;color:#bfe3c3}.today .chip.warn{background:#5a3a22;color:#ffc89c}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-2px}
+.four button{display:grid;gap:6px;justify-items:start;text-align:left;padding:16px 14px;min-height:118px;border-radius:16px;border:0;background:#fff;box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line) inset;cursor:pointer}
+.four button svg{width:34px;height:34px}
+.four b{font-size:17px;line-height:1.2}
+.four small{font-size:12.5px;color:#5A4636;line-height:1.3}
+.four button.hot{background:var(--gold)}
+.four button.hot small{color:#3b2a1a}
+.day{margin-top:18px}
+.day h3{font-size:14.5px;color:#5A4636;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:8px}
+.it{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px dashed #e3dccd;cursor:pointer;align-items:start}
+.it:last-child{border-bottom:0}
+.it .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#ece4d4}
+.it .ic svg{width:20px;height:20px}
+.it p{font-size:14.5px}
+.it .thumbs img{width:58px;height:58px}
+.it .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{border:0;background:none;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:700;color:#5A4636;cursor:pointer}
+.tabbar button svg{width:22px;height:22px}
+.tabbar [aria-selected=true]{color:var(--gold2)}
+.tabbar .n{background:var(--red);color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:2px}
+.wk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #ece4d4}
+.wk .seg button{min-height:38px;padding:0 10px;font-size:13.5px}
+.wk select{min-height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:15px;padding:0 6px}
+.big input{font:800 28px Manrope,sans-serif;text-align:right}
+.prog{display:grid;grid-template-columns:1fr 92px;gap:6px 10px;align-items:center;font-size:14px}
+.prog select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#e6dfd0;cursor:zoom-in}
+.ok-ic{background:#E6EDDF!important}.bad-ic{background:#F5E4DD!important}.warn-ic{background:#F3E7D2!important}
+@media(max-width:560px){.wk{grid-template-columns:1fr}.wk>.row{justify-content:flex-start!important}}
+@media(min-width:700px){.four{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<nav class="tabbar" id="tabbar" hidden aria-label="เมนูหน้างาน"></nav>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,today,thDate,thDay,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+const IC={
+ rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ att:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="m15.5 10.5 2 2 4-4"/></svg>',
+ exp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ iss:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/></svg>',
+ pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>',
+ cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>'};
+let V='home';
+const WEA=['แดด','ครึ้ม','ฝน','ฝนหนัก หยุดงาน'];
+const SEV={urgent:'ด่วน',normal:'ปกติ'};
+const ST_EX={req:'รออนุมัติ',ok:'อนุมัติแล้ว',no:'ไม่อนุมัติ'};
+
+function render(){const p=P();const tb=$('#tabbar');
+ if(!p){tb.hidden=true;$('#main').innerHTML=A.emptyHTML('AKP หน้างาน');return}
+ tb.hidden=false;const openIss=recs('issue',p.id).filter(r=>r.status!=='done').length;
+ tb.innerHTML=[['home','หน้าหลัก',IC.home],['iss','ปัญหา',IC.iss,openIss],['team','คนงาน',IC.att],['pics','รูปทั้งหมด',IC.pic]].map(([k,n,ic,c])=>`<button data-v="${k}" aria-selected="${V===k}">${ic}<span>${n}${c?`<span class="n">${c}</span>`:''}</span></button>`).join('');
+ ({home:vHome,iss:vIss,team:vTeam,pics:vPics})[V](p);A.hydrate($('#main'))}
+
+/* ---------- home: four buttons + timeline ---------- */
+function vHome(p){const d=today();const rep=recs('report',p.id).find(r=>r.d===d),att=recs('att',p.id).find(r=>r.d===d);const pr=A.progress(p);const fl=A.floatBal(p);
+ const people=att?(att.data.rows||[]).filter(x=>num(x.s)>0).length:0;const openIss=recs('issue',p.id).filter(r=>r.status!=='done');
+ const pend=recs('expense',p.id).filter(e=>e.status==='req').length;
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><p class="muted small">${esc(thDay(d))}</p><h1>${esc(p.name)}</h1><p class="muted small">${esc([p.customer,p.site].filter(Boolean).join(' · '))}</p>
+ <div class="row sp sec" style="margin-top:12px"><span class="small">ความคืบหน้ารวม</span><b>${fq(pr.all)}%</b></div><div class="bar"><i style="width:${Math.min(100,pr.all)}%;background:var(--gold)"></i></div>
+ <div class="today"><span class="chip ${rep?'ok':'warn'}">${rep?'ส่งรายงานวันนี้แล้ว':'ยังไม่ส่งรายงานวันนี้'}</span><span class="chip ${att?'ok':'warn'}">${att?`เช็กชื่อแล้ว ${people} คน`:'ยังไม่เช็กชื่อ'}</span>${openIss.length?`<span class="chip warn">ปัญหาค้าง ${openIss.length}</span>`:''}${fl.tops&&!A.S.crew?`<span class="chip">เงินสำรองเหลือ ${fm(fl.bal,0)}</span>`:''}${pend?`<span class="chip">รออนุมัติ ${pend} รายการ</span>`:''}</div></div></section>
+ <div class="wrap sec">${A.demoBar()}
+ <div class="four sec">
+  <button class="${rep?'':'hot'}" data-go="rep">${IC.rep}<b>รายงานวันนี้</b><small>ถ่ายรูป เล่างานที่ทำ อัปเดตความคืบหน้า</small></button>
+  <button class="${att?'':'hot'}" data-go="att">${IC.att}<b>เช็กชื่อคนงาน</b><small>ใครมา ครึ่งวัน หรือทำโอที</small></button>
+  <button data-go="exp">${IC.exp}<b>จ่ายค่าของ / ขอเบิก</b><small>ถ่ายบิลไว้ ส่งให้ออฟฟิศอนุมัติ</small></button>
+  <button data-go="iss">${IC.iss}<b>แจ้งปัญหา</b><small>งานติด ของไม่มา ลูกค้าขอเปลี่ยน</small></button>
+ </div>
+ <div class="more sec">${A.S.crew?'':'<a class="btn s" href="../crew/index.html#insp">ขอตรวจงานช่าง</a><a class="btn s" href="../buy/index.html#new">ขอซื้อของ</a><a class="btn s" href="../buy/index.html#recv">รับของเข้าหน้างาน</a><a class="btn s" href="../crew/index.html#adv">ขอเบิกล่วงหน้า</a>'}<a class="btn s" href="../approve/index.html">ดูสถานะคำขอ${(()=>{const n=A.pendingAll().filter(r=>r.project_id===p.id).length;return n?` (รอ ${n})`:''})()}</a></div>
+ ${(()=>{const G=A.schedule(p);return G.today.length?`<p class="note sec"><b>ตามแผนวันนี้ควรทำ:</b> ${G.today.map(r=>esc(r.name)+(r.status==='late'||r.status==='behind'?' (ช้ากว่าแผน)':'')).join(', ')}</p>`:''})()}
+ <div class="row sec"><button class="btn s" data-go="week">สรุปรายงานส่งลูกค้า (PDF)</button>${rep?'<button class="btn s" data-go="line">คัดลอกรายงานวันนี้ส่ง LINE</button>':''}</div>
+ ${timeline(p)}</div>`}
+function timeline(p){const items=[];
+ recs('report',p.id).forEach(r=>items.push({d:r.d,o:1,r,h:`<div class="ic">${IC.rep}</div><div><p><b>รายงานประจำวัน</b> · ${esc(r.data.weather||'')}</p><p>${esc(r.data.work||'')}</p>${thumbs(r.data.photos)}<p class="muted small">โดย ${esc(r.data.by||'-')}</p></div><span></span>`}));
+ recs('att',p.id).forEach(r=>{const n=(r.data.rows||[]).filter(x=>num(x.s)>0).length;items.push({d:r.d,o:2,r,h:`<div class="ic">${IC.att}</div><div><p><b>เช็กชื่อ ${n} คน</b></p><p class="muted small">${esc((r.data.rows||[]).filter(x=>num(x.s)>0).map(x=>(A.worker(x.w)?.data.name||'?')+(num(x.s)<1?' (ครึ่งวัน)':'')+(num(x.ot)?` (OT ${fq(x.ot)} ชม.)`:'')).join(', '))}</p></div><span class="amt money">${fm(A.attCost(r),0)}</span>`})});
+ recs('expense',p.id).forEach(r=>items.push({d:r.d,o:3,r,h:`<div class="ic ${r.status==='req'?'warn-ic':r.status==='no'?'bad-ic':''}">${IC.exp}</div><div><p><b>${esc(r.data.what||'ค่าใช้จ่าย')}</b></p><p class="muted small">${esc(A.catName(p,r.data.c))} · ${esc(A.PAYM[r.data.pay]||'')}${r.data.shop?' · '+esc(r.data.shop):''}</p>${thumbs(r.data.photos)}<span class="chip ${r.status==='req'?'warn':r.status==='no'?'bad':'ok'}">${ST_EX[r.status]||''}</span></div><span class="amt">${fm(num(r.data.amt),0)}</span>`}));
+ recs('float',p.id).forEach(r=>items.push({d:r.d,o:4,r,ro:1,h:`<div class="ic ok-ic">${IC.cash}</div><div><p><b>ได้รับเงินสำรองหน้างาน</b></p><p class="muted small">${esc(r.data.note||'')}</p></div><span class="amt">+${fm(num(r.data.amt),0)}</span>`}));
+ recs('issue',p.id).forEach(r=>items.push({d:r.d,o:5,r,h:`<div class="ic ${r.status==='done'?'ok-ic':'bad-ic'}">${IC.iss}</div><div><p><b>${esc(r.data.title)}</b> ${r.status==='done'?'<span class="chip ok">แก้แล้ว</span>':`<span class="chip ${r.data.sev==='urgent'?'bad':'warn'}">${SEV[r.data.sev]||''} · ยังไม่แก้</span>`}</p><p class="muted small">${esc(r.data.detail||'')}</p>${thumbs(r.data.photos)}</div><span></span>`}));
+ if(!items.length)return'<p class="note sec">ยังไม่มีบันทึกของงานนี้ เริ่มจากกดปุ่ม "รายงานวันนี้" หรือ "เช็กชื่อคนงาน" ด้านบน</p>';
+ const days=[...new Set(items.map(x=>x.d))].sort().reverse();
+ return days.slice(0,30).map(d=>`<section class="day"><h3>${esc(thDay(d))}${d===today()?' · วันนี้':''}</h3>${items.filter(x=>x.d===d).sort((a,b)=>a.o-b.o).map(x=>`<div class="it" ${x.ro?'':`data-open="${esc(x.r.id)}"`}>${x.h}</div>`).join('')}</section>`).join('')+(days.length>30?'<p class="muted small sec">แสดง 30 วันล่าสุด</p>':'')}
+const thumbs=L=>L&&L.length?`<div class="thumbs" style="margin-top:6px">${L.map(r=>`<img data-ph="${esc(r)}" alt="รูปหน้างาน" loading="lazy">`).join('')}</div>`:'';
+
+/* ---------- photo picker used by every form ---------- */
+function photoBox(list){return`<div class="thumbs" id="phs">${list.map((r,i)=>`<span class="t"><img data-ph="${esc(r)}" alt="รูปที่ ${i+1}"><button type="button" data-rm="${i}" aria-label="เอารูปออก">✕</button></span>`).join('')}<label class="add">+ รูป<input type="file" accept="image/*" multiple hidden id="phin"></label></div>`}
+function bindPhotos(box,list,pid){const redraw=()=>{box.querySelector('#phs').outerHTML=photoBox(list);A.hydrate(box);bind()};
+ const bind=()=>{box.querySelector('#phin').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('กำลังย่อรูป '+fs.length+' รูป…');for(const f of fs){try{list.push(await A.addPhoto(f,pid))}catch(err){toast('ใส่รูปไม่ได้: '+(err.message||err))}}redraw()};
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.rm,1);redraw()})};bind()}
+const seg=(name,opts,cur)=>`<div class="seg" data-seg="${name}">${Object.entries(opts).map(([k,v])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===cur}">${esc(v)}</button>`).join('')}</div>`;
+function bindSeg(box,store){box.querySelectorAll('[data-seg]').forEach(s=>s.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;store[s.dataset.seg]=b.dataset.k;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+const nameField=()=>S.name?'':`<label class="f">ชื่อของคุณ (แสดงในรายงาน จำไว้ในเครื่องนี้)<input id="whoami" placeholder="เช่น หัวหน้าช่าง" autocomplete="name"></label>`;
+const keepName=b=>{const w=b.querySelector('#whoami');if(w&&w.value.trim())A.setName(w.value)};
+
+/* ---------- daily report ---------- */
+function formReport(p,r){const d0=today();r=r||recs('report',p.id).find(x=>x.d===d0)||null;const pr=A.progress(p);const data=r?JSON.parse(JSON.stringify(r.data)):{weather:'แดด',work:'',tmr:'',prog:{},photos:[]};const st={weather:data.weather};
+ const cats=A.totals(p).cats.filter(c=>c.n>0||num(((p.cats||[]).find(x=>x.id===c.id)||{}).w)>0);
+ const b=openDlg(r?'แก้รายงานประจำวัน':'รายงานวันนี้',`<label class="f">วันที่<input type="date" id="rd" value="${esc(r?r.d:d0)}"></label>
+ <div><b class="small">อากาศ</b>${seg('weather',Object.fromEntries(WEA.map(w=>[w,w])),st.weather)}</div>
+ <label class="f">วันนี้ทำอะไรไปบ้าง<textarea id="rw" placeholder="เช่น ปูกระเบื้องพื้นห้องน้ำเสร็จ เริ่มผนังฝั่งอ่าง">${esc(data.work)}</textarea></label>
+ <div><b class="small">รูปหน้างาน</b>${photoBox(data.photos)}</div>
+ ${cats.length?`<details ${r?'open':''}><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">ความคืบหน้าแต่ละหมวดงาน (ไม่บังคับ)</summary><div class="prog" style="margin-top:8px">${cats.map(c=>{const v=data.prog[c.id]??pr.cat[c.id]??0;return`<span>${esc(c.name)}</span><select data-pc="${esc(c.id)}" aria-label="${esc(c.name)}">${Array.from({length:11},(_,i)=>i*10).map(x=>`<option value="${x}"${x===Math.round(v/10)*10?' selected':''}>${x}%</option>`).join('')}</select>`}).join('')}</div><p class="muted small" style="margin-top:6px">ใช้คำนวณความคืบหน้ารวม และเทียบกับเงินที่ใช้ไปในโปรแกรมคุมงบ</p></details>`:''}
+ <label class="f">พรุ่งนี้จะทำอะไร (ไม่บังคับ)<textarea id="rt" style="min-height:60px">${esc(data.tmr||'')}</textarea></label>${nameField()}
+ <div class="row sp">${r?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<button class="btn d" data-a="save">บันทึกรายงาน</button></div>`);
+ bindSeg(b,st);bindPhotos(b,data.photos,p.id);
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='del'){if(await ask('ลบรายงานวันนี้?','ลบ',true)){await delRec(r);render()}return}
+  keepName(b);const prog={...data.prog};b.querySelectorAll('[data-pc]').forEach(s=>{const was=data.prog[s.dataset.pc]??pr.cat[s.dataset.pc];if(was!==undefined||num(s.value)>0)prog[s.dataset.pc]=num(s.value)});
+  const rec=r||{module:'site',kind:'report',project_id:p.id};rec.d=b.querySelector('#rd').value||today();rec.data={...data,weather:st.weather,work:b.querySelector('#rw').value.trim(),tmr:b.querySelector('#rt').value.trim(),prog};
+  a.disabled=true;try{await saveRec(rec);closeDlg();render();afterReport(p,rec)}catch{a.disabled=false}}}
+function lineText(p,r){const pr=A.progress(p);const att=recs('att',p.id).find(x=>x.d===r.d);const n=att?(att.data.rows||[]).filter(x=>num(x.s)>0).length:0;
+ return[`รายงานหน้างาน ${p.name}`,thDay(r.d),r.data.weather?`อากาศ: ${r.data.weather}`:'',n?`ช่างเข้างาน ${n} คน`:'',r.data.work?`งานวันนี้: ${r.data.work}`:'',pr.any?`ความคืบหน้ารวม ${fq(pr.all)}%`:'',r.data.tmr?`พรุ่งนี้: ${r.data.tmr}`:'',(r.data.photos||[]).length?`(มีรูป ${r.data.photos.length} รูป ส่งตามไป)`:'',S.company.name?`— ${S.company.name}`:''].filter(Boolean).join('\n')}
+function afterReport(p,r){const t=lineText(p,r);const b=openDlg('บันทึกแล้ว ส่งให้ลูกค้าไหม',`<p class="muted small">คัดลอกข้อความนี้ไปวางในแชต LINE ของลูกค้า แล้วส่งรูปตามไป ลูกค้าจะรู้ความคืบหน้าทุกวัน</p><textarea class="f" style="min-height:170px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px" readonly>${esc(t)}</textarea><div class="row sp"><button class="btn" data-a="x">ไม่ต้อง</button><button class="btn g" data-a="c">คัดลอกข้อความ</button></div>`);
+ b.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='c')A.copyText(t);closeDlg()}}
+
+/* ---------- attendance ---------- */
+function formAtt(p,r){const d0=today();r=r||recs('att',p.id).find(x=>x.d===d0)||null;
+ const last=recs('att',p.id).slice().sort((a,b)=>a.d<b.d?1:-1)[0];
+ const base=r?r.data.rows:(last?last.data.rows.map(x=>({w:x.w,s:1,ot:0})):[]);
+ const W=A.activeWorkers();const rows=W.map(w=>{const x=base.find(y=>y.w===w.id);return{w:w.id,s:x?num(x.s):(last||r?0:1),ot:x?num(x.ot):0}});
+ (r?r.data.rows:[]).forEach(x=>{if(!rows.find(y=>y.w===x.w))rows.push({...x})});
+ const draw=()=>{const tot=rows.reduce((s,x)=>{const w=A.worker(x.w);return s+(w?x.s*num(w.data.rate)+x.ot*A.otRate(w):0)},0);
+  return`<label class="f">วันที่<input type="date" id="ad" value="${esc(r?r.d:d0)}"></label>
+  ${rows.length?rows.map((x,i)=>{const w=A.worker(x.w);return`<div class="wk"><div><b>${esc(w?w.data.name:'(ลบแล้ว)')}</b><br><small class="muted">${esc(w?.data.trade||'')}${w&&!A.S.crew?` · วันละ ${fm(num(w.data.rate),0)}`:''}</small></div><div class="row" style="gap:6px;justify-content:flex-end"><div class="seg" data-ws="${i}">${[[1,'มา'],[.5,'ครึ่งวัน'],[0,'ไม่มา']].map(([v,l])=>`<button type="button" data-k="${v}" aria-pressed="${x.s===v}">${l}</button>`).join('')}</div><select data-ot="${i}" aria-label="โอที ชั่วโมง">${[0,1,2,3,4,5,6].map(h=>`<option value="${h}"${h===x.ot?' selected':''}>${h?'OT '+h+' ชม.':'ไม่มี OT'}</option>`).join('')}</select></div></div>`}).join(''):'<p class="note">ยังไม่มีรายชื่อคนงาน เพิ่มคนแรกด้านล่าง</p>'}
+  <details><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">+ เพิ่มคนงานใหม่</summary><div class="grid2" style="margin-top:8px"><label class="f">ชื่อ<input id="nwn"></label><label class="f">ตำแหน่ง<input id="nwt" placeholder="เช่น ช่างปูน"></label><label class="f">ค่าแรงต่อวัน<input id="nwr" inputmode="decimal"></label></div><button type="button" class="btn s sec" data-a="nw">เพิ่มเข้ารายชื่อ</button></details>
+  <div class="row sp"><span>มา <b>${rows.filter(x=>x.s>0).length}</b> คน<span class="money"> · ค่าแรงวันนี้ <b>${fm(tot,0)}</b> บาท</span></span></div>${nameField()}
+  <div class="row sp">${r?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<button class="btn d" data-a="save">บันทึกเช็กชื่อ</button></div>`};
+ const b=openDlg('เช็กชื่อคนงาน',draw());const redraw=()=>{const d=b.querySelector('#ad').value;b.innerHTML=draw();b.querySelector('#ad').value=d};
+ b.onchange=e=>{const s=e.target.closest('[data-ot]');if(s){rows[+s.dataset.ot].ot=num(s.value);redraw()}};
+ b.onclick=async e=>{const sb=e.target.closest('[data-ws] [data-k]');if(sb){rows[+sb.parentElement.dataset.ws].s=num(sb.dataset.k);redraw();return}
+  const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='nw'){const n=b.querySelector('#nwn').value.trim();if(!n){toast('ใส่ชื่อคนงาน');return}const w=await saveRec({module:'site',kind:'worker',project_id:null,data:{name:n,trade:b.querySelector('#nwt').value.trim(),rate:num(b.querySelector('#nwr').value)}});rows.push({w:w.id,s:1,ot:0});redraw();toast('เพิ่ม '+n+' แล้ว');return}
+  if(a.dataset.a==='del'){if(await ask('ลบการเช็กชื่อวันนี้?','ลบ',true)){await delRec(r);render()}return}
+  keepName(b);const d=b.querySelector('#ad').value||today();const dup=recs('att',p.id).find(x=>x.d===d&&(!r||x.id!==r.id));const rec=dup||r||{module:'site',kind:'att',project_id:p.id};
+  // rate is copied in so a later pay rise does not change past days
+  rec.d=d;rec.data={...(rec.data||{}),rows:rows.map(x=>{const w=A.worker(x.w);return{w:x.w,s:x.s,ot:x.ot,rate:w?num(w.data.rate):num(x.rate),otr:w?A.otRate(w):num(x.otr)}})};
+  a.disabled=true;try{await saveRec(rec);closeDlg();render();toast('บันทึกเช็กชื่อแล้ว')}catch{a.disabled=false}}}
+
+/* ---------- expense / request money ---------- */
+function formExp(p,r){const data=r?JSON.parse(JSON.stringify(r.data)):{amt:'',what:'',c:'',t:'mat',pay:A.floatBal(p).tops?'float':'own',shop:'',photos:[]};const st={t:data.t,pay:data.pay};
+ const locked=r&&r.status==='ok'&&!S.admin;
+ const b=openDlg(r?'ค่าใช้จ่าย':'จ่ายค่าของ / ขอเบิก',`${locked?'<p class="note">รายการนี้อนุมัติแล้ว แก้ได้เฉพาะผู้ดูแล</p>':''}<label class="f big">จำนวนเงิน (บาท)<input id="ea" inputmode="decimal" value="${esc(data.amt)}" placeholder="0"></label>
+ <label class="f">ซื้อหรือจ่ายอะไร<input id="ew" value="${esc(data.what)}" placeholder="เช่น ปูนกาว 10 ถุง"></label>
+ <div><b class="small">รูปบิลหรือใบเสร็จ</b>${photoBox(data.photos)}</div>
+ <label class="f">ใช้กับหมวดงาน<select id="ec">${A.catOptions(p,data.c||(p.cats||[])[0]?.id)}</select></label>
+ <div><b class="small">ประเภท</b>${seg('t',A.EXT,st.t)}</div>
+ <div><b class="small">จ่ายด้วยเงินอะไร</b>${seg('pay',A.PAYM,st.pay)}</div>
+ <div class="grid2"><label class="f">ร้าน / ผู้รับเงิน<input id="es" value="${esc(data.shop||'')}"></label><label class="f">วันที่<input type="date" id="ed" value="${esc(r?r.d:today())}"></label></div>
+ ${S.admin?`<label class="row small" style="font-weight:700"><input type="checkbox" id="eok" ${!r||r.status!=='req'?'checked':''} style="width:22px;height:22px"> อนุมัติเลย (คุณเป็นผู้ดูแล)</label>`:'<p class="muted small">รายการจะไปรอผู้ดูแลอนุมัติในโปรแกรมคุมงบ</p>'}${nameField()}
+ <div class="row sp">${r&&!locked?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}${locked?'':`<button class="btn d" data-a="save">${S.admin?'บันทึก':'ส่งให้ออฟฟิศ'}</button>`}</div>`);
+ bindSeg(b,st);bindPhotos(b,data.photos,p.id);
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='del'){if(await ask('ลบรายการนี้?','ลบ',true)){await delRec(r);render()}return}
+  const amt=num(b.querySelector('#ea').value);if(!(amt>0)){toast('ใส่จำนวนเงิน');return}keepName(b);
+  const rec=r||{module:'site',kind:'expense',project_id:p.id};rec.d=b.querySelector('#ed').value||today();
+  rec.data={...data,amt,what:b.querySelector('#ew').value.trim()||'ไม่ระบุ',c:b.querySelector('#ec').value,t:st.t,pay:st.pay,shop:b.querySelector('#es').value.trim()};
+  rec.status=S.admin&&b.querySelector('#eok')?.checked?'ok':'req';
+  a.disabled=true;try{await saveRec(rec);closeDlg();render();toast(rec.status==='req'?'ส่งให้ออฟฟิศแล้ว รออนุมัติ':'บันทึกแล้ว')}catch{a.disabled=false}}}
+
+/* ---------- issues ---------- */
+function formIss(p,r){const data=r?JSON.parse(JSON.stringify(r.data)):{title:'',detail:'',sev:'normal',who:'',photos:[],fixp:[]};data.fixp=data.fixp||[];const st={sev:data.sev};
+ const b=openDlg(r?'ปัญหาหน้างาน':'แจ้งปัญหา',`<label class="f">ปัญหาอะไร<input id="it" value="${esc(data.title)}" placeholder="เช่น กระเบื้องที่สั่งมาสีไม่ตรง"></label>
+ <div><b class="small">ความเร่งด่วน</b>${seg('sev',SEV,st.sev)}</div>
+ <label class="f">รายละเอียด<textarea id="idt">${esc(data.detail)}</textarea></label>
+ <div><b class="small">รูป</b>${photoBox(data.photos)}</div>
+ <div class="grid2"><label class="f">ใครรับผิดชอบ<input id="iw" value="${esc(data.who||'')}" placeholder="เช่น ออฟฟิศ สั่งของใหม่"></label><label class="f">วันที่พบ<input type="date" id="id" value="${esc(r?r.d:today())}"></label></div>
+ ${r?`<div class="panel"><b>แก้แล้วหรือยัง</b><label class="f" style="margin-top:8px">แก้อย่างไร<input id="ifx" value="${esc(data.fix||'')}"></label><div style="margin-top:8px" id="fixbox"><b class="small">รูปหลังแก้</b>${photoBox(data.fixp).replace('id="phs"','id="phs"')}</div></div>`:''}${nameField()}
+ <div class="row sp">${r?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<div class="row">${r&&r.status!=='done'?'<button class="btn g" data-a="fix">แก้เสร็จแล้ว</button>':''}${r&&r.status==='done'?'<button class="btn" data-a="reopen">ยังไม่เสร็จ เปิดใหม่</button>':''}<button class="btn d" data-a="save">บันทึก</button></div></div>`);
+ bindSeg(b,st);const pbox=b.querySelector('#phs').parentElement;bindPhotos(pbox,data.photos,p.id);const fb=b.querySelector('#fixbox');if(fb)bindPhotos(fb,data.fixp,p.id);
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='del'){if(await ask('ลบปัญหานี้?','ลบ',true)){await delRec(r);render()}return}
+  const t=b.querySelector('#it').value.trim();if(!t){toast('ใส่หัวข้อปัญหา');return}keepName(b);
+  const rec=r||{module:'site',kind:'issue',project_id:p.id,status:'open'};rec.d=b.querySelector('#id').value||today();
+  rec.data={...data,title:t,detail:b.querySelector('#idt').value.trim(),sev:st.sev,who:b.querySelector('#iw').value.trim(),fix:b.querySelector('#ifx')?.value.trim()||data.fix||''};
+  if(a.dataset.a==='fix'){rec.status='done';rec.data.fixd=today()}if(a.dataset.a==='reopen'){rec.status='open';delete rec.data.fixd}
+  a.disabled=true;try{await saveRec(rec);closeDlg();render();toast('บันทึกแล้ว')}catch{a.disabled=false}}}
+
+/* ---------- other tabs ---------- */
+function vIss(p){const L=recs('issue',p.id).slice().sort((a,b)=>a.status===b.status?(a.d<b.d?1:-1):a.status==='done'?1:-1);
+ $('#main').innerHTML=`<div class="wrap sec"><div class="row sp"><h2>ปัญหาหน้างาน</h2><button class="btn g" data-go="iss">+ แจ้งปัญหา</button></div>
+ ${L.length?L.map(r=>`<div class="it" data-open="${esc(r.id)}"><div class="ic ${r.status==='done'?'ok-ic':'bad-ic'}">${IC.iss}</div><div><p><b>${esc(r.data.title)}</b></p><p class="muted small">พบ ${esc(thDate(r.d))}${r.data.who?' · '+esc(r.data.who):''}${r.status==='done'?' · แก้เสร็จ '+esc(thDate(r.data.fixd)):''}</p>${thumbs(r.data.photos)}</div>${r.status==='done'?'<span class="chip ok">แก้แล้ว</span>':`<span class="chip ${r.data.sev==='urgent'?'bad':'warn'}">${SEV[r.data.sev]}</span>`}</div>`).join(''):'<p class="note sec">ยังไม่มีปัญหาที่แจ้งไว้</p>'}</div>`}
+function vTeam(p){const W=recs('worker').slice().sort((a,b)=>(a.data.off?1:0)-(b.data.off?1:0)||String(a.data.name).localeCompare(String(b.data.name),'th'));const m=today().slice(0,7);
+ const days=w=>recs('att',p.id).filter(a=>a.d.startsWith(m)).reduce((s,a)=>s+num((a.data.rows||[]).find(x=>x.w===w.id)?.s),0);
+ $('#main').innerHTML=`<div class="wrap sec"><div class="row sp"><h2>รายชื่อคนงาน</h2>${A.S.crew?'':'<button class="btn g" data-wk="new">+ เพิ่มคนงาน</button>'}</div><p class="muted small" style="margin-top:4px">ใช้ร่วมกันทุกโครงการ · จำนวนวันเป็นของงานนี้ เดือนนี้</p>
+ ${W.length?`<table class="tbl stack sec"><thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th class="num money">ค่าแรง/วัน</th><th class="num">มาเดือนนี้</th><th></th></tr></thead><tbody>${W.map(w=>`<tr${w.data.off?' style="opacity:.55"':''}><td><b>${esc(w.data.name)}</b>${w.data.off?' <span class="chip">ไม่ได้ทำแล้ว</span>':''}</td><td>${esc(w.data.trade||'-')}</td><td class="num money">${fm(num(w.data.rate),0)}</td><td class="num">${fq(days(w))} วัน</td><td>${A.S.crew?"":`<button class="btn s" data-wk="${esc(w.id)}">แก้ไข</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="note sec">ยังไม่มีรายชื่อ กดเพิ่มคนงานด้านบน</p>'}</div>`}
+function formWorker(w){const d=w?w.data:{name:'',trade:'',rate:'',ot:'',phone:''};
+ const b=openDlg(w?'แก้ไขคนงาน':'เพิ่มคนงาน',`<label class="f">ชื่อ<input id="wn" value="${esc(d.name)}"></label><div class="grid2"><label class="f">ตำแหน่ง<input id="wt" value="${esc(d.trade||'')}"></label><label class="f">เบอร์โทร<input id="wp" inputmode="tel" value="${esc(d.phone||'')}"></label><label class="f">ค่าแรงต่อวัน (บาท)<input id="wr" inputmode="decimal" value="${esc(d.rate)}"></label><label class="f">ค่าโอทีต่อชั่วโมง<input id="wo" inputmode="decimal" value="${esc(d.ot||'')}" placeholder="ว่างไว้ = วันละ ÷ 8 × 1.5"></label></div>
+ ${w?`<label class="row small" style="font-weight:700"><input type="checkbox" id="woff" ${d.off?'checked':''} style="width:22px;height:22px"> ไม่ได้ทำงานกับเราแล้ว (ซ่อนจากหน้าเช็กชื่อ)</label>`:''}<div class="row" style="justify-content:flex-end"><button class="btn d" data-a="save">บันทึก</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=save]'))return;const n=b.querySelector('#wn').value.trim();if(!n){toast('ใส่ชื่อ');return}
+  const rec=w||{module:'site',kind:'worker',project_id:null};rec.data={...d,name:n,trade:b.querySelector('#wt').value.trim(),phone:b.querySelector('#wp').value.trim(),rate:num(b.querySelector('#wr').value),ot:b.querySelector('#wo').value.trim()?num(b.querySelector('#wo').value):'',off:!!b.querySelector('#woff')?.checked};
+  await saveRec(rec);closeDlg();render()}}
+function vPics(p){const L=[];[['report','รายงาน'],['issue','ปัญหา'],['expense','บิล']].forEach(([k,n])=>recs(k,p.id).forEach(r=>[...(r.data.photos||[]),...(r.data.fixp||[])].forEach(ph=>L.push({d:r.d,ph,n}))));L.sort((a,b)=>a.d<b.d?1:-1);
+ const days=[...new Set(L.map(x=>x.d))];
+ $('#main').innerHTML=`<div class="wrap sec"><div class="row sp"><h2>รูปทั้งหมด ${L.length} รูป</h2><button class="btn s" data-go="week">สรุปรายงานส่งลูกค้า (PDF)</button></div>${L.length?days.map(d=>`<section class="day"><h3>${esc(thDay(d))}</h3><div class="gal">${L.filter(x=>x.d===d).map(x=>`<img data-ph="${esc(x.ph)}" alt="รูป${x.n}" loading="lazy">`).join('')}</div></section>`).join(''):'<p class="note sec">ยังไม่มีรูป ใส่รูปได้ตอนส่งรายงาน แจ้งปัญหา หรือถ่ายบิล</p>'}</div>`}
+
+/* ---------- report for the customer, a period of days with photos ---------- */
+function formWeek(p){const to=today(),from=A.addDays(to,-6);const b=openDlg('สรุปรายงานส่งลูกค้า',`<div class="grid2"><label class="f">ตั้งแต่วันที่<input type="date" id="wf" value="${from}"></label><label class="f">ถึงวันที่<input type="date" id="wt2" value="${to}"></label></div><label class="row small" style="font-weight:700"><input type="checkbox" id="wph" checked style="width:22px;height:22px"> ใส่รูป (สูงสุด 6 รูปต่อวัน)</label><div class="row" style="justify-content:flex-end"><button class="btn g" data-a="go">ดูรายงาน</button></div>`);
+ b.onclick=e=>{if(!e.target.closest('[data-a=go]'))return;const f=b.querySelector('#wf').value,t=b.querySelector('#wt2').value,ph=b.querySelector('#wph').checked;closeDlg();
+  const R=recs('report',p.id).filter(r=>r.d>=f&&r.d<=t).sort((a,b)=>a.d<b.d?-1:1);const pr=A.progress(p);const T=A.totals(p).cats.filter(c=>pr.cat[c.id]!==undefined);
+  const inner=`<div class="q">${A.docHead(p,'รายงานความคืบหน้างาน','PROGRESS REPORT',[['ช่วงวันที่',thDate(f)+' - '+thDate(t)],['ความคืบหน้ารวม',fq(pr.all)+'%']])}
+  ${T.length?`<h4>ความคืบหน้าแต่ละหมวด</h4><table class="it"><tbody>${T.map(c=>`<tr><td>${esc(c.name)}</td><td style="width:260px"><div style="height:9px;background:#E2E0D8;border-radius:9px"><div style="height:9px;width:${pr.cat[c.id]}%;background:#C9A066;border-radius:9px"></div></div></td><td class="r" style="width:50px">${fq(pr.cat[c.id])}%</td></tr>`).join('')}</tbody></table>`:''}
+  <h4>บันทึกประจำวัน</h4>${R.length?R.map(r=>`<div style="break-inside:avoid;margin-bottom:12px"><b>${esc(thDay(r.d))}</b>${r.data.weather?` · ${esc(r.data.weather)}`:''}<p style="margin:2px 0;white-space:pre-line">${esc(r.data.work||'-')}</p>${ph&&(r.data.photos||[]).length?`<div class="ph">${r.data.photos.slice(0,6).map(x=>`<img data-ph="${esc(x)}" alt="">`).join('')}</div>`:''}</div>`).join(''):'<p>ไม่มีรายงานในช่วงนี้</p>'}
+  ${A.foot()}</div>`;
+  A.showDoc('รายงานความคืบหน้า',inner,'รายงานความคืบหน้า '+A.safe(p.name)+' '+t+'.html')}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const p=P();if(!p)return;
+ const tb=e.target.closest('#tabbar [data-v]');if(tb){V=tb.dataset.v;render();scrollTo(0,0);return}
+ const g=e.target.closest('[data-go]');if(g){const k=g.dataset.go;if(k==='rep')formReport(p);if(k==='att')formAtt(p);if(k==='exp')formExp(p);if(k==='iss')formIss(p);if(k==='week')formWeek(p);
+  if(k==='line'){const r=recs('report',p.id).find(x=>x.d===today());if(r)A.copyText(lineText(p,r))}return}
+ const w=e.target.closest('[data-wk]');if(w){formWorker(w.dataset.wk==='new'?null:A.worker(w.dataset.wk));return}
+ const o=e.target.closest('[data-open]');if(o&&!e.target.closest('img')){const r=S.recs.find(x=>x.id===o.dataset.open);if(!r)return;({report:formReport,att:formAtt,expense:formExp,issue:formIss})[r.kind]?.(p,r)}});
+A.init('site','AKP หน้างาน',render);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ของใช้ & ผ้าปู — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.bar{height:10px;border-radius:99px;background:#EEE7DA;overflow:hidden;margin-top:6px;display:flex}
+.bar i{display:block;height:100%}
+.qty{width:90px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-sha.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../hotel-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<path d="M4 7h16v4H4z"/><path d="M6 11v9h12v-9"/><path d="M9 7V4h6v3"/>';
+const D = () => AKP.data;
+let tab = 'amen';
+const low = () => D().amen.filter(a => Number(a.stock) <= Number(a.min));
+function render(){
+  document.getElementById('tabs').innerHTML = [['amen','ของใช้ในห้อง', low().length],['kit','ชุดต่อห้อง'],['linen','ผ้าปู & ผ้าเช็ดตัว'],['sum','สรุปเดือนนี้']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'amen' ? vAmen() : tab === 'kit' ? vKit() : tab === 'linen' ? vLinen() : vSum();
+}
+AKP.rerender = render;
+function vAmen(){
+  const L = low();
+  return `${L.length ? `<div class="card" style="background:#FFF4E6;border:1.5px solid #E8CFA6"><b>${th('ใกล้หมด ต้องสั่งเพิ่ม')}</b><div class="note">${th(L.map(a => a.name + ' เหลือ ' + a.stock + ' ' + a.unit).join(' · '))}</div></div>` : ''}
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill">${D().amen.length} รายการ</span><button class="btn sm" id="adda">+ เพิ่มของใช้</button></div>
+    <div class="card">${D().amen.map(a => `<div class="li"><div class="b"><b>${th(a.name)}</b><div class="m">${th('ขั้นต่ำ ' + a.min + ' · ต้นทุน ' + baht(a.cost) + '/' + a.unit)}</div></div>
+      <span class="st ${Number(a.stock) <= Number(a.min) ? 'bad' : 'ok'}">${th('เหลือ ' + a.stock + ' ' + a.unit)}</span><button class="btn sm" data-recv="${a.id}">รับเข้า</button><button class="btn sm soft" data-ea="${a.id}">แก้</button></div>`).join('') || `<div class="empty">${th('เช่น สบู่ แชมพู น้ำดื่ม กาแฟซอง')}</div>`}</div>
+    <p class="note">${th('ทุกครั้งที่เช็กเอาต์ในโปรแกรมผังห้อง ระบบตัดของตาม "ชุดต่อห้อง" ให้อัตโนมัติ')}</p>`;
+}
+function vKit(){
+  if (!D().types.length) return `<div class="card empty">${th('ตั้งประเภทห้องในโปรแกรมผังห้อง หรือราคาตามฤดูกาลก่อน')}</div>`;
+  return `<p class="muted" style="margin-bottom:10px">${th('ของที่วางให้แขก 1 ครั้งพัก ของแต่ละประเภทห้อง')}</p>` + D().types.map(ty => { const kit = D().kits[ty.id] || [], cost = kit.reduce((s, k) => { const a = D().amen.find(x => x.id === k.amen); return s + (a ? (Number(a.cost) || 0) * k.qty : 0); }, 0);
+    return `<div class="card"><div class="row" style="justify-content:space-between"><span class="pill">${esc(ty.name)}</span><span class="note">${th('ต้นทุน/ครั้ง ' + baht(cost))}</span></div>
+      ${D().amen.map(a => { const k = kit.find(x => x.amen === a.id); return `<div class="li"><div class="b">${th(a.name)}</div><input class="in qty" type="number" min="0" data-kt="${ty.id}" data-ka="${a.id}" value="${k ? k.qty : 0}"> <span class="note">${esc(a.unit)}</span></div>`; }).join('')}</div>`; }).join('');
+}
+function vLinen(){
+  const sent = D().laundry.filter(l => l.status === 'sent');
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn" id="send">ส่งซัก</button><button class="btn sm soft" id="addl">+ เพิ่มชนิดผ้า</button></div>
+    <div class="card">${D().linen.map(l => { const use = Math.max(0, l.total - l.laundry - l.lost); return `<div class="li"><div class="b"><b>${th(l.name)}</b>
+      <div class="m">${th('ใช้งานได้ ' + use + ' · อยู่ร้านซัก ' + l.laundry + (l.lost ? ' · หาย/ชำรุด ' + l.lost : '') + ' · ทั้งหมด ' + l.total)}</div>
+      <div class="bar"><i style="width:${use / Math.max(1, l.total) * 100}%;background:#8FAE96"></i><i style="width:${l.laundry / Math.max(1, l.total) * 100}%;background:#D8C29A"></i><i style="width:${l.lost / Math.max(1, l.total) * 100}%;background:#C99"></i></div></div>
+      <button class="btn sm soft" data-el="${l.id}">แก้</button></div>`; }).join('')}</div>
+    <div class="sec-h"><h2>อยู่ที่ร้านซัก</h2></div>
+    <div class="card">${sent.map(b => `<div class="li"><div class="b"><b>${th('ส่งเมื่อ ' + dateTh(b.date))}</b><div class="m">${th(Object.entries(b.items).filter(([, n]) => n).map(([id, n]) => ((D().linen.find(l => l.id === id) || {}).name || '?') + ' ' + n).join(' · '))}</div></div><button class="btn sm green" data-back="${b.id}">รับคืน</button></div>`).join('') || `<div class="empty">${th('ไม่มีผ้าค้างที่ร้านซัก')}</div>`}</div>`;
+}
+function vSum(){
+  const m = today().slice(0, 7), used = D().used.filter(u => u.date.slice(0, 7) === m);
+  const cnt = {}; used.forEach(u => (D().kits[u.type] || []).forEach(k => { cnt[k.amen] = (cnt[k.amen] || 0) + k.qty; }));
+  const rows = D().amen.map(a => ({a, n: cnt[a.id] || 0})).filter(r => r.n), cost = rows.reduce((s, r) => s + r.n * (Number(r.a.cost) || 0), 0);
+  const lost = D().linen.reduce((s, l) => s + l.lost, 0);
+  return `<div class="stats"><div class="stat"><span>เช็กเอาต์เดือนนี้</span><b>${used.length}</b></div><div class="stat"><span>ต้นทุนของใช้</span><b>${baht(cost)}</b></div><div class="stat"><span>ต่อการเข้าพัก</span><b>${baht(used.length ? Math.round(cost / used.length) : 0)}</b></div><div class="stat"><span>ผ้าหาย/ชำรุด</span><b>${lost}</b></div></div>
+    <div class="card"><table class="tbl"><tr><th>ของใช้</th><th style="text-align:right">ใช้ไป</th><th style="text-align:right">ต้นทุน</th></tr>${rows.map(r => `<tr><td>${th(r.a.name)}</td><td class="n">${r.n} ${esc(r.a.unit)}</td><td class="n">${baht(r.n * (Number(r.a.cost) || 0))}</td></tr>`).join('') || '<tr><td colspan="3" class="note">ยังไม่มีการเช็กเอาต์เดือนนี้</td></tr>'}</table></div>`;
+}
+function amenSheet(a){
+  const x = a || {id: uid(), name: '', unit: 'ชิ้น', stock: 0, min: 10, cost: 0};
+  AKP.sheet(a ? 'แก้ ' + a.name : 'เพิ่มของใช้', `<label class="f"><span>ชื่อ</span><input class="in" id="n" value="${esc(x.name)}"></label>
+    <div class="grid2"><label class="f"><span>หน่วย</span><input class="in" id="u" value="${esc(x.unit)}"></label><label class="f"><span>คงเหลือ</span><input class="in" type="number" id="s" value="${esc(x.stock)}"></label></div>
+    <div class="grid2"><label class="f"><span>เตือนเมื่อเหลือ</span><input class="in" type="number" id="m" value="${esc(x.min)}"></label><label class="f"><span>ต้นทุน/หน่วย</span><input class="in" type="number" id="c" value="${esc(x.cost)}"></label></div>
+    <button class="btn block" id="ok">บันทึก</button>${a ? '<button class="btn rose block" id="del" style="margin-top:10px">ลบ</button>' : ''}`, sh => {
+    sh.querySelector('#ok').onclick = () => { const n = sh.querySelector('#n').value.trim(); if (!n) return AKP.toast('ใส่ชื่อก่อน');
+      Object.assign(x, {name: n, unit: sh.querySelector('#u').value.trim() || 'ชิ้น', stock: Number(sh.querySelector('#s').value) || 0, min: Number(sh.querySelector('#m').value) || 0, cost: Number(sh.querySelector('#c').value) || 0});
+      if (!a) D().amen.push(x); HOTEL.save(); AKP.closeSheet(); render(); };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => { D().amen = D().amen.filter(z => z !== a); Object.keys(D().kits).forEach(k => D().kits[k] = D().kits[k].filter(i => i.amen !== a.id)); HOTEL.save(); AKP.closeSheet(); render(); };
+  });
+}
+function linenSheet(l){
+  const x = l || {id: uid(), name: '', total: 0, laundry: 0, lost: 0};
+  AKP.sheet(l ? 'แก้ ' + l.name : 'เพิ่มชนิดผ้า', `<label class="f"><span>ชื่อ</span><input class="in" id="n" value="${esc(x.name)}"></label>
+    <div class="grid2"><label class="f"><span>มีทั้งหมด</span><input class="in" type="number" id="t" value="${esc(x.total)}"></label><label class="f"><span>หาย/ชำรุด</span><input class="in" type="number" id="lo" value="${esc(x.lost)}"></label></div>
+    <button class="btn block" id="ok">บันทึก</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => { const n = sh.querySelector('#n').value.trim(); if (!n) return AKP.toast('ใส่ชื่อก่อน');
+      Object.assign(x, {name: n, total: Math.max(0, Number(sh.querySelector('#t').value) || 0), lost: Math.max(0, Number(sh.querySelector('#lo').value) || 0)}); if (!l) D().linen.push(x); HOTEL.save(); AKP.closeSheet(); render(); };
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.id === 'adda') amenSheet(null);
+  if (b.dataset.ea) amenSheet(D().amen.find(a => a.id === b.dataset.ea));
+  if (b.dataset.recv) { const a = D().amen.find(x => x.id === b.dataset.recv); AKP.sheet('รับเข้า ' + a.name, `<label class="f"><span>จำนวน (${esc(a.unit)})</span><input class="in" type="number" id="q"></label><button class="btn block" id="ok">บันทึก</button>`, sh => { sh.querySelector('#ok').onclick = () => { const q = Number(sh.querySelector('#q').value) || 0; if (q <= 0) return AKP.toast('ใส่จำนวน'); a.stock = (Number(a.stock) || 0) + q; HOTEL.save(); AKP.closeSheet(); render(); AKP.toast('เพิ่มสต็อกแล้ว'); }; }); }
+  if (b.id === 'addl') linenSheet(null);
+  if (b.dataset.el) linenSheet(D().linen.find(l => l.id === b.dataset.el));
+  if (b.id === 'send') AKP.sheet('ส่งซัก', D().linen.map(l => `<div class="li"><div class="b">${th(l.name)} <span class="note">${th('ใช้งานได้ ' + Math.max(0, l.total - l.laundry - l.lost))}</span></div><input class="in qty" type="number" min="0" data-sl="${l.id}" value="0"></div>`).join('') + '<button class="btn block" id="ok" style="margin-top:12px">บันทึกส่งซัก</button>', sh => {
+    sh.querySelector('#ok').onclick = () => { const items = {}; let tot = 0;
+      sh.querySelectorAll('[data-sl]').forEach(i => { const l = D().linen.find(x => x.id === i.dataset.sl), n = Math.min(Math.max(0, Number(i.value) || 0), Math.max(0, l.total - l.laundry - l.lost)); if (n) { items[l.id] = n; l.laundry += n; tot += n; } });
+      if (!tot) return AKP.toast('ใส่จำนวนผ้าก่อน'); D().laundry.push({id: uid(), date: today(), items, status: 'sent'}); HOTEL.save(); AKP.closeSheet(); render(); };
+  });
+  if (b.dataset.back) { const bt = D().laundry.find(x => x.id === b.dataset.back);
+    AKP.sheet('รับผ้าคืนจากร้านซัก', Object.entries(bt.items).map(([id, n]) => `<div class="li"><div class="b">${th(((D().linen.find(l => l.id === id) || {}).name || '?') + ' ส่งไป ' + n)}</div><input class="in qty" type="number" min="0" max="${n}" data-rl="${id}" value="${n}"></div>`).join('') + `<p class="note">${th('ได้คืนไม่ครบ แก้จำนวน ส่วนที่ขาดนับเป็นหาย/ชำรุด')}</p><button class="btn block" id="ok">รับคืน</button>`, sh => {
+      sh.querySelector('#ok').onclick = () => { sh.querySelectorAll('[data-rl]').forEach(i => { const l = D().linen.find(x => x.id === i.dataset.rl); if (!l) return; const sentN = bt.items[l.id], got = Math.min(sentN, Math.max(0, Number(i.value) || 0)); l.laundry = Math.max(0, l.laundry - sentN); l.lost += sentN - got; });
+        bt.status = 'back'; bt.backAt = today(); HOTEL.save(); AKP.closeSheet(); render(); AKP.toast('รับผ้าคืนแล้ว'); };
+    }); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset.kt) return;
+  const kit = D().kits[t.dataset.kt] = (D().kits[t.dataset.kt] || []).filter(k => k.amen !== t.dataset.ka), q = Math.max(0, Number(t.value) || 0);
+  if (q) kit.push({amen: t.dataset.ka, qty: q}); HOTEL.save(); render();
+});
+AKP.start({tool:'htlinen', store:'hotel', name:'ของใช้ & ผ้าปู', color:'#8C7A5E', icon:ICON, blank:HOTEL.blank, demo:HOTEL.demo, migrate:HOTEL.migrate, render: () => { HOTEL.persistDemo(); render(); HOTEL.pull().then(r => { if (r.n) render(); }); }});
+}
+</script>
+</body>
+</html>

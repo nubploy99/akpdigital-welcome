@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>จดออเดอร์ & เช็กโอน-ส่ง — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.paste textarea{min-height:170px;font-size:17px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 70px 92px 40px;gap:8px;margin-bottom:8px;align-items:center}
+.irow .icon-btn{width:40px;height:40px;font-size:20px}
+.mini small{display:none;font-size:13px;font-weight:600;color:var(--mute)}
+@media(max-width:520px){.mini small{display:block}.irow .icon-btn{align-self:end;margin-bottom:3px}}
+.sumbox{background:#F7F8FC;border-radius:16px;padding:12px 14px;margin:10px 0 14px}
+.sumbox .l{display:flex;justify-content:space-between;gap:10px;font-size:16.5px;padding:3px 0}
+.sumbox .l.tot{font-weight:700;font-size:21px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.order{padding:16px}
+.order .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.order .no{font-family:Inter;font-weight:700;font-size:15px;color:var(--mute)}
+.order .who{font-weight:700;font-size:19px;margin-top:6px;line-height:1.4}
+.order .addr{color:var(--ink2);font-size:15.5px;margin-top:2px}
+.order .its{margin-top:8px;font-size:16px;color:var(--ink2)}
+.order .ft{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.order .tot{font-family:Inter;font-weight:700;font-size:22px;margin-right:auto}
+.order.sel{outline:2.5px solid var(--accent)}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;background:#fff}
+.chk.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 14px}
+.filters::-webkit-scrollbar{display:none}
+.filters .pill{cursor:pointer;flex:none}
+.filters .pill.on{background:var(--accent);color:#fff}
+.printbar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;gap:10px;justify-content:center;box-shadow:0 -6px 20px rgba(40,52,90,.08)}
+.printbar.on{display:flex}
+.prod{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.prod:last-child{border:0}
+.hint{font-size:14.5px;color:var(--mute);margin-top:-4px;margin-bottom:12px}
+#print{display:none}
+@media(max-width:520px){.irow{grid-template-columns:1fr 1fr 40px;padding-bottom:10px;border-bottom:1px dashed var(--line)}.irow input[data-k=name]{grid-column:1/-1}.irow.head{display:none}}
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff;padding:0}
+  body>*:not(#print){display:none!important}
+  #print{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm}
+  .lbl{border:1.5px dashed #555;border-radius:3mm;padding:5mm;break-inside:avoid;font-size:11pt;line-height:1.45;color:#000;min-height:88mm}
+  .lbl .fr{font-size:9.5pt;border-bottom:1px solid #999;padding-bottom:2mm;margin-bottom:3mm}
+  .lbl .to{font-size:13pt}
+  .lbl .to b{font-size:15pt}
+  .lbl .it{font-size:9pt;margin-top:3mm;border-top:1px solid #999;padding-top:2mm}
+}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+<div class="printbar" id="printbar"><button class="btn soft" id="unsel">ยกเลิกเลือก</button><button class="btn" id="doprint">พิมพ์ใบปะหน้า</button></div>
+<div id="print"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-qr.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid, dateTh, today} = AKP;
+const ICON = '<path d="M4 6h16v10H9l-5 4z M8 10h8 M8 13h5"/>';
+const ST = {wait:['รอโอน','sand'], paid:['โอนแล้ว',''], packed:['แพ็กแล้ว',''], sent:['ส่งแล้ว','sage'], cancel:['ยกเลิก','rose']};
+const NEXT = {wait:['paid','โอนแล้ว'], paid:['packed','แพ็กแล้ว'], packed:['sent','ส่งแล้ว']};
+let tab = 'new', draft = null, filt = 'all', q = '', sel = new Set();
+const D = () => AKP.data;
+
+function blank(){ return {v:1, shop:{name:'', phone:'', addr:'', ship:40, freeOver:0, pay:'', promptpay:''}, products:[], orders:[], flags:{}}; }
+const FLAG = {nopay:'เคยสั่งแล้วไม่โอน', ret:'เคยตีกลับ / ไม่รับของ', vip:'ลูกค้าประจำ'};
+const normPhone = p => String(p || '').replace(/\D/g, '');
+function history(phone, exceptId){ const ph = normPhone(phone); if (ph.length < 9) return null; const os = D().orders.filter(o => normPhone(o.phone) === ph && o.id !== exceptId); return {n: os.length, cancel: os.filter(o => o.status === 'cancel').length, total: os.filter(o => o.status !== 'cancel').reduce((a,o) => a + total(o), 0), flag: (D().flags || {})[ph] || ''}; }
+function histLine(phone, exceptId){ const h = history(phone, exceptId); if (!h || (!h.n && !h.flag)) return ''; const bad = h.flag === 'nopay' || h.flag === 'ret' || h.cancel; return `<div style="background:${bad ? 'var(--rose-soft)' : 'var(--sage-soft)'};color:${bad ? 'var(--rose)' : 'var(--sage)'};border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px;margin-bottom:12px">${h.flag ? esc(FLAG[h.flag]) + ' · ' : ''}${h.n ? 'เคยสั่ง ' + h.n + ' ครั้ง รวม ' + baht(h.total) : ''}${h.cancel ? ' · ยกเลิก ' + h.cancel + ' ครั้ง' : ''}</div>`; }
+function demo(){
+  const d = blank();
+  d.shop = {name:'ร้านตัวอย่าง', phone:'081 234 5678', addr:'99/1 ถ.สุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110', ship:40, freeOver:1000, pay:'โอนเข้า กสิกร 123-4-56789-0 ชื่อบัญชี ร้านตัวอย่าง', promptpay:'0812345678'};
+  d.products = [{id:uid(), name:'เสื้อยืด', price:250, keys:'เสื้อ, ยืด'}, {id:uid(), name:'กางเกงขากว้าง', price:450, keys:'กางเกง'}, {id:uid(), name:'ต่างหูมุก', price:190, keys:'ต่างหู, มุก'}];
+  const t = Date.now();
+  d.orders = [
+    {id:uid(), no:'OD'+ymd(t)+'-001', t:t-3*36e5, name:'สมหญิง ใจดี', phone:'0891112222', addr:'12/3 หมู่ 4 ต.บางพูด อ.ปากเกร็ด จ.นนทบุรี 11120', items:[{name:'เสื้อยืด', qty:2, price:250}], ship:40, disc:0, status:'paid', track:'', note:'สีขาว M', raw:''},
+    {id:uid(), no:'OD'+ymd(t)+'-002', t:t-36e5, name:'คุณมาลี', phone:'0623334444', addr:'88 ซ.ลาดพร้าว 101 แขวงคลองจั่น เขตบางกะปิ กรุงเทพฯ 10240', items:[{name:'กางเกงขากว้าง', qty:1, price:450},{name:'ต่างหูมุก', qty:1, price:190}], ship:40, disc:0, status:'wait', track:'', note:'', raw:''}
+  ];
+  return d;
+}
+function migrate(d){ d = d || blank(); d.shop = Object.assign(blank().shop, d.shop || {}); d.products = d.products || []; d.orders = d.orders || []; d.flags = d.flags || {}; return d; }
+function ymd(t){ const d = new Date(t); return String(d.getFullYear()).slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0'); }
+const sub = o => o.items.reduce((a,i) => a + (Number(i.qty)||0) * (Number(i.price)||0), 0);
+const total = o => Math.max(0, sub(o) + (Number(o.ship)||0) - (Number(o.disc)||0));
+const autoShip = s => { const sh = D().shop; return sh.freeOver > 0 && s >= sh.freeOver ? 0 : Number(sh.ship)||0; };
+
+/* ---------- แยกข้อมูลจากข้อความลูกค้า ---------- */
+const ADDR = /(ที่อยู่|บ้านเลขที่|เลขที่|หมู่บ้าน|หมู่|ม\.\s*\d|ซอย|ซ\.|ถนน|ถ\.|ตำบล|ต\.|แขวง|อำเภอ|อ\.|เขต|จังหวัด|จ\.|คอนโด|อาคาร|ชั้น|ห้อง|กรุงเทพ|กทม|\d+\/\d+|(?<!\d)\d{5}(?!\d))/;
+const UNIT = '(?:ตัว|ชิ้น|ชุด|อัน|กล่อง|ขวด|คู่|แพ็ค|แพค|ถุง|เส้น|ใบ|ซอง|กระปุก)';
+function parse(txt){
+  const raw = String(txt || '').trim();
+  const out = {name:'', phone:'', addr:'', items:[], note:''};
+  if (!raw) return out;
+  // เบอร์โทร
+  const pm = raw.match(/(?:\+?66[\s-]?|0)(?:\d[\s-]?){8,9}/);
+  let phoneStr = '';
+  if (pm) { let p = pm[0].replace(/\D/g, ''); if (p.startsWith('66')) p = '0' + p.slice(2); if (p.length >= 9 && p.length <= 10) { out.phone = p; phoneStr = pm[0]; } }
+  // สินค้า (ชื่อยาวก่อน กันจับซ้ำ)
+  const used = [];
+  const keys = [];
+  D().products.forEach(p => [p.name].concat(String(p.keys || '').split(',')).map(s => s.trim()).filter(s => s.length >= 2).forEach(k => keys.push({k, p})));
+  keys.sort((a,b) => b.k.length - a.k.length);
+  const low = raw.toLowerCase(), prodLines = new Set();
+  keys.forEach(({k, p}) => {
+    let i = 0, kl = k.toLowerCase();
+    while ((i = low.indexOf(kl, i)) >= 0) {
+      const end = i + kl.length;
+      if (!used.some(([a,b]) => i < b && end > a)) {
+        used.push([i, end]);
+        const after = raw.slice(end, end + 18);
+        const m = after.match(new RegExp('^[^\\d\\n]{0,10}?(?:x|X|×|\\*|จำนวน)?\\s*(\\d{1,3})(?!\\d)\\s*' + UNIT + '?'));
+        const isPhone = m && phoneStr && raw.indexOf(phoneStr) >= end && raw.indexOf(phoneStr) < end + 18;
+        const qty = m && !isPhone ? Number(m[1]) : 1;
+        const ex = out.items.find(x => x.pid === p.id);
+        if (ex) ex.qty += qty; else out.items.push({pid:p.id, name:p.name, qty: qty || 1, price:p.price});
+        const ls = raw.lastIndexOf('\n', i) + 1, le = raw.indexOf('\n', end); prodLines.add(raw.slice(ls, le < 0 ? undefined : le).trim());
+      }
+      i = end;
+    }
+  });
+  // ชื่อ
+  const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const label = /^(ชื่อ\s*ผู้รับ|ชื่อ|ผู้รับ|name)\s*[:：]?\s*/i;
+  let nameLine = lines.find(l => label.test(l));
+  if (nameLine) out.name = nameLine.replace(label, '').replace(phoneStr, '').replace(/(เบอร์|โทร)\s*[:：]?/g, '').trim();
+  if (!out.name) {
+    const m = raw.match(/(คุณ|นางสาว|น\.ส\.|นาง|นาย)\s*([^\s\d,:]+(?:\s+(?!ค่ะ|ครับ|โทร|เบอร์|ที่อยู่|ส่ง)[^\s\d,:]+)?)/);
+    if (m && !ADDR.test(m[2])) { out.name = m[1] + m[2].replace(/\s+/g, ' '); nameLine = lines.find(l => l.includes(m[0])); out._nm = m[0]; }
+  }
+  if (!out.name) {
+    nameLine = lines.find(l => !/\d/.test(l) && l.length <= 40 && !ADDR.test(l) && !prodLines.has(l) && !/(สั่ง|ค่ะ|ครับ|นะ|ขอบคุณ|โอน|ราคา)/.test(l));
+    if (nameLine) out.name = nameLine;
+  }
+  // ที่อยู่
+  const strip = l => l.replace(phoneStr, '').replace(/(เบอร์โทร|เบอร์|โทร|tel)\s*[:：.]?/gi, '').replace(/^(ที่อยู่(จัดส่ง)?|ส่งที่|address)\s*[:：]?\s*/i, '').replace(/\s{2,}/g, ' ').trim();
+  let addrLines = lines.filter(l => l !== nameLine && !prodLines.has(l) && ADDR.test(l)).map(strip).filter(l => l.length > 3);
+  if (!addrLines.length && lines.length === 1) {
+    let s = raw; used.slice().sort((a,b) => b[0]-a[0]).forEach(([a,b]) => s = s.slice(0,a) + ' ' + s.slice(b));
+    if (out._nm) s = s.replace(out._nm, ' '); else if (out.name) s = s.replace(out.name, ' ');
+    s = s.replace(phoneStr, ' ');
+    const ix = s.search(/(\d+\/\d+|\d+\s*(?:หมู่|ม\.|ซ\.|ซอย|ถ\.|ถนน)|บ้านเลขที่|เลขที่|หมู่บ้าน|คอนโด|อาคาร)/);
+    if (ix > 0) s = s.slice(ix);
+    addrLines = [strip(s.replace(/(?:x|×|\*)?\s*\d{1,3}\s*(ตัว|ชิ้น|ชุด|อัน)/g, ' '))].filter(l => ADDR.test(l));
+  }
+  out.addr = addrLines.join(' ').replace(/\s{2,}/g, ' ').trim();
+  delete out._nm;
+  return out;
+}
+
+/* ---------- แท็บ ---------- */
+function renderTabs(){
+  const w = D().orders.filter(o => o.status === 'wait').length;
+  const T = [['new','วางข้อความ'],['orders','ออเดอร์', w],['setup','สินค้า & ร้าน']];
+  document.getElementById('tabs').innerHTML = T.map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b">${b}</span>`:''}</button>`).join('');
+}
+function render(){
+  renderTabs();
+  const el = document.getElementById('app');
+  el.innerHTML = tab === 'new' ? viewNew() : tab === 'orders' ? viewOrders() : viewSetup();
+  document.getElementById('printbar').classList.toggle('on', tab === 'orders' && sel.size > 0);
+  const pb = document.getElementById('doprint'); if (pb) pb.textContent = 'พิมพ์ใบปะหน้า (' + sel.size + ')';
+}
+
+function viewNew(){
+  const noProd = !D().products.length;
+  let h = `<div class="card paste"><div class="sec-h" style="margin-top:0"><h2>${th('วางข้อความ จากลูกค้า')}</h2></div>
+    <textarea class="in" id="raw" placeholder="เช่น&#10;ชื่อ สมหญิง ใจดี&#10;เสื้อยืด 2 ตัว&#10;12/3 หมู่ 4 ต.บางพูด อ.ปากเกร็ด จ.นนทบุรี 11120&#10;089-111-2222">${esc(draft ? draft.raw : '')}</textarea>
+    ${noProd ? `<p class="hint" style="margin-top:8px">${th('ใส่รายการสินค้า ที่แท็บ "สินค้า & ร้าน" ก่อน ระบบจะจับชื่อสินค้า ในข้อความให้อัตโนมัติ')}</p>` : ''}
+    <div class="grid2" style="margin-top:12px"><button class="btn soft" id="clear">ล้าง</button><button class="btn" id="parse">แยกข้อมูล</button></div></div>`;
+  if (draft) h += orderForm(draft, true);
+  return h;
+}
+function orderForm(o, isNew){
+  const s = sub(o), opts = D().products.map(p => `<option value="${esc(p.name)}">`).join('');
+  return `<div class="card" id="form"><div class="sec-h" style="margin-top:0"><h2>${isNew ? 'ตรวจ แล้วบันทึก' : 'แก้ไขออเดอร์ ' + esc(o.no)}</h2></div>
+    <label class="f"><span>ชื่อผู้รับ</span><input class="in" data-f="name" value="${esc(o.name)}"></label>
+    <label class="f"><span>เบอร์โทร</span><input class="in num" data-f="phone" inputmode="tel" value="${esc(o.phone)}"></label>
+    <div id="hist">${histLine(o.phone, o.id)}</div>
+    <label class="f"><span>ที่อยู่</span><textarea class="in" data-f="addr" style="min-height:84px">${esc(o.addr)}</textarea></label>
+    <div style="margin:4px 0 8px"><span class="pill">สินค้า</span></div>
+    <div class="irow head muted" style="font-size:13.5px;font-weight:600;margin-bottom:2px"><span>ชื่อ</span><span>จำนวน</span><span>ราคา/ชิ้น</span><span></span></div>
+    <datalist id="plist">${opts}</datalist>
+    ${o.items.map((it,i) => `<div class="irow"><input class="in" list="plist" data-i="${i}" data-k="name" value="${esc(it.name)}" placeholder="สินค้า"><label class="mini"><small>จำนวน</small><input class="in num" type="number" inputmode="numeric" data-i="${i}" data-k="qty" value="${esc(it.qty)}"></label><label class="mini"><small>ราคา/ชิ้น</small><input class="in num" type="number" inputmode="decimal" data-i="${i}" data-k="price" value="${esc(it.price)}"></label><button class="icon-btn" data-rmi="${i}" aria-label="ลบ">×</button></div>`).join('')}
+    <button class="btn soft sm" id="addi">+ เพิ่มสินค้า</button>
+    <div class="grid2" style="margin-top:12px"><label class="f"><span>ค่าส่ง</span><input class="in num" type="number" inputmode="decimal" data-f="ship" value="${esc(o.ship)}"></label>
+      <label class="f"><span>ส่วนลด</span><input class="in num" type="number" inputmode="decimal" data-f="disc" value="${esc(o.disc)}"></label></div>
+    <label class="f"><span>หมายเหตุ</span><input class="in" data-f="note" value="${esc(o.note)}" placeholder="เช่น สีขาว ไซซ์ M"></label>
+    <div class="sumbox"><div class="l"><span>ค่าสินค้า</span><b class="num" id="s-sub">${baht(s)}</b></div><div class="l"><span>ค่าส่ง</span><span class="num" id="s-ship">${baht(o.ship)}</span></div>
+      ${Number(o.disc) ? `<div class="l"><span>ส่วนลด</span><span class="num">−${baht(o.disc)}</span></div>` : ''}<div class="l tot"><span>ยอดโอน</span><span class="num" id="s-tot">${baht(total(o))}</span></div></div>
+    ${isNew ? `<div class="grid2"><button class="btn soft" id="save-wait">บันทึก (รอโอน)</button><button class="btn" id="save-paid">บันทึก (โอนแล้ว)</button></div>`
+            : `<button class="btn block" id="save-edit">บันทึกการแก้ไข</button><button class="btn rose block" id="del-order" style="margin-top:10px">ลบออเดอร์</button>`}
+  </div>`;
+}
+function confirmText(o){
+  const sh = D().shop;
+  return `สรุปออเดอร์ ${o.no}\n` + o.items.map(i => `• ${i.name} x${i.qty} = ${baht(i.qty * i.price)}`).join('\n') +
+    `\nค่าส่ง ${Number(o.ship) ? baht(o.ship) : 'ส่งฟรี'}` + (Number(o.disc) ? `\nส่วนลด −${baht(o.disc)}` : '') +
+    `\nยอดโอน ${baht(total(o))}\n\nส่งถึง: ${o.name} ${o.phone}\n${o.addr}` + (sh.pay ? `\n\n${sh.pay}` : '') + `\n\nโอนแล้วส่งสลิปได้เลยนะคะ ขอบคุณค่ะ`;
+}
+
+function viewOrders(){
+  const os = D().orders, td = today();
+  const todays = os.filter(o => today(new Date(o.t)) === td && o.status !== 'cancel');
+  const waitAmt = os.filter(o => o.status === 'wait').reduce((a,o) => a + total(o), 0);
+  const cnt = k => os.filter(o => o.status === k).length;
+  let list = os.filter(o => (filt === 'all' ? o.status !== 'cancel' : filt === 'today' ? today(new Date(o.t)) === td : o.status === filt));
+  if (q) list = list.filter(o => (o.name + ' ' + o.phone + ' ' + o.no + ' ' + o.addr + ' ' + o.track).toLowerCase().includes(q.toLowerCase()));
+  list = list.slice().sort((a,b) => b.t - a.t);
+  const F = [['all','ทั้งหมด'],['today','วันนี้'],['wait','รอโอน ' + cnt('wait')],['paid','โอนแล้ว ' + cnt('paid')],['packed','แพ็กแล้ว ' + cnt('packed')],['sent','ส่งแล้ว ' + cnt('sent')],['cancel','ยกเลิก']];
+  return `<div class="stats"><div class="stat"><span>ออเดอร์วันนี้</span><b class="num">${todays.length}</b></div>
+      <div class="stat"><span>ยอดวันนี้</span><b class="num">${baht(todays.reduce((a,o) => a + total(o), 0))}</b></div>
+      <div class="stat"><span>ยอดรอโอน</span><b class="num">${baht(waitAmt)}</b></div>
+      <div class="stat"><span>ยอดเดือนนี้</span><b class="num">${baht(os.filter(o => today(new Date(o.t)).slice(0,7) === td.slice(0,7) && o.status !== 'cancel').reduce((a,o) => a + total(o), 0))}</b></div></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="in" id="q" placeholder="ค้นหา ชื่อ เบอร์ เลขออเดอร์ เลขพัสดุ" value="${esc(q)}"></div>
+    <div class="filters">${F.map(([k,l]) => `<button class="pill ${filt===k?'on':''}" data-filt="${k}">${l}</button>`).join('')}</div>
+    ${list.length ? list.map(orderCard).join('') : `<div class="card empty"><b>ยังไม่มีออเดอร์</b>${th('วางข้อความลูกค้า ที่แท็บ "วางข้อความ" แล้วกดแยกข้อมูล')}</div>`}
+    ${os.length ? `<button class="btn soft block" id="csv" style="margin-top:6px">ดาวน์โหลดออเดอร์เป็นไฟล์ Excel (CSV)</button>` : ''}`;
+}
+function orderCard(o){
+  const s = ST[o.status] || ST.wait, nx = NEXT[o.status], on = sel.has(o.id);
+  return `<div class="card order${on?' sel':''}"><div class="h"><button class="chk${on?' on':''}" data-sel="${o.id}" aria-label="เลือกพิมพ์">${on?'✓':''}</button>
+      <span class="no">${esc(o.no)} · ${dateTh(o.t, true)}</span><span class="grow"></span><span class="pill ${s[1]}">${s[0]}</span></div>
+    <div class="who">${th(o.name || 'ไม่มีชื่อ')} <span class="num muted" style="font-weight:500;font-size:16px">${esc(o.phone)}</span>${(D().flags || {})[normPhone(o.phone)] ? ` <span class="pill ${D().flags[normPhone(o.phone)] === 'vip' ? 'sage' : 'rose'}" style="font-size:12.5px">${esc(FLAG[D().flags[normPhone(o.phone)]])}</span>` : ''}</div>
+    <div class="addr">${th(o.addr)}</div>
+    <div class="its">${o.items.map(i => th(i.name + ' x' + i.qty)).join(' · ')}${o.note ? ` · <i>${esc(o.note)}</i>` : ''}</div>
+    ${o.track ? `<div class="its">เลขพัสดุ <b class="num">${esc(o.track)}</b></div>` : ''}
+    <div class="ft"><span class="tot num">${baht(total(o))}</span>
+      <button class="btn sm soft" data-copy="${o.id}">คัดลอกสรุป</button>
+      ${o.status === 'wait' ? `<button class="btn sm soft" data-qr="${o.id}">QR พร้อมยอด</button>` : ''}
+      <button class="btn sm soft" data-edit="${o.id}">แก้ไข</button>
+      ${nx ? `<button class="btn sm" data-next="${o.id}">${nx[1]}</button>` : ''}</div></div>`;
+}
+function viewSetup(){
+  const sh = D().shop, P = D().products;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>สินค้า</h2><button class="btn sm" id="addp">+ เพิ่ม</button></div>
+      <p class="hint">${th('ใส่ "คำที่ลูกค้าชอบพิมพ์" คั่นด้วย , เช่น เสื้อ, ยืด ระบบจะจับได้แม่นขึ้น')}</p>
+      ${P.length ? P.map(p => `<div class="prod"><div class="grow"><b>${th(p.name)}</b><div class="muted" style="font-size:14.5px">${p.keys ? th('คำที่จับ: ' + p.keys) : ''}</div></div><b class="num">${baht(p.price)}</b><button class="btn sm soft" data-editp="${p.id}">แก้ไข</button></div>`).join('') : `<p class="muted">${th('ยังไม่มีสินค้า')}</p>`}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ข้อมูลร้าน และค่าส่ง')}</h2></div>
+      <label class="f"><span>ชื่อร้าน (ผู้ส่ง)</span><input class="in" data-s="name" value="${esc(sh.name)}"></label>
+      <label class="f"><span>เบอร์ร้าน</span><input class="in num" data-s="phone" value="${esc(sh.phone)}"></label>
+      <label class="f"><span>ที่อยู่ผู้ส่ง (ขึ้นในใบปะหน้า)</span><textarea class="in" data-s="addr" style="min-height:80px">${esc(sh.addr)}</textarea></label>
+      <div class="grid2"><label class="f"><span>ค่าส่ง (บาท)</span><input class="in num" type="number" inputmode="decimal" data-s="ship" value="${esc(sh.ship)}"></label>
+        <label class="f"><span>ส่งฟรีเมื่อซื้อครบ (0 = ไม่มี)</span><input class="in num" type="number" inputmode="decimal" data-s="freeOver" value="${esc(sh.freeOver)}"></label></div>
+      <label class="f"><span>พร้อมเพย์ร้าน (เบอร์ หรือเลขบัตร) — ใช้ทำ QR พร้อมยอด</span><input class="in num" data-s="promptpay" inputmode="numeric" value="${esc(sh.promptpay)}"></label>
+      <label class="f"><span>ข้อความการโอน (ต่อท้ายสรุปออเดอร์)</span><textarea class="in" data-s="pay" style="min-height:70px" placeholder="เช่น โอนเข้า กสิกร 123-4-56789-0 ชื่อบัญชี ...">${esc(sh.pay)}</textarea></label>
+      <p class="hint">${th('แก้แล้วบันทึกให้อัตโนมัติ')}</p></div>`;
+}
+
+/* ---------- ฟอร์ม ---------- */
+function bindForm(o){
+  const f = document.getElementById('form'); if (!f) return;
+  const refresh = () => { const sb = sub(o); f.querySelector('#s-sub').textContent = baht(sb); f.querySelector('#s-ship').textContent = baht(o.ship); f.querySelector('#s-tot').textContent = baht(total(o)); };
+  f.oninput = e => {
+    const t = e.target;
+    if (t.dataset.f) { o[t.dataset.f] = ['ship','disc'].includes(t.dataset.f) ? Number(t.value)||0 : t.value; if (t.dataset.f === 'ship') o.shipTouched = true; if (t.dataset.f === 'phone') { const hb = f.querySelector('#hist'); if (hb) hb.innerHTML = histLine(o.phone, o.id); } }
+    if (t.dataset.k) {
+      const it = o.items[+t.dataset.i]; it[t.dataset.k] = t.dataset.k === 'name' ? t.value : Number(t.value)||0;
+      if (t.dataset.k === 'name') { const p = D().products.find(p => p.name === t.value); if (p) { it.price = p.price; const pi = f.querySelector(`[data-i="${t.dataset.i}"][data-k="price"]`); if (pi) pi.value = p.price; } }
+      if (!o.shipTouched) { o.ship = autoShip(sub(o)); const si = f.querySelector('[data-f="ship"]'); if (si) si.value = o.ship; }
+    }
+    refresh();
+  };
+}
+function nextNo(){
+  const k = 'OD' + ymd(Date.now()) + '-', n = D().orders.filter(o => String(o.no).startsWith(k)).length + 1;
+  return k + String(n).padStart(3, '0');
+}
+function saveDraft(status){
+  const o = draft;
+  o.items = o.items.filter(i => String(i.name).trim() && Number(i.qty) > 0);
+  if (!o.name && !o.phone) return AKP.toast('ใส่ชื่อหรือเบอร์ผู้รับก่อน');
+  if (!o.items.length) return AKP.toast('ใส่สินค้าอย่างน้อย 1 รายการ');
+  const rec = {id:uid(), no:nextNo(), t:Date.now(), name:o.name.trim(), phone:o.phone.trim(), addr:o.addr.trim(), items:o.items.map(i => ({name:i.name, qty:Number(i.qty), price:Number(i.price)})), ship:Number(o.ship)||0, disc:Number(o.disc)||0, status, track:'', note:o.note||'', raw:o.raw||''};
+  D().orders.push(rec); AKP.save(); draft = null; render();
+  AKP.sheet('บันทึกแล้ว ' + rec.no, `<p class="muted" style="margin-bottom:10px">${th('คัดลอกสรุปนี้ ส่งให้ลูกค้า ยืนยันยอดได้เลย')}</p>
+    <textarea class="in" readonly style="min-height:240px">${esc(confirmText(rec))}</textarea>
+    <div class="grid2" style="margin-top:12px"><button class="btn soft" data-close>ปิด</button><button class="btn" id="cp">คัดลอกสรุป</button></div>`,
+    sh => { sh.querySelectorAll('[data-close]').forEach(b => b.onclick = AKP.closeSheet); sh.querySelector('#cp').onclick = () => AKP.copy(confirmText(rec), 'คัดลอกสรุปแล้ว'); });
+}
+function prodSheet(p){
+  const isNew = !p, e = p || {name:'', price:'', keys:''};
+  AKP.sheet(isNew ? 'เพิ่มสินค้า' : 'แก้ไขสินค้า', `
+    <label class="f"><span>ชื่อสินค้า</span><input class="in" id="pn" value="${esc(e.name)}"></label>
+    <label class="f"><span>ราคา (บาท)</span><input class="in num" id="pp" type="number" inputmode="decimal" value="${esc(e.price)}"></label>
+    <label class="f"><span>คำที่ลูกค้าชอบพิมพ์ (คั่นด้วย ,)</span><input class="in" id="pk" value="${esc(e.keys)}" placeholder="เช่น เสื้อ, ยืด, tshirt"></label>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่มสินค้า' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบสินค้า</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const name = sh.querySelector('#pn').value.trim(); if (!name) return AKP.toast('ใส่ชื่อสินค้าก่อน');
+      const t = p || {id:uid()}; Object.assign(t, {name, price:Number(sh.querySelector('#pp').value)||0, keys:sh.querySelector('#pk').value.trim()});
+      if (isNew) D().products.push(t); AKP.save(); AKP.closeSheet(); render();
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบสินค้า ' + p.name, () => { D().products = D().products.filter(x => x !== p); AKP.save(); render(); });
+  });
+}
+function qrSheet(r){
+  const pp = D().shop.promptpay;
+  if (!AKPQR.ok(pp)) { AKP.sheet('ตั้งพร้อมเพย์ก่อน', `<p style="margin-bottom:14px">${th('ใส่เบอร์พร้อมเพย์ร้าน ที่แท็บ "สินค้า & ร้าน" แล้วกลับมากดอีกครั้ง')}</p><button class="btn block" id="go">ไปตั้งค่า</button>`, sh => sh.querySelector('#go').onclick = () => { AKP.closeSheet(); tab = 'setup'; render(); }); return; }
+  const amt = total(r);
+  AKP.sheet('QR พร้อมยอด ' + r.no, `<div style="display:flex;justify-content:center;background:#fff;border-radius:16px;padding:10px">${AKPQR.svg(pp, amt, 240)}</div>
+    <div style="text-align:center;font-family:Inter;font-weight:700;font-size:30px;margin:8px 0">${baht(amt)}</div><p class="muted" style="text-align:center;margin-bottom:14px">${th('ลูกค้าสแกนแล้ว ยอดขึ้นให้เลย ไม่ต้องพิมพ์ตัวเลข')}</p>
+    <div class="grid2"><button class="btn soft" id="dl">บันทึกรูป QR</button><button class="btn" id="cp">คัดลอกสรุปยอด</button></div>`, sh => {
+    sh.querySelector('#dl').onclick = () => { const u = AKPQR.png(pp, amt, (D().shop.name || 'สแกนจ่าย') + ' · ' + r.no, r.name); const a = document.createElement('a'); a.href = u; a.download = 'QR-' + r.no + '.png'; document.body.appendChild(a); a.click(); a.remove(); AKP.toast('บันทึกรูปแล้ว ส่งให้ลูกค้าในแชตได้เลย'); };
+    sh.querySelector('#cp').onclick = () => AKP.copy(confirmText(r), 'คัดลอกสรุปแล้ว');
+  });
+}
+function printLabels(){
+  const sh = D().shop, os = D().orders.filter(o => sel.has(o.id));
+  document.getElementById('print').innerHTML = os.map(o => `<div class="lbl"><div class="fr"><b>ผู้ส่ง</b> ${esc(sh.name)} ${esc(sh.phone)}<br>${esc(sh.addr)}</div>
+    <div class="to"><b>ผู้รับ ${esc(o.name)}</b><br>โทร ${esc(o.phone)}<br>${esc(o.addr)}</div>
+    <div class="it">${esc(o.no)} · ${o.items.map(i => esc(i.name) + ' x' + i.qty).join(', ')}${o.note ? ' · ' + esc(o.note) : ''}</div></div>`).join('');
+  try { window.print(); } catch (e) { AKP.toast('เครื่องนี้พิมพ์ไม่ได้'); }
+}
+
+/* ---------- เหตุการณ์ ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); bindForm(draft); window.scrollTo(0,0); return; }
+  if (b.id === 'parse') {
+    const raw = document.getElementById('raw').value;
+    if (!raw.trim()) return AKP.toast('วางข้อความลูกค้าก่อน');
+    const r = parse(raw);
+    draft = {raw, name:r.name, phone:r.phone, addr:r.addr, items: r.items.length ? r.items : [{name:'', qty:1, price:0}], ship:0, disc:0, note:''};
+    draft.ship = autoShip(sub(draft));
+    render(); bindForm(draft);
+    document.getElementById('form').scrollIntoView({behavior:'smooth', block:'start'});
+    const miss = [!r.name && 'ชื่อ', !r.phone && 'เบอร์', !r.addr && 'ที่อยู่', !r.items.length && 'สินค้า'].filter(Boolean);
+    AKP.toast(miss.length ? 'ตรวจแล้ว ยังขาด: ' + miss.join(' ') : 'แยกข้อมูลแล้ว ตรวจอีกครั้งก่อนบันทึก', 3000);
+    return;
+  }
+  if (b.id === 'clear') { draft = null; render(); return; }
+  if (b.id === 'addi' && draft) { draft.items.push({name:'', qty:1, price:0}); render(); bindForm(draft); return; }
+  if (b.dataset.rmi && draft) { draft.items.splice(+b.dataset.rmi, 1); if (!draft.items.length) draft.items.push({name:'', qty:1, price:0}); render(); bindForm(draft); return; }
+  if (b.id === 'save-wait') return saveDraft('wait');
+  if (b.id === 'save-paid') return saveDraft('paid');
+  if (b.dataset.filt) { filt = b.dataset.filt; render(); return; }
+  const o = id => D().orders.find(x => x.id === id);
+  if (b.dataset.next) { const r = o(b.dataset.next), nx = NEXT[r.status]; if (!nx) return; r.status = nx[0]; if (nx[0] === 'paid') r.paidT = Date.now(); AKP.save(); render(); AKP.toast('เปลี่ยนเป็น ' + nx[1]); return; }
+  if (b.dataset.copy) { AKP.copy(confirmText(o(b.dataset.copy)), 'คัดลอกสรุปแล้ว'); return; }
+  if (b.dataset.qr) { qrSheet(o(b.dataset.qr)); return; }
+  if (b.dataset.edit) { editOrderSimple(o(b.dataset.edit)); return; }
+  if (b.dataset.sel) { sel.has(b.dataset.sel) ? sel.delete(b.dataset.sel) : sel.add(b.dataset.sel); render(); return; }
+  if (b.id === 'unsel') { sel.clear(); render(); return; }
+  if (b.id === 'doprint') { printLabels(); return; }
+  if (b.id === 'addp') { prodSheet(null); return; }
+  if (b.dataset.editp) { prodSheet(D().products.find(p => p.id === b.dataset.editp)); return; }
+  if (b.id === 'csv') {
+    const rows = [['เลขออเดอร์','วันที่','ชื่อ','เบอร์','ที่อยู่','สินค้า','ค่าส่ง','ส่วนลด','ยอดรวม','สถานะ','เลขพัสดุ','หมายเหตุ']];
+    D().orders.forEach(r => rows.push([r.no, dateTh(r.t, true), r.name, "'" + r.phone, r.addr, r.items.map(i => i.name + ' x' + i.qty).join(' | '), r.ship, r.disc, total(r), (ST[r.status]||ST.wait)[0], r.track, r.note]));
+    AKP.download('ออเดอร์-' + today() + '.csv', AKP.csv(rows));
+  }
+});
+/* แก้ไขออเดอร์: ฟอร์มในแผ่นเลื่อนขึ้น (วาดใหม่ทุกครั้งที่เพิ่ม/ลบสินค้า) */
+function editOrderSimple(o, keep){
+  const tmp = keep || Object.assign(JSON.parse(JSON.stringify(o)), {shipTouched:true});
+  AKP.sheet('แก้ไขออเดอร์ ' + o.no, orderForm(tmp, false).replace('<div class="card" id="form">', '<div id="form">') +
+    `<label class="f" style="margin-top:14px"><span>เลขพัสดุ</span><input class="in num" id="trk" value="${esc(tmp.track)}"></label>
+     <label class="f"><span>สถานะ</span><select class="in" id="st">${Object.entries(ST).map(([k,v]) => `<option value="${k}" ${tmp.status===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+     <label class="f"><span>ติดป้ายลูกค้าเบอร์นี้ (เห็นเฉพาะร้านคุณ)</span><select class="in" id="fl"><option value="">ปกติ</option>${Object.entries(FLAG).map(([k,v]) => `<option value="${k}" ${(D().flags || {})[normPhone(tmp.phone)] === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`, sh => {
+    const f = sh.querySelector('#form'), btns = [...f.querySelectorAll('#save-edit,#del-order')];
+    sh.querySelector('.sheet-b').append(...btns);
+    bindForm(tmp);
+    sh.querySelector('#trk').oninput = e => tmp.track = e.target.value;
+    sh.querySelector('#st').onchange = e => tmp.status = e.target.value;
+    sh.querySelector('.sheet-b').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'addi') { tmp.items.push({name:'', qty:1, price:0}); editOrderSimple(o, tmp); }
+      if (b.dataset.rmi) { tmp.items.splice(+b.dataset.rmi, 1); editOrderSimple(o, tmp); }
+      if (b.id === 'save-edit') {
+        const items = tmp.items.filter(i => String(i.name).trim() && Number(i.qty) > 0);
+        if (!items.length) return AKP.toast('ใส่สินค้าอย่างน้อย 1 รายการ');
+        Object.assign(o, {name:tmp.name, phone:tmp.phone, addr:tmp.addr, items, ship:Number(tmp.ship)||0, disc:Number(tmp.disc)||0, note:tmp.note, track:(tmp.track||'').trim(), status:tmp.status});
+        const ph = normPhone(o.phone), fv = sh.querySelector('#fl').value; if (ph.length >= 9) { if (fv) D().flags[ph] = fv; else delete D().flags[ph]; }
+        AKP.save(); AKP.closeSheet(); render(); AKP.toast('บันทึกแล้ว');
+      }
+      if (b.id === 'del-order') AKP.confirm('ลบออเดอร์ ' + o.no, () => { D().orders = D().orders.filter(x => x !== o); sel.delete(o.id); AKP.save(); render(); });
+    };
+  });
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { q = t.value; const pos = t.selectionStart; render(); const s = document.getElementById('q'); s.focus(); s.setSelectionRange(pos, pos); }
+  if (t.dataset.s) { D().shop[t.dataset.s] = ['ship','freeOver'].includes(t.dataset.s) ? Number(t.value)||0 : t.value; AKP.save(); }
+  if (t.id === 'raw') { if (draft) draft.raw = t.value; }
+});
+
+window.__parse = parse; // ใช้ทดสอบ
+AKP.start({tool:'orderline', name:'จดออเดอร์ & เช็กโอน-ส่ง', color:'#7C9C8E', icon:ICON, blank, demo, migrate, render: () => { render(); bindForm(draft); }});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>คำนวณค่าคอม & ความคุ้มแอด — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.res div{background:#F7F8FC;border-radius:16px;padding:12px 14px}
+.res span{display:block;font-size:14.5px;font-weight:600;color:var(--mute)}
+.res b{font-family:Inter,'IBM Plex Sans Thai';font-size:24px;line-height:1.3}
+.big{background:var(--accent);color:#fff;border-radius:18px;padding:16px;margin:10px 0}
+.big span{font-weight:600;font-size:15px;opacity:.9}
+.big b{display:block;font-family:Inter,'IBM Plex Sans Thai';font-size:32px;line-height:1.25}
+.verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:16.5px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:10px 6px;border-bottom:1px dashed var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid} = AKP;
+const ICON = '<path d="M5 3h14v18H5z M8 7h8 M8 11h2 M12 11h2 M16 11h0 M8 15h2 M12 15h2 M8 18h8"/>';
+let tab = 'calc';
+const D = () => AKP.data;
+function blank(){ return {v:1, f:{name:'', price:'', pct:'', qty:'', ad:'', cpc:'', clicks:'', conv:2}, items:[]}; }
+function demo(){ const d = blank(); d.f = {name:'เซรั่มวิตามินซี', price:359, pct:12, qty:80, ad:1000, cpc:3, clicks:'', conv:2}; d.items = [{id:uid(), name:'หม้อทอดไร้น้ำมัน', price:1290, pct:6, qty:30, ad:1500, cpc:4, clicks:'', conv:1.5}, {id:uid(), name:'กล่องเก็บของ', price:199, pct:15, qty:120, ad:500, cpc:2.5, clicks:'', conv:3}]; return d; }
+function migrate(d){ d = d || blank(); d.f = Object.assign(blank().f, d.f || {}); d.items = d.items || []; return d; }
+const n = v => Number(String(v ?? '').replace(/,/g, '')) || 0;
+function calc(f){
+  const per = n(f.price) * n(f.pct) / 100, month = per * n(f.qty);
+  const ad = n(f.ad), clicks = n(f.cpc) > 0 && ad > 0 ? ad / n(f.cpc) : n(f.clicks);
+  const sales = clicks * n(f.conv) / 100, earn = sales * per, profit = earn - ad;
+  return {per, month, ad, clicks, sales, earn, profit, roas: ad ? earn / ad : 0, need: per ? Math.ceil(ad / per) : 0, cps: sales ? ad / sales : 0};
+}
+function renderTabs(){ document.getElementById('tabs').innerHTML = [['calc','คำนวณ'],['list','เทียบสินค้า', D().items.length]].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b" style="background:var(--accent-soft);color:#2E3A63">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'calc' ? viewCalc() : viewList(); }
+const inp = (k, label, ph, unit) => `<label class="f"><span>${label}${unit ? ` <small class="muted">(${unit})</small>` : ''}</span><input class="in num" data-f="${k}" type="number" inputmode="decimal" value="${esc(D().f[k])}" placeholder="${esc(ph || '')}"></label>`;
+function results(){
+  const f = D().f, r = calc(f);
+  let v = '';
+  if (r.ad > 0 && r.clicks > 0) {
+    const tag = r.profit > 0 ? ['คุ้ม','sage'] : Math.abs(r.profit) < r.ad * 0.05 ? ['เสมอตัว','sand'] : ['ยังไม่คุ้ม','rose'];
+    v = `<div class="card"><div class="sec-h" style="margin-top:0"><h2>ถ้ายิงแอด ${baht(r.ad)}</h2><span class="pill lg ${tag[1]}">${tag[0]}</span></div>
+      <div class="res"><div><span>คนกดลิงก์ (ประมาณ)</span><b class="num">${nf(Math.round(r.clicks))}</b></div><div><span>ขายได้ (ประมาณ)</span><b class="num">${nf(Math.round(r.sales * 10) / 10)} ชิ้น</b></div>
+        <div><span>ค่าคอมที่ได้</span><b class="num">${baht(Math.round(r.earn))}</b></div><div><span>กำไรหลังหักแอด</span><b class="num" style="color:${r.profit >= 0 ? 'var(--sage)' : 'var(--rose)'}">${r.profit < 0 ? '−' : ''}${baht(Math.abs(Math.round(r.profit)))}</b></div>
+        <div><span>ได้คืนต่อแอด 1 บาท</span><b class="num">${nf(Math.round(r.roas * 100) / 100)} บาท</b></div><div><span>ต้นทุนแอดต่อ 1 ชิ้น</span><b class="num">${r.sales ? baht(Math.round(r.cps)) : '-'}</b></div></div>
+      <div class="verdict">${th('ต้องขายให้ได้อย่างน้อย')} <span class="pill lg">${nf(r.need)} ชิ้น</span> ${th('ถึงจะคืนทุนค่าแอด')}</div></div>`;
+  }
+  return `<div class="big"><span>ค่าคอมต่อ 1 ชิ้น</span><b class="num">${baht(Math.round(r.per * 100) / 100)}</b><span>${n(f.qty) ? 'ขาย ' + nf(n(f.qty)) + ' ชิ้น/เดือน = รายได้ประมาณ ' + baht(Math.round(r.month)) : 'ใส่จำนวนที่คาดว่าขายได้ เพื่อดูรายได้ต่อเดือน'}</span></div>` + v;
+}
+function viewCalc(){
+  const f = D().f;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>รายได้จากค่าคอม</h2></div>
+      <label class="f"><span>ชื่อสินค้า</span><input class="in" data-f="name" value="${esc(f.name)}" placeholder="เช่น เซรั่มวิตามินซี"></label>
+      <div class="grid2">${inp('price','ราคาสินค้า','359','บาท')}${inp('pct','ค่าคอม','12','%')}</div>
+      ${inp('qty','คาดว่าขายได้ต่อเดือน','80','ชิ้น')}</div>
+    <div id="r1">${results()}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ถ้าจะยิงแอด / โปรโมทโพสต์')}</h2></div>
+      ${inp('ad','งบแอด','1000','บาท')}
+      <div class="grid2">${inp('cpc','ค่าต่อคลิก (ถ้ารู้)','3','บาท')}${inp('clicks','หรือ จำนวนคลิกที่คาด','300','คลิก')}</div>
+      ${inp('conv','คนกดแล้วซื้อจริง','2','%')}
+      <p class="muted" style="font-size:14.5px">${th('ใส่ค่าต่อคลิก ระบบคำนวณจำนวนคลิกให้เอง · ถ้าไม่รู้ อัตราซื้อ 1–3% เป็นค่าที่ใช้ประมาณได้')}</p></div>
+    <button class="btn block soft" id="keep">บันทึกไว้เทียบกับสินค้าอื่น</button>`;
+}
+function viewList(){
+  const L = D().items;
+  if (!L.length) return `<div class="card empty"><b>ยังไม่มีสินค้าที่บันทึก</b>${th('คำนวณแล้วกด "บันทึกไว้เทียบ" จะเห็นว่าตัวไหนคุ้มสุด')}</div>`;
+  const rows = L.map(it => [it, calc(it)]).sort((a,b) => b[1].month - a[1].month);
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('เทียบความคุ้ม')}</h2></div><div class="scroll"><table><thead><tr><th>สินค้า</th><th>คอม/ชิ้น</th><th>รายได้/เดือน</th><th>กำไรถ้ายิงแอด</th><th></th></tr></thead><tbody>
+    ${rows.map(([it, r]) => `<tr><td><b>${th(it.name || '-')}</b><div class="muted" style="font-size:13.5px">${baht(n(it.price))} · ${nf(n(it.pct))}%</div></td><td class="num">${baht(Math.round(r.per))}</td><td class="num">${baht(Math.round(r.month))}</td>
+      <td class="num" style="color:${r.ad ? (r.profit >= 0 ? 'var(--sage)' : 'var(--rose)') : 'var(--mute)'}">${r.ad && r.clicks ? (r.profit < 0 ? '−' : '') + baht(Math.abs(Math.round(r.profit))) : '-'}</td>
+      <td><button class="btn sm soft" data-load="${it.id}">เปิด</button> <button class="btn sm rose" data-del="${it.id}">ลบ</button></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.f) { D().f[t.dataset.f] = t.value; AKP.save(); const r = document.getElementById('r1'); if (r) r.innerHTML = results(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.id === 'keep') { const f = D().f; if (!n(f.price) || !n(f.pct)) return AKP.toast('ใส่ราคา และค่าคอมก่อน'); const ex = D().items.find(x => x.name && x.name === f.name); if (ex) Object.assign(ex, f); else D().items.push(Object.assign({id:uid()}, f)); AKP.save(); renderTabs(); AKP.toast('บันทึกแล้ว ดูที่แท็บ เทียบสินค้า'); return; }
+  if (b.dataset.load) { const it = D().items.find(x => x.id === b.dataset.load); const {id, ...rest} = it; D().f = Object.assign(blank().f, rest); AKP.save(); tab = 'calc'; render(); return; }
+  if (b.dataset.del) { D().items = D().items.filter(x => x.id !== b.dataset.del); AKP.save(); render(); }
+});
+AKP.start({tool:'commission', name:'คำนวณค่าคอม & ความคุ้มแอด', color:'#6E9AA3', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

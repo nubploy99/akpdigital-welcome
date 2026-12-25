@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP สำหรับผู้รับเหมา</title>
+<meta name="claude:search" content="หน้ารวมชุดโปรแกรม AKP สำหรับผู้รับเหมาก่อสร้าง เปิดโปรแกรมหน้างาน คุมงบ การเงิน และ BOQ ที่ใช้ข้อมูลโครงการชุดเดียวกัน เห็นเรื่องที่ต้องทำวันนี้ของแต่ละโปรแกรม โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.hero{background:var(--ch);color:#fff;padding:26px 0 30px}
+.hero h1{font-size:clamp(26px,4.4vw,44px);font-weight:800;line-height:1.08;max-width:18em}
+.hero p{color:#e8e4da;margin-top:10px;max-width:40em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-18px}
+.mod{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--ch);position:relative}
+.mod:hover{border-color:var(--gold)}
+.mod .st{font-size:12px;font-weight:800;color:var(--gold2)}
+.mod h2{font-size:20px}
+.mod ul{margin:0;padding-left:18px;font-size:14px;color:#3A2A1E}
+.mod .todo{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;font-weight:700}
+.mod .todo.ok{color:var(--green)}
+.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.next div{background:var(--card);border:1px dashed var(--sand);border-radius:12px;padding:12px 14px;font-size:14px}
+.next b{display:block}
+@media(max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.flow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>/* AKP Tools: ลิงก์ "ทดลองใช้ฟรี" จากหน้าขาย (?demo=1&go=<โปรแกรม>) → เปิดข้อมูลตัวอย่างให้เลย แล้วพาไปโปรแกรมนั้น · เฉพาะโหมดทดลองในเครื่อง */
+(function(){var q=new URLSearchParams(location.search);if(q.get('demo')!=='1'||(window.AKP_CONFIG||{}).supabaseUrl)return;
+try{var b=JSON.parse(localStorage.getItem('cms-boq-v1')||'{}');if(!(b.projects||[]).length)window.AKP.seedDemo();}catch(e){console.warn(e)}
+var go=q.get('go');if(go&&/^[a-z]+$/.test(go))location.replace('../'+go+'/index.html');else history.replaceState(null,'',location.pathname);})();</script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,today,S,recs}=A;
+function render(){const P=S.projects,d=today();
+ const noRep=P.filter(p=>A.spend(p).total>0||recs('report',p.id).length).filter(p=>!recs('report',p.id).some(r=>r.d===d)).length;
+ const openIss=recs('issue').filter(r=>r.status!=='done').length;
+  const over=P.filter(p=>{const s=A.spend(p),b=A.costBudget(p);return b&&s.total>b*.8}).length;
+ const unpaid=P.reduce((s,p)=>s+A.bills(p).filter(b=>b.st.inv&&!b.st.paid).reduce((a,b)=>a+b.amt,0),0);
+ const href=k=>document.querySelector(`nav.mods [data-mod=${k}]`).getAttribute('href');
+ const card=(k,st,name,L,todo,ok)=>S.crew&&!A.CREW_MODS.includes(k)?'':`<a class="mod" href="${esc(href(k))}"${k==='boq'&&href(k).startsWith('http')?' target="_blank" rel="noopener"':''}><span class="st">${st}</span><h2>${name}</h2><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><span class="todo${ok?' ok':''}">${esc(todo)}</span></a>`;
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>ทุกงานของผู้รับเหมา จากใบเสนอราคาถึงเงินเข้าบัญชี</h1><p>13 โปรแกรมใช้โครงการชุดเดียวกัน ตั้งแต่ลูกค้าทักมา ทำ BOQ เซ็นสัญญา คุมหน้างาน จ่ายช่าง เก็บเงิน จนส่งมอบและรับประกัน ซื้อตัวเดียวก่อนแล้วค่อยเพิ่มได้</p></div></section>
+ <div class="wrap"><div class="flow">
+ ${(()=>{const L=recs('lead').filter(l=>!['won','lost'].includes(l.data.stage));const fu=L.filter(l=>l.data.next&&l.data.next.d&&l.data.next.d<=d).length;return card('crm','หาลูกค้า','AKP ลูกค้า',['จดลูกค้าที่ทักมา','เตือนวันโทรกลับ','ลูกค้ามาจากช่องทางไหน'],fu?`ต้องโทรหา ${fu} ราย`:L.length?`กำลังคุย ${L.length} ราย`:'ยังไม่มีลูกค้าในระบบ',!fu)})()}
+ ${card('boq','ก่อนได้งาน','AKP BOQ',['ถอดแบบ ตั้งราคา','ใบเสนอราคา','ใบสั่งงานเพิ่ม-ลด'],P.length?`${P.length} โครงการ`:'เริ่มที่นี่: สร้างโครงการแรก',P.length)}
+ ${card('price','ก่อนได้งาน','AKP คลังราคา',['ราคาวัสดุและค่าแรงกลาง','เทียบราคาซื้อจริง','ปรับทั้งหมวด'],S.catalog?'ใช้ราคาของบริษัท':'ยังเป็นราคาเริ่มต้น ควรแก้',!!S.catalog)}
+ ${(()=>{const n=P.filter(p=>p.status==='ได้งาน'&&!recs('contract',p.id).some(c=>c.data.sigCu)).length;return card('contract','ได้งานแล้ว','AKP สัญญา',['สร้างสัญญาจาก BOQ','ลูกค้าเซ็นบนมือถือ','ค่าปรับ รับประกัน'],n?`${n} งานยังไม่ได้เซ็นสัญญา`:'สัญญาครบ',!n)})()}
+ ${(()=>{const L=P.map(p=>A.schedule(p)).filter(g=>g.rows.length);const late=L.filter(g=>g.behindDays>0).length;return card('plan','ก่อนเริ่มงาน · ทุกวัน','AKP แผนงาน',['สร้างแผนจาก BOQ','Gantt chart','เตือนงานช้า','แผนงานส่งลูกค้า'],!L.length?'ยังไม่มีแผนงาน':late?`${late} งานช้ากว่าแผน`:'ทุกงานเป็นไปตามแผน',L.length&&!late)})()}
+ ${card('site','ระหว่างทำงาน · มือถือ','AKP หน้างาน',['รายงานประจำวันพร้อมรูป','เช็กชื่อคนงาน','จ่ายค่าของ ขอเบิก','แจ้งปัญหา'],noRep?`${noRep} งานยังไม่ส่งรายงานวันนี้`:openIss?`ปัญหาค้าง ${openIss} เรื่อง`:'วันนี้เรียบร้อย',!noRep&&!openIss)}
+ ${(()=>{const n=recs('pr').filter(x=>x.status==='ok'&&x.data.po&&!x.data.paid).length;return card('buy','ระหว่างทำงาน','AKP จัดซื้อ',['ขอซื้อจากหน้างาน','เทียบราคาหลายร้าน','ใบสั่งซื้อ รับของ'],n?`ค้างจ่ายร้าน ${n} ใบ`:'ไม่มีค้างจ่ายร้าน',!n)})()}
+ ${(()=>{const n=recs('insp').filter(x=>x.status==='req').length;return card('crew','ระหว่างทำงาน','AKP ทีมช่าง',['จ้างเหมาเป็นงวด','ขอตรวจงานพร้อมรูป','หักประกัน หักเบิก'],n?`รอตรวจงาน ${n} งวด`:'ไม่มีงวดรอตรวจ',!n)})()}
+ ${(()=>{const n=A.pendingAll().length;return card('approve','ทุกวัน · เจ้าของ','AKP อนุมัติ',['คำขอทุกอย่างในที่เดียว','ผ่าน/ไม่ผ่านพร้อมเหตุผล','จ่ายเงินพร้อมสลิป'],n?`รออนุมัติ ${n} เรื่อง`:'ไม่มีเรื่องรออนุมัติ',!n)})()}
+ ${card('budget','ระหว่างทำงาน · ออฟฟิศ','AKP คุมงบ',['ต้นทุนจริงเทียบ BOQ','เตือนก่อนเกินงบ','ค่าแรงและเงินสำรอง'],over?`${over} งานใช้งบเกิน 80%`:'ทุกงานอยู่ในงบ',!over)}
+ ${card('finance','เก็บเงิน','AKP การเงิน',['วางบิลตามงวด ใบเสร็จ','VAT และหัก ณ ที่จ่าย','กำไรต่อโครงการ'],unpaid?`รอรับเงิน ${fm(unpaid,0)} บาท`:'ไม่มีเงินค้างรับ',!unpaid)}
+ ${(()=>{const n=recs('claim').filter(x=>x.status!=='done').length;return card('handover','ปิดงาน','AKP ส่งมอบ',['จุดที่ต้องแก้ก่อนส่งมอบ','ใบส่งมอบให้ลูกค้าเซ็น','รับประกัน แจ้งซ่อม'],n?`แจ้งซ่อมค้าง ${n} เรื่อง`:'ไม่มีแจ้งซ่อมค้าง',!n)})()}
+ ${card('dash','เจ้าของ','AKP แดชบอร์ด',['ทุกงานในหน้าเดียว','ช้า เกินงบ บิลค้าง','กำไรที่คาดว่าจะได้'],'ดูภาพรวม',true)}
+ </div>
+ ${S.admin?`<div class="row sec"><button class="btn s" id="teamBtn">ทีมงานและสิทธิ์</button><button class="btn s" id="lineBtn">แจ้งเตือน LINE</button></div>`:''}
+ ${S.store==='local'&&!P.length?`<div class="panel sec row sp"><span>ยังไม่มีโครงการในเครื่องนี้ ลองเปิดข้อมูลตัวอย่างงานรีโนเวท แล้วกดดูแต่ละโปรแกรมได้เลย</span><button class="btn g" id="demoBtn">เปิดข้อมูลตัวอย่าง</button></div>`:''}${A.demoBar()}
+ <p class="muted small sec">ผลิตภัณฑ์ของ <a href="https://akpdigital.com">AKP Digital</a></p></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('#teamBtn'))A.openTeam();if(e.target.closest('#lineBtn'))A.openLine()});
+A.init('home','AKP สำหรับผู้รับเหมา',render);
+}
+</script>
+</body>
+</html>

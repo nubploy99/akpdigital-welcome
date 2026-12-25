@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>คำนวณต้นทุน กำไร ราคาขาย — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.big{border-radius:18px;padding:16px;margin-bottom:12px;color:#fff;background:var(--sage)}
+.big.loss{background:#9A5A60}
+.big span{font-weight:600;font-size:15px;opacity:.92}
+.big b{display:block;font-family:Inter,'IBM Plex Sans Thai';font-size:32px;line-height:1.25}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.res div{background:#F7F8FC;border-radius:16px;padding:12px 14px}
+.res span{display:block;font-size:14.5px;font-weight:600;color:var(--mute)}
+.res b{font-family:Inter,'IBM Plex Sans Thai';font-size:23px;line-height:1.3}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:10px 6px;border-bottom:1px dashed var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.brk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:16px}
+.brk span:nth-child(even){font-family:Inter;font-weight:600;text-align:right}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid} = AKP;
+const ICON = '<path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/>';
+let tab = 'calc';
+const D = () => AKP.data;
+const F0 = {name:'', cost:'', pack:'', ship:'', other:'', fee:'', pay:'', ad:'', price:'', target:30};
+function blank(){ return {v:1, f:{...F0}, items:[]}; }
+function demo(){ const d = blank(); d.f = {name:'เสื้อยืด คอกลม', cost:120, pack:8, ship:0, other:0, fee:10, pay:3, ad:15, price:250, target:30}; d.items = [{id:uid(), name:'กางเกง ขากว้าง', cost:210, pack:10, ship:0, other:0, fee:10, pay:3, ad:25, price:450, target:30}]; return d; }
+function migrate(d){ d = d || blank(); d.f = Object.assign({...F0}, d.f || {}); d.items = d.items || []; return d; }
+const n = v => Number(String(v ?? '').replace(/,/g, '')) || 0;
+function calc(f, price){
+  const fixed = n(f.cost) + n(f.pack) + n(f.ship) + n(f.other) + n(f.ad), pct = (n(f.fee) + n(f.pay)) / 100;
+  const p = price === undefined ? n(f.price) : price, fees = p * pct, profit = p - fixed - fees;
+  const be = pct < 1 ? fixed / (1 - pct) : 0, t = n(f.target) / 100;
+  const sug = pct + t < 1 ? fixed / (1 - pct - t) : 0;
+  return {fixed, pct, fees, profit, margin: p ? profit / p * 100 : 0, be, sug, maxDisc: p > be ? (p - be) / p * 100 : 0};
+}
+const r5 = x => Math.ceil(x / 5) * 5;
+function renderTabs(){ document.getElementById('tabs').innerHTML = [['calc','คำนวณ'],['list','สินค้าที่บันทึก', D().items.length]].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b" style="background:var(--accent-soft);color:#2E3A63">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'calc' ? viewCalc() : viewList(); }
+const inp = (k, label, unit, ph) => `<label class="f"><span>${label} <small class="muted">(${unit})</small></span><input class="in num" data-f="${k}" type="number" inputmode="decimal" value="${esc(D().f[k])}" placeholder="${ph || '0'}"></label>`;
+function results(){
+  const f = D().f, r = calc(f), p = n(f.price);
+  if (!n(f.cost)) return `<div class="card empty">${th('ใส่ต้นทุนสินค้า เพื่อเริ่มคำนวณ')}</div>`;
+  const disc = [0, 10, 15, 20, 30].map(d => { const pp = p * (1 - d / 100), c = calc(f, pp); return [d, pp, c.profit, c.margin]; });
+  return (p ? `<div class="big${r.profit < 0 ? ' loss' : ''}"><span>${r.profit >= 0 ? 'กำไรสุทธิต่อชิ้น' : 'ขาดทุนต่อชิ้น'} ที่ราคา ${baht(p)}</span><b class="num">${r.profit < 0 ? '−' : ''}${baht(Math.abs(Math.round(r.profit * 100) / 100))}</b><span>คิดเป็น ${nf(Math.round(r.margin * 10) / 10)}% ของราคาขาย</span></div>` : '') +
+    `<div class="card"><div class="res">
+      <div><span>ราคาขั้นต่ำ ไม่ขาดทุน</span><b class="num">${baht(Math.ceil(r.be))}</b></div>
+      <div><span>ราคาแนะนำ (กำไร ${nf(n(f.target))}%)</span><b class="num">${r.sug ? baht(r5(r.sug)) : '-'}</b></div>
+      ${p ? `<div><span>ลดราคาได้สูงสุด</span><b class="num">${nf(Math.floor(r.maxDisc))}%</b></div>` : ''}
+      <div><span>ต้นทุนรวมต่อชิ้น</span><b class="num">${baht(Math.round((r.fixed + r.fees) * 100) / 100)}</b></div></div>
+      <div class="brk" style="margin-top:14px"><span>ต้นทุนสินค้า + แพ็ก + ส่ง + อื่นๆ</span><span>${baht(n(f.cost) + n(f.pack) + n(f.ship) + n(f.other))}</span><span>ค่าแอดต่อชิ้น</span><span>${baht(n(f.ad))}</span>${p ? `<span>ค่าธรรมเนียม ${nf(r.pct * 100)}%</span><span>${baht(Math.round(r.fees * 100) / 100)}</span>` : ''}</div></div>` +
+    (p ? `<div class="card"><h3 style="margin-bottom:8px"><span class="pill">ถ้าจัดโปรลดราคา</span></h3><div class="scroll"><table><thead><tr><th>ลด</th><th>ราคา</th><th>กำไร/ชิ้น</th><th>%</th></tr></thead><tbody>
+      ${disc.map(([d, pp, pr, m]) => `<tr><td>${d ? d + '%' : 'ราคาปกติ'}</td><td class="num">${baht(Math.round(pp))}</td><td class="num" style="color:${pr >= 0 ? 'var(--sage)' : 'var(--rose)'};font-weight:700">${pr < 0 ? '−' : ''}${baht(Math.abs(Math.round(pr)))}</td><td class="num">${nf(Math.round(m))}%</td></tr>`).join('')}</tbody></table></div>
+      ${r.maxDisc < 30 ? `<p class="muted" style="font-size:14.5px;margin-top:8px">${th('ลดเกิน ' + Math.floor(r.maxDisc) + '% จะเริ่มเข้าเนื้อ')}</p>` : ''}</div>` : '');
+}
+function viewCalc(){
+  const f = D().f;
+  return `<div class="card"><label class="f"><span>ชื่อสินค้า</span><input class="in" data-f="name" value="${esc(f.name)}" placeholder="เช่น เสื้อยืด คอกลม"></label>
+      <div class="grid2">${inp('cost','ต้นทุนสินค้า','บาท/ชิ้น')}${inp('pack','ค่าแพ็ก','บาท/ชิ้น')}</div>
+      <div class="grid2">${inp('ship','ค่าส่งที่ร้านออกเอง','บาท/ชิ้น')}${inp('other','ค่าอื่นๆ','บาท/ชิ้น')}</div>
+      <div class="grid2">${inp('fee','ค่าธรรมเนียมแพลตฟอร์ม','%')}${inp('pay','ค่าธรรมเนียมชำระเงิน','%')}</div>
+      ${inp('ad','งบแอดเฉลี่ยต่อชิ้น','บาท/ชิ้น')}
+      <p class="muted" style="font-size:14px;margin:-4px 0 12px">${th('ค่าธรรมเนียม ดูตัวเลขล่าสุด ในหน้าผู้ขายของแต่ละแพลตฟอร์ม · งบแอดต่อชิ้น = งบแอดทั้งเดือน ÷ จำนวนชิ้นที่ขายได้')}</p>
+      <div class="grid2">${inp('price','ราคาขายตอนนี้','บาท')}${inp('target','อยากได้กำไร','%','30')}</div></div>
+    <div id="r1">${results()}</div>
+    <button class="btn soft block" id="keep">บันทึกสินค้านี้</button>`;
+}
+function viewList(){
+  const L = D().items;
+  if (!L.length) return `<div class="card empty"><b>ยังไม่มีสินค้าที่บันทึก</b>${th('คำนวณแล้วกด "บันทึกสินค้านี้"')}</div>`;
+  return `<div class="card"><div class="scroll"><table><thead><tr><th>สินค้า</th><th>ราคา</th><th>กำไร/ชิ้น</th><th>ขั้นต่ำ</th><th></th></tr></thead><tbody>
+    ${L.map(it => { const r = calc(it); return `<tr><td><b>${th(it.name || '-')}</b></td><td class="num">${baht(n(it.price))}</td><td class="num" style="color:${r.profit >= 0 ? 'var(--sage)' : 'var(--rose)'};font-weight:700">${r.profit < 0 ? '−' : ''}${baht(Math.abs(Math.round(r.profit)))}</td><td class="num">${baht(Math.ceil(r.be))}</td>
+      <td><button class="btn sm soft" data-load="${it.id}">เปิด</button> <button class="btn sm rose" data-del="${it.id}">ลบ</button></td></tr>`; }).join('')}</tbody></table></div></div>`;
+}
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.f) { D().f[t.dataset.f] = t.value; AKP.save(); const r = document.getElementById('r1'); if (r) r.innerHTML = results(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.id === 'keep') { const f = D().f; if (!n(f.cost)) return AKP.toast('ใส่ต้นทุนก่อน'); const ex = D().items.find(x => x.name && x.name === f.name); if (ex) Object.assign(ex, f); else D().items.push(Object.assign({id:uid()}, f)); AKP.save(); renderTabs(); AKP.toast('บันทึกแล้ว'); return; }
+  if (b.dataset.load) { const {id, ...rest} = D().items.find(x => x.id === b.dataset.load); D().f = Object.assign({...F0}, rest); AKP.save(); tab = 'calc'; render(); return; }
+  if (b.dataset.del) { D().items = D().items.filter(x => x.id !== b.dataset.del); AKP.save(); render(); }
+});
+AKP.start({tool:'profit', name:'คำนวณต้นทุน กำไร ราคาขาย', color:'#6E9284', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

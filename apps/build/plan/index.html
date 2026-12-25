@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP แผนงาน</title>
+<meta name="claude:search" content="โปรแกรมแผนงานก่อสร้างแบบ Gantt chart สร้างแผนจาก BOQ อัตโนมัติ เรียงงานตามลำดับหน้างาน งานต่อกันเลื่อนตามกันเอง เทียบความคืบหน้าจริงจากรายงานหน้างาน เตือนงานช้ากว่าแผน และดาวน์โหลดแผนงานส่งลูกค้า โทนเขียวเข้มกับส้มแบบเดียวกับ AKP BOQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.hero{background:var(--ch);color:#fff;padding:16px 0 20px}
+.hero h1{font-size:clamp(22px,3.4vw,34px);font-weight:800;max-width:30em}
+.hero .lead{color:#e8e4da;margin-top:6px;max-width:46em}
+.hero .kpis>div{background:#3A281B}
+.gantt{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:75vh;position:relative}
+.gt{position:relative}
+.gh,.gr{display:grid;grid-template-columns:var(--nw) 1fr}
+.gh{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line)}
+.gh .nm,.gr .nm{position:sticky;left:0;z-index:3;background:#fff;border-right:1px solid var(--line)}
+.gh .nm{display:flex;align-items:end;padding:6px 10px;font-size:12.5px;font-weight:700;color:#5A4636}
+.days{position:relative;height:46px}
+.days span{position:absolute;bottom:0;height:22px;display:grid;place-items:center;font-size:11px;color:#5A4636;border-left:1px solid #f0ebe0}
+.days span.off{background:#f4f1ea;color:#a19d92}
+.days b{position:absolute;top:4px;font-size:12px;white-space:nowrap}
+.gr{border-bottom:1px solid #f0ebe0;cursor:pointer}
+.gr:hover .nm{background:#fbf6ec}
+.gr .nm{padding:8px 10px;font-size:14px;line-height:1.25}
+.gr .nm small{display:block;font-size:12px;color:#5A4636}
+.lane{position:relative;min-height:50px}
+.lane .off{position:absolute;top:0;bottom:0;background:#f7f4ee}
+.bar{position:absolute;top:14px;height:22px;border-radius:6px;background:#e6dfd0;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar.late{box-shadow:inset 0 0 0 2px var(--red)}.bar.late i{background:var(--red)}
+.bar.behind{box-shadow:inset 0 0 0 2px var(--gold)}.bar.behind i{background:var(--gold)}
+.bar.done i{background:var(--green)}
+.bar em{position:absolute;inset:0;display:flex;align-items:center;padding-left:6px;font:700 11px Manrope,sans-serif;font-style:normal;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.4);white-space:nowrap}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}
+.now::before{content:"วันนี้";position:absolute;top:2px;left:4px;font-size:11px;font-weight:800;color:var(--red);background:#fff;padding:0 3px;border-radius:3px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5A4636}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--green);margin-right:5px;vertical-align:middle}
+.legend .pl::before{background:#e6dfd0}.legend .bh::before{background:var(--gold)}.legend .lt::before{background:var(--red)}
+.alerts{display:grid;gap:8px}
+.alert{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.alert i{width:10px;height:10px;border-radius:99px;background:var(--gold)}.alert.bad i{background:var(--red)}.alert.ok i{background:var(--green)}
+.gantt{--nw:220px}
+@media(max-width:600px){.gantt{--nw:128px}.gr .nm{font-size:13px}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,today,addDays,thDate,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+const ST={done:['เสร็จแล้ว','ok'],late:['เลยกำหนด','bad'],behind:['ช้ากว่าแผน','warn'],doing:['กำลังทำ',''],wait:['ยังไม่ถึงวันเริ่ม','']};
+const short=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+A.MTH[m-1]};
+
+function render(){const p=P();if(!p){$('#main').innerHTML=A.emptyHTML('AKP แผนงาน');return}
+ const G=A.schedule(p);
+ if(!G.rows.length){$('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${esc(p.name)} ยังไม่มีแผนงาน</h1><p class="lead">ให้โปรแกรมร่างแผนจาก BOQ ให้ก่อน แล้วค่อยลากแก้วันทีละงาน หรือเพิ่มงานเองทีละรายการ</p></div></section><div class="wrap sec">${A.demoBar()}<div class="row"><button class="btn g" data-a="gen">สร้างแผนจาก BOQ</button><button class="btn" data-a="add">+ เพิ่มงานเอง</button></div></div>`;return}
+ const late=G.rows.filter(r=>r.status==='late'),beh=G.rows.filter(r=>r.status==='behind');
+ const head=G.behindDays>0?`งานช้ากว่าแผนประมาณ ${G.behindDays} วันทำงาน`:late.length?`มี ${late.length} งานเลยกำหนดแล้ว`:G.act>=100?'งานเสร็จครบตามแผน':'งานเป็นไปตามแผน';
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${esc(head)}</h1><p class="lead">${esc(p.name)} · แผน ${esc(thDate(G.start))} ถึง ${esc(thDate(G.end))} รวม ${G.total} วันทำงาน${G.cal.sun?' (หยุดวันอาทิตย์)':''}</p>
+ <div class="kpis sec"><div><span>งานเสร็จจริง</span><b>${A.pct(Math.round(G.act))}%</b><small>จากรายงานหน้างานและที่กรอกเอง</small></div><div><span>ตามแผนควรเสร็จ</span><b>${A.pct(Math.round(G.exp))}%</b><small>ณ วันนี้</small></div>
+ <div><span>ช้ากว่าแผน</span><b class="${G.behindDays?'bad':''}">${G.behindDays} วัน</b><small>ประมาณจากงานที่ค้าง</small></div><div><span>วันส่งมอบตามแผน</span><b>${esc(short(G.end))}</b><small>${G.behindDays?'ถ้าไม่เร่ง อาจเลื่อนไปราว '+esc(thDate(G.cal.endOf(G.end,G.behindDays+1))):'ยังทันตามแผน'}</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}
+ ${late.length||beh.length||G.today.length?`<div class="alerts">${late.map(r=>`<div class="alert bad"><i></i><span><b>${esc(r.name)}</b> เลยกำหนด ${r.lateDays} วัน ทำไปได้ ${fq(r.prog)}% (ควรเสร็จ ${esc(thDate(r.e))})</span></div>`).join('')}${beh.map(r=>`<div class="alert"><i></i><span><b>${esc(r.name)}</b> ทำได้ ${fq(r.prog)}% แต่ตามแผนควรได้ ${A.pct(Math.round(r.exp))}% แล้ว</span></div>`).join('')}${G.today.length?`<div class="alert ok"><i></i><span>วันนี้ตามแผนควรทำ: ${G.today.map(r=>esc(r.name)).join(', ')}</span></div>`:''}</div>`:''}
+ <div class="row sp sec"><div class="legend"><span class="pl">ช่วงที่วางแผน</span><span>ทำไปแล้ว</span><span class="bh">ช้ากว่าแผน</span><span class="lt">เลยกำหนด</span></div><div class="row"><button class="btn s" data-a="set">ตั้งค่าวันทำงาน</button><button class="btn s" data-a="gen">สร้างใหม่จาก BOQ</button><button class="btn s" data-a="pdf">แผนงานส่งลูกค้า (PDF)</button><button class="btn g s" data-a="add">+ เพิ่มงาน</button></div></div>
+ <div class="gantt sec" id="gantt"></div>
+ <p class="muted small sec">กดที่แถวเพื่อแก้วันเริ่ม จำนวนวัน หรือให้เริ่มต่อจากงานอื่น งานที่ผูกกับหมวดใน BOQ จะดึงความคืบหน้าจากรายงานหน้างานเอง งานที่ต่อจากงานอื่นจะเลื่อนตามกันอัตโนมัติ</p></div>`;
+ drawGantt(p,G)}
+
+function drawGantt(p,G){const box=$('#gantt');const from=addDays(G.start,-1),to=addDays(G.end>today()?G.end:today(),2);const N=A.dayDiff(from,to)+1;
+ const nw=parseInt(getComputedStyle(box).getPropertyValue('--nw'))||220;const dw=Math.max(24,Math.floor((box.clientWidth-nw-2)/N));const W=dw*N;const x=d=>A.dayDiff(from,d)*dw;
+ let days='',offs='';for(let i=0;i<N;i++){const d=addDays(from,i),dt=new Date(...d.split('-').map((v,j)=>j===1?v-1:+v));const off=!G.cal.work(d);
+  days+=`<span class="${off?'off':''}" style="left:${i*dw}px;width:${dw}px">${dt.getDate()}</span>`;if(dt.getDate()===1||i===0)days+=`<b style="left:${i*dw+3}px">${A.MTH[dt.getMonth()]} ${String(dt.getFullYear()+543).slice(2)}</b>`;if(off)offs+=`<span class="off" style="left:${i*dw}px;width:${dw}px"></span>`}
+ const td=today();const now=td>=from&&td<=to?`<div class="now" style="left:${nw+x(td)+dw/2}px"></div>`:'';
+ box.innerHTML=`<div class="gt" style="width:${nw+W}px">${now}<div class="gh"><div class="nm">งาน</div><div class="days" style="width:${W}px">${days}</div></div>
+ ${G.rows.map(r=>{const st=ST[r.status];const cls=r.status==='late'?'late':r.status==='behind'?'behind':r.status==='done'?'done':'';const L=x(r.s),w=(A.dayDiff(r.s,r.e)+1)*dw;
+  return`<div class="gr" data-t="${esc(r.id)}"><div class="nm"><b>${esc(r.name)}</b><small>${esc(short(r.s))} - ${esc(short(r.e))} · ${r.n} วัน · <span class="chip ${st[1]}" style="font-size:11px;padding:0 6px">${st[0]}${r.lateDays?' '+r.lateDays+' วัน':''}</span></small></div><div class="lane" style="width:${W}px">${offs}<div class="bar ${cls}" style="left:${L}px;width:${w}px" title="${esc(r.name)} ${fq(r.prog)}%"><i style="width:${Math.min(100,r.prog)}%"></i><em>${fq(r.prog)}%</em></div></div></div>`}).join('')}</div>`;
+ // open near today
+ if(td>from)box.scrollLeft=Math.max(0,x(td)-dw*4)}
+
+/* ---------- edit ---------- */
+function formTask(p,t){const G=A.schedule(p);const r=t&&G.rows.find(x=>x.id===t.id);const d=t?t.data:{name:'',c:'',days:3,start:today(),dep:'',pct:0,lag:0};
+ const cats=A.totals(p).cats.filter(c=>c.n>0);const others=G.rows.filter(x=>!t||x.id!==t.id);
+ const b=openDlg(t?'แก้ไขงาน':'เพิ่มงาน',`<label class="f">ชื่องาน<input id="tn" value="${esc(d.name)}" placeholder="เช่น เทพื้นโรงรถ"></label>
+ <div class="grid2"><label class="f">เริ่มต่อจากงาน<select id="tdep"><option value="">ไม่ผูก กำหนดวันเริ่มเอง</option>${others.map(o=>`<option value="${esc(o.id)}"${d.dep===o.id?' selected':''}>${esc(o.name)} (เสร็จ ${esc(short(o.e))})</option>`).join('')}</select></label>
+ <label class="f">วันเริ่ม<input type="date" id="ts" value="${esc(r?r.s:d.start)}"></label>
+ <label class="f">ใช้เวลา (วันทำงาน)<input id="td" inputmode="numeric" value="${esc(d.days)}"></label>
+ <label class="f">ห่างจากงานก่อนหน้า (วัน)<input id="tl" inputmode="numeric" value="${esc(d.lag||0)}" placeholder="เช่น รอปูนแห้ง 3 วัน"></label>
+ <label class="f">ผูกกับหมวดใน BOQ<select id="tc"><option value="">ไม่ผูก กรอกความคืบหน้าเอง</option>${cats.map(c=>`<option value="${esc(c.id)}"${d.c===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ <label class="f">ความคืบหน้า (ถ้าไม่ผูกหมวด)<select id="tp">${Array.from({length:11},(_,i)=>i*10).map(v=>`<option value="${v}"${v===Math.round(num(d.pct)/10)*10?' selected':''}>${v}%</option>`).join('')}</select></label></div>
+ ${r&&r.auto?`<p class="muted small">ความคืบหน้าตอนนี้ ${fq(r.prog)}% มาจากรายงานหน้างานหมวดนี้</p>`:''}
+ <div class="row sp">${t?'<button class="btn red" data-a="del">ลบงานนี้</button>':'<span></span>'}<button class="btn d" data-a="ok">บันทึก</button></div>`);
+ const sync=()=>{b.querySelector('#ts').disabled=!!b.querySelector('#tdep').value;b.querySelector('#tl').closest('label').style.display=b.querySelector('#tdep').value?'':'none'};sync();b.querySelector('#tdep').onchange=sync;
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='del'){const kids=G.rows.filter(x=>x.t.data.dep===t.id);if(await ask(`ลบงาน "${esc(d.name)}"?${kids.length?` งานที่ต่อจากงานนี้ ${kids.length} งาน จะใช้วันเริ่มเดิมของมันแทน`:''}`,'ลบ',true)){for(const k of kids){k.t.data={...k.t.data,dep:'',start:k.s};await saveRec(k.t)}await delRec(t);closeDlg();render()}return}
+  const name=b.querySelector('#tn').value.trim();if(!name){toast('ใส่ชื่องาน');return}const dep=b.querySelector('#tdep').value;
+  // a task may not end up waiting for itself
+  if(dep&&t){let x=dep,i=0;while(x&&i++<200){if(x===t.id){toast('ผูกวนกันไม่ได้ งานนั้นรองานนี้อยู่');return}x=(recs('task',p.id).find(y=>y.id===x)||{data:{}}).data.dep}}
+  const rec=t||{module:'plan',kind:'task',project_id:p.id};rec.data={...d,name,dep,start:b.querySelector('#ts').value||today(),days:Math.max(1,Math.round(num(b.querySelector('#td').value)||1)),lag:Math.max(0,Math.round(num(b.querySelector('#tl').value))),c:b.querySelector('#tc').value,pct:num(b.querySelector('#tp').value),order:d.order||(Math.max(0,...recs('task',p.id).map(x=>num(x.data.order)))+1)};
+  await saveRec(rec);closeDlg();render();toast('บันทึกแล้ว')}}
+function formGen(p){const has=recs('task',p.id).length;const t=A.totals(p);const sug=Math.min(365,Math.max(7,Math.round(Math.sqrt(t.direct/1000)*2.2)));const pl=A.planOf(p);
+ const b=openDlg('สร้างแผนจาก BOQ',`${has?'<p class="note red">แผนเดิมของงานนี้จะถูกแทนที่ทั้งหมด</p>':''}<p class="muted small">โปรแกรมเรียงหมวดงานตามลำดับหน้างานจริง งานระบบไฟ ประปา แอร์ ทำพร้อมกัน และแบ่งวันตามค่าแรงของแต่ละหมวด แก้ทีหลังได้ทุกงาน</p>
+ <div class="grid2"><label class="f">วันเริ่มงาน<input type="date" id="gs" value="${esc(pl?.data.start||today())}"></label><label class="f">ทั้งงานใช้เวลา (วันทำงาน)<input id="gd" inputmode="numeric" value="${sug}"></label></div>
+ <label class="row small" style="font-weight:700"><input type="checkbox" id="gsun" ${pl&&pl.data.sun===false?'':'checked'} style="width:22px;height:22px"> หยุดวันอาทิตย์</label>
+ <div class="row" style="justify-content:flex-end"><button class="btn g" data-a="ok">สร้างแผน</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const st=b.querySelector('#gs').value||today(),n=Math.max(1,num(b.querySelector('#gd').value));
+  if(!t.cats.some(c=>c.n>0)){toast('BOQ ของงานนี้ยังไม่มีรายการ');return}
+  for(const r of recs('task',p.id))await delRec(r);
+  const P0=pl||{module:'plan',kind:'plan',project_id:p.id};P0.d=st;P0.data={...(P0.data||{}),start:st,sun:b.querySelector('#gsun').checked};await saveRec(P0);
+  for(const x of A.genTasks(p,st,n)){const{id,...data}=x;await saveRec({id,module:'plan',kind:'task',project_id:p.id,data})}
+  closeDlg();render();toast('สร้างแผนแล้ว ลองกดแก้แต่ละงานได้')}}
+function formSet(p){const pl=A.planOf(p);const d=pl?pl.data:{sun:true,hol:[]};
+ const b=openDlg('ตั้งค่าวันทำงาน',`<label class="row small" style="font-weight:700"><input type="checkbox" id="ssun" ${d.sun===false?'':'checked'} style="width:22px;height:22px"> หยุดวันอาทิตย์</label>
+ <label class="f">วันหยุดอื่น (เช่น สงกรานต์ หรือวันที่ลูกค้าไม่ให้เข้า) ใส่ทีละบรรทัด<textarea id="shol" placeholder="2027-04-13">${esc((d.hol||[]).join('\n'))}</textarea></label><p class="muted small">รูปแบบ ปี ค.ศ.-เดือน-วัน เช่น 2027-04-13 งานจะเลื่อนข้ามวันหยุดให้เอง</p>
+ <div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const hol=b.querySelector('#shol').value.split(/\s+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));const rec=pl||{module:'plan',kind:'plan',project_id:p.id,d:today()};rec.data={...d,sun:b.querySelector('#ssun').checked,hol};await saveRec(rec);closeDlg();render()}}
+function pdf(p){const G=A.schedule(p);const from=G.start,N=A.dayDiff(from,G.end)+1;const wk=Math.ceil(N/7);
+ const inner=`<div class="q">${A.docHead(p,'แผนการทำงาน','WORK SCHEDULE',[['เริ่มงาน',thDate(G.start)],['แล้วเสร็จ',thDate(G.end)],['ระยะเวลา',G.total+' วันทำงาน']])}
+ <table class="it"><thead><tr><th style="width:28px">ที่</th><th>รายการงาน</th><th style="width:118px">ช่วงวันที่</th><th style="width:300px">สัปดาห์ที่ 1 - ${wk}</th></tr></thead><tbody>${G.rows.map((r,i)=>{const l=A.dayDiff(from,r.s)/N*100,w=(A.dayDiff(r.s,r.e)+1)/N*100;return`<tr><td class="c">${i+1}</td><td>${esc(r.name)}</td><td class="c">${esc(short(r.s))} - ${esc(short(r.e))}</td><td><div style="position:relative;height:14px;background:repeating-linear-gradient(90deg,#F3F2EE 0 ${100/wk}%,#fff ${100/wk}% ${200/wk}%)"><div style="position:absolute;left:${l}%;width:${w}%;top:2px;bottom:2px;background:#C9A066;border-radius:3px"></div></div></td></tr>`}).join('')}</tbody></table>
+ <p style="font-size:11.5px;margin-top:10px">${G.cal.sun?'หยุดวันอาทิตย์ ':''}แผนอาจปรับตามสภาพอากาศ การส่งวัสดุ และงานเพิ่ม-ลดที่ลูกค้าอนุมัติ</p>${A.sig('ผู้รับจ้าง','ผู้ว่าจ้าง')}${A.foot()}</div>`;
+ A.showDoc('แผนการทำงาน',inner,'แผนงาน '+A.safe(p.name)+'.html')}
+
+document.addEventListener('click',e=>{const p=P();if(!p||e.target.closest('dialog'))return;const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(A.S.crew&&k!=='pdf'){A.toast('บัญชีช่างดูแผนได้อย่างเดียว');return}if(k==='gen')formGen(p);if(k==='add')formTask(p);if(k==='set')formSet(p);if(k==='pdf')pdf(p);return}
+ const r=e.target.closest('[data-t]');if(r&&A.S.crew){A.toast('บัญชีช่างดูแผนได้อย่างเดียว');return}if(r)formTask(p,S.recs.find(x=>x.id===r.dataset.t))});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(P()&&$('#gantt'))drawGantt(P(),A.schedule(P()))},150)});
+A.init('plan','AKP แผนงาน',render);
+}
+</script>
+</body>
+</html>

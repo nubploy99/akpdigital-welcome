@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เช็กสต๊อก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+.search{margin:-22px 0 12px;position:relative}
+.search input{width:100%;border:1.5px solid var(--line);border-radius:999px;padding:13px 18px 13px 46px;font-size:16.5px;background:#fff;box-shadow:0 6px 18px rgba(40,52,90,.08)}
+.search svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--mute)}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 14px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.cats button.on{background:var(--c);border-color:var(--c);color:#fff}
+.it h3{font-size:19px;line-height:1.4}
+.it .pr{font-family:Inter;font-weight:700;color:var(--c)}
+.vs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.v{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font-weight:700;font-size:15px}
+.v.s2{background:#E3EDE8;color:#3F6E5E}.v.s1{background:#F2EBDD;color:#7A5F33}.v.s0{background:#EEEFF3;color:#8A8F9E;text-decoration:line-through}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;font-size:14px}
+.upd{text-align:center;color:var(--mute);font-size:14px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, baht} = AKPPub;
+let P = null, cat = 'all', q = '';
+const DEMO = () => ({public:{shop:'ร้านตัวอย่าง', chat:'@shopdemo', theme:'slate', showQty:false, on:true, updated:Date.now(), items:[{name:'เสื้อยืด คอกลม', cat:'เสื้อ', price:250, vars:[{label:'ขาว - S', st:2},{label:'ขาว - M', st:1},{label:'ขาว - L', st:0},{label:'ดำ - M', st:2}]}, {name:'กางเกง ขากว้าง', cat:'กางเกง', price:450, vars:[{label:'ดำ - M', st:2},{label:'เบจ - L', st:2}]}]}});
+const ST = ['หมด','เหลือน้อย','มีของ'];
+function render(){
+  AKPPub.theme(P.theme); document.title = 'เช็กสต๊อก · ' + (P.shop || '');
+  const cats = [...new Set(P.items.map(i => i.cat).filter(Boolean))];
+  const L = P.items.filter(i => (cat === 'all' || i.cat === cat) && (!q || (i.name + ' ' + i.vars.map(v => v.label).join(' ')).toLowerCase().includes(q.toLowerCase())));
+  const ago = P.updated ? Math.round((Date.now() - P.updated) / 6e4) : null;
+  document.getElementById('root').innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าเช็กสต๊อก</div>' : '') +
+    `<header class="hero"><div class="av">${esc((P.shop || '★')[0])}</div><h1>${th('เช็กสต๊อก ' + (P.shop || ''))}</h1><p>${th('ดูได้เลยว่าสีไหน ไซซ์ไหน ยังมีของ')}</p></header>
+    <main class="wrap"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="ค้นหาสินค้า สี ไซซ์" value="${esc(q)}" aria-label="ค้นหา"></div>
+    ${ago !== null ? `<div class="upd">อัปเดตล่าสุด ${ago < 1 ? 'เมื่อสักครู่' : ago < 60 ? ago + ' นาทีที่แล้ว' : ago < 1440 ? Math.round(ago / 60) + ' ชั่วโมงที่แล้ว' : Math.round(ago / 1440) + ' วันที่แล้ว'}</div>` : ''}
+    <div class="legend"><span class="v s2">มีของ</span><span class="v s1">เหลือน้อย</span><span class="v s0">หมด</span></div>
+    ${cats.length > 1 ? `<div class="cats"><button class="${cat==='all'?'on':''}" data-cat="all">ทั้งหมด</button>${cats.map(c => `<button class="${cat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${L.map(i => { const any = i.vars.some(v => v.st > 0), link = AKPPub.chatLink(P.chat, 'สนใจ ' + i.name + ' ค่ะ'); return `<div class="card it"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${th(i.name)}</h3>${i.price ? `<span class="pr">${baht(i.price)}</span>` : ''}</div>
+      <div class="vs">${i.vars.map(v => `<span class="v s${v.st}">${esc(v.label || ST[v.st])}${v.q !== undefined && v.q !== null && v.st > 0 ? ' · ' + v.q : ''}</span>`).join('')}</div>
+      ${any && link ? `<a class="btn soft" style="margin-top:12px;min-height:44px;font-size:16px" href="${esc(link)}" target="_blank" rel="noopener">สั่งตัวนี้ ทักแชท</a>` : ''}</div>`; }).join('') || '<div class="msg">ไม่พบสินค้า</div>'}
+    <footer>ระบบสต๊อกโดย <a href="https://akpdigital.com/tools-th.html?tool=stock&src=stockpage" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; render(); } });
+document.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; const p = e.target.selectionStart; render(); const s = document.getElementById('q'); s.focus(); s.setSelectionRange(p, p); } });
+(async () => {
+  const j = await AKPPub.load('stock', DEMO);
+  if (!j.ok) return AKPPub.msg(document.getElementById('root'), j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = Object.assign({shop:'', chat:'', theme:'slate', items:[], on:true}, j.page);
+  if (!P.on) return AKPPub.msg(document.getElementById('root'), 'ร้านปิดหน้าเช็กสต๊อกไว้', 'ทักแชทร้านเพื่อสอบถามได้เลย');
+  render();
+})();
+}
+</script></body></html>

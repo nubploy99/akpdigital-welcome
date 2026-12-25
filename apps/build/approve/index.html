@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP อนุมัติ</title>
+<meta name="claude:search" content="ศูนย์อนุมัติของผู้รับเหมา รวมคำขอทุกอย่างจากหน้างานไว้ที่เดียว ขอเบิกเงิน ขอตรวจงานช่างพร้อมเช็กลิสต์และรูป ขอเบิกล่วงหน้า ขอซื้อของ เจ้าของกดผ่านหรือไม่ผ่านพร้อมเหตุผล แล้วบันทึกจ่ายเงินพร้อมสลิป เห็นว่าใครอนุมัติเมื่อไหร่ โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.rq{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.rq .top2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rq .amt{font:800 21px Manrope,sans-serif;white-space:nowrap}
+.rq .top2>div:first-child{min-width:0;overflow-wrap:anywhere}
+.rq{grid-template-columns:minmax(0,1fr);min-width:0}
+@media(max-width:480px){.rq .amt{font-size:18px}.rq{padding:12px}}
+.kd{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px;background:#EDE7DA;color:var(--ch)}
+.kd.insp{background:#E3EEE6}.kd.pr{background:#E6ECF3}.kd.adv{background:#F6E6D6}
+.brk{display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:15px;max-width:420px}
+.brk .t{border-top:1.5px solid var(--ch);padding-top:4px;font-weight:800}
+.filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filt select{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:15px;background:#fff;max-width:100%}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,thDate,S,recs,saveRec,toast,openDlg,closeDlg}=A;
+let V=null,PF='';
+const KN={expense:'ขอเบิกเงิน',insp:'ขอตรวจงาน',adv:'เบิกล่วงหน้า',pr:'ขอซื้อของ'};
+const PAYK={expense:'คืนเงินที่ออกไปก่อน',insp:'จ่ายช่างงวดนี้',adv:'จ่ายเงินเบิกล่วงหน้า',pr:'จ่ายเงินร้าน'};
+const me=()=>S.name||(S.user&&S.user.email||'').split('@')[0]||'';
+const inP=r=>!PF||r.project_id===PF;
+const amtOf=r=>r.kind==='insp'?A.inspGross(r):r.kind==='pr'?A.prTotal(r):num(r.data.amt);
+const payAmt=r=>r.kind==='insp'?A.inspPay(r).net:amtOf(r);
+const proj=id=>S.projects.find(p=>p.id===id);
+const advWho=a=>a.data.job?(A.subOf((A.jobOf({data:{job:a.data.job}})||{data:{}}).data.sub)||{data:{}}).data.name||'ช่างเหมา':(A.worker(a.data.w)||{data:{}}).data.name||'คนงาน';
+function title(r){const p=proj(r.project_id)||{cats:[]};
+ if(r.kind==='expense')return`${esc(r.data.what||'')} <span class="muted small">· ${esc(A.catName(p,r.data.c))}${r.data.shop?' · '+esc(r.data.shop):''}${r.data.pay?' · '+esc(A.PAYM[r.data.pay]||''):''}</span>`;
+ if(r.kind==='insp'){const j=A.jobOf(r);return`${esc(j?j.data.title:'')} งวด ${num(r.data.stage)+1} <span class="muted small">· ${esc((A.subOf(j&&j.data.sub)||{data:{}}).data.name||'')} · ติ๊กผ่าน ${(r.data.chk||[]).filter(x=>x.ok).length}/${(r.data.chk||[]).length} ข้อ · รูป ${(r.data.photos||[]).length}</span>`}
+ if(r.kind==='adv')return`${esc(advWho(r))} <span class="muted small">· ${esc(r.data.why||'')}${r.data.job?' · หักคืนจากงวดงานเหมา':' · หักคืนจากค่าแรง'}</span>`;
+ if(r.kind==='pr'){const its=r.data.items||[];const q=(r.data.quotes||[])[r.data.pick??-1];return`${esc(its.slice(0,3).map(x=>x.n).join(', '))}${its.length>3?` และอีก ${its.length-3}`:''} <span class="muted small">· ${q?'ร้าน '+esc(q.shop)+((r.data.quotes||[]).length>1?` (เทียบ ${(r.data.quotes||[]).length} ร้าน)`:''):'ยังไม่ได้เทียบราคา'}</span>`}
+ return''}
+function card(r,mode){const p=proj(r.project_id);const a=amtOf(r);const can=S.admin&&!S.ro;const noPick=r.kind==='pr'&&!(r.data.pick>-1);
+ const btns=mode==='wait'?(can?(noPick?`<a class="btn s" href="../buy/index.html">ไปเทียบราคาก่อน</a>`:`<button class="btn g" data-ok="${esc(r.id)}">${r.kind==='insp'?'ผ่าน':'อนุมัติ'}</button>`)+`<button class="btn red" data-no="${esc(r.id)}">${r.kind==='insp'?'ไม่ผ่าน':'ไม่อนุมัติ'}</button>`:'<span class="muted small">รอเจ้าของหรือแอดมินกดอนุมัติ</span>')
+  :mode==='pay'?`<button class="btn d" data-pay="${esc(r.id)}">${PAYK[r.kind]} ${fm(payAmt(r),0)}</button>`:'';
+ return`<div class="rq"><div class="top2"><div><span class="kd ${r.kind}">${KN[r.kind]}</span> ${mode!=='wait'?A.statusChip(r):''}<div style="margin-top:4px"><b>${title(r)}</b></div><p class="muted small">${esc(p?p.name:'-')} · ${esc(r.data.by||'-')} · ${esc(A.thTime(r.created_at))}</p></div><span class="amt">${a?fm(a,0):'-'}</span></div>
+ ${r.kind==='insp'||r.kind==='expense'?A.thumbs(r.data.photos,6):''}${r.status==='no'&&r.data.reason?`<p class="note small" style="margin:0">เหตุผล: ${esc(r.data.reason)}</p>`:''}
+ <div class="row">${btns}<button class="btn s" data-view="${esc(r.id)}">ดูรายละเอียด</button><button class="btn s" data-line="${esc(r.id)}">คัดลอกแจ้ง LINE</button></div></div>`}
+function detail(r){const p=proj(r.project_id)||{cats:[]};let h=`<p><span class="kd ${r.kind}">${KN[r.kind]}</span> ${A.statusChip(r)}</p><p><b>${title(r)}</b></p><p class="muted small">${esc(p.name||'-')} · ขอโดย ${esc(r.data.by||'-')} · ${esc(A.thTime(r.created_at))}</p>`;
+ if(r.kind==='expense')h+=`<div class="brk"><span>จำนวนเงิน</span><b class="num">${fm(num(r.data.amt))}</b>${num(r.data.vat)?`<span>VAT</span><span class="num">${fm(num(r.data.vat))}</span>`:''}${num(r.data.wht)?`<span>หัก ณ ที่จ่าย</span><span class="num">${fm(num(r.data.wht))}</span>`:''}</div>${r.data.note?`<p>${esc(r.data.note)}</p>`:''}${A.thumbs(r.data.photos)}`;
+ if(r.kind==='insp'){const j=A.jobOf(r),c=A.inspPay(r);h+=`${(r.data.chk||[]).length?`<div class="chk">${r.data.chk.map(x=>`<label><input type="checkbox" disabled ${x.ok?'checked':''}> ${esc(x.t)}</label>`).join('')}</div>`:''}${A.thumbs(r.data.photos)}${r.data.note?`<p>${esc(r.data.note)}</p>`:''}
+  <h3>ถ้าผ่าน จะต้องจ่ายช่าง</h3><div class="brk"><span>ค่างานงวดนี้</span><span class="num">${fm(c.g)}</span>${c.ret?`<span>หักเงินประกันผลงาน ${fq(j.data.ret)}%</span><span class="num">-${fm(c.ret)}</span>`:''}${c.wht?`<span>หัก ณ ที่จ่าย ${fq(j.data.whr)}%</span><span class="num">-${fm(c.wht)}</span>`:''}${c.adv?`<span>หักเงินเบิกล่วงหน้า</span><span class="num">-${fm(c.adv)}</span>`:''}<span class="t">จ่ายสุทธิ</span><span class="t num">${fm(c.net)}</span></div>`}
+ if(r.kind==='adv')h+=`<div class="brk"><span>ขอเบิก</span><b class="num">${fm(num(r.data.amt))}</b><span>ค้างหักอยู่ก่อนหน้า</span><span class="num">${fm(A.advLeft(r.data.job?{job:r.data.job}:{w:r.data.w}))}</span></div>`;
+ if(r.kind==='pr'){const q=(r.data.quotes||[])[r.data.pick??-1];h+=`<table class="tbl"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th></tr></thead><tbody>${(r.data.items||[]).map((it,k)=>`<tr><td>${esc(it.n)}</td><td class="num">${fq(it.q)} ${esc(it.u||'')}</td><td class="num">${q&&num((q.p||[])[k])?fm(num(q.p[k])):'-'}</td></tr>`).join('')}</tbody></table>${q?`<p class="small">ร้าน ${esc(q.shop)}${q.vat?' (ราคารวม VAT)':''}${num(q.ship)?` · ค่าส่ง ${fm(num(q.ship))}`:''} · รวม <b>${fm(A.prTotal(r))}</b> บาท</p>`:''}<p class="small"><a href="../buy/index.html">เปิดใน AKP จัดซื้อเพื่อดูการเทียบราคาทุกร้าน</a></p>`}
+ const pd=r.kind==='insp'?r.data.pay:r.kind==='pr'?r.data.paid:null;
+ if(pd)h+=`<p class="note">จ่ายแล้ว ${esc(thDate(pd.d))} ${fm(num(pd.amt))} บาท ${esc(pd.method||'')}</p>${A.thumbs(pd.slip)}`;
+ if(r.kind==='adv'&&r.data.paid)h+=`<p class="note">จ่ายแล้ว ${esc(thDate(r.data.paid))} ${esc(r.data.paym||'')}</p>${A.thumbs(r.data.slip)}`;
+ if(r.kind==='expense'&&r.data.reimb)h+=`<p class="note">คืนเงินแล้ว ${esc(thDate(r.data.reimb))}</p>${A.thumbs(r.data.rslip)}`;
+ h+=`<h3>ใครทำอะไรเมื่อไหร่</h3>${A.trail(r)||'<p class="muted small">ยังไม่มีบันทึก</p>'}`;
+ const b=openDlg('รายละเอียดคำขอ',h);A.hydrate(b)}
+
+function render(){const W=A.pendingAll().filter(inP),Pay=S.admin?A.toPay().filter(inP):[],M=S.recs.filter(r=>A.REQK.includes(r.kind)&&r.data.by&&r.data.by===me()&&inP(r));
+ const H=S.recs.filter(r=>A.REQK.includes(r.kind)&&(r.status==='ok'||r.status==='no')&&inP(r)).sort((a,b)=>(b.data.dec?.at||b.updated_at)<(a.data.dec?.at||a.updated_at)?-1:1).slice(0,60);
+ if(!V)V=W.length||!S.admin?'wait':Pay.length?'pay':'wait';
+ const owe=Pay.reduce((s,r)=>s+payAmt(r),0);
+ const h1=W.length?`มี ${W.length} เรื่องรอ${S.admin?'คุณ':''}อนุมัติ`:'ไม่มีเรื่องรออนุมัติ';
+ const sub=S.admin?(Pay.length?`ต้องจ่ายอีก ${Pay.length} รายการ รวม ${fm(owe,0)} บาท`:'ไม่มีรายการค้างจ่าย'):'คำขอที่ส่งจากหน้างานจะมาอยู่ที่นี่ เจ้าของหรือแอดมินเป็นคนกดอนุมัติ';
+ const lists={wait:W.sort((a,b)=>a.created_at<b.created_at?-1:1),pay:Pay,mine:M.sort((a,b)=>a.created_at<b.created_at?1:-1),hist:H};
+ const tabs=[['wait','รออนุมัติ',W.length],...(S.admin?[['pay','ต้องจ่าย',Pay.length]]:[]),['mine','คำขอของฉัน',0],['hist','ตัดสินแล้ว',0]];
+ const L=lists[V]||[];
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${h1}</h1><p class="lead">${sub}</p>
+ <div class="kpis sec"><div><span>รออนุมัติ</span><b>${W.length}</b><small>${['expense','insp','adv','pr'].map(k=>{const n=W.filter(r=>r.kind===k).length;return n?KN[k]+' '+n:''}).filter(Boolean).join(' · ')||'เรียบร้อยหมด'}</small></div><div><span>มูลค่าที่รออนุมัติ</span><b>${fm(W.reduce((s,r)=>s+amtOf(r),0),0)}</b></div>${S.admin?`<div><span>ต้องจ่าย</span><b>${fm(owe,0)}</b><small>${Pay.length} รายการ</small></div>`:''}<div><span>ตัดสินแล้ว 7 วันนี้</span><b>${H.filter(r=>(r.data.dec?.at||r.updated_at)>new Date(Date.now()-7*864e5).toISOString()).length}</b></div></div></div></section>
+ <div class="wrap sec">${S.projects.length?A.demoBar():''}<div class="row sp"><div class="tabs">${tabs.map(([k,n,c])=>`<button data-v="${k}" aria-selected="${V===k}">${n}${c?` <span class="n">${c}</span>`:''}</button>`).join('')}</div>
+ <div class="filt"><label for="pf" class="small">โครงการ</label><select id="pf"><option value="">ทุกโครงการ</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===PF?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+ ${V==='mine'&&!me()?'<p class="note sec">ตั้งชื่อของคุณก่อน (กดปุ่มบัญชีมุมขวาบน) ระบบจะแสดงคำขอที่คุณส่ง</p>':''}
+ <div class="cards sec">${L.length?L.map(r=>card(r,V==='wait'?'wait':V==='pay'?'pay':'x')).join(''):`<p class="note">${{wait:'ไม่มีเรื่องรออนุมัติ หน้างานส่งคำขอได้จาก AKP หน้างาน ทีมช่าง และจัดซื้อ',pay:'ไม่มีรายการค้างจ่าย',mine:'ยังไม่มีคำขอที่คุณส่ง',hist:'ยังไม่มีรายการที่ตัดสินแล้ว'}[V]}</p>`}</div>
+ ${S.projects.length?'':A.emptyHTML('ศูนย์อนุมัติ')}
+ <p class="muted small sec">การแจ้งเตือนผ่าน LINE อัตโนมัติจะเพิ่มภายหลัง ตอนนี้กด "คัดลอกแจ้ง LINE" แล้ววางในกลุ่มได้เลย</p></div>`;
+ $('#pf').onchange=e=>{PF=e.target.value;render()};A.hydrate($('#main'))}
+
+async function payDlg(r){const p=proj(r.project_id);const slip=[];let body='';
+ if(r.kind==='insp'){const c=A.inspPay(r),j=A.jobOf(r);body=`<p><b>${title(r)}</b></p><div class="brk"><span>ค่างานงวดนี้</span><span class="num">${fm(c.g)}</span>${c.ret?`<span>หักเงินประกันผลงาน ${fq(j.data.ret)}%</span><span class="num">-${fm(c.ret)}</span>`:''}${c.wht?`<span>หัก ณ ที่จ่าย ${fq(j.data.whr)}%</span><span class="num">-${fm(c.wht)}</span>`:''}${c.adv?`<span>หักเงินเบิกล่วงหน้า</span><span class="num">-${fm(c.adv)}</span>`:''}<span class="t">โอนให้ช่างสุทธิ</span><span class="t num">${fm(c.net)}</span></div>${c.wht?'<p class="muted small">ออกหนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ) ได้ใน AKP การเงิน แท็บภาษี</p>':''}`}
+ else body=`<p><b>${title(r)}</b></p><p>จำนวน <b>${fm(payAmt(r))}</b> บาท</p>`;
+ const b=openDlg(PAYK[r.kind],`${body}<div class="grid2"><label class="f">วันที่จ่าย<input type="date" id="yd" value="${today()}"></label><label class="f">จ่ายทาง<select id="ym"><option>โอน</option><option>เงินสด</option><option>เช็ค</option>${r.kind==='pr'?'<option>เครดิตร้าน</option>':''}</select></label></div><div><b class="small">สลิปหรือหลักฐาน</b>${A.photoBox(slip)}</div><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกว่าจ่ายแล้ว</button></div>`);
+ A.bindPhotos(b,slip,r.project_id);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const d=b.querySelector('#yd').value||today(),m=b.querySelector('#ym').value;
+  if(r.kind==='insp'){const c=A.inspPay(r);r.data.pay={d,amt:c.net,gross:c.g,ret:c.ret,wht:c.wht,adv:c.adv,method:m,slip:slip.slice()};A.logStep(r,'จ่ายช่างแล้ว',fm(c.net)+' บาท · '+m)}
+  if(r.kind==='adv'){r.data.paid=d;r.data.paym=m;r.data.slip=slip.slice();A.logStep(r,'จ่ายเงินเบิกแล้ว',fm(num(r.data.amt))+' บาท · '+m)}
+  if(r.kind==='pr'){const amt=A.prTotal(r);r.data.paid={d,amt,method:m,slip:slip.slice()};A.logStep(r,'จ่ายร้านแล้ว',fm(amt)+' บาท · '+m)}
+  if(r.kind==='expense'){r.data.reimb=d;r.data.rslip=slip.slice();A.logStep(r,'คืนเงินแล้ว',fm(num(r.data.amt))+' บาท · '+m)}
+  await saveRec(r);closeDlg();render();A.navBadge();toast('บันทึกจ่ายแล้ว')}}
+
+document.addEventListener('click',async e=>{if(e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-ok],[data-no],[data-pay],[data-view],[data-line]');if(!t)return;const d=t.dataset;const rec=id=>S.recs.find(x=>x.id===id);
+ if(d.v){V=d.v;render();return}
+ if(d.view)detail(rec(d.view));if(d.line)A.copyText(A.lineText(rec(d.line)));
+ if(d.ok){const r=rec(d.ok);await A.decideRec(r,true);render();A.navBadge();toast(r.kind==='insp'?'ตรวจผ่าน ย้ายไปที่ "ต้องจ่าย" แล้ว':'อนุมัติแล้ว')}
+ if(d.no){const r=rec(d.no);const why=await A.askText(r.kind==='insp'?'งานยังไม่ผ่านเพราะอะไร ช่างต้องแก้ตรงไหน':'ไม่อนุมัติเพราะอะไร',r.kind==='insp'?'เช่น ยาแนวไม่เต็ม มุมห้องน้ำเคาะแล้วเป็นโพรง':'เช่น ไม่มีใบเสร็จ',r.kind==='insp'?'ไม่ผ่าน':'ไม่อนุมัติ',true);if(why===null)return;await A.decideRec(r,false,why);render();A.navBadge();toast('บันทึกแล้ว')}
+ if(d.pay)payDlg(rec(d.pay))});
+A.init('approve','AKP อนุมัติ',render);
+}
+</script>
+</body>
+</html>

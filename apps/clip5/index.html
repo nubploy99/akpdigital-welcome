@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ลิงก์เดียว ได้ 5 คลิป — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.step{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.step i{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;flex:none;font-family:Inter,sans-serif}
+.step b{font-size:19px}
+.found{background:#F4F1EA;border-radius:16px;padding:12px 14px;margin-top:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs .t{position:relative}
+.thumbs img{width:78px;height:98px;object-fit:cover;border-radius:12px;display:block;border:1.5px solid var(--line)}
+.thumbs .t button{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;background:#8E5A50;color:#fff;font-weight:700;line-height:1}
+.thumbs .vt{width:78px;height:98px;border-radius:12px;display:grid;place-items:center;background:#3A2A1E;color:#FFF4E0;font-weight:700;font-size:13px;text-align:center;border:1.5px solid var(--line);overflow:hidden}
+.thumbs .vt canvas{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .t > i{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:12px;background:rgba(42,28,18,.75);color:#FFF4E0;border-radius:8px;padding:1px 6px}
+.srcpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.srcpick div{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.srcpick b{display:block;font-size:16px}.srcpick small{color:var(--mute);font-size:14px}
+.thumbs .add{width:78px;height:98px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-weight:700;color:var(--mute);background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{padding:7px 14px;border-radius:999px;font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.opt-row>span{font-weight:700;min-width:84px}
+.big-go{font-size:20px;min-height:60px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.mode.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,95,143,.15)}
+.mode b{font-size:18px}.mode small{font-size:14.5px;color:var(--mute);line-height:1.5}
+.mode .tag{align-self:flex-start}
+.explain{background:#F7F3EC;border-radius:18px;padding:14px 16px;margin-top:12px;font-size:15.5px;line-height:1.65}
+.explain ul{margin:6px 0 0 18px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.clip{background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.clip .pv{position:relative;background:#2A2420;aspect-ratio:9/16;max-height:440px;display:flex;justify-content:center}
+.clip canvas{height:100%;max-width:100%;aspect-ratio:9/16;display:block}
+.clip .no{position:absolute;top:10px;left:10px}
+.clip .snd{position:absolute;right:10px;bottom:10px;background:rgba(255,250,242,.94);color:#3A2A1E;border-radius:999px;padding:9px 14px;font-weight:700;font-size:15px}
+.clip .b{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.clip h3{font-size:18.5px;line-height:1.4}
+.idea{background:#F5EFE4;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:4px}
+.cap{background:#F7F5F0;border-radius:12px;padding:10px 12px;font-size:15px;white-space:pre-wrap;line-height:1.6;max-height:120px;overflow:auto}
+.bar{height:8px;border-radius:99px;background:#EEE7DA;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#8FAE96;transition:width .2s}
+.plan{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15.5px}
+.hero5{background:linear-gradient(135deg,#3A2A1E,#5B4330);color:#F6E8D2;border-radius:22px;padding:20px;margin-bottom:14px}
+.hero5 h2{font-size:23px;color:#FFF4E0;line-height:1.4}.hero5 p{color:#EAD8BC;margin-top:6px;font-size:16px;line-height:1.6}
+.prod{display:flex;gap:12px;align-items:center}
+.prod img{width:64px;height:80px;border-radius:12px;object-fit:cover;flex:none;background:#eee}
+.busy{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#6B4A1A;background:#F5E8D6;border-radius:999px;padding:6px 14px;font-size:15px}
+.busy:before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid #C9A66B;border-top-color:transparent;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.credit{font-weight:700;font-size:15px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const {esc, th, uid, baht, dateTh} = AKP, E = CLIPENG;
+const ICON = '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M2.5 8v8M21.5 8v8"/>';
+const D = () => AKP.data;
+const LINE_OA = '@akpdigital';
+const buyLink = code => 'https://line.me/R/oaMessage/' + LINE_OA + '/?' + encodeURIComponent('สั่งซื้อ ' + code);
+
+/* ================= ความรู้ตามหมวดสินค้า (แก้/เพิ่มได้ที่นี่ที่เดียว) ================= */
+const CATS = {
+  beauty:{name:'ความงาม & สกินแคร์', kw:['ครีม','เซรั่ม','ลิป','แป้ง','กันแดด','สกิน','มาส์ก','โฟม','น้ำหอม','รองพื้น','คุชชั่น','โทนเนอร์','skin','serum','บำรุง','ผิว'],
+    pains:['หน้าโทรม ดูไม่สดใส','ผิวแห้ง แต่งหน้าไม่ติด','ลองมาหลายตัว ไม่ถูกใจสักที'], points:['เนื้อบางเบา ซึมไว ไม่เหนอะ','ใช้ทุกวัน ผิวดูฉ่ำขึ้น','ขวดเดียวใช้ได้นาน คุ้ม'], who:'สาวๆ ที่อยากผิวดี', tags:['สกินแคร์','รีวิวบิวตี้','ของดีบอกต่อ'], ba:['ก่อนใช้','หลังใช้'], mood:'soft', rank:['compare','pain','pov','secret','top3','price','unbox','quick']},
+  home:{name:'ของใช้ในบ้าน', kw:['ไม้ถู','กล่อง','ชั้นวาง','ผ้าเช็ด','หมอน','ที่นอน','ครัว','กระทะ','หม้อ','ถังขยะ','ไม้แขวน','จัดระเบียบ','ทำความสะอาด','ม็อบ','แก้ว'],
+    pains:['บ้านรก หาของไม่เจอ','ทำความสะอาดทีไร เหนื่อยทุกที','ของในบ้านใช้ไม่ทนเลย'], points:['ใช้ง่าย ไม่ต้องอ่านคู่มือ','ประหยัดเวลา ทำเสร็จไวขึ้น','วัสดุแข็งแรง ใช้ได้นาน'], who:'คนที่อยากให้บ้านน่าอยู่', tags:['ของใช้ในบ้าน','บ้านน่าอยู่','ของมันต้องมี'], ba:['ก่อนมี','หลังมี'], mood:'fun', rank:['pain','compare','unbox','top3','price','secret','quick','pov']},
+  fashion:{name:'แฟชั่น', kw:['เสื้อ','กางเกง','กระโปรง','เดรส','รองเท้า','กระเป๋า','แจ็คเก็ต','หมวก','เข็มขัด','ชุด','ยีนส์'],
+    pains:['ไม่รู้จะใส่อะไรดี','ใส่แล้วดูอวบ ไม่มั่นใจ','ซื้อมาไม่ตรงปก'], points:['ทรงสวย ใส่แล้วดูผอม','ผ้าใส่สบาย ไม่ร้อน','แมตช์ได้หลายลุค'], who:'คนที่อยากแต่งตัวง่ายแต่ดูดี', tags:['แฟชั่น','แต่งตัว','ootd'], ba:['ลุคเดิม','ลุคใหม่'], mood:'fun', rank:['pov','quick','top3','compare','price','unbox','secret','pain']},
+  gadget:{name:'แกดเจ็ต & ไอที', kw:['หูฟัง','สายชาร์จ','พัดลม','ลำโพง','มือถือ','โคมไฟ','ไฟ led','เมาส์','คีย์บอร์ด','ที่ชาร์จ','แบต','กล้อง','ขาตั้ง'],
+    pains:['ของเดิมพังบ่อย','สายระโยงระยาง วุ่นวาย','ของดีๆ ราคาแพงเกิน'], points:['ใช้งานง่าย เสียบแล้วใช้ได้เลย','ทนทาน ใช้ได้นาน','ราคาคุ้ม เมื่อเทียบสเปก'], who:'คนชอบของเจ๋งๆ ใช้งานจริง', tags:['แกดเจ็ต','ของมันต้องมี','รีวิวไอที'], ba:['แบบเดิม','แบบใหม่'], mood:'fun', rank:['unbox','top3','price','secret','compare','quick','pain','pov']},
+  food:{name:'อาหาร & ขนม', kw:['ขนม','กาแฟ','อาหาร','น้ำพริก','ชา','เครื่องดื่ม','ช็อก','คุกกี้','เส้น','ซอส','ผลไม้'],
+    pains:['หิวดึก ไม่มีอะไรกิน','อยากกินของอร่อย แต่ขี้เกียจออกไปซื้อ','ของกินเล่นทั่วไปเลี่ยน'], points:['อร่อย กินเพลิน หยุดไม่ได้','พกง่าย กินได้ทุกที่','ราคาไม่แรง กินได้ทุกวัน'], who:'สายกิน', tags:['ของกิน','อร่อยบอกต่อ','ขนม'], ba:['ก่อนกิน','หลังกิน'], mood:'fun', rank:['quick','pov','price','secret','unbox','top3','pain','compare']},
+  health:{name:'สุขภาพ', kw:['วิตามิน','อาหารเสริม','คอลลาเจน','โปรตีน','ไฟเบอร์','สมุนไพร'],
+    pains:['เหนื่อยง่าย ไม่สดชื่น','ดูแลตัวเองไม่ทัน','ไม่รู้จะเริ่มดูแลตัวเองยังไง'], points:['ทานง่าย ทำได้ทุกวัน','ส่วนผสมอ่านเข้าใจง่าย','ราคาต่อวันไม่แพง'], who:'คนที่อยากดูแลตัวเอง', tags:['ดูแลตัวเอง','ไลฟ์สไตล์','ของดีบอกต่อ'], ba:['ก่อน','หลัง'], mood:'soft', rank:['pov','top3','pain','price','unbox','quick','secret','compare']},
+  mom:{name:'แม่และเด็ก', kw:['เด็ก','ทารก','ผ้าอ้อม','ขวดนม','ของเล่น','รถเข็น','ลูก','เบบี้','baby'],
+    pains:['ลูกงอแง แม่ไม่ได้พัก','ของใช้เด็กหลายอย่าง วุ่นวาย','กลัวของไม่ปลอดภัยกับลูก'], points:['ใช้ง่าย แม่มือเดียวก็ทำได้','วัสดุอ่อนโยน','ช่วยให้แม่มีเวลาพักมากขึ้น'], who:'คุณแม่', tags:['แม่และเด็ก','ของใช้เด็ก','คุณแม่มือใหม่'], ba:['ก่อนมี','หลังมี'], mood:'soft', rank:['pain','pov','compare','top3','unbox','price','quick','secret']},
+  pet:{name:'สัตว์เลี้ยง', kw:['แมว','หมา','สุนัข','สัตว์เลี้ยง','ทราย','อาหารแมว','อาหารหมา','ปลอกคอ'],
+    pains:['น้องเบื่อง่าย ไม่ยอมเล่น','ทำความสะอาดทีไร ปวดหัว','ของเล่นพังเร็ว'], points:['น้องชอบมาก','ทำความสะอาดง่าย','ทนทาน คุ้มราคา'], who:'ทาสหมาทาสแมว', tags:['ทาสแมว','ทาสหมา','สัตว์เลี้ยง'], ba:['ก่อนมี','หลังมี'], mood:'fun', rank:['pov','pain','unbox','quick','compare','top3','price','secret']},
+  other:{name:'ทั่วไป', kw:[], pains:['ยังหาของที่ใช่ไม่เจอ','ซื้อมาแล้วไม่ได้ใช้','ของดีราคาแพง'], points:['ใช้งานง่าย','คุณภาพดีเกินราคา','คนรีวิวเยอะ'], who:'ทุกคน', tags:['ของดีบอกต่อ','ของมันต้องมี','รีวิว'], ba:['ก่อน','หลัง'], mood:'fun', rank:['pain','top3','price','unbox','pov','quick','compare','secret']}
+};
+const PLATS = {shopee:'Shopee', lazada:'Lazada', tiktok:'TikTok Shop', other:'ร้านค้า'};
+
+/* ================= อ่านลิงก์ / ข้อความแชร์ ================= */
+function parseShare(raw){
+  const s = String(raw || '').trim(), m = s.match(/https?:\/\/\S+/i), url = m ? m[0].replace(/[)\].,!]+$/, '') : '';
+  const host = url.toLowerCase(), plat = /shopee|shp\.ee/.test(host) ? 'shopee' : /lazada|lzd\.co/.test(host) ? 'lazada' : /tiktok/.test(host) ? 'tiktok' : url ? 'other' : '';
+  const pm = s.match(/(?:฿|THB\s?)\s?([\d,]+(?:\.\d+)?)/i) || s.match(/([\d,]+(?:\.\d+)?)\s?บาท/);
+  const price = pm ? Number(pm[1].replace(/,/g, '')) : 0;
+  let name = s.replace(url, ' ').replace(/(?:฿|THB\s?)\s?[\d,]+(?:\.\d+)?/gi, ' ').replace(/[\d,]+\s?บาท/g, ' ')
+    .replace(/ดูสินค้า|ดู\s|สินค้านี้|ในราคา|ราคา|ที่\s?(Shopee|Lazada|TikTok)(\s?Shop)?|บน\s?(Shopee|Lazada|TikTok)|ช้อปเลย|ซื้อเลย|คลิกลิงก์|กดลิงก์|ลดราคา|!+|เพียง|เท่านั้น|:/gi, ' ')
+    .replace(/[【】\[\]「」]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!/[A-Za-z฀-๿]/.test(name)) name = '';
+  return {url, plat, price, name: name.slice(0, 90)};
+}
+function guessCat(name){
+  const n = String(name || '').toLowerCase(); let best = 'other', score = 0;
+  Object.entries(CATS).forEach(([k, c]) => { const sc = c.kw.filter(w => n.includes(w.toLowerCase())).length; if (sc > score) { score = sc; best = k; } });
+  return best;
+}
+const shortName = n => { const w = String(n || '').split(/\s+/); let s = ''; for (const x of w) { if ((s + ' ' + x).trim().length > 22) break; s = (s + ' ' + x).trim(); } return s || String(n || '').slice(0, 22); };
+const fmt = n => '฿' + Number(n).toLocaleString();
+
+/* ================= 8 สูตรคลิป (ซ้ำได้ทุกสินค้า · สุ่มคำและท่าได้) ================= */
+const pick = (arr, v) => arr[((v % arr.length) + arr.length) % arr.length];
+function cta(p, img, v){ return {img, cta:true, layout:'photo', beats:5, lines:[[p.price ? 'ราคา ' + fmt(p.price) : 'ราคาดีมาก', 2], [pick(['กดตะกร้าด้านล่างได้เลย','จิ้มตะกร้าเหลืองได้เลย','ลิงก์อยู่ในตะกร้านะ'], v), 1]], say: pick(['กดตะกร้าด้านล่างได้เลยนะ','ลิงก์อยู่ในตะกร้า ไปกดกันเลย','ใครสนใจ จิ้มตะกร้าได้เลย'], v)}; }
+const PATTERNS = {
+  pain:{name:'ปัญหา → เจอตัวช่วย', why:'คนหยุดดู เพราะเห็นปัญหาของตัวเองในวินาทีแรก แล้วอยากรู้ว่าแก้ยังไง', tip:'ฮุกคือหัวใจ ถ้าคนดูไม่ถึง 3 วิ ลองเปลี่ยนประโยคแรกด้วยปุ่มสุ่ม',
+    pin:p => 'ใครเคย' + p.pain + ' ยกมือในคอมเมนต์เลย 🙋‍♀️',
+    build:(p, c, v) => [
+      {img:0, layout:'photo', lines:[[pick(['ใครเป็นแบบนี้บ้าง?','หยุดก่อน!','เคยไหม?'], v), 2], [p.pain, 1]], say:'ใครเคย' + p.pain + 'บ้าง'},
+      {img:1, layout:'stage', lines:[['จนได้มาเจอ', 1], [p.short, 2]], say:'จนได้มาเจอตัวนี้'},
+      {img:2, layout:'photo', lines:[['✓ ' + p.points[0], 1]], say:p.points[0]},
+      {img:3, layout:'stage', lines:[['✓ ' + p.points[1], 1]], say:p.points[1]},
+      cta(p, 0, v)]},
+  top3:{name:'3 เหตุผลที่ต้องมี', why:'ตัวเลขทำให้คนดูจนจบ เพราะอยากรู้ว่าข้อ 3 คืออะไร', tip:'ใส่ข้อที่เด็ดที่สุดไว้ข้อ 3 คนจะดูจนจบ ยอดดูจบสูง คลิปยิ่งไปไกล',
+    pin:p => 'ข้อไหนโดนใจที่สุด? ตอบ 1 2 หรือ 3 มาเลย 👇',
+    build:(p, c, v) => [
+      {img:0, layout:'stage', lines:[[pick(['3 เหตุผล','3 ข้อ ที่ทำให้','ทำไมต้องมี?'], v), 2], [pick(['ที่ ' + p.short + ' ต้องมี','ติดใจ ' + p.short, p.short + ' สักชิ้น'], v), 1]], say:'สามเหตุผลที่ต้องมีตัวนี้'},
+      {img:1, layout:'photo', lines:[['1', 3], [p.points[0], 1]], beats:4, say:'หนึ่ง ' + p.points[0]},
+      {img:2, layout:'stage', lines:[['2', 3], [p.points[1], 1]], beats:4, say:'สอง ' + p.points[1]},
+      {img:3, layout:'photo', lines:[['3', 3], [p.points[2], 1]], beats:4, say:'และสาม ' + p.points[2]},
+      cta(p, 0, v)]},
+  price:{name:'ทายราคา', why:'คนชอบเดา แล้วพิมพ์ตัวเลขในคอมเมนต์ ช่วยให้คลิปถูกส่งต่อ', tip:'ปักหมุดคอมเมนต์ชวนทาย แล้วตอบคนที่ทายใกล้ที่สุด คลิปจะคึกคัก',
+    pin:p => 'ทายราคากันหน่อย ใครใกล้สุดเดี๋ยวมาเฉลย 👀',
+    build:(p, c, v) => [
+      {img:0, layout:'blur', beats:5, lines:[[pick(['ทายซิ','เดาหน่อย','ลองทาย'], v), 1], ['ตัวนี้ราคาเท่าไหร่?', 2]], say:'ทายซิ ตัวนี้ราคาเท่าไหร่'},
+      {img:2, layout:'stage', lines:[[p.points[0], 1], [pick(['หลักพันไหม?','ห้าร้อยไหม?','แพงไหมนะ?'], v), 2]], say:p.points[0]},
+      {img:1, layout:'photo', lines:[[p.points[1], 1], ['หรือหลายร้อย?', 2]], say:p.points[1]},
+      p.full && p.full > p.price ? {img:3, layout:'stage', sticker:true, strike:0, beats:5, lines:[['ปกติ ' + fmt(p.full), 1], [p.price ? fmt(p.price) : 'ถูกกว่าที่คิด', 3]], say:'ราคาจริงแค่ ' + (p.price || '') + ' บาท'}
+        : {img:3, layout:'stage', sticker:true, beats:5, lines:[['ราคาจริง', 1], [p.price ? fmt(p.price) : 'ถูกกว่าที่คิด', 3]], say:'ราคาจริงแค่ ' + (p.price || '') + ' บาท'},
+      cta(p, 2, v)]},
+  pov:{name:'POV เล่าเรื่อง', why:'ดูเป็นเรื่องจริงของคนใช้ ไม่เหมือนโฆษณา คนเลยเชื่อและดูต่อ', tip:'ถ้ามีคลิปตัวเองใช้จริงสักวินาที ใส่เป็นรูปที่ 2 จะยิ่งเนียน',
+    pin:p => 'มีใครเป็นแบบนี้เหมือนกันบ้าง? เล่าให้ฟังหน่อย',
+    build:(p, c, v) => [
+      {img:1, layout:'photo', lines:[['POV:', 2], [pick(['คุณคือ' + c.who + ' ที่เพิ่งเจอของดี','วันที่เลิกทนกับ' + p.pain,'ตอนเพื่อนถามว่าใช้อะไร'], v), 1]], say:'พีโอวี ' + pick(['ตอนเพิ่งเจอของดี','วันที่เลิกทนกับปัญหาเดิม','ตอนเพื่อนถามว่าใช้อะไร'], v)},
+      {img:0, layout:'stage', lines:[['ตอนแรกก็ไม่คิดว่าจะดีขนาดนี้', 1]], say:'ตอนแรกก็ไม่คิดว่าจะดีขนาดนี้'},
+      {img:2, layout:'photo', lines:[['แต่พอใช้จริง', 1], [p.points[0], 2]], say:'แต่พอใช้จริง ' + p.points[0]},
+      {img:3, layout:'stage', lines:[['ตอนนี้กลายเป็นของ', 1], ['ที่ขาดไม่ได้ไปแล้ว', 2]], say:'ตอนนี้กลายเป็นของที่ขาดไม่ได้ไปแล้ว'},
+      cta(p, 1, v)]},
+  quick:{name:'รีวิวไว 10 วิ', why:'สั้นและจบไว คนดูวนซ้ำ ยอดดูจบสูง ระบบเลยดันคลิป', tip:'คลิปนี้เหมาะลงช่วงคนเลื่อนเร็ว เช่น พักเที่ยง',
+    pin:p => 'อยากให้รีวิวตัวไหนต่อ บอกได้เลย ✨',
+    build:(p, c, v) => [
+      {img:0, layout:'stage', beats:3, lines:[['รีวิวไว', 1], [p.short, 2]], say:'รีวิวไวๆ'},
+      {img:1, layout:'photo', beats:3, lines:[['✓ ' + p.points[0], 1]], say:p.points[0]},
+      {img:2, layout:'photo', beats:3, lines:[['✓ ' + p.points[1], 1]], say:p.points[1]},
+      {img:3, layout:'photo', beats:3, lines:[['✓ ' + p.points[2], 1]], say:p.points[2]},
+      {img:0, layout:'stage', beats:3, lines:[['คุ้มไหม?', 1], ['คุ้ม!', 3]], say:'คุ้มไหม คุ้ม'},
+      cta(p, 3, v)]},
+  unbox:{name:'แกะกล่องเปิดตัว', why:'จังหวะเปิดกล่องสร้างความอยากรู้ ดูเหมือนได้ของใหม่ไปด้วยกัน', tip:'ถ้าตัดพื้นหลังสินค้าได้ สินค้าจะลอยขึ้นจากกล่องสวยมาก',
+    pin:p => 'อยากให้แกะกล่องอะไรต่อ คอมเมนต์ไว้เลย 📦',
+    build:(p, c, v) => [
+      {img:0, layout:'box', beats:6, lines:[[pick(['มาแกะกล่องกัน!','ของมาส่งแล้ว!','เปิดกล่องพร้อมกัน'], v), 2]], say:pick(['มาแกะกล่องกัน','ของมาส่งแล้ว เปิดดูกัน','เปิดกล่องพร้อมกันเลย'], v)},
+      {img:0, layout:'stage', lines:[[p.short, 2], [p.points[0], 1]], say:p.points[0]},
+      {img:1, layout:'photo', lines:[['✓ ' + p.points[1], 1]], say:p.points[1]},
+      {img:2, layout:'stage', lines:[['✓ ' + p.points[2], 1]], say:p.points[2]},
+      cta(p, 3, v)]},
+  compare:{name:'ก่อน vs หลัง', why:'ภาพเทียบเห็นผลชัดในพริบตา คนเข้าใจทันทีว่าทำไมต้องมี', tip:'ใช้รูปที่เห็นความต่างชัดเป็นรูปที่ 2 คลิปจะทรงพลังขึ้นมาก',
+    pin:p => 'ชอบแบบก่อน หรือแบบหลัง? 👈👉',
+    build:(p, c, v) => [
+      {img:1, layout:'split', beats:6, labels:c.ba, lines:[[pick(['ก่อน vs หลัง','ต่างกันขนาดนี้','เทียบให้ดู'], v), 2]], say:pick(['ก่อนกับหลัง ต่างกันชัดมาก','ดูความต่างนะ','เทียบให้ดูเลย'], v)},
+      {img:0, layout:'stage', lines:[['ตัวช่วยคือ', 1], [p.short, 2]], say:'ตัวช่วยคือตัวนี้'},
+      {img:2, layout:'photo', lines:[['✓ ' + p.points[0], 1]], say:p.points[0]},
+      p.full && p.full > p.price ? {img:3, layout:'stage', strike:0, sticker:'คุ้ม', lines:[['ปกติ ' + fmt(p.full), 1], ['เหลือ ' + fmt(p.price), 2]], say:'ตอนนี้เหลือ ' + p.price + ' บาท'} : {img:3, layout:'stage', lines:[['✓ ' + p.points[1], 1]], say:p.points[1]},
+      cta(p, 0, v)]},
+  secret:{name:'ของลับที่คนรู้น้อย', why:'คำว่า "ลับ" ทำให้คนอยากรู้ รูปเบลอค่อยๆ ชัด ยิ่งทำให้ดูต่อ', tip:'ลงคู่กับแคปชันว่า "บอกแค่คนที่ดูถึงตอนจบ" คนจะดูจนจบ',
+    pin:p => 'เก็บไว้ดูก่อน เดี๋ยวคลิปหาย 😆',
+    build:(p, c, v) => [
+      {img:0, layout:'blur', beats:6, lines:[[pick(['ของลับ','ไอเท็มลับ','ของดีที่ไม่ค่อยมีใครพูดถึง'], v), 2], ['ที่คนรู้น้อยมาก', 1]], say:'ของดีที่คนรู้น้อยมาก'},
+      {img:0, layout:'stage', lines:[['เฉลย!', 1], [p.short, 2]], say:'เฉลยเลย ตัวนี้'},
+      {img:1, layout:'photo', lines:[['✓ ' + p.points[0], 1]], say:p.points[0]},
+      {img:2, layout:'photo', lines:[['✓ ' + p.points[1], 1]], say:p.points[1]},
+      cta(p, 3, v)]}
+};
+const PIDS = Object.keys(PATTERNS);
+function seeded(seed){ let x = (seed * 9301 + 49297) % 233280; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
+function choosePatterns(pr){   // 5 สูตรที่เข้ากับหมวดสินค้า · สุ่มใหม่ได้ไม่ซ้ำเดิม
+  const rank = CATS[pr.cat || 'other'].rank, seed = pr.seed || 0;
+  if (!seed) return rank.slice(0, 5);
+  const r = seeded(seed), pool = rank.map((id, i) => ({id, w: (8 - i) + r() * 9})).sort((a, b) => b.w - a.w);
+  return pool.slice(0, 5).map(x => x.id);
+}
+const LOOKS = {mix:'ผสม (แนะนำ)', studio:'สตูดิโอ ตัดพื้นหลัง', photo:'รูปเต็มจอ'};
+const VLOOKS = {real:'ฟุตเทจล้วน (แนะนำ)', mix:'ฟุตเทจ + รูปสินค้า'};
+const hasVid = pr => (pr.nv || 0) > 0, lookOf = pr => hasVid(pr) ? (pr.look === 'mix' && pr.np ? 'mix' : 'real') : (VLOOKS[pr.look] && pr.look !== 'mix' ? 'mix' : (pr.look || 'mix'));
+/* ฟุตเทจจริง: ทุกฉากใช้คลิปที่ถ่ายเอง · แบบผสม ฉากสตูดิโอ/แกะกล่อง ยังใช้รูปตัดพื้นหลัง */
+function vLayout(look, pref){ if (look === 'mix' && (pref === 'stage' || pref === 'box')) return {layout: 'stage', vid: false}; return {layout: pref === 'blur' || pref === 'split' ? pref : 'photo', vid: true}; }
+const TEXTS = {auto:'อัตโนมัติ', pill:'กล่องนุ่ม', bold:'ตัวหนา TikTok', tag:'ป้ายสไลด์'};
+const MUSIC = {auto:'อัตโนมัติ', soft:'ละมุน', fun:'สนุก', lux:'หรู', none:'ไม่มีเพลง'};
+const VOICES = {f1:'ผู้หญิง สดใส', f2:'ผู้หญิง นุ่ม', f3:'ผู้หญิง มั่นใจ', m1:'ผู้ชาย สนุก', m2:'ผู้ชาย ทุ้ม', m3:'ผู้ชาย สุภาพ'};
+function layoutFor(look, pref){ if (look === 'photo') return pref === 'stage' || pref === 'box' ? 'photo' : pref; if (look === 'studio') return pref === 'photo' ? 'stage' : pref; return pref; }
+const prodOf = pr => ({short: shortName(pr.name), price: pr.price, full: pr.full, plat: pr.plat, pain: pr.pain, points: (pr.points || []).concat(CATS[pr.cat || 'other'].points).slice(0, 3)});
+function captionOf(id, p, c){
+  const tags = c.tags.concat(['ป้ายยา']).map(t => '#' + t.replace(/\s/g, '')).join(' ');
+  const first = {pain:'ใครเป็นแบบนี้ ยกมือ 🙋‍♀️ ' + p.pain, top3:'3 เหตุผลที่ต้องมี ' + p.short, price:'ทายกันในคอมเมนต์ ตัวนี้ราคาเท่าไหร่? 👇', pov:'POV: เจอของดีโดยไม่ตั้งใจ', quick:'รีวิวสั้นๆ ' + p.short + ' ใน 10 วิ', unbox:'แกะกล่องกัน 📦 ' + p.short, compare:'ก่อน vs หลัง ต่างกันขนาดนี้', secret:'ของลับที่คนรู้น้อย บอกแค่คนที่ดูจนจบ 🤫'}[id];
+  return first + '\n✓ ' + p.points.join('\n✓ ') + '\nกดตะกร้าได้เลย 🛒\n' + tags;
+}
+/* รวมเป็นคลิปพร้อมวาด: แบบสูตร หรือแบบ AI */
+function clipsOf(pr){
+  const p = prodOf(pr), c = CATS[pr.cat || 'other'], ids = pr.mode === 'ai' && pr.ai ? pr.ai.clips.map(x => PATTERNS[x.pattern] ? x.pattern : 'pain') : choosePatterns(pr);
+  const r = seeded((pr.seed || 0) + 7), mood = pr.music && pr.music !== 'auto' ? pr.music : (pr.price >= 1500 ? 'lux' : c.mood);
+  return ids.map((id, i) => {
+    const pt = PATTERNS[id], v = Math.floor(r() * 3), tmpl = pt.build(p, c, v + (pr.seed || 0));
+    let scenes = tmpl, title = pt.name, why = pt.why, cap = captionOf(id, p, c), pin = pt.pin(p);
+    if (pr.mode === 'ai' && pr.ai && pr.ai.clips[i]) {
+      const a = pr.ai.clips[i], body = tmpl.filter(s => !s.cta);
+      scenes = (a.scenes || []).slice(0, 7).map((s, k, all) => {
+        const base = k === all.length - 1 ? tmpl[tmpl.length - 1] : body[Math.min(k, body.length - 1)];
+        return Object.assign({}, base, {shot: Number(s.shot) || undefined, lines: (s.lines || []).slice(0, 3).map(l => [String(l[0] || '').slice(0, 40), [1, 2, 3].includes(Number(l[1])) ? Number(l[1]) : 1]), say: String(s.say || '').slice(0, 80), strike: undefined, sticker: base.sticker && k === all.length - 2 ? base.sticker : undefined, cta: k === all.length - 1});
+      });
+      title = a.title || title; why = a.idea || why; cap = a.caption || cap; pin = a.pin || pin;
+    }
+    const lk = lookOf(pr);
+    scenes = scenes.map(s => { if (!hasVid(pr)) return Object.assign({}, s, {layout: layoutFor(lk, s.layout || 'photo')}); const v = vLayout(lk, s.layout || 'photo'); return Object.assign({}, s, {layout: v.layout, wantVid: v.vid}); });
+    const text = pr.text && pr.text !== 'auto' ? pr.text : ['pill', 'bold', 'tag', 'pill', 'bold'][(i + (pr.seed || 0)) % 5];
+    const trans = ['flash', 'zoom', 'slide'][(i + (pr.seed || 0) * 2) % 3];
+    const clip = {id, title, why, tip: pt.tip, pin, cap, scenes, style: {text, trans}, mood: mood === 'none' ? '' : mood, bpm: (E.MOODS[mood] || E.MOODS.fun).bpm, brand: D().brand, captions: true};
+    const vc = voiceCache[pr.id + ':' + i];
+    if (pr.mode === 'ai' && vc && vc.key === voiceKey(clip, pr)) clip.voice = vc;
+    return clip;
+  });
+}
+
+/* ================= เก็บรูป/รูปตัดพื้นหลัง/เสียง ในเครื่อง (IndexedDB) ================= */
+const IDB = {
+  db: null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise(res => { try { const r = indexedDB.open('akp-clip5', 1); r.onupgradeneeded = () => r.result.createObjectStore('pics'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => res(null); } catch (e) { res(null); } }); },
+  async get(k){ const db = await this.open(); if (!db) return null; return new Promise(res => { try { const q = db.transaction('pics').objectStore('pics').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); },
+  async set(k, v){ const db = await this.open(); if (!db) return; try { db.transaction('pics', 'readwrite').objectStore('pics').put(v, k); } catch (e) {} }
+};
+const assetCache = {}, voiceCache = {};
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+async function assetsOf(pr){
+  if (assetCache[pr.id]) return assetCache[pr.id];
+  let srcs = await IDB.get(pr.id);
+  if (!srcs && pr.demoPics) srcs = pr.demoPics.map(f => new URL('../clip5-demo/' + f, location.href).href);
+  const imgs = (await Promise.all((srcs || []).map(loadImg))).filter(Boolean);
+  const A = {srcs: srcs || [], imgs, cuts: null, pal: imgs[0] ? E.palette(imgs[0]) : null}; pr.np = imgs.length;
+  const saved = await IDB.get(pr.id + ':cuts');
+  if (saved && saved.length === imgs.length) A.cuts = await Promise.all(saved.map(u => u ? loadImg(u) : null));
+  if (hasVid(pr)) {
+    const blobs = (await IDB.get(pr.id + ':vids')) || [], info = (await IDB.get(pr.id + ':vinfo')) || [];
+    A.vids = blobs.map((b, i) => ({url: URL.createObjectURL(b), info: info[i] || null})); A.posters = {};
+    if (!A.vids.length) { pr.nv = 0; A.vids = null; }
+  }
+  return assetCache[pr.id] = A;
+}
+/* ฟุตเทจจริง: ดูคลิปทุกช่วง ให้คะแนน (คม · แสงพอ · ไม่สั่น) เก็บผลไว้ในเครื่อง */
+function ensureVinfo(pr, A){
+  if (!A.vids || A.vids.every(v => v.info)) return Promise.resolve();
+  return A._vinfoP || (A._vinfoP = (async () => {
+    for (let i = 0; i < A.vids.length; i++) {
+      if (A.vids[i].info) continue;
+      try { A.vids[i].info = await E.analyze(A.vids[i].url, p => { const st = document.getElementById('vidst'); if (st) { st.hidden = false; st.textContent = `กำลังดูคลิปที่ถ่ายมา ${i + 1}/${A.vids.length} · ${Math.round(p * 100)}%`; } }); }
+      catch (e) { A.vids[i].info = {dur: 3, w: 1080, h: 1920, step: 1, t0: 0, score: [0], bad: true}; AKP.toast(e.message || 'อ่านคลิปไม่ได้'); }
+    }
+    await IDB.set(pr.id + ':vinfo', A.vids.map(v => v.info));
+    const st = document.getElementById('vidst'); if (st) st.hidden = true;
+  })());
+}
+/* เลือกช่วงคลิปให้ทุกฉาก: ช่วงที่ดีที่สุด · คลิปเดียวกันไม่ใช้ช่วงซ้ำ · 5 คลิปไม่ได้ภาพเหมือนกัน */
+async function assignShots(set, tls, A){
+  const good = A.vids.map((v, i) => i).filter(i => !A.vids[i].info.bad); if (!good.length) return;
+  const usedAll = good.map(() => []);
+  for (let c = 0; c < set.length; c++) {
+    const used = good.map(() => []); let last = -1;
+    tls[c].forEach((x, k) => {
+      const s = x.s; if (!s.wantVid) { delete s.vid; return; }
+      let best = null;
+      good.forEach((vi, gi) => {
+        const info = A.vids[vi].info, w = E.bestWindow(info, x.d, used[gi].concat(usedAll[gi]));
+        let val = w.val; if (vi === last && good.length > 1) val -= .35; val -= used[gi].length * .08;
+        if (s.shot && good[(s.shot - 1) % good.length] === vi) val += .6;
+        val += ((c * 7 + k * 3 + gi) % good.length) * .01;
+        if (!best || val > best.val) best = {vi, gi, start: w.start, val};
+      });
+      const info = A.vids[best.vi].info, len = Math.min(x.d, info.dur), rate = Math.max(.5, Math.min(1, info.dur / x.d));
+      s.vid = {v: best.vi, start: best.start, rate}; used[best.gi].push([best.start, best.start + len]); if (k < 2) usedAll[best.gi].push([best.start, best.start + len * .6]); last = best.vi;
+    });
+  }
+  // ภาพนิ่งของแต่ละช่วง ไว้โชว์ตอนยังไม่เล่น
+  const need = []; set.forEach(c => c.scenes.forEach(s => { if (s.vid) { const key = s.vid.v + '@' + s.vid.start; if (!(key in A.posters)) { A.posters[key] = null; need.push([key, s.vid]); } } }));
+  for (const [key, v] of need) A.posters[key] = await E.grab(A.vids[v.v].url, v.start + .1, 360);
+  set.forEach(c => c.scenes.forEach(s => { if (s.vid) s.vid.poster = A.posters[s.vid.v + '@' + s.vid.start]; }));
+  if (!A.pal) { const p0 = Object.values(A.posters).find(Boolean); if (p0) A.pal = E.palette(p0); }
+  const pi = document.getElementById('pimg'), p1 = Object.values(A.posters).find(Boolean); if (pi && !A.srcs[0] && p1) pi.src = p1.toDataURL('image/jpeg', .8);
+}
+async function aiFrames(pr){   // เฟรมเด่นจากแต่ละคลิป (สูงสุด 6) ส่งให้ AI ดู
+  const A = await assetsOf(pr); if (!A.vids) return [];
+  await ensureVinfo(pr, A); const out = [];
+  for (const v of A.vids.slice(0, 6)) { const w = E.bestWindow(v.info, Math.min(2, v.info.dur), []), c = await E.grab(v.url, w.start + .3, 384); if (c) out.push(c.toDataURL('image/jpeg', .7).split(',')[1]); }
+  return out;
+}
+let cutting = false;
+async function ensureCuts(pr, A, onDone){
+  if (A.cuts || cutting || lookOf(pr) === 'photo' || lookOf(pr) === 'real' || !A.imgs.length) return;
+  cutting = true; const st = document.getElementById('cutst'); if (st) st.hidden = false;
+  try {
+    const cuts = [];
+    for (const im of A.imgs) cuts.push(await E.cutout(im));
+    A.cuts = cuts; IDB.set(pr.id + ':cuts', cuts.map(c => c ? c.toDataURL('image/png') : null));
+    const ok = cuts.filter(Boolean).length;
+    AKP.toast(ok ? 'ตัดพื้นหลังสินค้าแล้ว ' + ok + '/' + cuts.length + ' รูป' : 'รูปนี้ตัดพื้นหลังไม่ได้ ใช้แบบกรอบรูปแทน');
+  } catch (e) { A.cuts = A.imgs.map(() => null); }
+  cutting = false; onDone && onDone();
+}
+
+/* ================= เสียงพากย์ AI ================= */
+const voiceKey = (clip, pr) => (pr.voice || 'f1') + '|' + clip.scenes.map(s => s.say || '').join('|');
+async function makeVoice(pr, i, clip){
+  const says = clip.scenes.map(s => s.say || '');
+  const r = await AKP.post('t_ai', {kind:'voice', text: says.join('\n\n'), voice: pr.voice || 'f1', mood: clip.mood || 'fun'});
+  if (!r.ok) throw new Error(r.error || 'ทำเสียงไม่สำเร็จ');
+  if (r.ai) aiStatus = r.ai;
+  const rate = Number((String(r.mime).match(/rate=(\d+)/) || [])[1]) || 24000, buf = E.pcmToBuffer(r.audio, rate);
+  const v = {key: voiceKey(clip, pr), buffer: buf, segs: E.splitVoice(buf, says)};
+  voiceCache[pr.id + ':' + i] = v; IDB.set(pr.id + ':voice:' + i, {key: v.key, b64: r.audio, rate});
+  return v;
+}
+async function loadVoices(pr){
+  for (let i = 0; i < 5; i++) { if (voiceCache[pr.id + ':' + i]) continue; const x = await IDB.get(pr.id + ':voice:' + i); if (x && x.b64) { const buf = E.pcmToBuffer(x.b64, x.rate); voiceCache[pr.id + ':' + i] = {key: x.key, buffer: buf, segs: null, says: null}; } }
+}
+function fixSegs(clip){ if (clip.voice && !clip.voice.segs) clip.voice.segs = E.splitVoice(clip.voice.buffer, clip.scenes.map(s => s.say || '')); }
+
+/* ================= ข้อมูล ================= */
+function blank(){ return {v: 2, items: [], brand: ''}; }
+function migrate(d){ d = d || blank(); if (!Array.isArray(d.items)) d.items = []; if (d.brand == null) d.brand = ''; return d; }
+const DEMO_AI = {clips:[
+  {pattern:'compare', title:'ผิวฉ่ำใน 7 วัน', idea:'เปิดด้วยภาพเทียบให้เห็นผลก่อน แล้วค่อยบอกว่าใช้อะไร คนจะอยากรู้ต่อ', scenes:[{lines:[['หน้าโทรมแบบนี้',1],['เคยเป็นไหม?',2]],say:'หน้าโทรมแบบนี้ เคยเป็นไหม'},{lines:[['ตัวช่วยของเรา',1],['GLOW Serum',2]],say:'ตัวช่วยของเราคือ โกลว์ เซรั่ม'},{lines:[['หยดเดียว',1],['ซึมไวมาก',2]],say:'หยดเดียว ซึมไวมาก ไม่เหนอะเลย'},{lines:[['ใช้ครบ 7 วัน',1],['ผิวดูฉ่ำขึ้น',2]],say:'ใช้ครบเจ็ดวัน ผิวดูฉ่ำขึ้นจริง'},{lines:[['฿299',3],['กดตะกร้าได้เลย',1]],say:'แค่สองร้อยเก้าสิบเก้า กดตะกร้าได้เลย'}], caption:'หน้าโทรมแค่ไหนก็กลับมาฉ่ำได้ ✨\nหยดเดียว ซึมไว ไม่เหนอะ\n#สกินแคร์ #รีวิวบิวตี้ #เซรั่ม #ป้ายยา', pin:'ใครผิวแห้งเหมือนกัน ยกมือหน่อย 🙋‍♀️'},
+  {pattern:'pain', title:'แต่งหน้าไม่ติด จบในขวดเดียว', idea:'พูดถึงปัญหาที่สาวๆ เจอทุกเช้า คนจะรู้สึกว่าคลิปนี้พูดถึงตัวเอง', scenes:[{lines:[['แต่งหน้าทีไร',1],['ลอยทุกที',2]],say:'แต่งหน้าทีไร ลอยทุกที'},{lines:[['ลองเปลี่ยนมาเตรียมผิว',1],['ด้วยตัวนี้',2]],say:'ลองเปลี่ยนมาเตรียมผิวด้วยตัวนี้'},{lines:[['✓ เนื้อบางเบา',1]],say:'เนื้อบางเบา'},{lines:[['✓ รองพื้นติดทนขึ้น',1]],say:'รองพื้นติดทนขึ้นเยอะ'},{lines:[['ลองแล้วจะติดใจ',1],['฿299',3]],say:'ลองแล้วจะติดใจ กดตะกร้าเลย'}], caption:'เบื่อแต่งหน้าลอย ลองเตรียมผิวก่อน 💧\n#แต่งหน้า #สกินแคร์ #ของดีบอกต่อ #ป้ายยา', pin:'ใครแต่งหน้าแล้วลอย เล่าให้ฟังหน่อย'},
+  {pattern:'price', title:'ทายราคาเซรั่มขวดนี้', idea:'คนชอบเดาราคา และพิมพ์คอมเมนต์ ทำให้คลิปถูกส่งต่อ', scenes:[{lines:[['ทายซิ',1],['ขวดนี้ราคาเท่าไหร่?',2]],say:'ทายซิ ขวดนี้ราคาเท่าไหร่'},{lines:[['ขวดแก้วอย่างดี',1],['เกินพันไหม?',2]],say:'ขวดแก้วอย่างดี เกินพันไหม'},{lines:[['ใช้ได้ 2 เดือน',1],['หรือห้าร้อย?',2]],say:'ใช้ได้สองเดือน หรือห้าร้อย'},{lines:[['ราคาจริง',1],['฿299',3]],say:'ราคาจริง สองร้อยเก้าสิบเก้าบาท'},{lines:[['คุ้มขนาดนี้',1],['กดตะกร้าเลย',2]],say:'คุ้มขนาดนี้ กดตะกร้าเลย'}], caption:'ทายกันหน่อย ขวดนี้กี่บาท? 👇\n#ทายราคา #สกินแคร์ #ป้ายยา', pin:'ทายราคามาเลย ใครใกล้สุดเดี๋ยวมาเฉลย 👀'},
+  {pattern:'pov', title:'POV: เพื่อนถามว่าใช้อะไร', idea:'เล่าแบบเรื่องจริง ไม่ขายตรง คนเลยเชื่อมากกว่า', scenes:[{lines:[['POV:',2],['เพื่อนทักว่าหน้าใสขึ้น',1]],say:'พีโอวี เพื่อนทักว่าหน้าใสขึ้น'},{lines:[['ความลับคือ…',2]],say:'ความลับคือ'},{lines:[['เซรั่มขวดเล็กๆ',1],['ที่ใช้มาทั้งเดือน',2]],say:'เซรั่มขวดเล็กๆ ที่ใช้มาทั้งเดือน'},{lines:[['ไม่ได้ทำอะไรเพิ่มเลย',1]],say:'ไม่ได้ทำอะไรเพิ่มเลยจริงๆ'},{lines:[['บอกต่อแล้วนะ',1],['กดตะกร้าเลย',2]],say:'บอกต่อแล้วนะ กดตะกร้าเลย'}], caption:'เพื่อนทักว่าหน้าใสขึ้น เลยมาบอกต่อ 🤍\n#สกินแคร์ #pov #ป้ายยา', pin:'มีใครโดนเพื่อนทักแบบนี้บ้าง 😆'},
+  {pattern:'quick', title:'รีวิวไว 10 วิ', idea:'สั้น กระชับ คนดูวนซ้ำ ยอดดูจบสูง', scenes:[{lines:[['รีวิวไว',1],['GLOW Serum',2]],say:'รีวิวไว'},{lines:[['✓ ซึมไว',1]],say:'ซึมไว'},{lines:[['✓ ไม่เหนอะ',1]],say:'ไม่เหนอะ'},{lines:[['✓ ใช้ได้ 2 เดือน',1]],say:'ใช้ได้สองเดือน'},{lines:[['คุ้มไหม?',1],['คุ้ม!',3]],say:'คุ้มไหม คุ้ม'},{lines:[['฿299',3],['กดตะกร้าเลย',1]],say:'กดตะกร้าเลย'}], caption:'รีวิวไว 10 วิ ✨\n#รีวิว #สกินแคร์ #ป้ายยา', pin:'อยากให้รีวิวตัวไหนต่อ บอกได้เลย'}
+]};
+function demo(){
+  const d = blank();
+  d.brand = '@ป้ายยากับแพร';
+  d.items.push({id: 'demo1', created: new Date().toISOString(), raw: 'ดู GLOW Serum เซรั่มหน้าใส ผิวฉ่ำ 30ml ในราคา ฿299 ที่ Shopee! https://s.shopee.co.th/demo123',
+    url: 'https://s.shopee.co.th/demo123', plat: 'shopee', price: 299, full: 590, name: 'GLOW Serum เซรั่มหน้าใส ผิวฉ่ำ 30ml', cat: 'beauty',
+    pain: 'หน้าโทรม ดูไม่สดใส', points: ['เนื้อบางเบา ซึมไว ไม่เหนอะ', 'ใช้ 7 วัน ผิวดูฉ่ำขึ้น', 'ขวดเดียวใช้ได้ 2 เดือน'], demoPics: ['1.jpg', '2.jpg', '3.jpg', '4.jpg'], made: {}, seed: 0, look: 'mix', music: 'auto', text: 'auto', mode: 'free', voice: 'f1'});
+  return d;
+}
+
+/* ================= หน้าจอ ================= */
+let tab = 'new', open = null, draft = null, aiStatus = null;
+function newDraft(){ return {raw: '', url: '', plat: '', price: 0, full: 0, name: '', cat: 'other', pain: '', points: ['', '', ''], pics: [], vids: []}; }
+const VMAX = 10, VMB = 300, VSEC = 180;
+function pickVideos(room){   // เลือกคลิปจากเครื่อง (หลายคลิป) · ไม่อัปโหลด เก็บในเครื่องเท่านั้น
+  return new Promise(res => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'video/*'; inp.multiple = true; inp.style.display = 'none'; document.body.appendChild(inp);
+    inp.onchange = async () => {
+      const out = [];
+      for (const f of [...inp.files].slice(0, room)) {
+        if (f.size > VMB * 1048576) { AKP.toast('คลิป ' + f.name + ' ใหญ่เกิน ' + VMB + ' MB'); continue; }
+        const url = URL.createObjectURL(f), th = await E.grab(url, .5, 160);
+        if (!th) { URL.revokeObjectURL(url); AKP.toast('เปิดคลิป ' + f.name + ' ไม่ได้ ลองไฟล์ MP4 / MOV'); continue; }
+        const dur = await new Promise(r => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => r(v.duration || 0); v.onerror = () => r(0); v.src = url; });
+        if (dur > VSEC + 1) { URL.revokeObjectURL(url); AKP.toast('คลิป ' + f.name + ' ยาวเกิน 3 นาที ตัดให้สั้นลงก่อน'); continue; }
+        out.push({blob: f, url, dur, th});
+      }
+      inp.remove(); res(out);
+    };
+    inp.click();
+  });
+}
+const vThumbs = (vids, rmKey) => vids.map((v, i) => `<div class="t"><div class="vt" data-vth="${i}">🎥</div><i>${Math.round(v.dur || 0)} วิ</i><button data-${rmKey}="${i}">×</button></div>`).join('');
+function paintVThumbs(vids){ document.querySelectorAll('[data-vth]').forEach(el => { const v = vids[Number(el.dataset.vth)]; if (v && v.th) { el.textContent = ''; el.appendChild(v.th); } }); }
+function render(){
+  E.stopAll();
+  document.getElementById('tabs').innerHTML = [['new', 'สร้าง 5 คลิป'], ['list', 'สินค้าของฉัน', D().items.length]].map(([k, l, c]) => `<button class="tab${tab === k && !open ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const app = document.getElementById('app');
+  if (open) { vClips(app, D().items.find(x => x.id === open)); return; }
+  app.innerHTML = tab === 'new' ? vNew() : vList();
+  if (tab === 'new' && draft) paintVThumbs(draft.vids);
+}
+AKP.rerender = render;
+const explainHtml = () => `<div class="explain"><b>${th('แบบสูตร กับ แบบ AI ต่างกันยังไง?')}</b><ul>
+  <li>${th('ใส่คลิปที่ถ่ายของจริงเอง: ระบบดูทุกช่วง เลือกช่วงที่คมและไม่สั่น ตัดตามจังหวะเพลง ใส่ตัวหนังสือ ได้ 5 คลิปที่ภาพไม่ซ้ำกัน ใช้ได้ทั้งแบบสูตรและแบบ AI · แบบ AI จะดูภาพจากคลิปแล้วเขียนบทให้ตรงกับที่ถ่ายมา')}</li>
+  <li>${th('แบบสูตร (ฟรี): ใช้ 8 สูตรคลิปที่ได้ผลจริง เติมคำตามหมวดสินค้าให้ มีเพลง ตัดพื้นหลังสินค้า ตัวหนังสือเด้ง กดสุ่มไอเดียใหม่ได้ไม่จำกัด ไม่มีเสียงพากย์')}</li>
+  <li>${th('แบบ AI (PRO): AI อ่านชื่อและจุดขายสินค้า แล้วเขียนบททั้ง 5 คลิปใหม่เฉพาะสินค้านั้น พร้อมเสียงพากย์ไทย 6 แบบ ซับขึ้นตามเสียง และเพลงเบาลงตอนพูดให้เอง')}</li>
+  <li>${th('แบบ AI มีโควตาต่อเดือน เพราะ AKP จ่ายค่า AI ทุกครั้งที่ใช้ · ลองแบบสูตรก่อนได้เลย ถ้าชอบค่อยอัปเกรด')}</li></ul></div>`;
+function vNew(){
+  const d = draft || (draft = newDraft()), c = CATS[d.cat], ready = d.name && (d.pics.length >= 1 || d.vids.length >= 1);
+  return `<div class="hero5"><h2>${th('วางลิงก์สินค้า 1 ลิงก์ ได้คลิปพร้อมลง 5 คลิป')}</h2><p>${th('ใช้รูปสินค้า หรือคลิปที่ถ่ายของจริงเองก็ได้ ระบบเลือก 5 สูตรที่เข้ากับสินค้า ตัดช่วงที่ดีที่สุด ใส่เพลงตามจังหวะ ตัวหนังสือเด้ง ราคา และแคปชัน ไม่ต้องตัดต่อเอง')}</p></div>
+  <div class="card"><div class="step"><i>1</i><b>วางลิงก์ หรือข้อความแชร์จากแอป</b></div>
+    <textarea class="in" id="raw" rows="3" placeholder="กด แชร์ → คัดลอกลิงก์ ใน Shopee / Lazada / TikTok แล้ววางตรงนี้">${esc(d.raw)}</textarea>
+    <p class="note" style="margin-top:6px">${th('ข้อความแชร์จากแอป มีชื่อสินค้าและราคาติดมาด้วย ระบบอ่านให้เอง · ถ้าวางแค่ลิงก์ ใส่ชื่อสินค้าเองด้านล่าง')}</p>
+    ${d.raw ? `<div class="found"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${d.plat ? `<span class="pill">${PLATS[d.plat]}</span>` : '<span class="pill rose">ยังไม่เจอลิงก์</span>'}<span class="pill sage">${th('หมวด: ' + c.name)}</span>${d.price ? `<span class="pill sand">${baht(d.price)}</span>` : ''}</div>
+      <label class="f"><span>ชื่อสินค้า</span><input class="in" id="nm" value="${esc(d.name)}" placeholder="เช่น เซรั่มหน้าใส 30ml"></label>
+      <div class="grid2"><label class="f"><span>ราคาขาย (บาท)</span><input class="in" id="pr" type="number" value="${esc(d.price || '')}"></label><label class="f"><span>ราคาปกติ (ถ้ามีส่วนลด)</span><input class="in" id="fp" type="number" value="${esc(d.full || '')}" placeholder="ไม่ใส่ก็ได้"></label></div>
+      <label class="f"><span>หมวดสินค้า</span><select class="in" id="ct">${Object.entries(CATS).map(([k, v]) => `<option value="${k}"${k === d.cat ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label></div>` : ''}
+  </div>
+  <div class="card"><div class="step"><i>2</i><b>${th('ใส่รูปสินค้า หรือคลิปที่ถ่ายเอง')}</b></div>
+    <div class="srcpick"><div><b>📷 รูปสินค้า</b><small>${th('ไม่ต้องมีของในมือ')}</small></div><div><b>🎥 คลิปถ่ายจริง</b><small>${th('ดูน่าเชื่อ ยอดดูดีกว่า')}</small></div></div>
+    <p class="note" style="margin:0 0 6px"><b>รูปสินค้า 1–6 รูป</b></p>
+    <div class="thumbs">${d.pics.map((u, i) => `<div class="t"><img src="${esc(u)}" alt=""><button data-rmp="${i}">×</button></div>`).join('')}${d.pics.length < 6 ? '<button class="add" id="addp">+ รูป</button>' : ''}</div>
+    <p class="note" style="margin:14px 0 6px"><b>${th('คลิปที่ถ่ายของจริง 1–10 คลิป (ไม่ใส่ก็ได้)')}</b></p>
+    <div class="thumbs">${vThumbs(d.vids, 'rmv')}${d.vids.length < VMAX ? '<button class="add" id="addv">+ คลิป</button>' : ''}</div>
+    <p class="note" style="margin-top:8px">${th('ถ่ายแนวตั้ง ช็อตละ 3–15 วินาที เช่น ถือโชว์ หมุนรอบ ใช้งานจริง ซูมใกล้ แกะกล่อง · ระบบดูทุกช่วง เลือกช่วงที่คมและไม่สั่นให้เอง · คลิปอยู่ในเครื่องคุณ ไม่ถูกอัปโหลด')}</p>
+    <p class="note" style="margin-top:4px">${th('รูปพื้นหลังเรียบ ระบบจะตัดพื้นหลังสินค้าให้สวยที่สุด · ใช้รูปที่ถ่ายเอง หรือรูปจากหน้าร้านที่ร้านอนุญาตให้นายหน้าใช้')}</p></div>
+  <div class="card"><div class="step"><i>3</i><b>จุดขาย (ระบบเติมให้ แก้ได้)</b></div>
+    <label class="f"><span>ปัญหาที่ลูกค้าเจอ</span><div class="chips" style="margin-bottom:8px">${c.pains.map(x => `<button data-pain="${esc(x)}" class="${d.pain === x ? 'on' : ''}">${th(x)}</button>`).join('')}</div><input class="in" id="pain" value="${esc(d.pain)}" placeholder="${esc(c.pains[0])}"></label>
+    <div style="display:flex;flex-direction:column;gap:8px">${[0, 1, 2].map(i => `<input class="in" data-pt="${i}" value="${esc(d.points[i])}" placeholder="${esc('จุดเด่น ' + (i + 1) + ': ' + c.points[i])}">`).join('')}</div>
+    <p class="note" style="margin-top:8px">${th('เว้นว่างได้ ระบบใช้ตัวอย่างของหมวดนี้แทน · เขียนสั้นๆ ไม่เกิน 1 บรรทัด')}</p></div>
+  <button class="btn block big-go" id="go" ${ready ? '' : 'disabled'}>✨ สร้าง 5 คลิป</button>
+  ${ready ? '' : `<p class="note" style="text-align:center;margin-top:8px">${th('ต้องมีชื่อสินค้า และรูปหรือคลิปอย่างน้อย 1 อย่าง')}</p>`}
+  ${explainHtml()}`;
+}
+function vList(){
+  if (!D().items.length) return `<div class="card empty"><b>ยังไม่มีสินค้า</b>${th('วางลิงก์สินค้าแรก แล้วได้ 5 คลิปทันที')}<br><br><button class="btn" data-tab="new">สร้าง 5 คลิป</button></div>`;
+  return `<div class="card">${D().items.slice().reverse().map(x => `<div class="li"><div class="b"><b>${th(x.name)}</b><div class="m">${th((PLATS[x.plat] || '') + (x.price ? ' · ' + baht(x.price) : '') + ' · ' + dateTh(x.created) + ' · ดาวน์โหลดแล้ว ' + Object.keys(x.made || {}).length + ' คลิป')}</div></div><button class="btn sm" data-open="${x.id}">ดูคลิป</button><button class="btn sm soft" data-del="${x.id}">ลบ</button></div>`).join('')}</div>
+    <label class="f"><span>ชื่อช่อง / แท็กบนคลิป (ไม่ใส่ก็ได้)</span><input class="in" id="brand" value="${esc(D().brand)}" placeholder="@ชื่อช่องของคุณ"></label>`;
+}
+function aiPanel(pr){
+  if (pr.mode !== 'ai') return '';
+  const st = aiStatus, demo = AKP.demo;
+  if (!demo && !(st && st.paid)) return `<div class="card" style="border:2px solid #E3CBA3;background:#FFF8EC"><b style="font-size:18px">${th('ปลดล็อกแบบ AI')}</b>
+    <p style="margin:6px 0 10px">${th('AI เขียนบทเฉพาะสินค้านี้ทั้ง 5 คลิป พร้อมเสียงพากย์ไทย ใช้ได้กับแพ็ก PRO หรือเติม AI รายเดือน')}</p>
+    <div class="grid2"><a class="btn" href="${buyLink('TOOL-SET-CLIP5PRO-M')}" target="_blank" rel="noopener">สมัครแพ็ก PRO</a><a class="btn soft" href="${buyLink('TOOL-CLIP5AI-M')}" target="_blank" rel="noopener">เติม AI รายเดือน</a></div></div>`;
+  const cr = st ? `<span class="credit">${th('เดือนนี้เหลือ: บท AI ' + Math.max(0, st.script.limit - st.script.used) + ' สินค้า · เสียงพากย์ ' + Math.max(0, st.voice.limit - st.voice.used) + ' คลิป')}</span>` : '';
+  return `<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b style="font-size:18px">✨ แบบ AI</b>${cr}</div>
+    <p class="note" style="margin:6px 0 10px">${th(pr.ai ? 'AI เขียนบทแล้ว · กด "ให้ AI คิดใหม่" ได้ (ใช้โควตาบท 1 ครั้ง)' : 'กดปุ่มด้านล่าง AI จะเขียนบท 5 คลิปให้สินค้านี้โดยเฉพาะ')}</p>
+    <button class="btn block" id="aiscript">${pr.ai ? '✨ ให้ AI คิดใหม่' : '✨ ให้ AI เขียนบท 5 คลิป'}</button>
+    ${pr.ai ? `<div class="opt-row" style="margin-top:12px"><span>เสียงพากย์</span><div class="chips">${Object.entries(VOICES).map(([k, v]) => `<button data-voice="${k}" class="${(pr.voice || 'f1') === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <button class="btn soft block" id="aivoice" ${demo ? 'disabled' : ''}>🎙️ ทำเสียงพากย์ทั้ง 5 คลิป</button>
+      ${demo ? `<p class="note" style="margin-top:6px">${th('โหมดตัวอย่างเห็นบทจาก AI แล้ว ส่วนเสียงพากย์ใช้ได้ในเวอร์ชันจริง')}</p>` : `<p class="note" style="margin-top:6px">${th('ใช้โควตาเสียง คลิปละ 1 ครั้ง · ทำแล้วเก็บไว้ในเครื่อง ไม่ต้องทำซ้ำ')}</p>`}` : ''}</div>`;
+}
+async function vClips(app, pr){
+  if (!pr) { open = null; return render(); }
+  const set = clipsOf(pr), mode = pr.mode || 'free';
+  app.innerHTML = `<button class="btn sm soft" id="back" style="margin-bottom:12px">← กลับ</button>
+    <div class="card"><div class="prod"><img id="pimg" alt=""><div style="flex:1"><b style="font-size:18px">${th(pr.name)}</b><div class="note">${th((PLATS[pr.plat] || '') + (pr.price ? ' · ' + baht(pr.price) : '') + ' · ' + CATS[pr.cat || 'other'].name)}</div></div><button class="btn sm soft" id="edit">แก้</button></div></div>
+    <div class="modes" style="margin-bottom:12px">
+      <button class="mode${mode === 'free' ? ' on' : ''}" data-mode="free"><span class="pill sage tag">ฟรี</span><b>แบบสูตร</b><small>${th('8 สูตรคลิป เพลง ตัดพื้นหลัง สุ่มไอเดียไม่จำกัด')}</small></button>
+      <button class="mode${mode === 'ai' ? ' on' : ''}" data-mode="ai"><span class="pill sand tag">PRO</span><b>แบบ AI ✨</b><small>${th('บทเฉพาะสินค้า + เสียงพากย์ไทย + ซับตามเสียง')}</small></button></div>
+    ${aiPanel(pr)}
+    <div class="card"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:18px">${th(hasVid(pr) ? '🎥 คลิปที่ถ่ายเอง ' + pr.nv + ' คลิป' : '🎥 มีคลิปถ่ายของจริงไหม?')}</b>
+      <div class="row" style="gap:8px">${(pr.nv || 0) < VMAX ? '<button class="btn sm" id="moreV">+ เพิ่มคลิป</button>' : ''}${hasVid(pr) ? '<button class="btn sm soft" id="clrV">เอาคลิปออก</button>' : ''}</div></div>
+      <p class="note" style="margin-top:6px">${th(hasVid(pr) ? 'ทุกฉากใช้ภาพจากคลิปที่ถ่ายมา ระบบเลือกช่วงที่คมและไม่สั่นให้ · 5 คลิปได้ภาพไม่ซ้ำกัน' : 'ใส่คลิปที่ถือโชว์ ใช้งานจริง หรือแกะกล่อง คลิปจะดูเป็นของจริง น่าเชื่อกว่ารูป และ TikTok มักดันคลิปที่ถ่ายจริงมากกว่า')}</p>
+      <span class="busy" id="vidst" hidden></span></div>
+    <div class="card">
+      ${mode === 'free' ? '<button class="btn block" id="reroll">🎲 สุ่มไอเดียชุดใหม่</button>' : ''}
+      <div class="opt-row"><span>หน้าตา</span><div class="chips">${hasVid(pr) ? Object.entries(VLOOKS).filter(([k]) => k !== 'mix' || pr.np).map(([k, v]) => `<button data-look="${k}" class="${lookOf(pr) === k ? 'on' : ''}">${v}</button>`).join('') : Object.entries(LOOKS).map(([k, v]) => `<button data-look="${k}" class="${lookOf(pr) === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="opt-row"><span>เพลง</span><div class="chips">${Object.entries(MUSIC).map(([k, v]) => `<button data-music="${k}" class="${(pr.music || 'auto') === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="opt-row"><span>ตัวหนังสือ</span><div class="chips">${Object.entries(TEXTS).map(([k, v]) => `<button data-text="${k}" class="${(pr.text || 'auto') === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <span class="busy" id="cutst" hidden>${th('กำลังตัดพื้นหลังสินค้า ครั้งแรกรอสักครู่')}</span>
+      <button class="btn block" id="all" style="margin-top:10px">⬇ สร้างวิดีโอทั้ง 5 คลิป</button>
+      <div class="bar" id="allbar" style="margin-top:10px;display:none"><i></i></div>
+      <p class="note" style="margin-top:8px">${th('เพลงสร้างจากโปรแกรม ไม่ติดลิขสิทธิ์ · ระหว่างสร้างวิดีโอ เปิดหน้านี้ค้างไว้ อย่าสลับแอป')}</p></div>
+    <div class="sec-h"><h2>แผนลง 5 วัน</h2></div>
+    <div class="card"><div class="plan">${set.map((x, i) => `<b>วันที่ ${i + 1}</b><span>${th(x.title)}</span>`).join('')}</div></div>
+    <div class="clips">${set.map((x, i) => `<div class="clip"><div class="pv"><canvas width="${E.W}" height="${E.H}" data-cv="${i}"></canvas><span class="pill solid no">คลิป ${i + 1}</span><button class="snd" data-snd="${i}">▶ ดูพร้อมเสียง</button></div>
+      <div class="b"><h3>${th(x.title)}</h3>
+      <div class="idea"><span>💡 ${th(x.why)}</span><span>🎯 ${th(x.tip)}</span><span>📌 ${th('คอมเมนต์ปักหมุด: ' + x.pin)}</span></div>
+      ${mode === 'ai' && pr.ai ? `<span class="pill ${x.voice ? 'sage' : 'sand'}" style="align-self:flex-start">${x.voice ? '🎙️ มีเสียงพากย์' : 'ยังไม่มีเสียงพากย์'}</span>` : ''}
+      <div class="cap">${esc(x.cap)}</div>
+      <div class="bar" data-bar="${i}" style="display:none"><i></i></div>
+      <div class="grid2"><button class="btn sm" data-rec="${i}">⬇ ${pr.made && pr.made[i] ? 'สร้างอีกครั้ง' : 'สร้างวิดีโอ'}</button><button class="btn sm soft" data-cap="${i}">คัดลอกแคปชัน</button></div>
+      <button class="btn sm soft" data-pin="${i}">คัดลอกคอมเมนต์ปักหมุด</button></div></div>`).join('')}</div>`;
+  const A = await assetsOf(pr); if (open !== pr.id) return;
+  if (pr.mode === 'ai') { await loadVoices(pr); set.forEach((c, i) => { const v = voiceCache[pr.id + ':' + i]; if (v && v.key === voiceKey(c, pr)) { c.voice = v; fixSegs(c); } }); }
+  const pi = document.getElementById('pimg'); if (pi && A.srcs[0]) pi.src = A.srcs[0];
+  try { await document.fonts.load('700 50px "IBM Plex Sans Thai"'); } catch (e) {}
+  const tls = set.map(c => E.timeline(c));
+  if (A.vids) { await ensureVinfo(pr, A); if (open !== pr.id) return; await assignShots(set, tls, A); if (open !== pr.id) return; const vs = document.getElementById('vidst'); if (vs) vs.hidden = true; }
+  app._set = set; app._tls = tls; app._A = A; app._pr = pr; app._audio = {};
+  app.querySelectorAll('[data-cv]').forEach(cv => { const i = Number(cv.dataset.cv); E.drawFrame(cv.getContext('2d'), set[i], tls[i], .9, A); });
+  const io = new IntersectionObserver(es => es.forEach(e => { const cv = e.target, i = Number(cv.dataset.cv); if (e.isIntersecting && !busy) E.play(cv, set[i], tls[i], A); else E.stop(cv); }), {threshold: .4});
+  app.querySelectorAll('[data-cv]').forEach(cv => io.observe(cv)); app._io = io;
+  ensureCuts(pr, A, () => { if (open === pr.id && !busy) render(); });
+}
+let busy = false;
+async function audioOf(i){
+  const app = document.getElementById('app'), c = app._set[i];
+  if (!c.mood && !c.voice) return null;
+  if (!app._audio[i]) app._audio[i] = await E.mix(c, app._tls[i]);
+  return app._audio[i];
+}
+async function makeOne(i, bar){
+  const app = document.getElementById('app'), x = app._set[i], pr = app._pr;
+  if (bar) bar.style.display = 'block';
+  const audio = await audioOf(i);
+  const blob = await E.record(x, app._tls[i], app._A, audio, p => { if (bar) bar.firstChild.style.width = (p * 100).toFixed(0) + '%'; });
+  const ext = blob.type.includes('mp4') ? 'mp4' : 'webm', a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `คลิป${i + 1}-${x.id}-${shortName(pr.name).replace(/[\\/:*?"<>|\s]+/g, '_')}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  pr.made = pr.made || {}; pr.made[i] = new Date().toISOString(); AKP.save();
+  if (bar) setTimeout(() => { bar.style.display = 'none'; }, 800);
+  return blob;
+}
+const cur = () => document.getElementById('app')._pr;
+function setOpt(k, v){ const pr = cur(); pr[k] = v; AKP.save(); render(); }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; open = null; render(); return; }
+  if (b.id === 'addp') { const u = await AKP.pickImage(1080, .82); if (u) { draft.pics.push(u); render(); } return; }
+  if (b.dataset.rmp) { draft.pics.splice(Number(b.dataset.rmp), 1); render(); return; }
+  if (b.id === 'addv') { const got = await pickVideos(VMAX - draft.vids.length); draft.vids.push(...got); render(); if (got.length) AKP.toast('ใส่คลิปแล้ว ' + got.length + ' คลิป'); return; }
+  if (b.dataset.rmv) { const v = draft.vids.splice(Number(b.dataset.rmv), 1)[0]; if (v) URL.revokeObjectURL(v.url); render(); return; }
+  if (b.id === 'moreV' || b.id === 'clrV') {
+    const pr = cur(); if (busy) return;
+    if (b.id === 'clrV') { AKP.confirm('เอาคลิปที่ถ่ายเองออกจากสินค้านี้ (คลิปในเครื่องคุณไม่หาย)', async () => { await IDB.set(pr.id + ':vids', []); await IDB.set(pr.id + ':vinfo', []); pr.nv = 0; delete assetCache[pr.id]; AKP.save(); render(); }); return; }
+    const got = await pickVideos(VMAX - (pr.nv || 0)); if (!got.length) return;
+    const old = (await IDB.get(pr.id + ':vids')) || [], info = (await IDB.get(pr.id + ':vinfo')) || [];
+    await IDB.set(pr.id + ':vids', old.concat(got.map(v => v.blob))); await IDB.set(pr.id + ':vinfo', info.slice(0, old.length));
+    pr.nv = old.length + got.length; pr.look = 'real'; delete assetCache[pr.id]; AKP.save(); render(); AKP.toast('เพิ่มคลิปแล้ว กำลังเลือกช่วงที่ดีที่สุด'); return;
+  }
+  if (b.dataset.pain) { draft.pain = b.dataset.pain; render(); return; }
+  if (b.id === 'go') {
+    const id = uid(), pr = {id, created: new Date().toISOString(), raw: draft.raw.slice(0, 600), url: draft.url, plat: draft.plat, price: Number(draft.price) || 0, full: Number(draft.full) || 0, name: draft.name.trim(), cat: draft.cat,
+      pain: draft.pain.trim() || CATS[draft.cat].pains[0], points: draft.points.map((p, i) => p.trim() || CATS[draft.cat].points[i]), made: {}, seed: 0, look: draft.vids.length ? 'real' : 'mix', music: 'auto', text: 'auto', mode: 'free', voice: 'f1', np: draft.pics.length, nv: draft.vids.length};
+    await IDB.set(id, draft.pics);
+    if (draft.vids.length) { b.disabled = true; b.textContent = 'กำลังเก็บคลิปในเครื่อง…'; await IDB.set(id + ':vids', draft.vids.map(v => v.blob)); }
+    D().items.push(pr); if (D().items.length > 200) D().items = D().items.slice(-200);
+    AKP.save(); draft = null; open = id; render(); window.scrollTo(0, 0); return;
+  }
+  if (b.id === 'back') { open = null; tab = 'list'; render(); return; }
+  if (b.dataset.open) { open = b.dataset.open; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.del) { const id = b.dataset.del; AKP.confirm('ลบสินค้านี้ (คลิปที่ดาวน์โหลดแล้วไม่หาย)', () => { D().items = D().items.filter(x => x.id !== id); AKP.save(); render(); }); return; }
+  if (b.dataset.cap) { AKP.copy(document.getElementById('app')._set[Number(b.dataset.cap)].cap, 'คัดลอกแคปชันแล้ว'); return; }
+  if (b.dataset.pin) { AKP.copy(document.getElementById('app')._set[Number(b.dataset.pin)].pin, 'คัดลอกคอมเมนต์แล้ว'); return; }
+  if (b.id === 'edit') { editSheet(cur()); return; }
+  if (b.dataset.mode) { setOpt('mode', b.dataset.mode); if (b.dataset.mode === 'ai' && AKP.demo && !cur().ai) { cur().ai = JSON.parse(JSON.stringify(DEMO_AI)); AKP.save(); render(); } return; }
+  if (b.id === 'reroll') { const pr = cur(); pr.seed = (pr.seed || 0) + 1 + Math.floor(Math.random() * 50); AKP.save(); render(); AKP.toast('ได้ไอเดียชุดใหม่แล้ว'); return; }
+  if (b.dataset.look) { setOpt('look', b.dataset.look); return; }
+  if (b.dataset.music) { setOpt('music', b.dataset.music); return; }
+  if (b.dataset.text) { setOpt('text', b.dataset.text); return; }
+  if (b.dataset.voice) { setOpt('voice', b.dataset.voice); return; }
+  if (b.id === 'aiscript') {
+    const pr = cur(); if (AKP.demo) { pr.ai = JSON.parse(JSON.stringify(DEMO_AI)); pr.ai.clips.push(pr.ai.clips.shift()); AKP.save(); render(); AKP.toast('ตัวอย่าง: AI คิดบทชุดใหม่ให้แล้ว'); return; }
+    b.disabled = true; b.textContent = 'AI กำลังคิดบท…';
+    const frames = hasVid(pr) ? await aiFrames(pr) : [];
+    const r = await AKP.post('t_ai', {kind: 'script', product: {name: pr.name, price: pr.price, full: pr.full, cat: CATS[pr.cat || 'other'].name, pain: pr.pain, points: pr.points, plat: pr.plat}, patterns: choosePatterns(Object.assign({}, pr, {seed: (pr.seed || 0) + 1})), frames});
+    if (r.ai) aiStatus = r.ai;
+    if (!r.ok) { AKP.toast(r.error || 'AI ไม่ตอบ'); render(); return; }
+    pr.ai = {clips: r.clips, at: new Date().toISOString()}; pr.seed = (pr.seed || 0) + 1; AKP.save(); render(); AKP.toast('AI เขียนบท 5 คลิปแล้ว'); return;
+  }
+  if (b.id === 'aivoice') {
+    const app = document.getElementById('app'), pr = cur(); if (busy) return; busy = true; E.stopAll();
+    try { for (let i = 0; i < app._set.length; i++) { if (app._set[i].voice) continue; b.textContent = `กำลังทำเสียงคลิป ${i + 1}/${app._set.length}…`; await makeVoice(pr, i, app._set[i]); } AKP.toast('ได้เสียงพากย์ครบแล้ว'); }
+    catch (err) { AKP.toast(err.message || 'ทำเสียงไม่สำเร็จ'); }
+    busy = false; render(); return;
+  }
+  if (b.dataset.snd) {
+    const i = Number(b.dataset.snd), app = document.getElementById('app'), cv = app.querySelector(`[data-cv="${i}"]`);
+    E.audioCtx(); b.textContent = 'กำลังเตรียมเสียง…';
+    const audio = await audioOf(i); app.querySelectorAll('[data-cv]').forEach(x => E.stop(x));
+    if (app._io) app._io.disconnect();
+    E.play(cv, app._set[i], app._tls[i], app._A, audio); b.textContent = '■ หยุด'; b.dataset.snd = ''; b.dataset.stop = i;
+    cv.addEventListener('ended', () => { b.textContent = '▶ ดูพร้อมเสียง'; b.dataset.snd = i; delete b.dataset.stop; }, {once: true});
+    return;
+  }
+  if (b.dataset.stop !== undefined) { const i = Number(b.dataset.stop), cv = document.querySelector(`[data-cv="${i}"]`); E.stop(cv); b.textContent = '▶ ดูพร้อมเสียง'; b.dataset.snd = i; delete b.dataset.stop; return; }
+  if (b.dataset.rec || b.id === 'all') {
+    if (busy) return AKP.toast('กำลังสร้างวิดีโออยู่ รอสักครู่');
+    busy = true; E.stopAll(); E.audioCtx();
+    try {
+      if (b.id === 'all') { const bar = document.getElementById('allbar'), n = document.getElementById('app')._set.length; bar.style.display = 'block';
+        for (let i = 0; i < n; i++) { b.textContent = `กำลังสร้างคลิป ${i + 1}/${n}…`; await makeOne(i, document.querySelector(`[data-bar="${i}"]`)); bar.firstChild.style.width = ((i + 1) / n * 100) + '%'; }
+        AKP.toast('ได้ครบ ' + n + ' คลิปแล้ว ดูในโฟลเดอร์ดาวน์โหลด'); }
+      else { b.textContent = 'กำลังสร้าง…'; await makeOne(Number(b.dataset.rec), document.querySelector(`[data-bar="${b.dataset.rec}"]`)); AKP.toast('ดาวน์โหลดคลิปแล้ว'); }
+    } catch (err) { AKP.toast(err.message || 'สร้างวิดีโอไม่สำเร็จ'); }
+    busy = false; render(); return;
+  }
+});
+function editSheet(pr){
+  const c = CATS[pr.cat || 'other'];
+  AKP.sheet('แก้ข้อมูลสินค้า', `<label class="f"><span>ชื่อสินค้า</span><input class="in" id="en" value="${esc(pr.name)}"></label>
+    <div class="grid2"><label class="f"><span>ราคาขาย</span><input class="in" type="number" id="ep" value="${esc(pr.price || '')}"></label><label class="f"><span>ราคาปกติ</span><input class="in" type="number" id="ef" value="${esc(pr.full || '')}"></label></div>
+    <label class="f"><span>หมวด</span><select class="in" id="ec">${Object.entries(CATS).map(([k, v]) => `<option value="${k}"${k === pr.cat ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>ปัญหาที่ลูกค้าเจอ</span><input class="in" id="epa" value="${esc(pr.pain)}"></label>
+    ${[0, 1, 2].map(i => `<label class="f"><span>จุดเด่น ${i + 1}</span><input class="in" data-ept="${i}" value="${esc(pr.points[i] || '')}" placeholder="${esc(c.points[i])}"></label>`).join('')}
+    <button class="btn block" id="ok">บันทึก แล้วทำคลิปใหม่</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      pr.name = sh.querySelector('#en').value.trim() || pr.name; pr.price = Number(sh.querySelector('#ep').value) || 0; pr.full = Number(sh.querySelector('#ef').value) || 0; pr.cat = sh.querySelector('#ec').value;
+      pr.pain = sh.querySelector('#epa').value.trim() || CATS[pr.cat].pains[0];
+      pr.points = [...sh.querySelectorAll('[data-ept]')].map((x, i) => x.value.trim() || CATS[pr.cat].points[i]);
+      AKP.save(); AKP.closeSheet(); render();
+    };
+  });
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.id === 'brand') { D().brand = t.value.slice(0, 40); AKP.save(); return; }
+  if (!draft) return;
+  if (t.id === 'raw') { draft.raw = t.value; const r = parseShare(t.value); draft.url = r.url; draft.plat = r.plat; if (r.price) draft.price = r.price; if (r.name) { draft.name = r.name; draft.cat = guessCat(r.name); }
+    clearTimeout(t._tm); t._tm = setTimeout(() => { const p = t.selectionStart; render(); const n = document.getElementById('raw'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } }, 350); }
+  if (t.id === 'nm') { draft.name = t.value; const g = guessCat(t.value); if (g !== 'other' && draft.cat === 'other') draft.cat = g; }
+  if (t.id === 'pr') draft.price = Number(t.value) || 0;
+  if (t.id === 'fp') draft.full = Number(t.value) || 0;
+  if (t.id === 'pain') draft.pain = t.value;
+  if (t.dataset.pt) draft.points[Number(t.dataset.pt)] = t.value;
+});
+document.addEventListener('change', e => { if (!draft) return; if (e.target.id === 'ct') { draft.cat = e.target.value; render(); } if (e.target.id === 'nm') render(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && busy) AKP.toast('กลับมาที่หน้านี้ก่อน วิดีโอจะสร้างต่อ'); });
+window.AKPClip5 = {parseShare, guessCat, clipsOf, choosePatterns, PATTERNS, aiFrames};
+AKP.start({tool:'clip5', name:'ลิงก์เดียว ได้ 5 คลิป', color:'#8A5A3B', icon:ICON, blank, demo, migrate, render: () => {
+  aiStatus = AKP.info && AKP.info.ai || null;
+  if (AKP.demo && D().items.length && !draft) open = D().items[0].id;
+  render();
+}});
+}
+</script>
+</body>
+</html>

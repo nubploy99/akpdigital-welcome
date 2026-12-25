@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>รายงานการประชุม — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+{
+const {esc, th, uid} = AKP, O = OFFICE;
+const ICON = '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9h6M7 12h9"/>';
+const D = () => AKP.data;
+const AG = ['เรื่องที่ประธานแจ้งให้ที่ประชุมทราบ', 'เรื่องรับรองรายงานการประชุมครั้งที่แล้ว', 'เรื่องสืบเนื่อง', 'เรื่องเสนอเพื่อพิจารณา', 'เรื่องอื่น ๆ (ถ้ามี)'];
+let tab = 'list', edit = null, aiBusy = false;
+function newMin(prev){
+  const x = {id: uid(), created: new Date().toISOString(), title: '', no: '', date: O.today(), start: '09.00', end: '', place: '', present: '', absent: '', guests: '', agendas: AG.map(t => ({title: t, detail: '', resolution: ''})), raw: '', writer: '', writerPos: '', checker: '', checkerPos: '', kit: ''};
+  if (prev) Object.assign(x, {title: prev.title, place: prev.place, present: prev.present, guests: prev.guests, writer: prev.writer, writerPos: prev.writerPos, checker: prev.checker, checkerPos: prev.checkerPos, kit: prev.kit,
+    no: (m => m ? (Number(m[1]) + 1) + (m[2] || '') : '')(String(prev.no).match(/^(\d+)(.*)$/))});
+  return x;
+}
+const allActs = x => x.agendas.flatMap(a => a.acts || []);
+const lines = s => String(s || '').split('\n').map(t => t.trim()).filter(Boolean);
+const paras = s => String(s || '').split(/\n\s*\n|\n/).map(t => t.trim()).filter(Boolean);
+function model(x){
+  const k = x.kit === 'none' ? null : O.kit(x.kit);
+  const people = (label, s) => { const L = lines(s); if (!L.length) return []; return [{t: 'p', s: label, b: true, before: 6, after: 2}, {t: 'table', border: false, sz: 16, after: 2, cols: [{w: .9, a: 'right'}, {w: 7}, {w: 7.2}], rows: L.map((l, i) => { const [n, p] = l.split(/\s*[|,]\s*/); return [(i + 1) + '.', n || '', p || '']; })}]; };
+  const blocks = [{t: 'p', s: 'รายงานการประชุม' + (x.title ? x.title : ''), a: 'center', b: true, sz: 20}, x.no ? {t: 'p', s: 'ครั้งที่ ' + x.no, a: 'center', b: true} : null,
+    {t: 'p', s: 'เมื่อวัน' + ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(x.date + 'T12:00:00').getDay()] + 'ที่ ' + O.thDate(x.date), a: 'center', b: true},
+    x.place ? {t: 'p', s: 'ณ ' + x.place, a: 'center', b: true} : null, {t: 'p', s: '-----------------------------', a: 'center', after: 6},
+    ...people('ผู้มาประชุม', x.present), ...people('ผู้ไม่มาประชุม', x.absent), ...people('ผู้เข้าร่วมประชุม', x.guests),
+    {t: 'p', runs: [{s: 'เริ่มประชุมเวลา ', b: true}, {s: (x.start || '') + ' น.'}], before: 8, after: 6}];
+  x.agendas.forEach((a, i) => {
+    blocks.push({t: 'p', runs: [{s: `ระเบียบวาระที่ ${i + 1}  `, b: true}, {s: a.title, b: true}], before: 6, after: 2});
+    paras(a.detail).forEach(t => blocks.push({t: 'p', s: t, ind: 2.5, a: 'justify', after: 2}));
+    if (a.resolution) blocks.push({t: 'p', runs: [{s: 'มติที่ประชุม  ', b: true}, {s: a.resolution}], ind: 2.5, after: 4});
+    const acts = (a.acts || []).filter(t => t.task);
+    if (acts.length) blocks.push({t: 'table', sz: 14, after: 6, cols: [{w: 7.4}, {w: 4}, {w: 3.6, a: 'center'}], head: ['งานที่ต้องดำเนินการ', 'ผู้รับผิดชอบ', 'กำหนดเสร็จ'], rows: acts.map(t => [t.task, t.who || '', t.due ? O.thDate(t.due, true) : ''])});
+    if (!a.detail && !a.resolution && !acts.length) blocks.push({t: 'p', s: '- ไม่มี -', ind: 2.5, after: 4});
+  });
+  blocks.push({t: 'p', runs: [{s: 'เลิกประชุมเวลา ', b: true}, {s: (x.end || '') + ' น.'}], before: 8});
+  blocks.push({t: 'gap', pt: 20});
+  blocks.push({t: 'table', border: false, sz: 16, cols: [{w: 8, a: 'center'}, {w: 8, a: 'center'}], rows: [[' ', ' '], ['(ลงชื่อ)................................', '(ลงชื่อ)................................'], ['(' + (x.writer || '') + ')', '(' + (x.checker || '') + ')'], [x.writerPos || '', x.checkerPos || ''], ['ผู้จดรายงานการประชุม', 'ผู้ตรวจรายงานการประชุม']]});
+  return {kit: k, band: false, margin: {t: 2, r: 2, b: 2, l: 3}, thaiDigits: D().conf.thaiDigits, blocks: blocks.filter(Boolean)};
+}
+O.onExport(id => { const x = D().mins.find(m => m.id === id); if (!x) return null; return {model: model(x), name: 'รายงานการประชุม ' + (x.title || '') + (x.no ? ' ครั้งที่ ' + x.no : '')}; });
+function render(){
+  document.getElementById('tabs').innerHTML = [['list', 'รายงานการประชุม', D().mins.length], ['conf', 'ตั้งค่า']].map(([k, l, c]) => `<button class="tab${tab === k && !edit ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const app = document.getElementById('app'); app.innerHTML = edit ? vEdit() : tab === 'list' ? vList() : `<div class="card"><label class="chk"><input type="checkbox" id="td" ${D().conf.thaiDigits ? 'checked' : ''}> ${th('ใช้เลขไทยในเอกสาร (๑ ๒ ๓)')}</label></div>`; O.fitPreview(app);
+}
+AKP.rerender = render;
+function vList(){
+  const last = D().mins[D().mins.length - 1];
+  return `<div class="grid2" style="margin-bottom:12px"><button class="btn" id="new">+ ประชุมใหม่</button>${last ? `<button class="btn soft" id="next">${th('ประชุมครั้งถัดไป (ใช้รายชื่อเดิม)')}</button>` : ''}</div>
+    <div class="card">${D().mins.slice().reverse().map(x => `<div class="li"><div class="b"><b>${th((x.title || 'การประชุม') + (x.no ? ' ครั้งที่ ' + x.no : ''))}</b><div class="m">${th(O.thDate(x.date) + (x.place ? ' · ' + x.place : ''))}</div></div><button class="btn sm" data-ed="${x.id}">เปิด</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีรายงานการประชุม')}</div>`}</div>`;
+}
+function vEdit(){
+  const x = edit, f = (k, l, ph, ta) => `<label class="f"><span>${l}</span>${ta ? `<textarea class="in" data-x="${k}" rows="${ta}" placeholder="${esc(ph || '')}">${esc(x[k])}</textarea>` : `<input class="in" data-x="${k}" value="${esc(x[k])}" placeholder="${esc(ph || '')}">`}</label>`;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm soft" id="back">← กลับ</button><button class="btn sm rose" id="del">ลบ</button></div>
+  <div class="ofcols"><div>
+    <div class="card">${f('title', 'ชื่อการประชุม', 'เช่น คณะกรรมการบริหาร')}<div class="grid2">${f('no', 'ครั้งที่', 'เช่น 12/2569')}<label class="f"><span>วันที่</span><input class="in" type="date" data-x="date" value="${x.date}"></label></div>
+      ${f('place', 'สถานที่', 'ห้องประชุม 1')}<div class="grid2">${f('start', 'เริ่มประชุมเวลา', '09.00')}${f('end', 'เลิกประชุมเวลา', '12.00')}</div></div>
+    <div class="card"><p class="note" style="margin-bottom:8px">${th('ใส่บรรทัดละ 1 คน แบบ ชื่อ | ตำแหน่ง')}</p>${f('present', 'ผู้มาประชุม', 'นายสมชาย ใจดี | ประธาน', 5)}${f('absent', 'ผู้ไม่มาประชุม', 'นางสาวแพร ตัวอย่าง | ติดราชการ', 2)}${f('guests', 'ผู้เข้าร่วมประชุม', '', 2)}</div>
+    <div class="card" style="border:2px solid #D9CBE8"><div class="sec-h" style="margin-top:0"><h2>✨ จดสั้นๆ ให้ AI เรียบเรียง</h2></div>
+      <textarea class="in" data-x="raw" rows="5" placeholder="จดใจความระหว่างประชุมแบบไหนก็ได้ เช่น ประธานแจ้งงบปีหน้าลด 10% / รับรองครั้งก่อนไม่แก้ / งานปีใหม่ 28 ธ.ค. ให้ฝ่ายบุคคลจัด">${esc(x.raw)}</textarea>
+      <button class="btn block" id="ai" style="margin-top:8px" ${aiBusy ? 'disabled' : ''}>${aiBusy ? 'กำลังเรียบเรียง…' : '✨ เรียบเรียงลงวาระให้'}</button>
+      <p class="note" style="margin-top:6px">${th('AI จัดใจความลงวาระที่ 1–5 เป็นภาษาทางการ แยกมติ งานที่ต้องทำ และผู้รับผิดชอบ ไม่เติมเรื่องที่ไม่ได้จด · แก้ต่อได้ทุกช่อง')}</p>${O.aiNote()}</div>
+    ${x.agendas.map((a, i) => `<div class="card agenda"><b>ระเบียบวาระที่ ${i + 1}</b><input class="in" data-ag="${i}" data-k="title" value="${esc(a.title)}" style="margin:6px 0">
+      <textarea class="in" data-ag="${i}" data-k="detail" rows="3" placeholder="รายละเอียด">${esc(a.detail)}</textarea><input class="in" data-ag="${i}" data-k="resolution" value="${esc(a.resolution)}" placeholder="มติที่ประชุม เช่น ที่ประชุมรับทราบ" style="margin-top:6px">
+      ${(a.acts || []).map((t, j) => `<div class="act"><input class="in" data-ac="${i}.${j}" data-k="task" value="${esc(t.task)}" placeholder="งานที่ต้องทำ"><input class="in" data-ac="${i}.${j}" data-k="who" value="${esc(t.who)}" placeholder="ผู้รับผิดชอบ" list="ofwho"><input class="in" type="date" data-ac="${i}.${j}" data-k="due" value="${esc(t.due)}"><button data-acdel="${i}.${j}" aria-label="ลบ">✕</button></div>`).join('')}
+      <button class="btn sm soft" data-acadd="${i}" style="margin-top:8px">+ งานที่ต้องทำ / ผู้รับผิดชอบ</button></div>`).join('')}
+    <datalist id="ofwho">${[...new Set([...lines(x.present).map(l => l.split(/\s*[|,]\s*/)[0]), ...D().tasks.map(t => t.who)].filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    ${(() => { const n = allActs(x).filter(t => t.task && !t.sent).length, s2 = allActs(x).filter(t => t.sent).length; return n || s2 ? `<div class="card" style="background:#EEF3EF;border:1.5px solid #C9DACB"><b>${th('📌 งานที่ต้องติดตาม ' + allActs(x).filter(t => t.task).length + ' รายการ')}</b><p class="muted" style="margin:4px 0 10px">${th('ส่งเข้าโปรแกรม "ตามงาน & กำหนดส่ง" จะเตือนเมื่อใกล้กำหนด และสรุปส่งหัวหน้าได้')}</p>${n ? `<button class="btn block" id="sendacts">ส่ง ${n} งานไปตามงาน</button>` : `<span class="st ok">${th('ส่งไปตามงานครบแล้ว')}</span>`}</div>` : ''; })()}
+    <button class="btn sm soft" id="addag" style="margin-bottom:12px">+ เพิ่มวาระ</button>
+    <div class="card"><div class="grid2">${f('writer', 'ผู้จดรายงาน', '')}${f('writerPos', 'ตำแหน่ง', '')}${f('checker', 'ผู้ตรวจรายงาน', '')}${f('checkerPos', 'ตำแหน่ง', '')}</div>${O.kitPick(x.kit, 'data-x="kit"')}</div>
+  </div><div><div class="ofstick"><span class="pill">ตัวอย่างเอกสาร</span><div class="ofwrap" style="margin-top:8px">${O.preview(model(x))}</div>${O.exportBar(x.id).replace(/<button class="btn soft" data-ox="xlsx"[^]*?<\/button>/, '')}</div></div></div>`;
+}
+function saveEdit(){ const i = D().mins.findIndex(m => m.id === edit.id); if (i >= 0) D().mins[i] = edit; else D().mins.push(edit); if (D().mins.length > 200) D().mins.shift(); AKP.save(); }
+let tm = null; const refresh = () => { clearTimeout(tm); tm = setTimeout(() => { saveEdit(); const w = document.querySelector('.ofwrap'); if (w) { w.innerHTML = O.preview(model(edit)); O.fitPreview(); } }, 400); };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; edit = null; render(); return; }
+  if (b.id === 'new') { edit = newMin(); render(); return; }
+  if (b.id === 'next') { edit = newMin(D().mins[D().mins.length - 1]); render(); AKP.toast('ใช้รายชื่อและชื่อการประชุมเดิมแล้ว'); return; }
+  if (b.dataset.ed) { edit = JSON.parse(JSON.stringify(D().mins.find(m => m.id === b.dataset.ed))); render(); return; }
+  if (b.id === 'back') { saveEdit(); edit = null; render(); return; }
+  if (b.id === 'del') { AKP.confirm('ลบรายงานนี้', () => { D().mins = D().mins.filter(m => m.id !== edit.id); edit = null; AKP.save(); render(); }); return; }
+  if (b.dataset.acadd != null) { const a = edit.agendas[+b.dataset.acadd]; (a.acts = a.acts || []).push({task: '', who: '', due: ''}); saveEdit(); render(); return; }
+  if (b.dataset.acdel) { const [i, j] = b.dataset.acdel.split('.').map(Number); edit.agendas[i].acts.splice(j, 1); saveEdit(); render(); return; }
+  if (b.id === 'sendacts') {
+    const src = 'ประชุม' + (edit.title ? ' ' + edit.title : '') + (edit.no ? ' ครั้งที่ ' + edit.no : ''); let n = 0;
+    allActs(edit).forEach(t => { if (!t.task || t.sent) return; const id = uid(); D().tasks.push({id, title: t.task, who: t.who || '', dept: '', due: t.due || '', status: 'todo', note: '', src, repeat: '', created: new Date().toISOString()}); t.sent = id; n++; });
+    saveEdit(); render(); AKP.toast('ส่ง ' + n + ' งานไปตามงานแล้ว'); return;
+  }
+  if (b.id === 'addag') { edit.agendas.push({title: 'เรื่องอื่น ๆ', detail: '', resolution: ''}); render(); return; }
+  if (b.id === 'ai') {
+    if (!edit.raw.trim()) return AKP.toast('จดใจความก่อน');
+    aiBusy = true; render();
+    let r = await O.ai('minutes', {meeting: {title: edit.title, date: edit.date, agendas: edit.agendas.map(a => a.title), notes: edit.raw}});
+    if (r.demo) { await new Promise(z => setTimeout(z, 700)); const parts = edit.raw.split(/[\/\n]/).map(s => s.trim()).filter(Boolean); r = {ok: true, agendas: edit.agendas.map((a, i) => ({detail: parts[i] ? 'ประธานแจ้งให้ที่ประชุมทราบว่า ' + parts[i] : '', resolution: parts[i] ? 'ที่ประชุมรับทราบ' : '', acts: /มอบ/.test(parts[i] || '') ? [{task: parts[i].replace(/\s*มอบ.*$/, ''), who: (parts[i].match(/มอบ\s*(\S+)/) || [])[1] || '', due: ''}] : []}))}; }
+    aiBusy = false;
+    if (r.ok) { (r.agendas || []).forEach((a, i) => { if (!edit.agendas[i]) edit.agendas.push({title: a.title || 'เรื่องอื่น ๆ', detail: '', resolution: ''}); if (a.detail) edit.agendas[i].detail = a.detail; if (a.resolution) edit.agendas[i].resolution = a.resolution; if (Array.isArray(a.acts) && a.acts.length) edit.agendas[i].acts = (edit.agendas[i].acts || []).filter(t => t.sent).concat(a.acts.map(t => ({task: t.task || '', who: t.who || '', due: /^\d{4}-\d\d-\d\d$/.test(t.due || '') ? t.due : ''}))); }); saveEdit(); AKP.toast('เรียบเรียงลงวาระแล้ว ตรวจแก้ได้เลย'); }
+    else AKP.toast(r.error || 'AI ไม่ตอบ');
+    render(); return;
+  }
+});
+document.addEventListener('input', e => { const t = e.target; if (!edit || t.closest('#akp-sheet')) return; if (t.dataset.x && t.tagName !== 'SELECT') edit[t.dataset.x] = t.value; if (t.dataset.ag) edit.agendas[+t.dataset.ag][t.dataset.k] = t.value; if (t.dataset.ac) { const [i, j] = t.dataset.ac.split('.').map(Number); edit.agendas[i].acts[j][t.dataset.k] = t.value; } refresh(); });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'td') { D().conf.thaiDigits = t.checked; AKP.save(); } if (edit && t.dataset.x === 'kit') { edit.kit = t.value; saveEdit(); render(); } });
+AKP.start({tool:'ofmin', store:'office', name:'รายงานการประชุม', color:'#5E7B62', icon:ICON, blank:O.blank, demo:O.blank, migrate:O.migrate, render: () => {
+  if (AKP.demo && !D().mins.length) { const x = newMin(); Object.assign(x, {title: 'คณะทำงานฝ่ายบริหาร', no: '12/2569', place: 'ห้องประชุม 1 ชั้น 3', start: '09.30', end: '11.45', present: 'นายสมชาย ใจดี | ผู้อำนวยการ (ประธาน)\nนางสาวสมศรี ใจดี | หัวหน้าฝ่ายพัสดุ\nนายภูมิ ตัวอย่าง | หัวหน้าฝ่ายบุคคล', absent: 'นางสาวแพร ตัวอย่าง | ลาพักผ่อน', writer: 'นางสาวน้ำ ตัวอย่าง', writerPos: 'เจ้าหน้าที่ธุรการ', checker: 'นางสาวสมศรี ใจดี', checkerPos: 'หัวหน้าฝ่ายพัสดุ',
+    raw: 'ประธานแจ้งงบปีหน้าลดลง 10% ขอให้ทุกฝ่ายทบทวนแผน / รับรองรายงานครั้งที่ 11 ไม่มีแก้ไข / ติดตามการจัดซื้อหมึกพิมพ์ ได้รับของครบแล้ว / งานเลี้ยงปีใหม่ 28 ธ.ค. มอบฝ่ายบุคคลจัด งบไม่เกิน 30,000 บาท'});
+    x.agendas[0].detail = 'ประธานแจ้งให้ที่ประชุมทราบว่า งบประมาณปีหน้าได้รับจัดสรรลดลงร้อยละ 10 ขอให้ทุกฝ่ายทบทวนแผนการใช้จ่าย'; x.agendas[0].resolution = 'ที่ประชุมรับทราบ'; x.agendas[1].detail = 'ที่ประชุมพิจารณารายงานการประชุมครั้งที่ 11/2569 แล้ว'; x.agendas[1].resolution = 'รับรองโดยไม่มีการแก้ไข';
+    x.agendas[3].detail = 'ฝ่ายบุคคลเสนอจัดงานเลี้ยงปีใหม่ วันที่ 28 ธันวาคม 2569 งบประมาณไม่เกิน 30,000 บาท'; x.agendas[3].resolution = 'ที่ประชุมมีมติอนุมัติ'; x.agendas[3].acts = [{task: 'จัดงานเลี้ยงปีใหม่ งบไม่เกิน 30,000 บาท', who: 'นายภูมิ ตัวอย่าง', due: '2026-12-28'}, {task: 'ส่งแผนการใช้จ่ายปีหน้าที่ปรับลด 10%', who: 'ทุกฝ่าย', due: O.addDays(O.today(), 14)}];
+    D().mins.push(x); AKP.save(); }
+  render();
+}});
+}
+</script>
+</body>
+</html>

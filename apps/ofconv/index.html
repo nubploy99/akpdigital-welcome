@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>แปลงไฟล์ Excel ⇄ Word ⇄ PDF — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+{
+const {esc, th, uid} = AKP, O = OFFICE;
+const ICON = '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/>';
+const D = () => AKP.data;
+let tab = 'x2w', S = {};   // สถานะงานแต่ละแท็บ (ไฟล์ไม่ถูกเก็บ ไม่อัปโหลด)
+const TABS = [['x2w', 'Excel → Word หลายฉบับ'], ['w2x', 'Word → Excel'], ['p2x', 'PDF → Excel'], ['x2p', 'Excel → PDF / Word'], ['kit', 'หัวกระดาษ']];
+function render(){
+  document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="how" style="margin-bottom:12px">${th('🔒 ไฟล์ทั้งหมดแปลงในเครื่องของคุณ ไม่อัปโหลดขึ้นเว็บไหน เหมาะกับเอกสารภายในและเอกสารลับ')}</div>` + (tab === 'x2w' ? vX2W() : tab === 'w2x' ? vW2X() : tab === 'p2x' ? vP2X() : tab === 'x2p' ? vX2P() : O.kitView());
+  O.fitPreview(app);
+}
+AKP.rerender = render;
+const tbl = (rows, max) => `<div class="prevtbl"><table>${rows.slice(0, max || 30).map((r, i) => `<tr>${r.map(c => `<${i ? 'td' : 'th'}>${esc(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table></div>${rows.length > (max || 30) ? `<p class="note">${th('แสดง ' + (max || 30) + ' แถวแรก จาก ' + rows.length + ' แถว')}</p>` : ''}`;
+const dropBtn = (id, label, hint) => `<div class="drop" data-pick="${id}"><b>${label}</b><span class="muted">${th(hint)}</span></div>`;
+/* หัวตาราง = แถวแรกที่มีข้อมูลตั้งแต่ 2 ช่อง */
+function headed(rows){ let h = rows.findIndex(r => r.filter(v => String(v).trim()).length >= 2); if (h < 0) h = 0; const hdr = rows[h].map((v, i) => String(v).trim() || 'คอลัมน์' + (i + 1)); return {hdr, data: rows.slice(h + 1).filter(r => r.some(v => String(v).trim())).map(r => Object.fromEntries(hdr.map((k, i) => [k, r[i] == null ? '' : String(r[i])])))}; }
+
+/* ===== 1) Excel → Word หลายฉบับ ===== */
+function vX2W(){
+  const s = S.x2w || (S.x2w = {mode: 'own', text: 'เรียน  {ชื่อ}\n\nตามที่ท่านได้ลงทะเบียนเข้าร่วม{กิจกรรม} ในวันที่ {วันที่} ขอเชิญท่านเข้าร่วมตามวันและเวลาดังกล่าว\n\nจึงเรียนมาเพื่อโปรดทราบ', title: 'หนังสือเชิญ', nameCol: ''});
+  const sh = s.sheet;
+  return `<div class="card"><div class="step"><b>1. รายชื่อ / ข้อมูล จาก Excel</b></div>${s.xname ? `<p style="font-weight:700">📗 ${esc(s.xname)} · ${sh ? sh.data.length : 0} แถว</p>` : ''}${dropBtn('xls', s.xname ? 'เปลี่ยนไฟล์ Excel' : '📗 เลือกไฟล์ Excel', '.xlsx .xls .csv · แถวแรกเป็นหัวคอลัมน์')}
+    ${s.sheets && s.sheets.length > 1 ? `<label class="f" style="margin-top:10px"><span>ชีต</span><select class="in" id="xsh">${s.sheets.map((x, i) => `<option value="${i}"${i === s.si ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+    ${sh ? `<p class="note" style="margin-top:10px">${th('ช่องที่ใช้ได้ (กดเพื่อคัดลอก):')}</p><div class="chips">${sh.hdr.map(h => `<button data-copyf="${esc(h)}">{${esc(h)}}</button>`).join('')}</div>` : ''}</div>
+  <div class="card"><div class="step"><b>2. แม่แบบ</b></div><div class="chips" style="margin-bottom:10px"><button data-mode="own" class="${s.mode === 'own' ? 'on' : ''}">ไฟล์ Word ของฉัน</button><button data-mode="type" class="${s.mode === 'type' ? 'on' : ''}">พิมพ์แม่แบบที่นี่</button></div>
+    ${s.mode === 'own' ? `<p class="muted" style="margin-bottom:8px">${th('เปิดไฟล์ Word เดิมที่ใช้อยู่ ตรงไหนที่ต้องเปลี่ยนตามแต่ละคน พิมพ์ชื่อคอลัมน์ในวงเล็บปีกกา เช่น {ชื่อ} {ตำแหน่ง} แล้วบันทึก · หัวกระดาษ ตรา ฟอนต์ จะเหมือนเดิมทุกอย่าง')}</p>${s.tname ? `<p style="font-weight:700">📘 ${esc(s.tname)}</p>${s.tfields ? `<p class="note">${th('ช่องในแม่แบบ: ' + s.tfields.map(f => '{' + f + '}' + (sh && !sh.hdr.includes(f) ? ' (ไม่มีใน Excel!)' : '')).join(' '))}</p>` : ''}` : ''}${dropBtn('tpl', s.tname ? 'เปลี่ยนแม่แบบ' : '📘 เลือกไฟล์ Word (.docx)', 'แม่แบบที่มี {ชื่อคอลัมน์}')}`
+    : `<label class="f"><span>ชื่อเรื่อง (บรรทัดบน)</span><input class="in" id="ttl" value="${esc(s.title)}"></label><label class="f"><span>เนื้อหา · ใส่ {ชื่อคอลัมน์} ตรงที่ต้องเปลี่ยน</span><textarea class="in" id="ttx" rows="8">${esc(s.text)}</textarea></label>${O.kitPick(s.kit, 'id="tkit"')}`}</div>
+  <div class="card"><div class="step"><b>3. ได้ไฟล์</b></div>
+    ${sh ? `<label class="f"><span>ตั้งชื่อไฟล์ตามคอลัมน์</span><select class="in" id="ncol">${sh.hdr.map(h => `<option${h === s.nameCol ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></label>` : ''}
+    ${s.mode === 'own' ? `<button class="btn block" id="gen" ${sh && s.tpl ? '' : 'disabled'}>⬇ สร้างไฟล์ Word ${sh ? sh.data.length : ''} ฉบับ (ZIP)</button>`
+      : `${sh ? `<span class="pill">ตัวอย่างฉบับแรก</span><div class="ofwrap" style="margin:8px 0">${O.preview(typedModel(s, true))}</div>` : ''}<div class="grid2"><button class="btn" id="tprint" ${sh ? '' : 'disabled'}>🖨️ พิมพ์ทุกฉบับ / PDF</button><button class="btn soft" id="tdocx" ${sh ? '' : 'disabled'}>⬇ Word ไฟล์เดียว (ทุกฉบับ)</button></div>`}
+    <p class="note" style="margin-top:8px">${th('ตัวอย่างงานที่ใช้บ่อย: หนังสือเชิญ เกียรติบัตร ใบแจ้งยอด หนังสือเวียน ป้ายชื่อ บัตรเข้างาน')}</p></div>`;
+}
+const fill = (t, row) => String(t).replace(/\{([^{}]+)\}/g, (m, k) => row[k.trim()] != null ? row[k.trim()] : m);
+function typedModel(s, first){
+  const k = s.kit === 'none' ? null : O.kit(s.kit), rows = first ? s.sheet.data.slice(0, 1) : s.sheet.data, blocks = [];
+  rows.forEach((r, i) => { if (i) blocks.push({t: 'br'}); if (s.title) blocks.push({t: 'p', s: fill(s.title, r), a: 'center', b: true, sz: 20, after: 10}); String(s.text).split(/\n\s*\n/).forEach(p => blocks.push({t: 'p', s: fill(p.trim(), r), ind: 2.5, a: 'justify', after: 8})); });
+  return {kit: k, band: !!k, margin: {t: 2, r: 2, b: 2, l: 3}, thaiDigits: D().conf.thaiDigits, blocks};
+}
+/* ===== 2) Word → Excel ===== */
+function vW2X(){
+  const s = S.w2x || (S.w2x = {});
+  return `<div class="card">${dropBtn('docx', s.name ? 'เปลี่ยนไฟล์ Word' : '📘 เลือกไฟล์ Word (.docx)', 'ตารางในไฟล์ Word → แยกเป็นชีตใน Excel · ไม่มีตาราง = เอาข้อความทีละบรรทัด')}
+    ${s.name ? `<p style="font-weight:700;margin-top:10px">📘 ${esc(s.name)} · ${s.tables.length ? 'พบ ' + s.tables.length + ' ตาราง' : 'ไม่พบตาราง ใช้ข้อความทีละบรรทัด'}</p>${(s.tables.length ? s.tables : [s.lines]).map((t, i) => `<span class="pill" style="margin:10px 0 6px">${s.tables.length ? 'ตารางที่ ' + (i + 1) : 'ข้อความ'}</span>${tbl(t, 15)}`).join('')}
+      <button class="btn block" id="w2xgo" style="margin-top:12px">⬇ ดาวน์โหลด Excel</button>` : ''}</div>`;
+}
+/* ===== 3) PDF → Excel ===== */
+function vP2X(){
+  const s = S.p2x || (S.p2x = {});
+  return `<div class="card">${dropBtn('pdf', s.name ? 'เปลี่ยนไฟล์ PDF' : '📕 เลือกไฟล์ PDF', 'ใช้ได้กับ PDF ที่ก๊อปข้อความออกมาได้ · PDF ที่เป็นรูปสแกน อ่านข้อความไม่ได้')}
+    ${s.name ? (s.rows.length ? `<p style="font-weight:700;margin-top:10px">📕 ${esc(s.name)} · ${s.pages} หน้า · ${s.rows.length} แถว</p>${tbl(s.rows, 25)}<label class="chk" style="margin-top:10px"><input type="checkbox" id="psplit" ${s.split ? 'checked' : ''}> ${th('แยกชีตตามหน้า')}</label><button class="btn block" id="p2xgo" style="margin-top:12px">⬇ ดาวน์โหลด Excel</button>` : `<p style="margin-top:10px;font-weight:700">${th('ไฟล์นี้ไม่มีข้อความให้อ่าน น่าจะเป็นรูปสแกน')}</p>`) : ''}</div>
+    <p class="note">${th('ระบบเรียงข้อความตามแถวและคอลัมน์ให้เอง ตารางที่ซับซ้อน (ช่องรวม ตัวหนังสือหลายบรรทัดในช่องเดียว) อาจต้องจัดต่อใน Excel เล็กน้อย')}</p>`;
+}
+/* ===== 4) Excel → PDF / Word ===== */
+function vX2P(){
+  const s = S.x2p || (S.x2p = {title: ''});
+  return `<div class="card">${dropBtn('xls2', s.name ? 'เปลี่ยนไฟล์ Excel' : '📗 เลือกไฟล์ Excel', 'ทำเป็นตารางสวยๆ พร้อมหัวกระดาษองค์กร พิมพ์หรือส่งเป็น Word ได้')}
+    ${s.sheets ? `${s.sheets.length > 1 ? `<label class="f" style="margin-top:10px"><span>ชีต</span><select class="in" id="xsh2">${s.sheets.map((x, i) => `<option value="${i}"${i === s.si ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="f" style="margin-top:10px"><span>ชื่อตาราง</span><input class="in" id="x2pt" value="${esc(s.title)}"></label>${O.kitPick(s.kit, 'id="x2pk"')}
+      <div class="ofwrap" style="margin-top:8px">${O.preview(x2pModel(s))}</div>${O.exportBar('x2p').replace(/<button class="btn soft" data-ox="xlsx"[^]*?<\/button>/, '')}` : ''}</div>`;
+}
+function x2pModel(s){
+  const rows = (s.sheets[s.si || 0].rows || []).filter(r => r.some(v => String(v).trim())), n = Math.max(1, ...rows.map(r => r.length)), w = 16 / n, k = s.kit === 'none' ? null : O.kit(s.kit);
+  return {kit: k, band: !!k, margin: {t: 2, r: 1.5, b: 1.5, l: 2}, thaiDigits: D().conf.thaiDigits, blocks: [s.title ? {t: 'p', s: s.title, a: 'center', b: true, sz: 20, after: 8} : null,
+    {t: 'table', sz: n > 6 ? 12 : 14, cols: Array.from({length: n}, () => ({w})), head: (rows[0] || []).concat(Array(n).fill('')).slice(0, n), rows: rows.slice(1, 1500).map(r => r.concat(Array(n).fill('')).slice(0, n))}].filter(Boolean)};
+}
+O.onExport(id => id === 'x2p' && S.x2p && S.x2p.sheets ? {model: x2pModel(S.x2p), name: S.x2p.title || S.x2p.name.replace(/\.\w+$/, '')} : null);
+
+/* ===== งาน ===== */
+async function pdfRows(buf){
+  const pdf = await O.pdfDoc(buf), lines = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const tc = await (await pdf.getPage(n)).getTextContent(), its = tc.items.filter(i => i.str.trim()).map(i => ({s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) || 10}));
+    its.sort((a, b) => b.y - a.y || a.x - b.x);
+    const L = []; its.forEach(it => { const l = L.find(l => Math.abs(l.y - it.y) < it.h * .45); if (l) l.items.push(it); else L.push({y: it.y, items: [it]}); });
+    L.forEach(l => { l.items.sort((a, b) => a.x - b.x); const cells = [];
+      l.items.forEach(it => { const c = cells[cells.length - 1]; if (c && it.x - c.end < it.h * .8) { c.s += (it.x - c.end > it.h * .2 ? ' ' : '') + it.s; c.end = it.x + it.w; } else cells.push({x: it.x, end: it.x + it.w, s: it.s}); });
+      lines.push({page: n, cells}); });
+  }
+  const starts = []; lines.forEach(l => l.cells.forEach(c => { if (!starts.some(x => Math.abs(x - c.x) < 12)) starts.push(c.x); })); starts.sort((a, b) => a - b);
+  const rows = lines.map(l => { const r = Array(starts.length).fill(''); l.cells.forEach(c => { let ci = 0, best = 1e9; starts.forEach((x, i) => { const d = Math.abs(x - c.x); if (d < best) { best = d; ci = i; } }); r[ci] = r[ci] ? r[ci] + ' ' + c.s : c.s; }); return {page: l.page, row: r}; });
+  const keep = starts.map((_, i) => rows.some(r => r.row[i]));
+  return {pages: pdf.numPages, rows: rows.map(r => ({page: r.page, row: r.row.filter((v, i) => keep[i])}))};
+}
+async function onPick(kind){
+  const acc = {xls: '.xlsx,.xls,.csv', xls2: '.xlsx,.xls,.csv', tpl: '.docx', docx: '.docx', pdf: '.pdf'}[kind], [f] = await O.pick(acc); if (!f) return;
+  AKP.toast('กำลังเปิดไฟล์…');
+  try {
+    if (kind === 'xls') { const s = S.x2w, sheets = await O.readSheet(f); s.sheets = sheets; s.si = Math.max(0, sheets.findIndex(x => x.rows.length > 1)); s.sheet = headed(sheets[s.si].rows); s.xname = f.name; s.nameCol = s.sheet.hdr[0]; }
+    if (kind === 'xls2') { const s = S.x2p; s.sheets = await O.readSheet(f); s.si = Math.max(0, s.sheets.findIndex(x => x.rows.length > 1)); s.name = f.name; s.title = s.title || f.name.replace(/\.\w+$/, ''); }
+    if (kind === 'tpl') { await Promise.all([O.lib('pizzip'), O.lib('docxt')]); const buf = await f.arrayBuffer(), z = new PizZip(buf), xml = Object.keys(z.files).filter(n => /word\/(document|header\d*|footer\d*)\.xml$/.test(n)).map(n => z.file(n).asText()).join(' ');
+      const plain = xml.replace(/<[^>]+>/g, ''); S.x2w.tpl = buf; S.x2w.tname = f.name; S.x2w.tfields = [...new Set((plain.match(/\{([^{}]+)\}/g) || []).map(m => m.slice(1, -1).trim()))];
+      if (!S.x2w.tfields.length) AKP.toast('ยังไม่พบ {ชื่อคอลัมน์} ในแม่แบบ'); }
+    if (kind === 'docx') { await O.lib('mammoth'); const r = await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()}), doc = new DOMParser().parseFromString(r.value, 'text/html');
+      const tables = [...doc.querySelectorAll('table')].filter(t => !t.parentElement.closest('table')).map(t => [...t.querySelectorAll(':scope > tbody > tr, :scope > tr, :scope > thead > tr')].map(tr => [...tr.children].map(td => td.textContent.trim())));
+      S.w2x = {name: f.name, tables, lines: [...doc.body.querySelectorAll('p,li,h1,h2,h3')].map(p => [p.textContent.trim()]).filter(r => r[0])}; }
+    if (kind === 'pdf') { const r = await pdfRows(await f.arrayBuffer()); S.p2x = {name: f.name, pages: r.pages, rows: r.rows.map(x => x.row), byPage: r.rows, split: false}; }
+  } catch (err) { console.error(err); AKP.toast(err.message || 'เปิดไฟล์ไม่ได้'); }
+  render();
+}
+document.addEventListener('click', async e => {
+  const p = e.target.closest('[data-pick]'); if (p) { onPick(p.dataset.pick); return; }
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.mode) { S.x2w.mode = b.dataset.mode; render(); return; }
+  if (b.dataset.copyf) { AKP.copy('{' + b.dataset.copyf + '}', 'คัดลอก {' + b.dataset.copyf + '} แล้ว'); return; }
+  if (b.id === 'gen') { const s = S.x2w; b.disabled = true; b.textContent = 'กำลังสร้าง…';
+    try { await Promise.all([O.lib('pizzip'), O.lib('docxt'), O.lib('jszip')]); const zip = new JSZip(), used = {};
+      for (const row of s.sheet.data) { const doc = new window.docxtemplater(new PizZip(s.tpl), {paragraphLoop: true, linebreaks: true, delimiters: {start: '{', end: '}'}, nullGetter: () => ''}); doc.render(row);
+        let nm = O.fileName(row[s.nameCol] || 'ฉบับ'); used[nm] = (used[nm] || 0) + 1; if (used[nm] > 1) nm += ' (' + used[nm] + ')';
+        zip.file(nm + '.docx', doc.getZip().generate({type: 'uint8array', compression: 'DEFLATE'})); }
+      O.save(await zip.generateAsync({type: 'blob'}), O.fileName(s.tname.replace(/\.docx$/i, '')) + ' ' + s.sheet.data.length + ' ฉบับ.zip'); AKP.toast('ได้ ' + s.sheet.data.length + ' ฉบับแล้ว');
+    } catch (err) { console.error(err); AKP.toast('แม่แบบมีปัญหา: ' + ((err.properties && err.properties.errors && err.properties.errors[0] && err.properties.errors[0].properties.explanation) || err.message)); }
+    render(); return; }
+  if (b.id === 'tprint') { O.print(typedModel(S.x2w), S.x2w.title); return; }
+  if (b.id === 'tdocx') { b.textContent = 'กำลังทำ…'; O.save(await O.docx(typedModel(S.x2w)), O.fileName(S.x2w.title || 'เอกสาร') + ' ' + S.x2w.sheet.data.length + ' ฉบับ.docx'); render(); return; }
+  if (b.id === 'w2xgo') { const s = S.w2x; await O.xlsx((s.tables.length ? s.tables : [s.lines]).map((t, i) => ({name: s.tables.length ? 'ตาราง ' + (i + 1) : 'ข้อความ', rows: t})), s.name.replace(/\.docx$/i, '')); return; }
+  if (b.id === 'p2xgo') { const s = S.p2x; await O.xlsx(s.split ? [...new Set(s.byPage.map(r => r.page))].map(n => ({name: 'หน้า ' + n, rows: s.byPage.filter(r => r.page === n).map(r => r.row)})) : [{name: 'PDF', rows: s.rows}], s.name.replace(/\.pdf$/i, '')); return; }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'ttl') S.x2w.title = t.value; if (t.id === 'ttx') S.x2w.text = t.value; if (t.id === 'x2pt') S.x2p.title = t.value;
+  if (['ttl', 'ttx', 'x2pt'].includes(t.id)) { clearTimeout(t._tm); t._tm = setTimeout(() => { const w = document.querySelector('.ofwrap'); if (w) { w.innerHTML = O.preview(t.id === 'x2pt' ? x2pModel(S.x2p) : typedModel(S.x2w, true)); O.fitPreview(); } }, 350); } });
+document.addEventListener('change', e => { const t = e.target;
+  if (t.id === 'xsh') { S.x2w.si = +t.value; S.x2w.sheet = headed(S.x2w.sheets[S.x2w.si].rows); render(); }
+  if (t.id === 'xsh2') { S.x2p.si = +t.value; render(); }
+  if (t.id === 'ncol') S.x2w.nameCol = t.value;
+  if (t.id === 'tkit') { S.x2w.kit = t.value; render(); } if (t.id === 'x2pk') { S.x2p.kit = t.value; render(); }
+  if (t.id === 'psplit') S.p2x.split = t.checked; });
+AKP.start({tool:'ofconv', store:'office', name:'แปลงไฟล์ Excel ⇄ Word ⇄ PDF', color:'#4F7A6B', icon:ICON, blank:O.blank, demo:O.blank, migrate:O.migrate, render: async () => { if (AKP.demo && !D().kits.length) { const k = await O.demoKit(); D().kits.push(k); D().kit = k.id; AKP.save(); } render(); }});
+}
+</script>
+</body>
+</html>

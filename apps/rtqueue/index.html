@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>คิวหน้าร้าน — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.now{background:linear-gradient(135deg,#3A2716,#1E140D);color:#F6E8D2;border-radius:24px;padding:22px;text-align:center;margin-bottom:14px}
+.now small{display:block;font-weight:600;opacity:.85}
+.now b{display:block;font-family:Inter;font-size:64px;line-height:1.1;color:#F0D49A}
+.q{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.q:last-child{border:0}
+.q .no{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:Inter;font-weight:700;font-size:22px;background:var(--accent-soft);color:#3A2410;flex:none}
+.q.called .no{background:#F0D49A}
+.q .b{flex:1}
+.q .b b{font-size:17px}
+.q .m{font-size:14.5px;color:var(--mute)}
+.q .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sw{display:flex;gap:10px;align-items:center;font-weight:700}
+.sw input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../resto-core.js"></script>
+<script>
+{
+const {esc, th, uid, today} = AKP;
+const ICON = '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><path d="M3 20c0-3 1.8-5 4-5s4 2 4 5M13 20c0-3 1.8-5 4-5s4 2 4 5"/>';
+const D = () => AKP.data;
+let tab = 'q', timer = null;
+const Q = () => D().public.queue;
+function resetDay(){ if (Q().date !== today()) { D().public.queue = {date: today(), called: [], done: [], cancel: [], open: Q().open !== false}; D().queue = []; RESTO.save(); } }
+const st = t => Q().cancel.includes(t.id) ? 'cancel' : Q().done.includes(t.id) ? 'done' : Q().called.includes(t.id) ? 'called' : 'wait';
+const mins = t => Math.floor((Date.now() - new Date(t)) / 6e4);
+
+function render(){
+  resetDay();
+  const w = D().queue.filter(t => st(t) === 'wait').length;
+  document.getElementById('tabs').innerHTML = [['q','คิววันนี้', w],['qr','QR รับคิว & จอเรียกคิว']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'q' ? vQ() : vQR();
+}
+AKP.rerender = render;
+function vQ(){
+  const list = D().queue.slice().sort((a, b) => a.time < b.time ? -1 : 1);
+  const called = list.filter(t => st(t) === 'called'), wait = list.filter(t => st(t) === 'wait');
+  const last = Q().called.length ? D().queue.find(t => t.id === Q().called[Q().called.length - 1]) : null;
+  return `<div class="now"><small>กำลังเรียก</small><b>${last ? esc(last.no) : '–'}</b><small>${th('รอคิว ' + wait.length + ' คิว')}</small></div>
+    <div class="grid2" style="margin-bottom:12px"><button class="btn" id="next"${wait.length ? '' : ' disabled'}>เรียกคิวถัดไป</button><button class="btn soft" id="walk">+ เพิ่มคิวหน้าร้าน</button></div>
+    <div class="card">${[...called, ...wait].map(t => `<div class="q ${st(t)}"><div class="no">${esc(t.no)}</div><div class="b"><b>${th(t.name || 'ลูกค้า')}</b> <span class="note">${t.size || 1} ท่าน</span>
+      <div class="m">${th('รอ ' + mins(t.time) + ' นาที' + (t.phone ? ' · ' + t.phone : ''))}${st(t) === 'called' ? ' · <span class="st wait">เรียกแล้ว</span>' : ''}</div></div>
+      <div class="acts">${st(t) === 'wait' ? `<button class="btn sm" data-call="${t.id}">เรียก</button>` : `<button class="btn sm green" data-done="${t.id}">นั่งแล้ว</button>`}<button class="btn sm soft" data-cx="${t.id}">ยกเลิก</button></div></div>`).join('') || `<div class="empty">${th('ยังไม่มีคิว · ลูกค้าสแกน QR หน้าร้าน รับบัตรคิวเองได้')}</div>`}</div>
+    <div class="card"><label class="sw"><input type="checkbox" id="qopen" ${Q().open !== false ? 'checked' : ''}> ${th('เปิดรับคิวออนไลน์')}</label></div>
+    <p class="note">${th('รายการคิวโหลดใหม่ทุก 20 วินาที · คิวที่เพิ่มเองหน้าร้าน ขึ้นต้นด้วย W · ขึ้นวันใหม่ คิวเริ่มที่ 1')}</p>`;
+}
+function vQR(){
+  const u = RESTO.pubFile('rtqueue'), tv = RESTO.pubFile('rtqueue', '&tv=1');
+  return `<div class="card" style="text-align:center"><span class="pill">QR รับคิว</span><div style="margin:12px 0">${RESTO.qr(u, 200)}</div><p class="muted">${th('พิมพ์ติดหน้าร้าน ลูกค้าสแกน ใส่ชื่อและจำนวนคน ได้บัตรคิว แล้วเปิดดูได้ว่า เหลืออีกกี่คิว ไม่ต้องยืนรอหน้าร้าน')}</p>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="print">พิมพ์ป้าย QR</button><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener">เปิดหน้ารับคิว</a></div></div>
+    <div class="card"><span class="pill sage">จอเรียกคิว</span><p class="muted" style="margin:10px 0">${th('เปิดลิงก์นี้บนทีวีหรือแท็บเล็ตหน้าร้าน โชว์เลขคิวที่กำลังเรียก ตัวใหญ่ อัปเดตเอง')}</p><a class="btn soft block" href="${esc(tv)}" target="_blank" rel="noopener">เปิดจอเรียกคิว</a></div>`;
+}
+async function pull(){
+  resetDay();
+  const box = await RESTO.inbox(); if (!box) return;
+  const seen = new Set(D().seen); let n = 0;
+  box.forEach(x => { if (seen.has(x.id) || !x.data || x.data.kind !== 'queue') return; D().seen.push(x.id);
+    if (new Date(x.time).toDateString() !== new Date().toDateString()) return;
+    D().queue.push({id: x.id, no: x.data.no, name: String(x.data.name || '').slice(0, 40), size: Number(x.data.size) || 1, phone: String(x.data.phone || '').slice(0, 20), time: new Date(x.time).toISOString()}); n++; });
+  if (n) { RESTO.save(); AKP.toast('คิวใหม่ ' + n + ' คิว'); }
+  if (n || tab === 'q') render();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  const go = fn => { fn(); RESTO.save(); render(); };
+  if (b.id === 'next') { const t = D().queue.slice().sort((a, c) => a.time < c.time ? -1 : 1).find(x => st(x) === 'wait'); if (t) go(() => Q().called.push(t.id)); }
+  if (b.dataset.call) go(() => Q().called.push(b.dataset.call));
+  if (b.dataset.done) go(() => Q().done.push(b.dataset.done));
+  if (b.dataset.cx) go(() => Q().cancel.push(b.dataset.cx));
+  if (b.id === 'walk') AKP.sheet('เพิ่มคิวหน้าร้าน', `<label class="f"><span>ชื่อ</span><input class="in" id="wn"></label><label class="f"><span>จำนวนคน</span><input class="in" type="number" id="ws" value="2"></label><button class="btn block" id="ok">เพิ่มคิว</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => { const n = D().queue.filter(t => String(t.no).startsWith('W')).length + 1; D().queue.push({id: uid(), no: 'W' + n, name: sh.querySelector('#wn').value.trim(), size: Number(sh.querySelector('#ws').value) || 1, time: new Date().toISOString()}); RESTO.save(); AKP.closeSheet(); render(); };
+  });
+  if (b.id === 'print') RESTO.printHtml(`<div style="text-align:center"><h1>${esc(D().public.name || '')}</h1><h2>สแกนรับบัตรคิว</h2>${RESTO.qr(RESTO.pubFile('rtqueue'), 320)}<p style="font-size:20px">ไม่ต้องยืนรอ เช็กคิวได้จากมือถือ</p></div>`);
+});
+document.addEventListener('change', e => { if (e.target.id === 'qopen') { Q().open = e.target.checked; RESTO.save(); } });
+AKP.start({tool:'rtqueue', store:'resto', name:'คิวหน้าร้าน', color:'#7E86B0', icon:ICON, blank:RESTO.blank, demo:RESTO.demo, migrate:RESTO.migrate, render: () => { RESTO.persistDemo(); render(); pull(); clearInterval(timer); timer = setInterval(() => { if (!document.hidden) pull(); }, 20000); }});
+}
+</script>
+</body>
+</html>

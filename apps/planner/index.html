@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>วางแผนคิวทำคลิป — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.day{background:#fff;border-radius:16px;padding:8px 4px;text-align:center;box-shadow:var(--shadow);border:2px solid transparent}
+.day.on{border-color:var(--accent)}
+.day .w{font-size:13px;font-weight:700;color:var(--mute)}
+.day .d{font-family:Inter;font-weight:700;font-size:20px;line-height:1.3}
+.day .n{font-size:12px;font-weight:700;color:var(--accent);min-height:18px}
+.day.today .d{color:var(--accent)}
+.job{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+.job:last-child{border:0}
+.job .b{flex:1}
+.job .b b{display:block;font-size:17.5px;line-height:1.4}
+.job .b .m{font-size:14.5px;color:var(--mute);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.st{flex:none;padding:7px 14px;border-radius:999px;font-weight:700;font-size:14.5px}
+.st.idea{background:#EEF0F5;color:#4A5268}.st.shoot{background:var(--sand-soft);color:var(--sand)}.st.edit{background:var(--accent-soft);color:#2E3A63}.st.posted{background:var(--sage-soft);color:var(--sage)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.star{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.star:last-child{border:0}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+<button class="btn fab" id="fab">+ เพิ่มงาน</button>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, uid, today, dateTh} = AKP;
+const ICON = '<path d="M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M8 14h3 M13 14h3"/>';
+const ST = {idea:'รอถ่าย', shoot:'ถ่ายแล้ว', edit:'ตัดต่อแล้ว', posted:'โพสต์แล้ว'};
+const ORDER = ['idea','shoot','edit','posted'];
+const CH = {tiktok:'TikTok', fb:'Facebook', ig:'Instagram', yt:'YouTube Shorts', shopee:'Shopee Video'};
+const WD = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const HOOKS = {direct:'ขายตรง', story:'เล่าเรื่อง', honest:'รีวิวจริงใจ', fun:'ขำๆ', soft:'พรีเมียม', other:'อื่นๆ'};
+/* วันขายดี: วันเลขเบิ้ล (1.1–12.12) · กลางเดือน · เงินเดือนออก 25 · สิ้นเดือน */
+function saleDay(ds){
+  const d = new Date(ds + 'T00:00:00'), dd = d.getDate(), mm = d.getMonth() + 1, last = new Date(d.getFullYear(), mm, 0).getDate();
+  if (dd === mm) return dd + '.' + mm + ' วันเลขเบิ้ล';
+  if (dd === 25) return 'เงินเดือนออก (25)';
+  if (dd === last) return 'สิ้นเดือน เงินเดือนออก';
+  if (dd === 15) return 'กลางเดือน';
+  return '';
+}
+function upcomingSales(n){ const out = [], t = new Date(); for (let i = 0; i < 50 && out.length < n; i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), k = today(d), l = saleDay(k); if (l) out.push({k, l, i}); } return out; }
+let tab = 'week', day = today(), wk = 0;
+const D = () => AKP.data;
+function blank(){ return {v:1, jobs:[], stars:[]}; }
+function demo(){
+  const d = blank(), t = new Date(), ds = n => today(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
+  d.stars = [{id:uid(), name:'หม้อทอดไร้น้ำมัน'}, {id:uid(), name:'เซรั่มวิตามินซี'}, {id:uid(), name:'กล่องเก็บของพับได้'}];
+  d.jobs = [
+    {id:uid(), title:'รีวิวหม้อทอด ทำไก่ทอด', product:'หม้อทอดไร้น้ำมัน', date:ds(0), ch:['tiktok','fb'], status:'edit', note:'ใช้เพลงเทรนด์'},
+    {id:uid(), title:'เทียบเซรั่ม 2 ยี่ห้อ', product:'เซรั่มวิตามินซี', date:ds(0), ch:['tiktok'], status:'idea', note:''},
+    {id:uid(), title:'จัดตู้เสื้อผ้า 1 นาที', product:'กล่องเก็บของพับได้', date:ds(2), ch:['tiktok','ig'], status:'idea', note:''},
+    {id:uid(), title:'อาหารเช้า 5 นาที', product:'หม้อทอดไร้น้ำมัน', date:ds(-12), ch:['tiktok'], status:'posted', note:'', hook:'story', views:12400, sales:18}
+  ];
+  return d;
+}
+function migrate(d){ d = d || blank(); d.jobs = d.jobs || []; d.stars = d.stars || []; return d; }
+const weekDays = () => { const t = new Date(), s = new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7) + wk * 7); return Array.from({length:7}, (_, i) => new Date(s.getFullYear(), s.getMonth(), s.getDate() + i)); };
+const lastPosted = name => { const p = D().jobs.filter(j => j.status === 'posted' && j.product === name).map(j => j.date).sort().pop(); return p ? Math.floor((new Date(today()) - new Date(p)) / 864e5) : null; };
+
+function renderTabs(){
+  const late = D().jobs.filter(j => j.status !== 'posted' && j.date < today()).length;
+  document.getElementById('tabs').innerHTML = [['week','วันนี้ & สัปดาห์'],['board','ทั้งหมดตามสถานะ', late],['stars','สินค้าตัวทำเงิน'],['stats','สถิติคลิป']].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b">${b}</span>`:''}</button>`).join('');
+}
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'week' ? viewWeek() : tab === 'board' ? viewBoard() : tab === 'stats' ? viewStats() : viewStars(); }
+function job(j){
+  return `<div class="job"><div class="b"><b>${th(j.title)}</b><div class="m">${j.product ? `<span>${esc(j.product)}</span>·` : ''}<span>${dateTh(j.date)}</span>${j.ch.map(c => `<span class="pill" style="font-size:12.5px;padding:2px 9px">${CH[c]}</span>`).join('')}${j.status !== 'posted' && j.date < today() ? '<span style="color:var(--rose);font-weight:700">· เลยกำหนด</span>' : ''}</div>${j.note ? `<div class="muted" style="font-size:14.5px;margin-top:2px">${esc(j.note)}</div>` : ''}</div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="st ${j.status}" data-next="${j.id}" title="แตะเพื่อเปลี่ยนสถานะ">${ST[j.status]}</button><button class="btn sm soft" data-edit="${j.id}">แก้ไข</button></div></div>`;
+}
+function viewWeek(){
+  const ds = weekDays(), J = D().jobs, list = J.filter(j => j.date === day);
+  const wkJobs = J.filter(j => j.date >= today(ds[0]) && j.date <= today(ds[6]));
+  const done = wkJobs.filter(j => j.status === 'posted').length;
+  return `<div class="sec-h"><h2>${th(wk === 0 ? 'สัปดาห์นี้' : wk > 0 ? 'สัปดาห์หน้า' + (wk > 1 ? ' +' + wk : '') : 'สัปดาห์ก่อน')}</h2><div class="row"><button class="icon-btn" data-wk="-1" aria-label="สัปดาห์ก่อน">‹</button><button class="icon-btn" data-wk="1" aria-label="สัปดาห์ถัดไป">›</button></div></div>
+    <div class="week">${ds.map(d => { const k = today(d), n = J.filter(j => j.date === k).length; const sd = saleDay(k); return `<button class="day${k===day?' on':''}${k===today()?' today':''}" data-day="${k}" ${sd ? `style="background:var(--rose-soft)" title="${esc(sd)}"` : ''}><div class="w">${WD[d.getDay()]}</div><div class="d">${d.getDate()}</div><div class="n">${n ? n + ' งาน' : sd ? '<span style="color:var(--rose)">โปร</span>' : ''}</div></button>`; }).join('')}</div>
+    <div class="stats"><div class="stat"><span>งานสัปดาห์นี้</span><b class="num">${wkJobs.length}</b></div><div class="stat"><span>โพสต์แล้ว</span><b class="num">${done}</b></div><div class="stat"><span>ยังค้าง</span><b class="num">${wkJobs.length - done}</b></div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${esc(dateTh(day))}${day === today() ? ' · วันนี้' : ''}</h2><button class="btn sm" data-add="${day}">+ เพิ่มงานวันนี้</button></div>
+      ${list.length ? list.map(job).join('') : `<div class="empty">${th('ยังไม่มีงานในวันนี้')}</div>`}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>วันขายดีที่จะถึง</h2></div>${upcomingSales(5).map(x => { const n = D().jobs.filter(j => j.date === x.k).length; return `<div class="star"><div class="grow"><b>${th(x.l)}</b><div class="muted" style="font-size:14.5px">${esc(dateTh(x.k))} · ${x.i === 0 ? 'วันนี้' : 'อีก ' + x.i + ' วัน'}${n ? ' · วางคิวแล้ว ' + n + ' งาน' : ''}</div></div>${n ? '<span class="pill sage">พร้อม</span>' : '<span class="pill rose">ยังไม่มีคลิป</span>'}<button class="btn sm soft" data-add="${x.k}">วางคิว</button></div>`; }).join('')}
+      <p class="muted" style="font-size:14px;margin-top:8px">${th('เตรียมคลิปล่วงหน้า 2–3 วัน ก่อนวันโปรใหญ่ คนเริ่มหาของ ก่อนวันจริง')}</p></div>
+    <p class="muted" style="font-size:14.5px">${th('แตะป้ายสถานะ เพื่อเลื่อน รอถ่าย → ถ่ายแล้ว → ตัดต่อแล้ว → โพสต์แล้ว')}</p>`;
+}
+function viewBoard(){
+  const J = D().jobs.slice().sort((a,b) => a.date.localeCompare(b.date));
+  return `<div class="board">${ORDER.map(s => { const L = J.filter(j => j.status === s); const show = s === 'posted' ? L.slice(-15).reverse() : L; return `<div class="card"><div class="sec-h" style="margin-top:0"><span class="st ${s}">${ST[s]}</span><b class="num">${L.length}</b></div>${show.length ? show.map(job).join('') : `<p class="muted">ไม่มีงาน</p>`}</div>`; }).join('')}</div>`;
+}
+function viewStars(){
+  const S = D().stars;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('สินค้าตัวทำเงิน')}</h2><button class="btn sm" id="addstar">+ เพิ่ม</button></div>
+    <p class="muted" style="font-size:14.5px;margin-bottom:6px">${th('ระบบบอกว่าแต่ละตัว ไม่ได้โพสต์มากี่วันแล้ว จะได้ไม่ลืมปั้นตัวที่ขายดี')}</p>
+    ${S.length ? S.map(s => { const n = lastPosted(s.name), next = D().jobs.filter(j => j.product === s.name && j.status !== 'posted').length; return `<div class="star"><div class="grow"><b>${th(s.name)}</b><div class="muted" style="font-size:14.5px">${n === null ? 'ยังไม่เคยโพสต์' : n === 0 ? 'โพสต์วันนี้' : 'โพสต์ล่าสุด ' + n + ' วันก่อน'}${next ? ' · มีงานรอ ' + next : ''}</div></div>
+      ${n === null || n >= 7 ? '<span class="pill rose">ควรทำคลิปใหม่</span>' : '<span class="pill sage">ปกติ</span>'}<button class="btn sm soft" data-plan="${esc(s.name)}">วางคิว</button><button class="icon-btn" data-delstar="${s.id}" aria-label="ลบ">×</button></div>`; }).join('') : `<div class="empty">${th('ยังไม่มีสินค้า')}</div>`}</div>`;
+}
+function viewStats(){
+  const P = D().jobs.filter(j => j.status === 'posted'), withV = P.filter(j => Number(j.views) > 0);
+  if (!withV.length) return `<div class="card empty"><b>ยังไม่มีสถิติ</b>${th('หลังโพสต์แล้ว กดแก้ไขงาน ใส่ยอดวิว ยอดขาย และสไตล์ Hook ระบบจะบอกว่าแบบไหน ได้ผลดีที่สุด')}</div>`;
+  const by = {}; withV.forEach(j => { const k = j.hook || 'other'; (by[k] = by[k] || {n:0, v:0, s:0}); by[k].n++; by[k].v += Number(j.views) || 0; by[k].s += Number(j.sales) || 0; });
+  const rows = Object.entries(by).map(([k, x]) => [k, x.v / x.n, x.s, x.n]).sort((a,b) => b[1] - a[1]), mx = rows[0][1] || 1;
+  const top = withV.slice().sort((a,b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+  return `<div class="stats"><div class="stat"><span>คลิปที่ใส่สถิติ</span><b class="num">${withV.length}</b></div><div class="stat"><span>วิวรวม</span><b class="num">${AKP.nf(withV.reduce((a,j) => a + Number(j.views || 0), 0))}</b></div><div class="stat"><span>ขายได้รวม</span><b class="num">${AKP.nf(withV.reduce((a,j) => a + Number(j.sales || 0), 0))} ชิ้น</b></div></div>
+    <div class="card"><h3 style="margin-bottom:12px"><span class="pill">วิวเฉลี่ย ตามสไตล์ Hook</span></h3>${rows.map(([k, avg, sl, n]) => `<div style="margin-bottom:12px"><div class="row"><b class="grow">${HOOKS[k] || k}</b><span class="num">${AKP.nf(Math.round(avg))} วิว · ${n} คลิป · ขาย ${sl}</span></div><div style="height:12px;border-radius:999px;background:var(--accent-soft);margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(3, avg / mx * 100)}%;background:#7E86B0;border-radius:999px"></i></div></div>`).join('')}
+      <p class="muted" style="font-size:14.5px">${th('สไตล์ที่ได้วิวเฉลี่ยสูงสุด: ' + (HOOKS[rows[0][0]] || rows[0][0]) + ' — ลองใช้บ่อยขึ้น')}</p></div>
+    <div class="card"><h3 style="margin-bottom:8px"><span class="pill sage">คลิปวิวสูงสุด</span></h3>${top.map(j => `<div class="star"><div class="grow"><b>${th(j.title)}</b><div class="muted" style="font-size:14.5px">${esc(j.product || '')} · ${HOOKS[j.hook] || '-'}</div></div><b class="num">${AKP.nf(j.views)} วิว</b></div>`).join('')}</div>`;
+}
+function jobSheet(j, date, product){
+  const isNew = !j, e = j || {title:'', product: product || '', date: date || day, ch:['tiktok'], status:'idea', note:''};
+  const ch = e.ch.slice();
+  AKP.sheet(isNew ? 'เพิ่มงาน' : 'แก้ไขงาน', `
+    <label class="f"><span>ทำคลิปอะไร</span><input class="in" id="jt" value="${esc(e.title)}" placeholder="เช่น รีวิวหม้อทอด ทำไก่ทอด"></label>
+    <label class="f"><span>สินค้า</span><input class="in" id="jp" list="stars" value="${esc(e.product)}"><datalist id="stars">${D().stars.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist></label>
+    <label class="f"><span>วันที่จะโพสต์</span><input class="in" id="jd" type="date" value="${esc(e.date)}"></label>
+    <div style="margin-bottom:8px"><span class="pill">โพสต์ช่องทาง</span></div><div class="chips" id="chs" style="margin-bottom:14px">${Object.entries(CH).map(([k,l]) => `<button class="${ch.includes(k)?'on':''}" data-ch="${k}">${l}</button>`).join('')}</div>
+    <div style="margin-bottom:8px"><span class="pill sage">สถานะ</span></div><div class="chips" id="sts" style="margin-bottom:14px">${ORDER.map(s => `<button class="${e.status===s?'on':''}" data-s="${s}">${ST[s]}</button>`).join('')}</div>
+    <label class="f"><span>หมายเหตุ</span><input class="in" id="jn" value="${esc(e.note)}" placeholder="เช่น ใช้เพลงเทรนด์ / ลิงก์คลิป"></label>
+    <div style="margin-bottom:8px"><span class="pill sand">ผลลัพธ์ (ใส่หลังโพสต์)</span></div>
+    <label class="f"><span>สไตล์ Hook ที่ใช้</span><select class="in" id="jh"><option value="">-</option>${Object.entries(HOOKS).map(([k,l]) => `<option value="${k}" ${e.hook===k?'selected':''}>${l}</option>`).join('')}</select></label>
+    <div class="grid2"><label class="f"><span>ยอดวิว</span><input class="in num" type="number" id="jv" value="${esc(e.views || '')}"></label><label class="f"><span>ขายได้ (ชิ้น)</span><input class="in num" type="number" id="js" value="${esc(e.sales || '')}"></label></div>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่มงาน' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบงาน</button>'}`, sh => {
+    let st = e.status;
+    sh.querySelector('#chs').onclick = ev => { const b = ev.target.closest('[data-ch]'); if (!b) return; const k = b.dataset.ch, i = ch.indexOf(k); i >= 0 ? ch.splice(i, 1) : ch.push(k); b.classList.toggle('on'); };
+    sh.querySelector('#sts').onclick = ev => { const b = ev.target.closest('[data-s]'); if (!b) return; st = b.dataset.s; sh.querySelectorAll('#sts button').forEach(x => x.classList.toggle('on', x === b)); };
+    sh.querySelector('#ok').onclick = () => {
+      const title = sh.querySelector('#jt').value.trim(); if (!title) return AKP.toast('ใส่ชื่องานก่อน');
+      const t = j || {id:uid()}; Object.assign(t, {title, product: sh.querySelector('#jp').value.trim(), date: sh.querySelector('#jd').value || today(), ch: ch.length ? ch : ['tiktok'], status: st, note: sh.querySelector('#jn').value.trim(), hook: sh.querySelector('#jh').value, views: Number(sh.querySelector('#jv').value) || 0, sales: Number(sh.querySelector('#js').value) || 0});
+      if (isNew) D().jobs.push(t);
+      AKP.save(); AKP.closeSheet(); day = t.date; render(); AKP.toast('บันทึกแล้ว');
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบงาน "' + j.title + '"', () => { D().jobs = D().jobs.filter(x => x !== j); AKP.save(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  const find = id => D().jobs.find(x => x.id === id);
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.day) { day = b.dataset.day; render(); return; }
+  if (b.dataset.wk) { wk += +b.dataset.wk; const ds = weekDays(); day = today(ds[wk === 0 ? (new Date().getDay() + 6) % 7 : 0]); render(); return; }
+  if (b.dataset.next) { const j = find(b.dataset.next); j.status = ORDER[(ORDER.indexOf(j.status) + 1) % ORDER.length]; AKP.save(); render(); AKP.toast(ST[j.status]); return; }
+  if (b.dataset.edit) { jobSheet(find(b.dataset.edit)); return; }
+  if (b.dataset.add !== undefined) { jobSheet(null, b.dataset.add); return; }
+  if (b.id === 'fab') { jobSheet(null, day); return; }
+  if (b.dataset.plan) { jobSheet(null, today(), b.dataset.plan); return; }
+  if (b.id === 'addstar') {
+    AKP.sheet('เพิ่มสินค้าตัวทำเงิน', `<label class="f"><span>ชื่อสินค้า</span><input class="in" id="sn"></label><button class="btn block" id="ok">เพิ่ม</button>`, sh => {
+      sh.querySelector('#ok').onclick = () => { const n = sh.querySelector('#sn').value.trim(); if (!n) return; D().stars.push({id:uid(), name:n}); AKP.save(); AKP.closeSheet(); render(); };
+    }); return;
+  }
+  if (b.dataset.delstar) { D().stars = D().stars.filter(s => s.id !== b.dataset.delstar); AKP.save(); render(); }
+});
+AKP.start({tool:'planner', name:'วางแผนคิวทำคลิป', color:'#7E86B0', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

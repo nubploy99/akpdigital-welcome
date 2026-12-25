@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>สมาชิก & สะสมแต้ม — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.ph{font-family:Inter;font-size:26px;font-weight:700;letter-spacing:.06em;text-align:center;min-height:58px}
+.mem{background:linear-gradient(135deg,#3A2716,#1E140D);color:#F6E8D2;border-radius:22px;padding:20px;margin:12px 0}
+.mem .pts{font-family:Inter;font-size:52px;font-weight:700;color:#F0D49A;line-height:1.1}
+.rw{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.rw:last-child{border:0}
+.rw .b{flex:1}
+.ml{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.ml:last-child{border:0}
+.ml .b{flex:1}
+.ml .m{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../resto-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>';
+const D = () => AKP.data;
+let tab = 'pos', phone = '', q = '';
+const clean = s => String(s || '').replace(/\D/g, '');
+const memOf = p => D().members.find(m => m.phone === p);
+
+function render(){
+  document.getElementById('tabs').innerHTML = [['pos','สะสม / แลกแต้ม'],['list','สมาชิก', D().members.length],['set','ของรางวัล & ตั้งค่า']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'pos' ? vPos() : tab === 'list' ? vList() : vSet();
+}
+AKP.rerender = render;
+function vPos(){
+  const m = phone.length >= 9 ? memOf(phone) : null;
+  return `<div class="card"><label class="f"><span>เบอร์โทรลูกค้า</span><input class="in ph" id="ph" inputmode="numeric" maxlength="10" value="${esc(phone)}" placeholder="08x-xxx-xxxx"></label>
+    ${phone.length >= 9 && !m ? `<p class="muted" style="margin-bottom:10px">${th('ยังไม่เป็นสมาชิก กรอกชื่อแล้วสมัครได้เลย')}</p><div class="row" style="gap:8px"><input class="in" id="nn" placeholder="ชื่อเล่น (ไม่ใส่ก็ได้)"><button class="btn" id="join">สมัคร</button></div>` : ''}</div>
+    ${m ? `<div class="mem"><div style="display:flex;justify-content:space-between"><b style="font-size:19px">${th(m.name || 'สมาชิก')}</b><span>${esc(m.phone.replace(/(\d{3})(\d{3})(\d+)/, '$1-$2-$3'))}</span></div>
+      <div class="pts">${m.points} <span style="font-size:20px">แต้ม</span></div><div style="opacity:.85">${th('มาแล้ว ' + m.visits + ' ครั้ง · ล่าสุด ' + (m.last ? dateTh(m.last) : '-'))}</div></div>
+      <div class="card"><span class="pill">สะสมแต้ม</span><div class="row" style="gap:8px;margin-top:10px"><input class="in" type="number" id="amt" placeholder="ยอดซื้อ (บาท)"><button class="btn" id="earn">+ แต้ม</button></div>
+      <p class="note" style="margin-top:6px">${th('ทุก ' + D().rate + ' บาท ได้ 1 แต้ม')}</p></div>
+      <div class="card"><span class="pill sage">แลกของรางวัล</span>${D().rewards.map(r => `<div class="rw"><div class="b"><b>${th(r.name)}</b><div class="note">${r.pts} แต้ม</div></div><button class="btn sm ${m.points >= r.pts ? 'green' : 'soft'}" data-redeem="${r.id}"${m.points >= r.pts ? '' : ' disabled'}>แลก</button></div>`).join('') || `<p class="note">${th('ยังไม่ได้ตั้งของรางวัล')}</p>`}</div>
+      <div class="card"><span class="pill">ประวัติ</span>${(m.log || []).slice(-8).reverse().map(l => `<div class="rw"><div class="b">${th(l.note)}<div class="note">${dateTh(l.t, true)}</div></div><b class="money">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('') || '<p class="note">ยังไม่มี</p>'}</div>` : ''}`;
+}
+function vList(){
+  const list = D().members.filter(m => !q || m.phone.includes(q) || (m.name || '').includes(q)).sort((a, b) => (a.last || '') < (b.last || '') ? 1 : -1);
+  return `<input class="in" id="q" placeholder="ค้นหาเบอร์ หรือชื่อ" value="${esc(q)}" style="margin-bottom:12px">
+    <div class="stats"><div class="stat"><span>สมาชิก</span><b>${D().members.length}</b></div><div class="stat"><span>แต้มค้างในระบบ</span><b>${D().members.reduce((a, m) => a + m.points, 0)}</b></div></div>
+    <div class="card">${list.map(m => `<div class="ml"><div class="b"><b>${th(m.name || 'สมาชิก')}</b> <span class="note">${esc(m.phone)}</span><div class="m">${th('มา ' + m.visits + ' ครั้ง · ล่าสุด ' + (m.last ? dateTh(m.last) : '-'))}</div></div><b class="money">${m.points} แต้ม</b><button class="btn sm soft" data-open="${esc(m.phone)}">เปิด</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีสมาชิก')}</div>`}</div>
+    ${D().members.length ? '<button class="btn soft block" id="csv">ดาวน์โหลดรายชื่อ (CSV)</button>' : ''}`;
+}
+function vSet(){
+  const u = RESTO.pubFile('rtpoints');
+  return `<div class="card"><label class="f"><span>ยอดซื้อกี่บาท ได้ 1 แต้ม</span><input class="in" type="number" id="rate" value="${esc(D().rate)}"></label></div>
+    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="pill">ของรางวัล</span><button class="btn sm" id="addr">+ เพิ่ม</button></div>
+    ${D().rewards.map(r => `<div class="rw"><div class="b"><b>${th(r.name)}</b><div class="note">${r.pts} แต้ม</div></div><button class="btn sm soft" data-rr="${r.id}">ลบ</button></div>`).join('') || '<p class="note">ยังไม่มี</p>'}</div>
+    <div class="card" style="text-align:center"><span class="pill sage">QR เช็กแต้ม</span><div style="margin:10px 0">${RESTO.qr(u, 170)}</div><p class="muted">${th('ลูกค้าสแกน ใส่เบอร์ แล้วดูแต้มกับของรางวัลได้เอง วางไว้ที่แคชเชียร์ หรือบนโต๊ะ')}</p>
+    <div class="grid2" style="margin-top:10px"><button class="btn" id="print">พิมพ์ป้าย</button><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener">เปิดหน้าเช็กแต้ม</a></div></div>
+    ${RESTO.shopView()}`;
+}
+function addLog(m, pts, note){ m.points += pts; (m.log = m.log || []).push({t: new Date().toISOString(), pts, note}); if (m.log.length > 60) m.log = m.log.slice(-60); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.id === 'join') { D().members.push({id: uid(), phone, name: document.getElementById('nn').value.trim(), points: 0, visits: 0, last: '', log: [], joined: today()}); RESTO.save(); render(); AKP.toast('สมัครสมาชิกแล้ว'); }
+  if (b.id === 'earn') {
+    const m = memOf(phone), a = Number(document.getElementById('amt').value) || 0, p = Math.floor(a / (Number(D().rate) || 25));
+    if (!a) return AKP.toast('ใส่ยอดซื้อก่อน');
+    addLog(m, p, 'ซื้อ ' + baht(a)); m.visits++; m.last = today(); RESTO.save(); render(); AKP.toast(p ? '+' + p + ' แต้ม' : 'ยอดยังไม่ถึง 1 แต้ม (บันทึกการมาแล้ว)');
+  }
+  if (b.dataset.redeem) { const m = memOf(phone), r = D().rewards.find(x => x.id === b.dataset.redeem); AKP.confirm('แลก ' + r.name + ' ใช้ ' + r.pts + ' แต้ม', () => { addLog(m, -r.pts, 'แลก ' + r.name); RESTO.save(); render(); AKP.toast('แลกแล้ว'); }); }
+  if (b.dataset.open) { phone = b.dataset.open; tab = 'pos'; render(); }
+  if (b.id === 'addr') AKP.sheet('ของรางวัลใหม่', `<label class="f"><span>ของรางวัล</span><input class="in" id="rn" placeholder="เช่น ชาไทยเย็น ฟรี 1 แก้ว"></label><label class="f"><span>ใช้กี่แต้ม</span><input class="in" type="number" id="rp"></label><button class="btn block" id="ok">เพิ่ม</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => { const n = sh.querySelector('#rn').value.trim(), p = Number(sh.querySelector('#rp').value) || 0; if (!n || !p) return AKP.toast('ใส่ให้ครบ'); D().rewards.push({id: uid(), name: n, pts: p}); RESTO.save(); AKP.closeSheet(); render(); };
+  });
+  if (b.dataset.rr) { D().rewards = D().rewards.filter(r => r.id !== b.dataset.rr); RESTO.save(); render(); }
+  if (b.id === 'print') RESTO.printHtml(`<div style="text-align:center"><h1>${esc(D().public.name || '')}</h1><h2>สะสมแต้ม · เช็กแต้มได้เลย</h2>${RESTO.qr(RESTO.pubFile('rtpoints'), 300)}<p style="font-size:20px">ทุก ${D().rate} บาท ได้ 1 แต้ม</p></div>`);
+  if (b.id === 'csv') AKP.download('สมาชิก.csv', AKP.csv([['เบอร์','ชื่อ','แต้ม','มากี่ครั้ง','ล่าสุด']].concat(D().members.map(m => [m.phone, m.name, m.points, m.visits, m.last]))));
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'ph') { const v = clean(t.value); if (v !== phone) { const was = phone.length >= 9; phone = v; if ((phone.length >= 9) !== was || phone.length === 10) { render(); const n = document.getElementById('ph'); n.focus(); n.setSelectionRange(99, 99); } } }
+  if (t.id === 'q') { q = t.value.trim(); const y = t.selectionStart; render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(y, y); }
+  if (t.id === 'rate') { D().rate = Math.max(1, Number(t.value) || 25); RESTO.save(); }
+});
+AKP.start({tool:'rtpoints', store:'resto', name:'สมาชิก & สะสมแต้ม', color:'#B08A5A', icon:ICON, blank:RESTO.blank, demo:RESTO.demo, migrate:RESTO.migrate, render: () => { RESTO.persistDemo(); render(); }});
+}
+</script>
+</body>
+</html>

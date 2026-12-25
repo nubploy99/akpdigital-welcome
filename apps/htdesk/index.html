@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ผังห้อง & การจอง — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.grid{border-collapse:separate;border-spacing:3px;font-size:13.5px}
+.grid th{font-weight:700;color:var(--mute);text-align:center;white-space:nowrap;padding:2px 4px}
+.grid th.today{color:var(--accent)}
+.grid th.we{color:#8A5A2B}
+.grid td.rn{font-weight:700;white-space:nowrap;padding-right:6px;position:sticky;left:0;background:var(--bg)}
+.grid td.c{width:46px;min-width:46px;height:38px;border-radius:8px;background:#fff;cursor:pointer;border:1px solid var(--line)}
+.grid td.c.b{background:#E7E8F3;border-color:#C9CDE3;color:#2E3563;font-weight:700;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:46px;padding:0 3px}
+.grid td.c.b.in{background:#E3EDE8;border-color:#BFD3C6;color:#2F5546}
+.grid td.c.b.pending{background:#F5E8D6;border-color:#E3CBA3;color:#6B4A1A}
+.grid td.c.b.start{border-left:3px solid currentColor}
+.gwrap{overflow-x:auto;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:10px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.slip{width:100%;border-radius:14px;border:1.5px solid var(--line)}
+.sum{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--line)}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-weight:600}
+.chk input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-qr.js"></script>
+<script src="../akp-sha.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../hotel-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<path d="M3 20V6M3 14h18v6M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="1.8"/>';
+const D = () => AKP.data;
+const WD = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+let tab = 'today', gstart = today(), box = [], q = '';
+const bk = id => D().bookings.find(b => b.id === id);
+const due = b => Math.max(0, (b.total || 0) + HOTEL.pkgPrice(D(), b.pkg, b) - (b.paid || 0));
+
+function render(){
+  const pend = D().bookings.filter(b => b.status === 'pending').length;
+  document.getElementById('tabs').innerHTML = [['today','วันนี้'],['grid','ผังห้อง'],['list','การจอง', pend],['setup','ห้อง & หน้าจอง']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'today' ? vToday() : tab === 'grid' ? vGrid() : tab === 'list' ? vList() : vSetup();
+}
+AKP.rerender = render;
+function line(b, act){
+  return `<div class="li"><div class="b"><b>${th(b.guest)}</b> <span class="note">${esc(HOTEL.room(b.room).name)} · ${esc(HOTEL.type(b.type).name)}</span>
+    <div class="m">${th(dateTh(b.from) + ' → ' + dateTh(b.to) + ' · ' + HOTEL.nightsOf(b.from, b.to) + ' คืน' + (due(b) ? ' · ค้าง ' + baht(due(b)) : ' · จ่ายครบ'))}</div></div>${act}</div>`;
+}
+function vToday(){
+  const t = today(), arr = D().bookings.filter(b => b.from === t && (b.status === 'confirmed')), dep = D().bookings.filter(b => b.to === t && b.status === 'in'), inh = D().bookings.filter(b => b.status === 'in');
+  const occ = inh.length, total = D().rooms.length, dirty = D().rooms.filter(r => (D().hk[r.id] || 'clean') !== 'clean').length;
+  return `<div class="stats"><div class="stat"><span>มีแขกพัก</span><b>${occ}/${total}</b></div><div class="stat"><span>เข้าวันนี้</span><b>${arr.length}</b></div><div class="stat"><span>ออกวันนี้</span><b>${dep.length}</b></div><div class="stat"><span>ห้องยังไม่พร้อม</span><b>${dirty}</b></div></div>
+    <div class="row" style="justify-content:space-between;margin:4px 0 10px"><span class="pill">เช็กอินวันนี้</span><button class="btn sm" id="new">+ จองใหม่</button></div>
+    <div class="card">${arr.map(b => line(b, `${(D().hk[b.room] || 'clean') !== 'clean' ? '<span class="st bad">ห้องยังไม่พร้อม</span>' : ''}<button class="btn sm green" data-in="${b.id}">เช็กอิน</button>`)).join('') || `<div class="empty">${th('ไม่มีแขกเข้าวันนี้')}</div>`}</div>
+    <span class="pill sand">เช็กเอาต์วันนี้</span>
+    <div class="card" style="margin-top:8px">${dep.map(b => line(b, `<button class="btn sm" data-out="${b.id}">เช็กเอาต์</button>`)).join('') || `<div class="empty">${th('ไม่มีแขกออกวันนี้')}</div>`}</div>
+    <span class="pill sage">แขกที่พักอยู่</span>
+    <div class="card" style="margin-top:8px">${inh.map(b => line(b, `<button class="btn sm soft" data-bk="${b.id}">ดู</button>`)).join('') || `<div class="empty">${th('ยังไม่มีแขกพัก')}</div>`}</div>`;
+}
+function vGrid(){
+  const days = []; for (let i = 0; i < 14; i++) days.push(HOTEL.addDays(gstart, i));
+  if (!D().rooms.length) return `<div class="card empty"><b>ยังไม่มีห้อง</b>${th('ตั้งประเภทห้องและห้อง ที่แท็บ "ห้อง & หน้าจอง" ก่อน')}<br><br><button class="btn" data-tab="setup">ไปตั้งห้อง</button></div>`;
+  const rows = D().types.map(ty => D().rooms.filter(r => r.type === ty.id).map(r => {
+    let cells = '', i = 0;
+    while (i < 14) {
+      const day = days[i], b = D().bookings.find(x => x.room === r.id && ['pending', 'confirmed', 'in', 'out'].includes(x.status) && x.from <= day && x.to > day);
+      if (b && b.status !== 'cancel') { const len = Math.min(14 - i, HOTEL.nightsOf(day, b.to)); cells += `<td class="c b ${b.status}${b.from === day || i === 0 ? ' start' : ''}" colspan="${len}" data-bk="${b.id}" title="${esc(b.guest)}">${esc(b.guest)}</td>`; i += len; }
+      else { cells += `<td class="c" data-cell="${r.id}" data-day="${day}"></td>`; i++; }
+    }
+    return `<tr><td class="rn">${esc(r.name)}</td>${cells}</tr>`; }).join('')).join('');
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm soft" data-g="-7">← 7 วัน</button><button class="btn sm soft" data-g="0">วันนี้</button><button class="btn sm soft" data-g="7">7 วัน →</button></div>
+    <div class="legend"><span class="st info">ยืนยันแล้ว</span><span class="st ok">พักอยู่</span><span class="st wait">รอยืนยัน</span><span class="note">${th('แตะช่องว่าง = จองห้องนั้น วันนั้น')}</span></div>
+    <div class="gwrap"><table class="grid"><tr><th></th>${days.map(d => { const w = new Date(d + 'T12:00:00').getDay(); return `<th class="${d === today() ? 'today' : ''}${(D().rates.weekendDays || []).includes(w) ? ' we' : ''}">${WD[w]}<br>${Number(d.slice(8))}</th>`; }).join('')}</tr>${rows}</table></div>`;
+}
+function vList(){
+  const pend = D().bookings.filter(b => b.status === 'pending');
+  const all = D().bookings.filter(b => b.status !== 'pending' && (!q || (b.guest + b.phone + b.code).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => a.from < b.from ? 1 : -1).slice(0, 80);
+  const ST = {confirmed: ['info', 'ยืนยันแล้ว'], in: ['ok', 'พักอยู่'], out: ['ok', 'ออกแล้ว'], cancel: ['bad', 'ยกเลิก']};
+  return `${pend.length ? `<div class="sec-h" style="margin-top:0"><h2>จองจากเว็บ รอยืนยัน</h2></div>` + pend.map(b => `<div class="card" style="border:1.5px solid #E8D3AE;background:#FFF8EC">${line(b, '')}
+      <div class="note">${th('ผู้ใหญ่ ' + b.adults + ' ท่าน · โทร ' + (b.phone || '-') + (b.note ? ' · ' + b.note : '') + (b.pkg && b.pkg.length ? ' · เพิ่ม: ' + b.pkg.map(id => ((D().rates.packages || []).find(p => p.id === id) || {}).name).join(', ') : ''))}</div>
+      <div class="grid2" style="margin-top:10px">${b.slip ? `<button class="btn sm soft" data-slip="${b.id}">ดูสลิปมัดจำ</button>` : `<span class="note">${th('ยังไม่ส่งสลิป')}</span>`}<button class="btn sm" data-bk="${b.id}">เลือกห้อง & ยืนยัน</button></div></div>`).join('') : ''}
+    <input class="in" id="q" placeholder="ค้นหาชื่อ เบอร์ หรือรหัสจอง" value="${esc(q)}" style="margin:6px 0 12px">
+    <div class="card">${all.map(b => line(b, `<span class="st ${ST[b.status][0]}">${ST[b.status][1]}</span><button class="btn sm soft" data-bk="${b.id}">ดู</button>`)).join('') || `<div class="empty">${th('ยังไม่มีการจอง')}</div>`}</div>`;
+}
+function vSetup(){
+  const u = HOTEL.pubFile('htdesk');
+  return `<div class="card" style="text-align:center"><span class="pill">หน้าจองห้องออนไลน์</span><div style="margin:10px 0">${HOTEL.qr(u, 160)}</div>
+    <p class="muted">${th('แขกเลือกวันเข้า-ออก เห็นห้องว่างและราคา ส่งคำขอจอง พร้อมโอนมัดจำผ่าน QR แล้วส่งสลิป · ที่พักกดยืนยันและเลือกห้องเอง กันจองซ้ำ')}</p>
+    <div class="grid2" style="margin-top:10px"><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener">เปิดหน้าจอง</a><button class="btn soft" id="cp">คัดลอกลิงก์</button></div>
+    <label class="chk" style="justify-content:center;margin-top:12px"><input type="checkbox" id="bookOn" ${D().public.bookOn !== false ? 'checked' : ''}> ${th('เปิดรับจองออนไลน์')}</label></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>ใส่ระบบจองในเว็บไซต์ของที่พัก</h2></div>
+    <p class="muted" style="margin-bottom:10px">${th('มีเว็บไซต์อยู่แล้ว วางโค้ดนี้ในหน้าเว็บ แขกจองได้ในเว็บของคุณเลย ไม่ต้องออกไปหน้าอื่น · หรือใช้แค่ปุ่ม "จองห้อง" ลิงก์มาที่หน้าจองก็ได้')}</p>
+    <textarea class="in" id="emb" rows="4" readonly style="font-family:monospace;font-size:13px">${esc(embedCode())}</textarea>
+    <div class="grid2" style="margin-top:10px"><button class="btn soft" id="cpe">คัดลอกโค้ดฝังหน้าจอง</button><button class="btn soft" id="cpb">คัดลอกโค้ดปุ่มจอง</button></div></div>
+    ${HOTEL.setupView()}`;
+}
+
+const embedCode = () => { const u = HOTEL.pubFile('htdesk', '&embed=1'); return `<iframe id="akp-book" src="${u}" style="width:100%;border:0;min-height:900px" loading="lazy" title="จองห้องพัก"></iframe>\n<script>addEventListener('message',e=>{if(e.data&&e.data.akpBookHeight)document.getElementById('akp-book').style.height=e.data.akpBookHeight+'px'})<\/script>`; };
+const buttonCode = () => `<a href="${HOTEL.pubFile('htdesk')}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#4F7A6B;color:#fff;font-weight:700;text-decoration:none">จองห้องพัก</a>`;
+/* ---------- ฟอร์มการจอง ---------- */
+function bookSheet(b, pre){
+  const isNew = !b, x = b ? JSON.parse(JSON.stringify(b)) : Object.assign({guest: '', phone: '', type: (D().types[0] || {}).id, room: '', from: today(), to: HOTEL.addDays(today(), 1), adults: 2, pkg: [], note: '', status: 'confirmed', deposit: 0, paid: 0}, pre || {});
+  const body = () => {
+    const free = HOTEL.freeRooms(D(), x.type, x.from, x.to, x.id), nights = HOTEL.nightsOf(x.from, x.to);
+    x.total = x.from < x.to ? HOTEL.stayPrice(D(), x.type, x.from, x.to) : 0;
+    const extra = HOTEL.pkgPrice(D(), x.pkg, x), all = x.total + extra;
+    if (x.room && !free.some(r => r.id === x.room)) x.room = '';
+    return `<div class="grid2"><label class="f"><span>ชื่อแขก</span><input class="in" data-x="guest" value="${esc(x.guest)}"></label><label class="f"><span>เบอร์โทร</span><input class="in" data-x="phone" value="${esc(x.phone)}"></label></div>
+      <div class="grid2"><label class="f"><span>เช็กอิน</span><input class="in" type="date" data-x="from" value="${x.from}"></label><label class="f"><span>เช็กเอาต์</span><input class="in" type="date" data-x="to" value="${x.to}"></label></div>
+      <div class="grid2"><label class="f"><span>ประเภทห้อง</span><select class="in" data-x="type">${D().types.map(t => `<option value="${t.id}"${t.id === x.type ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <label class="f"><span>ห้อง (ว่าง ${free.length})</span><select class="in" data-x="room"><option value="">— ยังไม่ระบุ —</option>${free.map(r => `<option value="${r.id}"${r.id === x.room ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label></div>
+      <div class="grid2"><label class="f"><span>ผู้ใหญ่</span><input class="in" type="number" data-x="adults" value="${esc(x.adults)}"></label></div>
+      ${(D().rates.packages || []).map(p => `<label class="chk"><input type="checkbox" data-pkg="${p.id}" ${x.pkg.includes(p.id) ? 'checked' : ''}> ${th(p.name + ' ' + baht(p.price) + (p.per === 'person-night' ? '/คน/คืน' : p.per === 'night' ? '/คืน' : '/ครั้ง'))}</label>`).join('')}
+      <label class="f"><span>หมายเหตุ</span><input class="in" data-x="note" value="${esc(x.note)}"></label>
+      <div class="card" style="box-shadow:none;border:1.5px solid var(--line)"><div class="sum"><span>${th('ค่าห้อง ' + nights + ' คืน')}</span><b class="money">${baht(x.total)}</b></div>${extra ? `<div class="sum"><span>ส่วนเสริม</span><b class="money">${baht(extra)}</b></div>` : ''}
+        <div class="sum" style="font-size:18px"><b>รวม</b><b class="money">${baht(all)}</b></div>
+        <div class="grid2" style="margin-top:8px"><label class="f"><span>มัดจำที่ต้องเก็บ</span><input class="in" type="number" data-x="deposit" value="${esc(x.deposit || HOTEL.nightPrice(D(), x.type, x.from) * (D().rates.depositNights || 1))}"></label><label class="f"><span>รับเงินแล้ว</span><input class="in" type="number" data-x="paid" value="${esc(x.paid)}"></label></div>
+        ${x.slip ? `<button class="btn sm soft" data-slipx="1">ดูสลิปที่แขกส่งมา</button>` : ''}</div>
+      ${AKPQR.ok(D().public.promptpay) && all - (Number(x.paid) || 0) > 0 ? `<details style="margin:10px 0"><summary class="pill" style="cursor:pointer">QR เก็บเงินที่เหลือ ${baht(all - (Number(x.paid) || 0))}</summary><div style="display:flex;justify-content:center;margin-top:8px">${AKPQR.svg(D().public.promptpay, all - (Number(x.paid) || 0), 180)}</div></details>` : ''}
+      <button class="btn block" id="ok">${isNew ? 'บันทึกการจอง' : x.status === 'pending' ? 'ยืนยันการจอง' : 'บันทึก'}</button>
+      ${isNew ? '' : `<div class="grid2" style="margin-top:10px">${x.status === 'confirmed' ? '<button class="btn green" id="cin">เช็กอิน</button>' : x.status === 'in' ? '<button class="btn" id="cout">เช็กเอาต์</button>' : '<span></span>'}${x.status !== 'out' && x.status !== 'cancel' ? '<button class="btn rose" id="cx">ยกเลิกการจอง</button>' : ''}</div>`}`;
+  };
+  AKP.sheet(isNew ? 'จองใหม่' : 'การจอง ' + (b.code || ''), body(), sh => {
+    const redraw = () => { const y = sh.querySelector('.sheet-b').scrollTop; sh.querySelector('.sheet-b').innerHTML = body(); sh.querySelector('.sheet-b').scrollTop = y; };
+    sh.addEventListener('change', ev => {
+      const t = ev.target;
+      if (t.dataset.x) { x[t.dataset.x] = ['adults', 'deposit', 'paid'].includes(t.dataset.x) ? Number(t.value) || 0 : t.value; if (['from', 'to', 'type', 'adults'].includes(t.dataset.x)) redraw(); }
+      if (t.dataset.pkg) { x.pkg = t.checked ? x.pkg.concat(t.dataset.pkg) : x.pkg.filter(p => p !== t.dataset.pkg); redraw(); }
+    });
+    sh.addEventListener('click', ev => {
+      const t = ev.target.closest('button'); if (!t) return;
+      sh.querySelectorAll('[data-x]').forEach(i => { if (i.tagName === 'INPUT' && i.type !== 'date') x[i.dataset.x] = ['adults', 'deposit', 'paid'].includes(i.dataset.x) ? Number(i.value) || 0 : i.value.trim(); });
+      const commit = st => {
+        if (!x.guest) return AKP.toast('ใส่ชื่อแขกก่อน');
+        if (!(x.from < x.to)) return AKP.toast('วันเช็กเอาต์ต้องหลังวันเช็กอิน');
+        if (x.room && !HOTEL.roomFree(D(), x.room, x.from, x.to, x.id)) return AKP.toast('ห้องนี้ไม่ว่างช่วงนั้น');
+        if (st) x.status = st;
+        if (isNew) { x.id = uid(); x.code = 'BK' + Math.floor(1000 + Math.random() * 9000); x.src = 'manual'; D().bookings.push(x); } else Object.assign(b, x);
+        HOTEL.save(); AKP.closeSheet(); render(); return true;
+      };
+      if (t.id === 'ok') { if (x.status === 'pending' && !x.room) return AKP.toast('เลือกห้องก่อนยืนยัน'); commit(x.status === 'pending' ? 'confirmed' : null); }
+      if (t.id === 'cin') { if (!x.room) return AKP.toast('เลือกห้องก่อนเช็กอิน'); commit('in'); }
+      if (t.id === 'cout') { Object.assign(b, x); HOTEL.checkout(b); HOTEL.save(); AKP.closeSheet(); render(); AKP.toast('เช็กเอาต์แล้ว ห้องเปลี่ยนเป็น "ต้องทำความสะอาด"'); }
+      if (t.id === 'cx') AKP.confirm('ยกเลิกการจองของ ' + x.guest, () => { b.status = 'cancel'; HOTEL.save(); render(); });
+      if (t.dataset.slipx) showSlip(b);
+    });
+  });
+}
+function showSlip(b){ const s = (box.find(i => i.id === b.slip) || {}).data; AKP.sheet('สลิปมัดจำ', s && s.slip ? `<img class="slip" src="${esc(s.slip)}" alt="">` : `<p>${th('ไม่พบรูปสลิป (เก็บไว้ราว 300 รายการล่าสุด)')}</p>`); }
+
+async function pull(){ const r = await HOTEL.pull(); box = r.box || box; if (r.n) AKP.toast('มีรายการใหม่ ' + r.n + ' รายการ'); render(); }
+document.addEventListener('click', e => {
+  const cell = e.target.closest('[data-cell]'); if (cell) { const r = HOTEL.room(cell.dataset.cell); return bookSheet(null, {room: r.id, type: r.type, from: cell.dataset.day, to: HOTEL.addDays(cell.dataset.day, 1)}); }
+  const bc = e.target.closest('td[data-bk]'); if (bc) return bookSheet(bk(bc.dataset.bk));
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.id === 'new') bookSheet(null);
+  if (b.dataset.bk) bookSheet(bk(b.dataset.bk));
+  if (b.dataset.in) { const x = bk(b.dataset.in); if (!x.room) return bookSheet(x); x.status = 'in'; HOTEL.save(); render(); AKP.toast('เช็กอินแล้ว'); }
+  if (b.dataset.out) { HOTEL.checkout(bk(b.dataset.out)); HOTEL.save(); render(); AKP.toast('เช็กเอาต์แล้ว ห้องเปลี่ยนเป็น "ต้องทำความสะอาด"'); }
+  if (b.dataset.slip) showSlip(bk(b.dataset.slip));
+  if (b.dataset.g) { gstart = b.dataset.g === '0' ? today() : HOTEL.addDays(gstart, Number(b.dataset.g)); render(); }
+  if (b.id === 'cp') AKP.copy(HOTEL.pubFile('htdesk'), 'คัดลอกลิงก์แล้ว');
+  if (b.id === 'cpe') AKP.copy(embedCode(), 'คัดลอกโค้ดแล้ว');
+  if (b.id === 'cpb') AKP.copy(buttonCode(), 'คัดลอกโค้ดปุ่มแล้ว');
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; const p = e.target.selectionStart; render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(p, p); } });
+document.addEventListener('change', e => { if (e.target.id === 'bookOn') { D().public.bookOn = e.target.checked; HOTEL.save(); } });
+AKP.start({tool:'htdesk', store:'hotel', name:'ผังห้อง & การจอง', color:'#6E7FA3', icon:ICON, blank:HOTEL.blank, demo:HOTEL.demo, migrate:HOTEL.migrate, render: () => { HOTEL.persistDemo(); render(); pull(); setInterval(() => { if (!document.hidden) pull(); }, 60000); }});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP ส่งมอบ</title>
+<meta name="claude:search" content="โปรแกรมส่งมอบงานและรับประกันสำหรับผู้รับเหมา จดจุดที่ต้องแก้ก่อนส่งมอบพร้อมรูปก่อนและหลังแก้ ใบส่งมอบงานให้ลูกค้าเซ็นบนมือถือ นับวันรับประกัน รับแจ้งซ่อม และเตือนก่อนหมดประกัน โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+
+.pad{width:100%;height:170px;background:#fff;border:1.5px dashed #c9bfa9;border-radius:12px;display:block}
+.sgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sgs .card img{max-height:70px;max-width:100%;object-fit:contain}
+@media(max-width:600px){.sgs{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,addDays,thDate,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+let V='def';
+const HCK=['ทำความสะอาดพื้นที่ทำงานเรียบร้อย','ทดสอบไฟฟ้าทุกจุดใช้งานได้','ทดสอบน้ำประปาและท่อน้ำทิ้งไม่รั่ว','เปิดปิดประตูหน้าต่างและบานตู้ได้สนิท','ส่งมอบกุญแจ รีโมท และอุปกรณ์','ส่งมอบใบรับประกันสินค้าและคู่มือ','แนะนำการใช้งานและการดูแลรักษา','ถ่ายรูปงานก่อนส่งมอบเก็บไว้'];
+const hOf=p=>recs('handover',p.id)[0];
+const ctOf=p=>recs('contract',p.id)[0];
+const addM=(d,m)=>{const[y,mo,da]=d.split('-').map(Number);const x=new Date(y,mo-1+m,da);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const wEnd=h=>addM(h.data.d,num(h.data.warr));
+function render(){const p=P();if(!p){$('#main').innerHTML=A.emptyHTML('AKP ส่งมอบ');return}const h=hOf(p);const D=recs('defect',p.id),open=D.filter(x=>x.status!=='done');const Cl=recs('claim',p.id),cOpen=Cl.filter(x=>x.status!=='done');
+ const signed=h&&h.data.sigCu;const left=signed?A.dayDiff(today(),wEnd(h)):null;
+ const h1=signed?(left>=0?`ส่งมอบแล้ว รับประกันเหลืออีก ${left} วัน`:'ส่งมอบแล้ว หมดระยะรับประกัน'):open.length?`ก่อนส่งมอบ เหลือจุดต้องแก้ ${open.length} จุด`:D.length?'แก้ครบทุกจุดแล้ว พร้อมส่งมอบ':'ยังไม่ได้ตรวจงานก่อนส่งมอบ';
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${h1}</h1><p class="lead">${esc(p.name)} · เดินตรวจกับลูกค้า จดจุดที่ต้องแก้พร้อมรูป แก้ให้ครบ เซ็นรับมอบงาน แล้วดูแลงานช่วงรับประกันจากที่เดียว</p>
+ <div class="kpis sec"><div><span>จุดต้องแก้</span><b>${open.length}</b><small>จากที่จดไว้ ${D.length} จุด</small></div><div><span>ส่งมอบงาน</span><b>${signed?'แล้ว':'ยัง'}</b><small>${signed?thDate(h.data.d):'ลูกค้ายังไม่เซ็นรับ'}</small></div><div><span>รับประกันถึง</span><b>${signed?thDate(wEnd(h)):'-'}</b><small>${h?fq(h.data.warr)+' เดือน':''}</small></div><div><span>แจ้งซ่อมในประกัน</span><b>${cOpen.length}</b><small>ค้างอยู่ จากทั้งหมด ${Cl.length}</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}<div class="row sp"><div class="tabs">${[['def','จุดที่ต้องแก้ก่อนส่งมอบ',open.length],['ho','ใบส่งมอบงาน',0],['war','รับประกันและแจ้งซ่อม',cOpen.length]].map(([k,n,c])=>`<button data-v="${k}" aria-selected="${V===k}">${n}${c?` <span class="n">${c}</span>`:''}</button>`).join('')}</div>
+ <div class="row">${V==='def'?'<button class="btn g" data-a="def">+ จดจุดที่ต้องแก้</button>':V==='war'?'<button class="btn g" data-a="claim">+ ลูกค้าแจ้งซ่อม</button>':''}</div></div><div class="sec" id="body"></div></div>`;
+ $('#body').innerHTML=V==='ho'?vHo(p,h,open):V==='war'?vWar(p,h,Cl):vDef(D);A.hydrate($('#body'))}
+function vDef(D){if(!D.length)return'<p class="note">ก่อนส่งมอบ เดินตรวจกับลูกค้าทีละห้อง จดทุกจุดที่ลูกค้าติพร้อมรูป เช่น สีเลอะ ยาแนวไม่เต็ม ประตูปิดไม่สนิท แล้วให้ช่างแก้และถ่ายรูปหลังแก้ ลูกค้าจะมั่นใจและเซ็นรับงานง่ายขึ้น</p>';
+ return`<div class="cards">${D.sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.created_at<b.created_at?-1:1)).map(x=>`<div class="card"><div class="row sp"><b>${esc(x.data.title)}</b>${x.status==='done'?`<span class="chip ok">แก้แล้ว ${esc(thDate(x.data.fix?.d))}</span>`:'<span class="chip warn">รอแก้</span>'}</div><p class="muted small">${esc(x.data.room||'')} · จดเมื่อ ${esc(thDate(x.d))} โดย ${esc(x.data.by||'-')}</p>${A.thumbs(x.data.photos,6)}${x.status==='done'&&x.data.fix?.photos?.length?`<p class="small"><b>หลังแก้</b></p>${A.thumbs(x.data.fix.photos,6)}`:''}<div class="row">${x.status==='done'?'':`<button class="btn s g" data-fix="${esc(x.id)}">แก้แล้ว</button>`}<button class="btn s" data-ed="${esc(x.id)}">แก้ไข</button></div></div>`).join('')}</div>`}
+function vHo(p,h,open){const d=h?h.data:null;
+ return`${open.length?`<p class="note">ยังเหลือจุดต้องแก้ ${open.length} จุด ส่งมอบได้ แต่ใบส่งมอบจะระบุจุดที่ค้างไว้ด้วย</p>`:''}
+ <div class="row">${h?'<button class="btn g" data-a="hodoc">ดูใบส่งมอบงาน / ดาวน์โหลด</button><button class="btn" data-a="ho">แก้รายละเอียด</button>':'<button class="btn g" data-a="ho">ทำใบส่งมอบงาน</button>'}</div>
+ ${h?`<div class="panel sec"><h3>ตรวจก่อนส่งมอบ</h3><div class="chk sec">${(d.items||[]).map(x=>`<label><input type="checkbox" disabled ${x.ok?'checked':''}> ${esc(x.t)}</label>`).join('')}</div></div>
+ <h3 class="sec">ลายเซ็น</h3><div class="sgs">${[['sigCo','ผู้ส่งมอบ',S.company.name||'บริษัท'],['sigCu','ผู้รับมอบ',p.customer||'ลูกค้า']].map(([k,r,n])=>`<div class="card"><b>${r}: ${esc(n)}</b>${d[k]?`<img src="${esc(d[k])}" alt="ลายเซ็น${r}"><small class="muted">${esc(A.thTime(d[k+'At']))}</small>`:'<span class="muted small">ยังไม่ได้เซ็น</span>'}<div class="row"><button class="btn s ${d[k]?'':'d'}" data-sign="${k}">${d[k]?'เซ็นใหม่':'เซ็นตรงนี้'}</button></div></div>`).join('')}</div>`:''}`}
+function vWar(p,h,Cl){const all=S.projects.map(x=>({x,h:hOf(x)})).filter(o=>o.h&&o.h.data.sigCu).map(o=>({...o,left:A.dayDiff(today(),wEnd(o.h))})).sort((a,b)=>a.left-b.left);
+ return`${!h||!h.data.sigCu?'<p class="note">โครงการนี้ยังไม่ได้ส่งมอบ ระยะรับประกันจะเริ่มนับเมื่อลูกค้าเซ็นรับมอบงาน</p>':''}
+ ${Cl.length?`<div class="cards">${Cl.sort((a,b)=>(a.status==='done')-(b.status==='done')).map(c=>`<div class="card"><div class="row sp"><b>${esc(c.data.title)}</b>${c.status==='done'?`<span class="chip ok">ซ่อมแล้ว ${esc(thDate(c.data.fixd))}</span>`:`<span class="chip ${A.dayDiff(c.d,today())>7?'bad':'warn'}">รอซ่อม ${A.dayDiff(c.d,today())} วัน</span>`}</div><p class="muted small">แจ้งเมื่อ ${esc(thDate(c.d))}${c.data.inW===false?' · นอกประกัน คิดค่าใช้จ่าย':' · ในประกัน'}</p>${c.data.detail?`<p class="small">${esc(c.data.detail)}</p>`:''}${A.thumbs(c.data.photos,6)}${c.data.fix?`<p class="small"><b>แก้ไข:</b> ${esc(c.data.fix)}</p>`:''}<div class="row">${c.status==='done'?'':`<button class="btn s g" data-cfix="${esc(c.id)}">ซ่อมเสร็จแล้ว</button>`}<button class="btn s" data-copy="${esc(c.id)}">คัดลอกแจ้ง LINE</button></div></div>`).join('')}</div>`:'<p class="note sec">ยังไม่มีการแจ้งซ่อม</p>'}
+ ${all.length?`<div class="panel sec"><h3>ทุกงานที่อยู่ในช่วงรับประกัน</h3><table class="tbl stack" style="margin-top:8px"><thead><tr><th>โครงการ</th><th>ส่งมอบ</th><th>หมดประกัน</th><th class="num">เหลือ</th></tr></thead><tbody>${all.map(o=>`<tr><td>${esc(o.x.name)}</td><td>${esc(thDate(o.h.data.d))}</td><td>${esc(thDate(wEnd(o.h)))}</td><td class="num">${o.left<0?'<span class="muted">หมดแล้ว</span>':o.left<=30?`<b style="color:var(--red)">${o.left} วัน</b>`:o.left+' วัน'}</td></tr>`).join('')}</tbody></table><p class="muted small sec">ก่อนหมดประกันประมาณ 1 เดือน ควรโทรถามลูกค้าว่ามีอะไรให้ดูแลไหม ช่วยให้ได้งานต่อและได้รีวิวดี</p></div>`:''}`}
+
+function formDef(p,x){const data={photos:x?(x.data.photos||[]).slice():[]};const b=openDlg(x?'แก้ไขจุดที่ต้องแก้':'จดจุดที่ต้องแก้',`<label class="f">ต้องแก้อะไร<input id="t" value="${esc(x?x.data.title:'')}" placeholder="เช่น สีผนังเลอะข้างสวิตช์"></label><label class="f">ห้อง/ตำแหน่ง<input id="r" value="${esc(x?x.data.room||'':'')}" placeholder="เช่น ห้องน้ำชั้น 2"></label><div><b class="small">รูป</b>${A.photoBox(data.photos)}</div><div class="row sp">${x?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<button class="btn d" data-a="ok">บันทึก</button></div>`);
+ A.bindPhotos(b,data.photos,p.id);b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='del'){if(await ask('ลบจุดนี้?','ลบ',true)){await delRec(x);render()}return}const t=b.querySelector('#t').value.trim();if(!t){toast('ใส่สิ่งที่ต้องแก้');return}
+  const r=x||{module:'handover',kind:'defect',project_id:p.id,d:today(),status:'open'};r.data={...(r.data||{}),title:t,room:b.querySelector('#r').value.trim(),photos:data.photos.slice()};if(!x)A.logStep(r,'จดจุดที่ต้องแก้',t);await saveRec(r);closeDlg();render()}}
+function fixDef(p,x){const ph=[];const b=openDlg('แก้แล้ว',`<p><b>${esc(x.data.title)}</b></p><div><b class="small">รูปหลังแก้</b>${A.photoBox(ph)}</div><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกว่าแก้แล้ว</button></div>`);A.bindPhotos(b,ph,p.id);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;x.status='done';x.data.fix={d:today(),photos:ph.slice(),by:S.name||''};A.logStep(x,'แก้แล้ว');await saveRec(x);closeDlg();render()}}
+function formHo(p,h){const ct=ctOf(p);const d=h?{...h.data}:{d:today(),warr:ct?num(ct.data.warr):12,items:HCK.map(t=>({t,ok:false})),note:''};
+ const b=openDlg(h?'แก้ใบส่งมอบงาน':'ทำใบส่งมอบงาน',`<div class="grid2"><label class="f">วันที่ส่งมอบ<input type="date" id="d" value="${esc(d.d)}"></label><label class="f">รับประกัน (เดือน)<input id="w" inputmode="numeric" value="${esc(d.warr)}"></label></div><div class="chk">${d.items.map((x,i)=>`<label><input type="checkbox" data-i="${i}" ${x.ok?'checked':''}> ${esc(x.t)}</label>`).join('')}</div><label class="f">หมายเหตุ<textarea id="n" style="min-height:60px">${esc(d.note||'')}</textarea></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;d.items=d.items.map((x,i)=>({t:x.t,ok:b.querySelector(`[data-i="${i}"]`).checked}));const r=h||{module:'handover',kind:'handover',project_id:p.id,d:today()};
+  r.data={...d,d:b.querySelector('#d').value||today(),warr:num(b.querySelector('#w').value),note:b.querySelector('#n').value.trim(),open:recs('defect',p.id).filter(x=>x.status!=='done').map(x=>x.data.title)};r.d=r.data.d;A.logStep(r,h?'แก้ใบส่งมอบ':'ทำใบส่งมอบ');await saveRec(r);closeDlg();render()}}
+function sign(p,h,k){const who=k==='sigCo'?'ผู้ส่งมอบ ('+(S.company.name||'บริษัท')+')':'ผู้รับมอบ ('+(p.customer||'ลูกค้า')+')';
+ const b=openDlg('เซ็นรับมอบงาน',`<p>${esc(who)} เซ็นในกรอบ</p><canvas class="pad" id="pad" aria-label="กรอบเซ็นชื่อ"></canvas><p class="muted small">${k==='sigCu'?'เซ็นเพื่อยืนยันว่าได้รับมอบงานแล้ว ระยะรับประกันเริ่มนับจากวันส่งมอบ':''}</p><div class="row sp"><button class="btn" data-a="clr">ล้าง</button><button class="btn d" data-a="ok">ยืนยันลายเซ็น</button></div>`);const pad=A.sigPad(b.querySelector('#pad'));
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='clr'){pad.clear();return}const img=pad.get();if(!img){toast('ยังไม่ได้เซ็น');return}h.data[k]=img;h.data[k+'At']=new Date().toISOString();A.logStep(h,'เซ็นส่งมอบ',who);await saveRec(h);closeDlg();render();toast('บันทึกลายเซ็นแล้ว')}}
+function hoDoc(p,h){const d=h.data,open=recs('defect',p.id).filter(x=>x.status!=='done');const sg=(img,role,name)=>`<div>${img?`<img src="${esc(img)}" alt="" style="height:56px;max-width:220px;object-fit:contain">`:'<div style="height:56px"></div>'}<br>ลงชื่อ ..................................................... ${role}<br>( ${esc(name||'.....................................................')} )</div>`;
+ return`<div class="q">${A.docHead(p,'ใบส่งมอบงาน','HANDOVER CERTIFICATE',[['วันที่ส่งมอบ',thDate(d.d)],['อ้างอิงใบเสนอราคา',p.no||'-'],...(ctOf(p)?[['อ้างอิงสัญญา',ctOf(p).data.no]]:[])])}
+ <p style="font-size:12.5px">ผู้รับจ้างได้ทำงาน <b>${esc(p.name)}</b> แล้วเสร็จ และส่งมอบให้ผู้ว่าจ้างตรวจรับ ณ วันที่ ${esc(thDate(d.d))} โดยได้ตรวจรายการดังนี้</p>
+ <table class="it"><thead><tr><th style="width:44px">ลำดับ</th><th>รายการตรวจ</th><th style="width:90px">ผล</th></tr></thead><tbody>${(d.items||[]).map((x,i)=>`<tr><td class="c">${i+1}</td><td>${esc(x.t)}</td><td class="c">${x.ok?'เรียบร้อย':'-'}</td></tr>`).join('')}</tbody></table>
+ ${open.length?`<p style="font-size:12.5px;margin-top:10px"><b>รายการที่ผู้รับจ้างจะแก้ไขให้หลังส่งมอบ</b></p><ol style="font-size:12.5px;margin:4px 0">${open.map(x=>`<li>${esc(x.data.title)}${x.data.room?' ('+esc(x.data.room)+')':''}</li>`).join('')}</ol>`:''}
+ <p style="font-size:12.5px;margin-top:10px">ผู้รับจ้างรับประกันผลงาน ${fq(d.warr)} เดือน ตั้งแต่วันที่ ${esc(thDate(d.d))} ถึงวันที่ ${esc(thDate(wEnd(h)))} ตามเงื่อนไขในสัญญา${d.note?'<br>หมายเหตุ: '+esc(d.note):''}</p>
+ <div class="sig">${sg(d.sigCo,'ผู้ส่งมอบ',S.company.name)}${sg(d.sigCu,'ผู้รับมอบ',p.customer)}</div></div>`}
+function formClaim(p){const h=hOf(p);const ph=[];const inW=h&&h.data.sigCu?today()<=wEnd(h):true;const b=openDlg('ลูกค้าแจ้งซ่อม',`<label class="f">เรื่องที่แจ้ง<input id="t" placeholder="เช่น ก๊อกน้ำห้องน้ำหยด"></label><label class="f">รายละเอียด<textarea id="dt" style="min-height:60px"></textarea></label><div><b class="small">รูปจากลูกค้า</b>${A.photoBox(ph)}</div><p class="small">${inW?'อยู่ในระยะรับประกัน':'<b>หมดระยะรับประกันแล้ว</b> แจ้งลูกค้าเรื่องค่าใช้จ่ายก่อนเข้าซ่อม'}</p><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึก</button></div>`);A.bindPhotos(b,ph,p.id);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const t=b.querySelector('#t').value.trim();if(!t){toast('ใส่เรื่องที่แจ้ง');return}const r={module:'handover',kind:'claim',project_id:p.id,d:today(),status:'open',data:{title:t,detail:b.querySelector('#dt').value.trim(),photos:ph.slice(),inW}};A.logStep(r,'ลูกค้าแจ้งซ่อม',t);await saveRec(r);closeDlg();render()}}
+async function fixClaim(c){const why=await A.askText('แก้ไขอะไรไป','เช่น เปลี่ยนเทปพันเกลียวก๊อก','บันทึกว่าซ่อมแล้ว');if(why===null)return;c.status='done';c.data.fixd=today();c.data.fix=why;A.logStep(c,'ซ่อมเสร็จ',why);await saveRec(c);render()}
+document.addEventListener('click',e=>{const p=P();if(!p||e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-a],[data-fix],[data-ed],[data-sign],[data-cfix],[data-copy]');if(!t)return;const d=t.dataset,rec=id=>S.recs.find(x=>x.id===id);
+ if(d.v){V=d.v;render();return}if(d.a==='def')formDef(p);if(d.a==='ho')formHo(p,hOf(p));if(d.a==='hodoc')A.showDoc('ใบส่งมอบงาน',hoDoc(p,hOf(p)),'ใบส่งมอบงาน '+A.safe(p.customer||p.name)+'.html');if(d.a==='claim')formClaim(p);
+ if(d.fix)fixDef(p,rec(d.fix));if(d.ed)formDef(p,rec(d.ed));if(d.sign)sign(p,hOf(p),d.sign);if(d.cfix)fixClaim(rec(d.cfix));
+ if(d.copy){const c=rec(d.copy);A.copyText(`[แจ้งซ่อม] ${c.data.title}\nโครงการ: ${p.name}\nลูกค้า: ${p.customer||'-'} ${p.phone||''}\nแจ้งเมื่อ: ${thDate(c.d)}${c.data.detail?'\n'+c.data.detail:''}`)}});
+A.init('handover','AKP ส่งมอบ',render);
+}
+</script>
+</body>
+</html>

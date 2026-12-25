@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP คลังราคา</title>
+<meta name="claude:search" content="คลังราคากลางของผู้รับเหมา ราคาวัสดุ ค่าแรง เผื่อเสีย ใช้ร่วมกับ BOQ ทุกงาน เทียบกับราคาซื้อจริงจากใบสั่งซื้อ เตือนเมื่อของแพงขึ้นเกิน 5% ปรับราคาทั้งหมวดเป็นเปอร์เซ็นต์ เก็บประวัติว่าใครปรับราคา โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+
+.pt input{width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:15px;background:#fff}
+.pt input.n{text-align:right;max-width:110px}
+.pt td{vertical-align:middle}
+.pt .up{color:var(--red);font-weight:800}.pt .dn{color:var(--green);font-weight:800}
+.filt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filt input,.filt select{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:15px;background:#fff}
+@media(max-width:700px){.pt thead{display:none}.pt tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.pt td{border:0;padding:0}.pt td.nm{grid-column:1/-1}.pt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}.pt input.n{max-width:none}}
+
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/catalog0.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,thDate,S,recs,toast,openDlg,closeDlg,ask}=A;
+let V='all',Q='',C='';
+const base=()=>S.catalog||(window.AKP_CAT0||[]).map((c,i)=>({id:'d'+i,cat:c[0],name:c[1],unit:c[2],mat:c[3],lab:c[4],waste:c[5]}));
+let L=null;const list=()=>L||(L=JSON.parse(JSON.stringify(base())));
+const ro=()=>S.store==='sb'&&!S.admin;
+/* the last price actually paid for each item name (from AKP จัดซื้อ), VAT taken out */
+function bought(){const H={};recs('pr').filter(x=>x.status==='ok'&&x.data.po).sort((a,b)=>a.data.po.d<b.data.po.d?-1:1).forEach(pr=>(pr.data.items||[]).forEach((it,k)=>{const v=A.itemPrice(pr,k);if(!v)return;const q=pr.data.quotes[pr.data.pick];(H[it.n]=H[it.n]||[]).push({d:pr.data.po.d,v,shop:q.shop})}));return H}
+let tmr=null;function save(){clearTimeout(tmr);tmr=setTimeout(async()=>{if(await A.saveCatalog(list()))toast('บันทึกคลังราคาแล้ว')},600)}
+function setPrice(it,f,v){v=num(v);if(num(it[f])===v)return;it.hist=(it.hist||[]).concat([{d:today(),f,from:num(it[f]),to:v,by:S.name||'ผู้ใช้'}]).slice(-20);it[f]=v}
+function render(){const H=bought();const C0=list();
+ const drift=C0.map(it=>{const h=H[it.name];if(!h)return null;const x=h[h.length-1];const d=num(it.mat)?(x.v-num(it.mat))/num(it.mat)*100:null;return d!=null&&Math.abs(d)>5?{it,x,d}:null}).filter(Boolean);
+ const changed=C0.flatMap(it=>(it.hist||[]).map(h=>({it,h}))).sort((a,b)=>a.h.d<b.h.d?1:-1);
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>คลังราคากลาง ${C0.length} รายการ</h1><p class="lead">ราคาวัสดุและค่าแรงของบริษัท ใช้ตอนทำ BOQ ทุกงาน ${drift.length?`มี ${drift.length} รายการที่ซื้อจริงต่างจากราคาในคลังเกิน 5%`:'ราคาซื้อจริงยังไม่ต่างจากคลังเกิน 5%'}</p>
+ <div class="kpis sec"><div><span>รายการทั้งหมด</span><b>${C0.length}</b><small>${S.catalog?'ราคาของบริษัท':'ยังเป็นราคาเริ่มต้นของโปรแกรม'}</small></div><div><span>ควรปรับราคา</span><b>${drift.length}</b><small>เทียบกับราคาซื้อจริงใน AKP จัดซื้อ</small></div><div><span>ปรับราคาแล้ว</span><b>${changed.length}</b><small>${changed[0]?'ล่าสุด '+thDate(changed[0].h.d):'ยังไม่เคยปรับ'}</small></div></div></div></section>
+ <div class="wrap sec">${!S.catalog?'<p class="note">ราคาตอนนี้เป็นค่าประมาณที่ตั้งไว้ให้ลองใช้ ควรแก้เป็นราคาจริงของบริษัทก่อนส่งใบเสนอราคา</p>':''}${ro()?'<p class="note">ดูได้อย่างเดียว แก้คลังราคาได้เฉพาะเจ้าของหรือแอดมิน</p>':''}
+ <div class="row sp"><div class="tabs">${[['all','ทั้งหมด',0],['drift','ควรปรับราคา',drift.length],['hist','ประวัติการปรับ',0]].map(([k,n,c])=>`<button data-v="${k}" aria-selected="${V===k}">${n}${c?` <span class="n">${c}</span>`:''}</button>`).join('')}</div>
+ ${ro()?'':'<div class="row"><button class="btn s" data-a="bulk">ปรับทั้งหมวด %</button><button class="btn s" data-a="csv">ดาวน์โหลด CSV</button><button class="btn g" data-a="add">+ เพิ่มรายการ</button></div>'}</div>
+ <div class="sec" id="body"></div></div>`;
+ $('#body').innerHTML=V==='drift'?vDrift(drift):V==='hist'?vHist(changed):vAll(H)}
+function vAll(H){const C0=list();const rows=C0.map((it,i)=>({it,i})).filter(({it})=>(C===''||String(it.cat)===C)&&(!Q||it.name.toLowerCase().includes(Q.toLowerCase())));
+ return`<div class="filt"><input id="q" type="search" placeholder="ค้นหา เช่น กระเบื้อง ปลั๊ก" value="${esc(Q)}" aria-label="ค้นหา"><select id="cf" aria-label="หมวด"><option value="">ทุกหมวด</option>${A.CATS.map((n,i)=>`<option value="${i}"${String(i)===C?' selected':''}>${esc(n)}</option>`).join('')}</select><span class="muted small">${rows.length} รายการ</span></div>
+ <table class="tbl pt sec"><thead><tr><th>รายการ</th><th>หน่วย</th><th class="num">ค่าวัสดุ</th><th class="num">ค่าแรง</th><th class="num">เผื่อเสีย %</th><th class="num">ซื้อจริงล่าสุด</th><th></th></tr></thead><tbody>${rows.map(({it,i})=>{const h=H[it.name],x=h&&h[h.length-1];const d=x&&num(it.mat)?(x.v-num(it.mat))/num(it.mat)*100:null;const dis=ro()?' disabled':'';
+  return`<tr><td class="nm"><input data-i="${i}" data-f="name" value="${esc(it.name)}" aria-label="ชื่อรายการ"${dis}><small class="muted">${esc(A.CATS[it.cat]||'')}</small></td><td data-l="หน่วย"><input data-i="${i}" data-f="unit" value="${esc(it.unit)}" style="max-width:90px" aria-label="หน่วย"${dis}></td><td data-l="ค่าวัสดุ"><input class="n" data-i="${i}" data-f="mat" inputmode="decimal" value="${num(it.mat)}" aria-label="ค่าวัสดุ"${dis}></td><td data-l="ค่าแรง"><input class="n" data-i="${i}" data-f="lab" inputmode="decimal" value="${num(it.lab)}" aria-label="ค่าแรง"${dis}></td><td data-l="เผื่อเสีย %"><input class="n" data-i="${i}" data-f="waste" inputmode="decimal" value="${num(it.waste)}" aria-label="เผื่อเสีย"${dis}></td>
+  <td data-l="ซื้อจริงล่าสุด" class="num">${x?`${fm(x.v)}${d!=null&&Math.abs(d)>5?` <span class="${d>0?'up':'dn'}">${d>0?'+':''}${A.pct(d)}%</span>`:''}<br><small class="muted">${esc(x.shop)} · ${esc(thDate(x.d))}</small>`:'<span class="muted">-</span>'}</td><td>${ro()?'':`<button class="ib" data-del="${i}" aria-label="ลบรายการ">✕</button>`}</td></tr>`}).join('')}</tbody></table>`}
+function vDrift(D){if(!D.length)return'<p class="note">ยังไม่มีรายการที่ราคาซื้อจริงต่างจากคลังเกิน 5% ระบบเทียบให้อัตโนมัติทุกครั้งที่ออกใบสั่งซื้อใน AKP จัดซื้อ โดยจับคู่จากชื่อรายการที่ตรงกัน</p>';
+ return`<div class="cards">${D.map(({it,x,d})=>`<div class="card"><div class="row sp"><b>${esc(it.name)}</b><span class="${d>0?'chip bad':'chip ok'}">${d>0?'แพงขึ้น':'ถูกลง'} ${A.pct(Math.abs(d))}%</span></div><p class="small">ในคลัง <b>${fm(num(it.mat))}</b> / ${esc(it.unit)} · ซื้อจริงล่าสุด <b>${fm(x.v)}</b> จาก ${esc(x.shop)} (${esc(thDate(x.d))}, ไม่รวม VAT)</p>${ro()?'':`<div class="row"><button class="btn s g" data-use="${list().indexOf(it)}" data-v2="${x.v}">ใช้ราคาซื้อจริง ${fm(x.v)}</button></div>`}</div>`).join('')}</div><p class="muted small sec">${D.some(x=>x.d>0)?'ของที่แพงขึ้นควรปรับก่อนทำใบเสนอราคางานถัดไป ไม่อย่างนั้นกำไรจะหายโดยไม่รู้ตัว ':''}ใบเสนอราคาที่ทำไปแล้วจะไม่เปลี่ยนตาม</p>`}
+function vHist(Hs){if(!Hs.length)return'<p class="note">ยังไม่เคยปรับราคา เมื่อแก้ราคาวัสดุหรือค่าแรง ระบบจะจำว่าใครปรับจากเท่าไหร่เป็นเท่าไหร่</p>';
+ return`<table class="tbl stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>ช่อง</th><th class="num">จาก</th><th class="num">เป็น</th><th>โดย</th></tr></thead><tbody>${Hs.slice(0,200).map(({it,h})=>`<tr><td>${esc(thDate(h.d))}</td><td>${esc(it.name)}</td><td>${h.f==='mat'?'ค่าวัสดุ':'ค่าแรง'}</td><td class="num">${fm(h.from)}</td><td class="num"><b>${fm(h.to)}</b></td><td>${esc(h.by||'')}</td></tr>`).join('')}</tbody></table>`}
+function bulk(){const st={f:'mat'};const b=openDlg('ปรับราคาทั้งหมวด',`<label class="f">หมวด<select id="bc"><option value="">ทุกหมวด</option>${A.CATS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>${A.seg('f',{mat:'ค่าวัสดุ',lab:'ค่าแรง',both:'ทั้งสองอย่าง'},'mat')}<label class="f">ปรับขึ้นกี่ % (ใส่ติดลบถ้าลด)<input id="bp" inputmode="decimal" placeholder="เช่น 5"></label><p class="muted small">ปัดเป็นจำนวนเต็มบาท ใบเสนอราคาที่ทำไปแล้วไม่เปลี่ยน</p><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">ปรับราคา</button></div>`);
+ A.bindSeg(b,st);b.onclick=e=>{if(!e.target.closest('[data-a=ok]'))return;const pc=num(b.querySelector('#bp').value);if(!pc){toast('ใส่เปอร์เซ็นต์');return}const c=b.querySelector('#bc').value;let n=0;
+  list().forEach(it=>{if(c!==''&&String(it.cat)!==c)return;['mat','lab'].forEach(f=>{if(st.f!=='both'&&st.f!==f||!num(it[f]))return;setPrice(it,f,Math.round(num(it[f])*(1+pc/100)));n++})});save();closeDlg();render();toast(`ปรับแล้ว ${n} ช่อง`)}}
+function addItem(){const b=openDlg('เพิ่มรายการในคลังราคา',`<label class="f">หมวด<select id="ac">${A.CATS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label><label class="f">ชื่อรายการ<input id="an"></label><div class="grid2"><label class="f">หน่วย<input id="au" placeholder="ตร.ม."></label><label class="f">ค่าวัสดุ<input id="am" inputmode="decimal"></label><label class="f">ค่าแรง<input id="al" inputmode="decimal"></label><label class="f">เผื่อเสีย %<input id="aw" inputmode="decimal" value="0"></label></div><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">เพิ่ม</button></div>`);
+ b.onclick=e=>{if(!e.target.closest('[data-a=ok]'))return;const name=b.querySelector('#an').value.trim();if(!name){toast('ใส่ชื่อรายการ');return}if(list().some(x=>x.name===name)){toast('มีรายการชื่อนี้แล้ว');return}
+  list().unshift({id:A.uid(),cat:+b.querySelector('#ac').value,name,unit:b.querySelector('#au').value.trim(),mat:num(b.querySelector('#am').value),lab:num(b.querySelector('#al').value),waste:num(b.querySelector('#aw').value)});save();closeDlg();Q='';C='';V='all';render()}}
+function csv(){const rows=[['หมวด','รายการ','หน่วย','ค่าวัสดุ','ค่าแรง','เผื่อเสีย %']].concat(list().map(x=>[A.CATS[x.cat]||'',x.name,x.unit,num(x.mat),num(x.lab),num(x.waste)]));A.saveFile('คลังราคา '+today()+'.csv','﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'))}
+document.addEventListener('change',e=>{const t=e.target;if(t.closest('dialog'))return;if(t.id==='cf'){C=t.value;render();return}if(t.dataset.i===undefined||ro())return;const it=list()[+t.dataset.i];const f=t.dataset.f;
+ if(f==='mat'||f==='lab'){setPrice(it,f,t.value)}else if(f==='waste')it.waste=num(t.value);else{const v=t.value.trim();if(!v){t.value=it[f];return}it[f]=v}save()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;const pos=e.target.selectionStart;$('#body').innerHTML=vAll(bought());const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+document.addEventListener('click',async e=>{if(e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-a],[data-del],[data-use]');if(!t)return;const d=t.dataset;
+ if(d.v){V=d.v;render();return}if(d.a==='bulk')bulk();if(d.a==='add')addItem();if(d.a==='csv')csv();
+ if(d.del!==undefined){const it=list()[+d.del];if(await ask('ลบ "'+esc(it.name)+'" ออกจากคลังราคา? งานที่ใช้รายการนี้ไปแล้วไม่เปลี่ยน','ลบ',true)){list().splice(+d.del,1);save();render()}}
+ if(d.use!==undefined){setPrice(list()[+d.use],'mat',d.v2);save();render()}});
+A.init('price','AKP คลังราคา',()=>{L=null;render()});
+}
+</script>
+</body>
+</html>

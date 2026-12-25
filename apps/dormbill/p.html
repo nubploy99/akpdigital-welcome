@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>บิลค่าเช่า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+:root{--c:#5D6E93;--soft:#E6EAF3}
+.it{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.it small{display:block;color:var(--mute);font-size:13.5px}
+.it b{font-family:Inter,'IBM Plex Sans Thai';white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px}
+.tot b{font-family:Inter,'IBM Plex Sans Thai';font-size:30px;color:var(--c)}
+.qr{display:flex;justify-content:center;background:#fff;padding:8px;border-radius:16px}
+.st{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.st.ok{background:#E3EDE8;color:#2F5546}.st.wait{background:#F5E8D6;color:#7A4E1E}.st.info{background:#E7E8F3;color:#3D4470}
+.slipprev{width:100%;border-radius:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-qr.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, baht, Q} = AKPPub;
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const monthTh = m => { const [y, mo] = String(m).split('-').map(Number); return 'รอบบิล ' + (TH_M[mo - 1] || '') + ' ' + (y + 543); };
+const dTh = s => { const d = new Date(s + 'T12:00:00'); return isNaN(d) ? '' : d.getDate() + ' ' + TH_M[d.getMonth()] + ' ' + (d.getFullYear() + 543); };
+const root = document.getElementById('root');
+let page = null, bill = null, slip = '';
+
+function draw(){
+  const okQR = AKPQR.ok(page.promptpay) && bill.status !== 'paid';
+  root.innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าบิล ที่ผู้เช่าเห็น</div>' : '') +
+    `<header class="hero"><div class="pill">${th(page.name || 'บิลค่าเช่า')}</div><h1 style="margin-top:10px">${th('ห้อง ' + bill.room)}</h1><p>${th(monthTh(bill.month) + ' · ' + (bill.tenant || ''))}</p></header>
+    <main class="wrap" style="padding-top:16px">
+      <div class="card">${bill.items.map(i => `<div class="it"><span>${th(i.t)}${i.d ? `<small>${esc(i.d)}</small>` : ''}</span><b>${baht(i.amt)}</b></div>`).join('')}
+        <div class="tot"><span style="font-weight:700">ยอดที่ต้องชำระ</span><b>${baht(bill.total)}</b></div>
+        <div style="margin-top:8px">${bill.status === 'paid' ? '<span class="st ok">ชำระแล้ว ขอบคุณค่ะ</span>' : bill.status === 'review' || bill.sent ? '<span class="st info">แจ้งโอนแล้ว รอหอตรวจสอบ</span>' : `<span class="st wait">${th('ครบกำหนด ' + dTh(bill.due))}</span>`}</div></div>
+      ${okQR ? `<div class="card"><h2 style="font-size:19px;margin-bottom:8px">สแกนจ่าย พร้อมเพย์</h2><div class="qr">${AKPQR.svg(page.promptpay, bill.total, 230)}</div>
+        <p style="text-align:center;font-weight:700;margin-top:6px">${th((page.accName || '') + ' · ' + baht(bill.total))}</p><p style="text-align:center;color:var(--mute);font-size:14.5px">${th('ยอดใส่ไว้ให้แล้ว สแกนด้วยแอปธนาคารได้เลย')}</p></div>` : ''}
+      ${bill.status !== 'paid' && !bill.sent ? `<div class="card"><h2 style="font-size:19px;margin-bottom:10px">โอนแล้ว ส่งสลิปที่นี่</h2>
+        <button class="btn soft" id="pick">${slip ? 'เปลี่ยนรูปสลิป' : 'เลือกรูปสลิป'}</button>${slip ? `<img class="slipprev" src="${esc(slip)}" alt="">` : ''}
+        <label class="f" style="margin-top:12px"><span>ข้อความถึงหอ (ถ้ามี)</span><input class="in" id="note" maxlength="200"></label>
+        <button class="btn" id="send"${slip ? '' : ' disabled'}>ส่งสลิป</button></div>` : ''}
+      ${page.phone ? `<p style="text-align:center;color:var(--ink2)">${th('สอบถาม โทร ' + page.phone)}</p>` : ''}
+      <footer>ออกบิลด้วย <a href="https://akpdigital.com/tools-th.html?tool=dormbill&src=bill" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+  const pk = document.getElementById('pick');
+  if (pk) pk.onclick = () => pickImg(u => { slip = u; draw(); });
+  const sd = document.getElementById('send');
+  if (sd) sd.onclick = async () => {
+    sd.disabled = true; sd.textContent = 'กำลังส่ง…';
+    const data = {kind: 'pay', token: Q.get('b'), slip, note: (document.getElementById('note').value || '').trim()};
+    const r = AKPPub.demo ? demoSend(data) : await AKPPub.submit(data);
+    if (!r.ok) { sd.disabled = false; sd.textContent = 'ส่งสลิป'; alertMsg(r.error || 'ส่งไม่ได้ ลองใหม่อีกครั้ง'); return; }
+    bill.sent = true; draw(); window.scrollTo(0, 0);
+  };
+}
+function alertMsg(t){ const p = document.createElement('p'); p.style.cssText = 'color:#8A3B3B;font-weight:700;text-align:center;margin-top:8px'; p.textContent = t; document.getElementById('send').after(p); }
+function pickImg(cb){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      let q = .7, u = c.toDataURL('image/jpeg', q); while (u.length > 40000 && q > .25) { q -= .1; u = c.toDataURL('image/jpeg', q); }
+      if (u.length > 40000) { const c2 = document.createElement('canvas'); c2.width = Math.round(c.width * .6); c2.height = Math.round(c.height * .6); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); u = c2.toDataURL('image/jpeg', .5); }
+      URL.revokeObjectURL(url); cb(u); };
+    img.src = url; };
+  inp.click();
+}
+/* โหมดตัวอย่าง: อ่านบิลจากข้อมูลตัวอย่างในเครื่อง */
+function demoLoad(){
+  let d = null; try { d = JSON.parse(localStorage.getItem('akp_demo_dorm') || 'null'); } catch (e) {}
+  const P = (d && d.public) || {name: 'บ้านสวนอพาร์ตเมนต์', promptpay: '0812345678', accName: 'สมศรี ใจดี', bills: {}};
+  const bills = P.bills || {}, b = bills[Q.get('b')] || Object.values(bills).find(x => x.status !== 'paid') ||
+    {room: 'A101', tenant: 'สมชาย รักดี', month: '2026-12', items: [{t: 'ค่าเช่าห้อง', amt: 3500}, {t: 'ค่าน้ำ', d: '120 → 128 = 8 หน่วย × 18', amt: 144}, {t: 'ค่าไฟ', d: '2210 → 2330 = 120 หน่วย × 7', amt: 840}], total: 4484, due: '2027-01-05', status: 'unpaid'};
+  return {ok: true, page: P, bill: b};
+}
+function demoSend(data){
+  try { const box = JSON.parse(localStorage.getItem('akp_demo_dorm_inbox') || '[]'); box.unshift({id: 'd' + Date.now().toString(36), time: new Date().toISOString(), data}); localStorage.setItem('akp_demo_dorm_inbox', JSON.stringify(box.slice(0, 300))); } catch (e) {}
+  return {ok: true};
+}
+(async () => {
+  const j = AKPPub.demo ? demoLoad() : await AKPPub.load('dorm', () => ({}));
+  if (!j.ok) return AKPPub.msg(root, j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  if (!j.bill) return AKPPub.msg(root, 'ไม่พบบิลนี้', 'ลิงก์อาจไม่ครบ หรือบิลถูกยกเลิก ติดต่อหอพักได้เลยค่ะ');
+  page = j.page || {}; bill = j.bill; document.title = 'บิลห้อง ' + bill.room + (page.name ? ' · ' + page.name : '');
+  draw();
+})();
+}
+</script>
+</body>
+</html>

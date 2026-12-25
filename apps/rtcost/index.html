@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ต้นทุนเมนู & สต๊อกวัตถุดิบ — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.row2{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.row2:last-child{border:0}
+.row2 .b{flex:1}
+.row2 .b b{display:block;font-size:16.5px;line-height:1.4}
+.row2 .m{font-size:14.5px;color:var(--mute)}
+.bar{height:8px;border-radius:999px;background:#EEF0F5;overflow:hidden;margin-top:5px;max-width:220px}
+.bar i{display:block;height:100%}
+.rl{display:grid;grid-template-columns:1fr 90px 40px;gap:6px;margin-bottom:6px;align-items:center}
+.low{background:#FBEDED}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../resto-core.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid, today, dateTh} = AKP;
+const ICON = '<path d="M4 20h16"/><path d="M7 16a5 5 0 0 1 10 0"/><path d="M12 6v5M9 8l3-2 3 2"/>';
+const D = () => AKP.data;
+let tab = 'cost', cday = today(), sold = null;
+const ing = id => D().ings.find(i => i.id === id);
+const costOf = m => (D().recipes[m.id] || []).reduce((a, r) => { const i = ing(r.ing); return a + (i ? (Number(i.cost) || 0) * (Number(r.qty) || 0) : 0); }, 0);
+const fmt = n => nf(Math.round(n * 100) / 100);
+
+function render(){
+  const low = D().ings.filter(i => Number(i.stock) <= Number(i.min)).length;
+  document.getElementById('tabs').innerHTML = [['cost','ต้นทุนเมนู'],['ing','วัตถุดิบ', low],['cut','ตัดสต๊อกตามยอดขาย'],['menu','เมนู & ร้าน']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'cost' ? vCost() : tab === 'ing' ? vIng() : tab === 'cut' ? vCut() : RESTO.menuView() + RESTO.shopView();
+}
+AKP.rerender = render;
+function vCost(){
+  const ms = D().menu.map(m => { const c = costOf(m), p = Number(m.price) || 0; return {m, c, p, pct: p ? c / p * 100 : 0, has: (D().recipes[m.id] || []).length}; });
+  const done = ms.filter(x => x.has), avg = done.length ? done.reduce((a, x) => a + x.pct, 0) / done.length : 0;
+  return `<div class="stats"><div class="stat"><span>ใส่สูตรแล้ว</span><b>${done.length}/${ms.length}</b></div><div class="stat"><span>ต้นทุนเฉลี่ย</span><b>${Math.round(avg)}%</b></div><div class="stat"><span>เกิน 40%</span><b>${done.filter(x => x.pct > 40).length}</b></div></div>
+    <div class="card">${ms.sort((a, b) => b.pct - a.pct).map(x => `<div class="row2"><div class="b"><b>${th(x.m.name)}</b>
+      ${x.has ? `<div class="m">${th('ราคา ' + baht(x.p) + ' · ต้นทุน ' + fmt(x.c) + ' บาท · กำไร ' + fmt(x.p - x.c) + ' บาท')}</div><div class="bar"><i style="width:${Math.min(100, x.pct)}%;background:${x.pct > 40 ? '#B97A7A' : x.pct > 32 ? '#C9A66B' : '#7C9C82'}"></i></div>` : `<div class="m">${th('ยังไม่ได้ใส่สูตร')}</div>`}</div>
+      ${x.has ? `<span class="st ${x.pct > 40 ? 'bad' : x.pct > 32 ? 'wait' : 'ok'}">${Math.round(x.pct)}%</span>` : ''}<button class="btn sm soft" data-rec="${x.m.id}">${x.has ? 'แก้สูตร' : 'ใส่สูตร'}</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีเมนู ไปเพิ่มที่แท็บ "เมนู & ร้าน"')}</div>`}</div>
+    <p class="note">${th('ร้านอาหารส่วนใหญ่ ตั้งต้นทุนวัตถุดิบ ไว้ราว 28–35% ของราคาขาย เมนูที่เกิน 40% ควรดูราคา หรือปริมาณใหม่ (แต่ละร้านต่างกัน ใช้เป็นแนวทางเท่านั้น)')}</p>`;
+}
+function vIng(){
+  return `<div class="grid2" style="margin-bottom:12px"><button class="btn soft" id="recv">+ รับของเข้า</button><button class="btn" id="addi">+ วัตถุดิบใหม่</button></div>
+    <div class="card">${D().ings.map(i => { const low = Number(i.stock) <= Number(i.min); return `<div class="row2${low ? ' low' : ''}"><div class="b"><b>${th(i.name)}</b><div class="m">${th('เหลือ ' + fmt(i.stock) + ' ' + i.unit + ' · ' + fmt(i.cost) + ' บาท/' + i.unit + ' · ขั้นต่ำ ' + fmt(i.min))}</div></div>
+      ${low ? '<span class="st bad">ใกล้หมด</span>' : ''}<button class="btn sm soft" data-ing="${i.id}">แก้</button></div>`; }).join('') || `<div class="empty">${th('ยังไม่มีวัตถุดิบ')}</div>`}</div>
+    ${D().ings.some(i => Number(i.stock) <= Number(i.min)) ? `<button class="btn soft block" id="shop">ทำรายการซื้อของ (คัดลอกส่งแชต)</button>` : ''}`;
+}
+function vCut(){
+  const done = D().used[cday];
+  if (!sold) sold = fromBills(cday);
+  const need = {};
+  Object.entries(sold).forEach(([mid, q]) => (D().recipes[mid] || []).forEach(r => { need[r.ing] = (need[r.ing] || 0) + r.qty * q; }));
+  return `<div style="display:flex;gap:8px;margin-bottom:12px"><input class="in" type="date" id="cday" value="${cday}"><button class="btn sm soft" id="pullb">ดึงยอดจากบิล</button></div>
+    ${done ? `<div class="card"><span class="st ok">ตัดสต๊อกวันนี้แล้ว</span> <span class="note">${th('เมื่อ ' + dateTh(done, true))}</span></div>` : ''}
+    <div class="card"><span class="pill">จำนวนที่ขายได้</span><p class="note" style="margin:6px 0">${th('ดึงจากบิลที่รับเงินแล้วในโปรแกรมสั่งอาหาร QR หรือพิมพ์เอง')}</p>
+      ${D().menu.filter(m => (D().recipes[m.id] || []).length).map(m => `<div class="row2"><div class="b"><b>${th(m.name)}</b></div><input class="in" type="number" min="0" data-sold="${m.id}" value="${sold[m.id] || 0}" style="width:90px;min-height:42px"></div>`).join('') || `<div class="empty">${th('ใส่สูตรเมนูก่อน ที่แท็บ "ต้นทุนเมนู"')}</div>`}</div>
+    <div class="card"><span class="pill sand">วัตถุดิบที่จะถูกตัด</span><table class="tbl" style="margin-top:8px">${Object.entries(need).map(([id, q]) => { const i = ing(id); return i ? `<tr><td>${esc(i.name)}</td><td class="n">−${fmt(q)} ${esc(i.unit)}</td><td class="n">${th('เหลือ ' + fmt(i.stock - q))}</td></tr>` : ''; }).join('') || '<tr><td class="note">ยังไม่มี</td></tr>'}</table></div>
+    <button class="btn block" id="cut"${done ? ' disabled' : ''}>${done ? 'ตัดสต๊อกวันนี้แล้ว' : 'ตัดสต๊อก ' + dateTh(cday)}</button>`;
+}
+function fromBills(day){
+  const s = {}; D().bills.filter(b => b.paid && b.time.slice(0, 10) === day).forEach(b => b.items.forEach(i => { if (i.m) s[i.m] = (s[i.m] || 0) + i.qty; })); return s;
+}
+function recipeSheet(m){
+  const lines = (D().recipes[m.id] || []).map(r => Object.assign({}, r));
+  const body = () => {
+    const c = lines.reduce((a, r) => { const i = ing(r.ing); return a + (i ? i.cost * (Number(r.qty) || 0) : 0); }, 0);
+    return `<p class="muted" style="margin-bottom:10px">${th('ใส่ปริมาณที่ใช้ ต่อ 1 จาน ตามหน่วยของวัตถุดิบ เช่น หมูสับ 0.1 กก.')}</p>
+      ${lines.map((r, n) => `<div class="rl"><select class="in" data-rl="${n}" data-f="ing">${D().ings.map(i => `<option value="${i.id}"${i.id === r.ing ? ' selected' : ''}>${esc(i.name)} (${esc(i.unit)})</option>`).join('')}</select><input class="in" type="number" step="any" data-rl="${n}" data-f="qty" value="${esc(r.qty)}"><button class="btn sm soft" data-rm="${n}">×</button></div>`).join('')}
+      <button class="btn sm soft" id="addl">+ เพิ่มวัตถุดิบ</button>
+      <div class="card" style="box-shadow:none;border:1.5px solid var(--line);margin-top:14px"><div class="row" style="justify-content:space-between"><span>ต้นทุนต่อจาน</span><b class="money">${fmt(c)} บาท</b></div>
+      <div class="row" style="justify-content:space-between"><span>ราคาขาย</span><b class="money">${baht(m.price)}</b></div><div class="row" style="justify-content:space-between"><span>ต้นทุนคิดเป็น</span><b class="money">${m.price ? Math.round(c / m.price * 100) : 0}%</b></div></div>
+      <button class="btn block" id="ok">บันทึกสูตร</button>`;
+  };
+  AKP.sheet('สูตร ' + m.name, body(), sh => {
+    const redraw = () => { sh.querySelector('.sheet-b').innerHTML = body(); };
+    sh.addEventListener('change', ev => { const t = ev.target; if (t.dataset.rl == null) return; lines[+t.dataset.rl][t.dataset.f] = t.dataset.f === 'qty' ? Number(t.value) || 0 : t.value; redraw(); });
+    sh.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.id === 'addl') { if (!D().ings.length) return AKP.toast('เพิ่มวัตถุดิบก่อน ที่แท็บ "วัตถุดิบ"'); lines.push({ing: D().ings[0].id, qty: 0}); redraw(); }
+      if (b.dataset.rm) { lines.splice(+b.dataset.rm, 1); redraw(); }
+      if (b.id === 'ok') { D().recipes[m.id] = lines.filter(r => r.qty > 0); RESTO.save(); AKP.closeSheet(); render(); }
+    });
+  });
+}
+function ingSheet(i){
+  const isNew = !i, x = i ? Object.assign({}, i) : {name: '', unit: 'กก.', cost: '', stock: '', min: ''};
+  AKP.sheet(isNew ? 'วัตถุดิบใหม่' : 'แก้ ' + i.name, `<label class="f"><span>ชื่อ</span><input class="in" id="n" value="${esc(x.name)}"></label>
+    <div class="grid2"><label class="f"><span>หน่วย</span><input class="in" id="u" list="ul" value="${esc(x.unit)}"><datalist id="ul"><option>กก.</option><option>กรัม</option><option>ลิตร</option><option>ฟอง</option><option>ขวด</option><option>แพ็ก</option><option>กำ</option></datalist></label>
+    <label class="f"><span>ราคาต่อหน่วย (บาท)</span><input class="in" type="number" step="any" id="c" value="${esc(x.cost)}"></label></div>
+    <div class="grid2"><label class="f"><span>คงเหลือ</span><input class="in" type="number" step="any" id="s" value="${esc(x.stock)}"></label><label class="f"><span>เตือนเมื่อเหลือต่ำกว่า</span><input class="in" type="number" step="any" id="m" value="${esc(x.min)}"></label></div>
+    <button class="btn block" id="ok">บันทึก</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบ</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const v = k => sh.querySelector('#' + k).value.trim();
+      Object.assign(x, {name: v('n'), unit: v('u') || 'หน่วย', cost: Number(v('c')) || 0, stock: Number(v('s')) || 0, min: Number(v('m')) || 0});
+      if (!x.name) return AKP.toast('ใส่ชื่อก่อน');
+      if (isNew) { x.id = uid(); D().ings.push(x); } else Object.assign(i, x);
+      RESTO.save(); AKP.closeSheet(); render();
+    };
+    const del = sh.querySelector('#del'); if (del) del.onclick = () => AKP.confirm('ลบ ' + i.name + ' (จะหายจากสูตรทุกเมนูด้วย)', () => { D().ings = D().ings.filter(z => z !== i); Object.keys(D().recipes).forEach(k => D().recipes[k] = D().recipes[k].filter(r => r.ing !== i.id)); RESTO.save(); render(); });
+  });
+}
+function recvSheet(){
+  AKP.sheet('รับของเข้า', `<label class="f"><span>วัตถุดิบ</span><select class="in" id="i">${D().ings.map(i => `<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`).join('')}</select></label>
+    <div class="grid2"><label class="f"><span>จำนวนที่ซื้อ</span><input class="in" type="number" step="any" id="q"></label><label class="f"><span>จ่ายไปทั้งหมด (บาท)</span><input class="in" type="number" step="any" id="p"></label></div>
+    <p class="note">${th('ระบบจะเพิ่มสต๊อก และปรับราคาต่อหน่วย เป็นราคาเฉลี่ยให้เอง ต้นทุนเมนูจะอัปเดตตาม')}</p><button class="btn block" id="ok">บันทึก</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const i = ing(sh.querySelector('#i').value), q = Number(sh.querySelector('#q').value) || 0, p = Number(sh.querySelector('#p').value) || 0;
+      if (!i || q <= 0) return AKP.toast('ใส่จำนวนที่ซื้อก่อน');
+      const old = Math.max(0, Number(i.stock) || 0);
+      if (p > 0) i.cost = Math.round(((old * (Number(i.cost) || 0)) + p) / (old + q) * 100) / 100;
+      i.stock = old + q; RESTO.save(); AKP.closeSheet(); render(); AKP.toast('รับเข้า ' + i.name + ' แล้ว');
+    };
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; sold = null; render(); }
+  if (b.dataset.rec) recipeSheet(RESTO.menuOf(b.dataset.rec));
+  if (b.dataset.ing) ingSheet(ing(b.dataset.ing));
+  if (b.id === 'addi') ingSheet(null);
+  if (b.id === 'recv') { if (!D().ings.length) return AKP.toast('เพิ่มวัตถุดิบก่อน'); recvSheet(); }
+  if (b.id === 'shop') { const t = 'รายการซื้อของ ' + (D().public.name || '') + '\n' + D().ings.filter(i => Number(i.stock) <= Number(i.min)).map(i => '• ' + i.name + ' (เหลือ ' + fmt(i.stock) + ' ' + i.unit + ')').join('\n'); AKP.copy(t, 'คัดลอกรายการแล้ว'); }
+  if (b.id === 'pullb') { sold = fromBills(cday); render(); AKP.toast('ดึงยอดจากบิลแล้ว'); }
+  if (b.id === 'cut') {
+    const need = {}; Object.entries(sold || {}).forEach(([mid, q]) => (D().recipes[mid] || []).forEach(r => { need[r.ing] = (need[r.ing] || 0) + r.qty * q; }));
+    if (!Object.keys(need).length) return AKP.toast('ยังไม่มียอดขาย');
+    AKP.confirm('ตัดสต๊อกตามยอดขาย ' + dateTh(cday), () => { Object.entries(need).forEach(([id, q]) => { const i = ing(id); if (i) i.stock = Math.round((Number(i.stock) - q) * 1000) / 1000; }); D().used[cday] = new Date().toISOString(); RESTO.save(); render(); AKP.toast('ตัดสต๊อกแล้ว'); });
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'cday') { cday = t.value || today(); sold = null; render(); }
+  if (t.dataset.sold) { sold[t.dataset.sold] = Math.max(0, Number(t.value) || 0); const y = window.scrollY; render(); window.scrollTo(0, y); }
+});
+AKP.start({tool:'rtcost', store:'resto', name:'ต้นทุนเมนู & สต๊อกวัตถุดิบ', color:'#8A7350', icon:ICON, blank:RESTO.blank, demo:RESTO.demo, migrate:RESTO.migrate, render: () => { RESTO.persistDemo(); render(); }});
+}
+</script>
+</body>
+</html>

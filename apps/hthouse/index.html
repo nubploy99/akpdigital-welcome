@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>แม่บ้าน & แจ้งซ่อม — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rm{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);border-left:6px solid #7C9C82;text-align:left}
+.rm.dirty{border-left-color:#B97A7A}.rm.inspect{border-left-color:#C9A66B}
+.rm b{display:block;font-size:20px}
+.rm .g{font-size:13.5px;color:var(--mute);margin:2px 0 6px}
+.rm .fix{color:#8A3B3B;font-weight:700;font-size:13px;margin-top:4px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.filters .pill{flex:none;cursor:pointer}
+.filters .pill.on{background:var(--accent);color:#fff}
+.ph{width:72px;height:72px;border-radius:12px;object-fit:cover;border:1.5px solid var(--line);cursor:zoom-in;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700}
+.chk input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-sha.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../hotel-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<path d="M4 21h16M6 21V9l6-5 6 5v12"/><path d="M10 21v-5h4v5"/><path d="M17 4l1.5 1.5M19.5 3v2"/>';
+const D = () => AKP.data;
+let tab = 'rooms', flt = 'all', box = [];
+const guestIn = rid => D().bookings.find(b => b.room === rid && b.status === 'in');
+const arriving = rid => D().bookings.find(b => b.room === rid && b.status === 'confirmed' && b.from === today());
+
+function render(){
+  const dirty = D().rooms.filter(r => (D().hk[r.id] || 'clean') !== 'clean').length, iss = D().issues.filter(i => i.status !== 'done').length;
+  document.getElementById('tabs').innerHTML = [['rooms','สถานะห้อง', dirty],['issues','แจ้งซ่อม', iss],['maids','แม่บ้าน'],['log','ประวัติวันนี้'],['setup','ห้อง']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'rooms' ? vRooms() : tab === 'issues' ? vIssues() : tab === 'maids' ? vMaids() : tab === 'log' ? vLog() : HOTEL.setupView();
+}
+AKP.rerender = render;
+function vRooms(){
+  const cnt = k => D().rooms.filter(r => (D().hk[r.id] || 'clean') === k).length;
+  const list = D().rooms.filter(r => flt === 'all' || (D().hk[r.id] || 'clean') === flt);
+  return `<div class="stats"><div class="stat"><span>พร้อมขาย</span><b>${cnt('clean')}</b></div><div class="stat"><span>ต้องทำความสะอาด</span><b>${cnt('dirty')}</b></div><div class="stat"><span>รอตรวจ</span><b>${cnt('inspect')}</b></div></div>
+    <div class="filters">${[['all','ทั้งหมด'],['dirty','ต้องทำความสะอาด'],['inspect','รอตรวจ'],['clean','พร้อมขาย']].map(([k, l]) => `<span class="pill${flt === k ? ' on' : ''}" data-f="${k}">${l}</span>`).join('')}</div>
+    <div class="rooms">${list.map(r => { const s = D().hk[r.id] || 'clean', g = guestIn(r.id), a = arriving(r.id), iss = D().issues.find(i => i.room === r.id && i.status !== 'done'); return `<button class="rm ${s}" data-room="${r.id}">
+      <b>${esc(r.name)}</b><div class="g">${th(HOTEL.type(r.type).name)}</div><span class="st ${HOTEL.HK[s][0]}">${HOTEL.HK[s][1]}</span>
+      <div class="g" style="margin-top:6px">${g ? th('มีแขก · ออก ' + dateTh(g.to)) : a ? th('แขกเข้าวันนี้') : 'ห้องว่าง'}</div>${iss ? `<div class="fix">${th('ซ่อม: ' + iss.text)}</div>` : ''}</button>`; }).join('')}</div>
+    <p class="note" style="margin-top:10px">${th('แตะห้อง เพื่อเปลี่ยนสถานะ · เช็กเอาต์ในโปรแกรมผังห้อง ห้องจะเปลี่ยนเป็น "ต้องทำความสะอาด" ให้เอง · แม่บ้านอัปเดตจากมือถือ ผ่านหน้าแม่บ้านได้')}</p>`;
+}
+function vIssues(){
+  const list = D().issues.slice().sort((a, b) => a.created < b.created ? 1 : -1);
+  const ST = {new: ['bad', 'แจ้งใหม่'], doing: ['wait', 'กำลังซ่อม'], done: ['ok', 'เสร็จแล้ว']};
+  return `<button class="btn block" id="addi" style="margin-bottom:12px">+ บันทึกงานซ่อม</button>
+    <div class="card">${list.map(i => `<div class="li"><div class="b"><b>${th('ห้อง ' + HOTEL.room(i.room).name + ' · ' + i.text)}</b><div class="m">${th(dateTh(i.created, true) + ' · ' + (i.by || '') + (i.cost ? ' · ค่าซ่อม ' + baht(i.cost) : ''))}</div>
+      ${i.photo && photo(i.photo) ? `<img class="ph" src="${esc(photo(i.photo))}" data-big alt="">` : ''}</div><span class="st ${ST[i.status][0]}">${ST[i.status][1]}</span>
+      ${i.status === 'new' ? `<button class="btn sm" data-ist="${i.id}" data-to="doing">รับงาน</button>` : i.status === 'doing' ? `<button class="btn sm green" data-ist="${i.id}" data-to="done">เสร็จ</button>` : ''}<button class="btn sm soft" data-icost="${i.id}">ค่าซ่อม</button></div>`).join('') || `<div class="empty">${th('ไม่มีงานซ่อม')}</div>`}</div>`;
+}
+function vMaids(){
+  const u = HOTEL.pubFile('hthouse');
+  return `<div class="card" style="text-align:center"><span class="pill">หน้าแม่บ้าน (มือถือ)</span><div style="margin:10px 0">${HOTEL.qr(u, 160)}</div>
+    <p class="muted">${th('แม่บ้านเปิดลิงก์นี้ เลือกชื่อ ใส่ PIN แล้วเห็นห้องที่ต้องทำ กด "ทำเสร็จ" หรือแจ้งซ่อมพร้อมรูปได้ทันที ไม่ต้องเดินมาบอก')}</p>
+    <div class="grid2" style="margin-top:10px"><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener">เปิดหน้าแม่บ้าน</a><button class="btn soft" id="cp">คัดลอกลิงก์</button></div>
+    <label class="chk" style="justify-content:center;margin-top:12px"><input type="checkbox" id="insp" ${D().public.inspect ? 'checked' : ''}> ${th('ต้องให้หัวหน้าตรวจก่อน (แม่บ้านทำเสร็จ = รอตรวจ)')}</label></div>
+    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="pill">แม่บ้าน ${D().maids.length} คน</span><button class="btn sm" id="addm">+ เพิ่ม</button></div>
+    ${D().maids.map(m => `<div class="li"><div class="b"><b>${th(m.name)}</b></div><button class="btn sm soft" data-mpin="${m.id}">ตั้ง PIN ใหม่</button><button class="btn sm soft" data-mdel="${m.id}">ลบ</button></div>`).join('') || '<p class="note">ยังไม่มี</p>'}</div>`;
+}
+function vLog(){
+  const list = D().hklog.filter(l => l.t.slice(0, 10) === today() || new Date(l.t).toDateString() === new Date().toDateString()).reverse();
+  return `<div class="card">${list.map(l => `<div class="li"><div class="b"><b>${th('ห้อง ' + HOTEL.room(l.room).name + ' → ' + (HOTEL.HK[l.to] || ['', l.to])[1])}</b><div class="m">${th(new Date(l.t).toTimeString().slice(0, 5) + ' · ' + (l.by || ''))}</div></div></div>`).join('') || `<div class="empty">${th('ยังไม่มีความเคลื่อนไหววันนี้')}</div>`}</div>`;
+}
+const photo = id => { const x = box.find(i => i.id === id); return x && x.data && x.data.photo || ''; };
+function setHk(rid, to, by){ D().hk[rid] = to; D().hklog.push({t: new Date().toISOString(), room: rid, to, by: by || 'หน้าเคาน์เตอร์'}); HOTEL.save(); render(); }
+function pinSheet(m){
+  AKP.sheet(m ? 'ตั้ง PIN ใหม่ ' + m.name : 'เพิ่มแม่บ้าน', `${m ? '' : '<label class="f"><span>ชื่อ</span><input class="in" id="mn"></label>'}<label class="f"><span>PIN 4 หลัก</span><input class="in" id="mp" inputmode="numeric" maxlength="4"></label><button class="btn block" id="ok">บันทึก</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const pin = sh.querySelector('#mp').value.trim(); if (!/^\d{4}$/.test(pin)) return AKP.toast('PIN ต้องเป็นตัวเลข 4 หลัก');
+      if (m) m.pin = AKPPIN(pin); else { const n = sh.querySelector('#mn').value.trim(); if (!n) return AKP.toast('ใส่ชื่อก่อน'); D().maids.push({id: uid(), name: n, pin: AKPPIN(pin)}); }
+      HOTEL.save(); AKP.closeSheet(); render(); AKP.toast('บันทึกแล้ว แจ้ง PIN ให้แม่บ้านด้วยนะคะ');
+    };
+  });
+}
+async function pull(){ const r = await HOTEL.pull(); box = r.box || box; if (r.n) AKP.toast('อัปเดตจากแม่บ้าน ' + r.n + ' รายการ'); render(); }
+document.addEventListener('click', e => {
+  const im = e.target.closest('[data-big]'); if (im) return AKP.sheet('รูปที่แม่บ้านส่งมา', `<img src="${esc(im.src)}" style="width:100%;border-radius:16px" alt="">`);
+  const f = e.target.closest('[data-f]'); if (f && !f.closest('#akp-sheet')) { flt = f.dataset.f; render(); return; }
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.dataset.room) { const r = HOTEL.room(b.dataset.room); AKP.sheet('ห้อง ' + r.name, Object.entries(HOTEL.HK).map(([k, v]) => `<button class="btn block ${k === 'clean' ? 'green' : 'soft'}" data-to="${k}" style="margin-bottom:8px">${v[1]}</button>`).join('') + `<button class="btn soft block" id="rfix">แจ้งซ่อมห้องนี้</button>`, sh => {
+    sh.querySelectorAll('[data-to]').forEach(x => x.onclick = () => { AKP.closeSheet(); setHk(r.id, x.dataset.to); });
+    sh.querySelector('#rfix').onclick = () => { AKP.closeSheet(); issueSheet(r.id); };
+  }); }
+  if (b.id === 'addi') issueSheet('');
+  if (b.dataset.ist) { const i = D().issues.find(x => x.id === b.dataset.ist); i.status = b.dataset.to; if (i.status === 'done') i.done = new Date().toISOString(); HOTEL.save(); render(); }
+  if (b.dataset.icost) { const i = D().issues.find(x => x.id === b.dataset.icost); AKP.sheet('ค่าซ่อม', `<label class="f"><span>บาท</span><input class="in" type="number" id="c" value="${esc(i.cost || '')}"></label><button class="btn block" id="ok">บันทึก</button>`, sh => { sh.querySelector('#ok').onclick = () => { i.cost = Number(sh.querySelector('#c').value) || 0; HOTEL.save(); AKP.closeSheet(); render(); }; }); }
+  if (b.id === 'addm') pinSheet(null);
+  if (b.dataset.mpin) pinSheet(D().maids.find(m => m.id === b.dataset.mpin));
+  if (b.dataset.mdel) AKP.confirm('ลบแม่บ้านคนนี้', () => { D().maids = D().maids.filter(m => m.id !== b.dataset.mdel); HOTEL.save(); render(); });
+  if (b.id === 'cp') AKP.copy(HOTEL.pubFile('hthouse'), 'คัดลอกลิงก์แล้ว');
+});
+function issueSheet(rid){
+  AKP.sheet('บันทึกงานซ่อม', `<label class="f"><span>ห้อง</span><select class="in" id="ir">${D().rooms.map(r => `<option value="${r.id}"${r.id === rid ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>อาการ</span><input class="in" id="it" placeholder="เช่น แอร์ไม่เย็น ฝักบัวรั่ว"></label><button class="btn block" id="ok">บันทึก</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => { const t = sh.querySelector('#it').value.trim(); if (!t) return AKP.toast('ใส่อาการก่อน'); D().issues.push({id: uid(), room: sh.querySelector('#ir').value, text: t, status: 'new', created: new Date().toISOString(), by: 'หน้าเคาน์เตอร์', cost: 0}); HOTEL.save(); AKP.closeSheet(); render(); };
+  });
+}
+document.addEventListener('change', e => { if (e.target.id === 'insp') { D().public.inspect = e.target.checked; HOTEL.save(); } });
+AKP.start({tool:'hthouse', store:'hotel', name:'แม่บ้าน & แจ้งซ่อม', color:'#7C8C6E', icon:ICON, blank:HOTEL.blank, demo:HOTEL.demo, migrate:HOTEL.migrate, render: () => { HOTEL.persistDemo(); render(); pull(); setInterval(() => { if (!document.hidden) pull(); }, 30000); }});
+}
+</script>
+</body>
+</html>

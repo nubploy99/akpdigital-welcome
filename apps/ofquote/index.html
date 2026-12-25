@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ราคากลาง & ใบเสนอราคา — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+{
+const {esc, th, uid, baht, dateTh} = AKP, O = OFFICE;
+const ICON = '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/>';
+const D = () => AKP.data;
+let tab = 'quotes', edit = null, ecomp = null, q = '', itemQ = '';
+const money = v => O.num(v);
+
+/* ---------- คำนวณใบเสนอราคา ---------- */
+function calc(x){
+  const sub = x.lines.reduce((a, l) => a + (Number(l.qty) || 0) * (Number(l.price) || 0) * (1 - (Number(l.disc) || 0) / 100), 0);
+  const after = Math.max(0, sub - (Number(x.discount) || 0)), r = (D().conf.vat || 7) / 100;
+  let vat = 0, net = after, base = after;
+  if (x.vat === 'ex') { vat = after * r; net = after + vat; }
+  if (x.vat === 'in') { base = after / (1 + r); vat = after - base; net = after; }
+  const wht = x.wht ? base * x.wht / 100 : 0;
+  const R = v => Math.round(v * 100) / 100;
+  return {sub: R(sub), after: R(after), base: R(base), vat: R(vat), net: R(net), wht: R(wht), pay: R(net - wht)};
+}
+const nextNo = () => { D().seq.quote = (D().seq.quote || 0) + 1; return 'QT' + (new Date().getFullYear() + 543) + '-' + String(D().seq.quote).padStart(4, '0'); };
+function newQuote(){ return {id: uid(), no: nextNo(), rev: 0, date: O.today(), valid: 30, cust: {name: '', addr: '', tax: '', contact: ''}, kit: '', lines: [], markup: 0, discount: 0, vat: 'ex', wht: 0, terms: 'ยืนราคา 30 วัน · ชำระเงินภายใน 30 วันหลังส่งของ', note: '', status: 'draft', by: ''}; }
+
+/* ---------- เอกสาร ---------- */
+function quoteModel(x){
+  const k = x.kit === 'none' ? null : O.kit(x.kit), c = calc(x), dig = D().conf.thaiDigits, vr = D().conf.vat || 7;
+  const rows = x.lines.map((l, i) => [String(i + 1), l.code || '', l.name + (l.disc ? ` (ลด ${l.disc}%)` : ''), O.num(l.qty, 0), l.unit || '', money(l.price), money((Number(l.qty) || 0) * (Number(l.price) || 0) * (1 - (Number(l.disc) || 0) / 100))]);
+  const foot = [[{s: 'รวมเป็นเงิน', span: 6, a: 'right'}, {s: money(c.sub), a: 'right'}]];
+  if (Number(x.discount)) foot.push([{s: 'ส่วนลด', span: 6, a: 'right'}, {s: money(x.discount), a: 'right'}]);
+  if (x.vat === 'ex') foot.push([{s: `ภาษีมูลค่าเพิ่ม ${vr}%`, span: 6, a: 'right'}, {s: money(c.vat), a: 'right'}]);
+  if (x.vat === 'in') foot.push([{s: `มูลค่าก่อนภาษี / ภาษีมูลค่าเพิ่ม ${vr}% (รวมในราคาแล้ว)`, span: 6, a: 'right'}, {s: money(c.base) + ' / ' + money(c.vat), a: 'right'}]);
+  foot.push([{s: '(' + O.bahtText(c.net) + ')', span: 5, a: 'center'}, {s: 'ยอดรวมสุทธิ', a: 'right'}, {s: money(c.net), a: 'right'}]);
+  if (x.wht) { foot.push([{s: `หัก ภาษี ณ ที่จ่าย ${x.wht}%`, span: 6, a: 'right'}, {s: money(c.wht), a: 'right'}]); foot.push([{s: 'ยอดชำระ', span: 6, a: 'right'}, {s: money(c.pay), a: 'right'}]); }
+  const blocks = [
+    {t: 'p', s: 'ใบเสนอราคา / QUOTATION', a: 'right', b: true, sz: 24, after: 6},
+    {t: 'tab', pos: 10.5, left: [{s: 'ลูกค้า  ', b: true}, {s: x.cust.name || '-'}], right: [{s: 'เลขที่  ', b: true}, {s: x.no + (x.rev ? ' Rev.' + x.rev : '')}]},
+    {t: 'tab', pos: 10.5, left: x.cust.addr || '', right: [{s: 'วันที่  ', b: true}, {s: O.thDate(x.date)}]},
+    {t: 'tab', pos: 10.5, left: x.cust.tax ? 'เลขผู้เสียภาษี ' + x.cust.tax : '', right: [{s: 'ยืนราคา  ', b: true}, {s: (x.valid || 30) + ' วัน'}]},
+    {t: 'tab', pos: 10.5, left: x.cust.contact ? 'ติดต่อ ' + x.cust.contact : '', right: x.by ? [{s: 'ผู้เสนอ  ', b: true}, {s: x.by}] : '', after: 8},
+    {t: 'table', sz: 14, cols: [{w: 1.1, a: 'center'}, {w: 2.2}, {w: 6.2}, {w: 1.5, a: 'right'}, {w: 1.4, a: 'center'}, {w: 2.3, a: 'right'}, {w: 2.6, a: 'right'}], head: ['ลำดับ', 'รหัส', 'รายการ', 'จำนวน', 'หน่วย', 'ราคา/หน่วย', 'จำนวนเงิน'], rows, foot},
+    x.terms ? {t: 'p', runs: [{s: 'เงื่อนไข  ', b: true}, {s: x.terms}], sz: 14, after: 2} : null,
+    x.note ? {t: 'p', runs: [{s: 'หมายเหตุ  ', b: true}, {s: x.note}], sz: 14} : null,
+    {t: 'sign', img: k && k.sign && k.sign.img, name: (k && k.sign && k.sign.name) || x.by || '', pos: (k && k.sign && k.sign.pos) || 'ผู้เสนอราคา', x: 9, before: 22}
+  ].filter(Boolean);
+  return {kit: k, band: !!k, margin: {t: 1.5, r: 1.5, b: 1.5, l: 1.5}, thaiDigits: dig, blocks};
+}
+function quoteSheet(x){ const c = calc(x); return [{name: x.no, widths: [6, 12, 40, 8, 8, 12, 14], rows: [['ใบเสนอราคา', x.no + (x.rev ? ' Rev.' + x.rev : '')], ['ลูกค้า', x.cust.name], ['วันที่', O.thDate(x.date)], [], ['ลำดับ', 'รหัส', 'รายการ', 'จำนวน', 'หน่วย', 'ราคา/หน่วย', 'จำนวนเงิน'],
+  ...x.lines.map((l, i) => [i + 1, l.code, l.name, Number(l.qty) || 0, l.unit, Number(l.price) || 0, Math.round((Number(l.qty) || 0) * (Number(l.price) || 0) * (1 - (Number(l.disc) || 0) / 100) * 100) / 100]), [], ['', '', '', '', '', 'รวม', c.sub], ['', '', '', '', '', 'VAT', c.vat], ['', '', '', '', '', 'สุทธิ', c.net], ['', '', O.bahtText(c.net)]]}]; }
+function compModel(x){
+  const k = O.kit(x.kit), tot = x.sup.map((s, j) => x.rows.reduce((a, r) => a + (Number(r.qty) || 0) * (Number(r.p[j]) || 0), 0)), best = tot.indexOf(Math.min(...tot.filter(v => v > 0)));
+  const rows = x.rows.map((r, i) => [String(i + 1), r.name, O.num(r.qty, 0) + ' ' + (r.unit || ''), ...x.sup.map((s, j) => { const p = Number(r.p[j]) || 0, low = Math.min(...r.p.map(Number).filter(v => v > 0)); return {s: p ? money(p) : '-', a: 'right', b: p && p === low}; })]);
+  const w = Math.max(2.3, 10 / x.sup.length);
+  const blocks = [{t: 'p', s: 'ตารางเปรียบเทียบราคา', a: 'center', b: true, sz: 20}, {t: 'p', s: x.title || '', a: 'center', sz: 16, after: 4}, {t: 'p', s: 'วันที่ ' + O.thDate(x.date), a: 'center', after: 8},
+    {t: 'table', sz: 14, cols: [{w: 1.1, a: 'center'}, {w: 5.4}, {w: 2.2, a: 'center'}, ...x.sup.map(() => ({w, a: 'right'}))], head: ['ลำดับ', 'รายการ', 'จำนวน', ...x.sup.map(s => s || '-')],
+      rows, foot: [[{s: 'รวมทั้งสิ้น', span: 3, a: 'right'}, ...tot.map((t, j) => ({s: money(t), a: 'right', b: true}))]]},
+    best >= 0 ? {t: 'p', ind: 2.5, a: 'justify', after: 6, s: `จากการเปรียบเทียบราคา ${x.sup.filter(Boolean).length} ราย เห็นควรจัดซื้อจาก ${x.sup[best]} ซึ่งเสนอราคาต่ำสุด เป็นเงินทั้งสิ้น ${money(tot[best])} บาท (${O.bahtText(tot[best])})${x.note ? ' ' + x.note : ''}`} : null,
+    {t: 'sign', img: k && k.sign && k.sign.img, name: (k && k.sign && k.sign.name) || '', pos: (k && k.sign && k.sign.pos) || 'ผู้จัดทำ'}].filter(Boolean);
+  return {model: {kit: k, band: !!k, thaiDigits: D().conf.thaiDigits, margin: {t: 2, r: 1.5, b: 1.5, l: 2}, blocks}, tot, best};
+}
+O.onExport((id, kind) => {
+  if (id.startsWith('c:')) { const x = D().comps.find(c => c.id === id.slice(2)); if (!x) return null; const r = compModel(x); return {model: r.model, name: 'เทียบราคา ' + (x.title || ''), sheets: [{name: 'เทียบราคา', widths: [6, 36, 10, ...x.sup.map(() => 14)], rows: [['รายการ', '', 'จำนวน', ...x.sup], ...x.rows.map(rw => [rw.name, '', Number(rw.qty) || 0, ...rw.p.map(v => Number(v) || 0)]), ['รวม', '', '', ...r.tot]]}]}; }
+  const x = D().quotes.find(q => q.id === id); if (!x) return null;
+  if (x.status === 'draft' && kind !== 'xlsx') { x.status = 'sent'; AKP.save(); }
+  return {model: quoteModel(x), name: x.no + (x.rev ? ' Rev' + x.rev : '') + ' ' + (x.cust.name || ''), sheets: quoteSheet(x)};
+});
+
+/* ---------- หน้าจอ ---------- */
+function render(){
+  document.getElementById('tabs').innerHTML = [['quotes', 'ใบเสนอราคา'], ['items', 'ราคากลาง', D().items.length], ['comp', 'เทียบราคา 3 เจ้า'], ['kit', 'หัวกระดาษ'], ['conf', 'ตั้งค่า']].map(([k, l, c]) => `<button class="tab${tab === k && !edit && !ecomp ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const app = document.getElementById('app');
+  app.innerHTML = edit ? vEdit() : ecomp ? vComp() : tab === 'quotes' ? vQuotes() : tab === 'items' ? vItems() : tab === 'comp' ? vComps() : tab === 'kit' ? O.kitView() : vConf();
+  O.fitPreview(app);
+}
+AKP.rerender = render;
+const ST = {draft: ['wait', 'ร่าง'], sent: ['info', 'ส่งแล้ว'], won: ['ok', 'ได้งาน'], lost: ['bad', 'ไม่ได้']};
+function vQuotes(){
+  const list = D().quotes.filter(x => !q || (x.no + x.cust.name).toLowerCase().includes(q.toLowerCase())).slice().reverse();
+  const won = D().quotes.filter(x => x.status === 'won'), sum = won.reduce((a, x) => a + calc(x).net, 0);
+  return `${O.noKitNote()}<div class="stats"><div class="stat"><span>ใบเสนอราคา</span><b>${D().quotes.length}</b></div><div class="stat"><span>ได้งาน</span><b>${won.length}</b></div><div class="stat"><span>ยอดที่ได้งาน</span><b>${baht(sum)}</b></div></div>
+    <button class="btn block" id="newq" style="margin-bottom:12px">+ ทำใบเสนอราคาใหม่</button>
+    <input class="in" id="qq" placeholder="ค้นหาเลขที่ หรือชื่อลูกค้า" value="${esc(q)}" style="margin-bottom:12px">
+    <div class="card">${list.map(x => `<div class="li"><div class="b"><b>${esc(x.no)}${x.rev ? ' Rev.' + x.rev : ''} · ${th(x.cust.name || 'ยังไม่ใส่ลูกค้า')}</b><div class="m">${th(O.thDate(x.date) + ' · ' + x.lines.length + ' รายการ · ' + baht(calc(x).net))}</div></div><span class="st ${ST[x.status][0]}">${ST[x.status][1]}</span><button class="btn sm" data-eq="${x.id}">เปิด</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีใบเสนอราคา · ใส่ราคากลางก่อน จะเลือกสินค้าได้ไว')}</div>`}</div>`;
+}
+function vEdit(){
+  const x = edit, c = calc(x), hits = itemQ ? D().items.filter(i => (i.code + ' ' + i.name).toLowerCase().includes(itemQ.toLowerCase())).slice(0, 12) : [];
+  return `<div class="row" style="justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap"><button class="btn sm soft" id="back">← กลับ</button><span class="pill lg">${esc(x.no)}${x.rev ? ' Rev.' + x.rev : ''}</span></div>
+  <div class="ofcols"><div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>ลูกค้า</h2>${D().customers.length ? `<select class="in" id="pickc" style="max-width:220px"><option value="">เลือกลูกค้าเดิม</option>${D().customers.map((c2, i) => `<option value="${i}">${esc(c2.name)}</option>`).join('')}</select>` : ''}</div>
+      <label class="f"><span>ชื่อลูกค้า / หน่วยงาน</span><input class="in" data-c="name" value="${esc(x.cust.name)}"></label>
+      <label class="f"><span>ที่อยู่</span><input class="in" data-c="addr" value="${esc(x.cust.addr)}"></label>
+      <div class="grid2"><label class="f"><span>เลขผู้เสียภาษี</span><input class="in" data-c="tax" value="${esc(x.cust.tax)}"></label><label class="f"><span>ผู้ติดต่อ / โทร</span><input class="in" data-c="contact" value="${esc(x.cust.contact)}"></label></div>
+      <div class="grid2"><label class="f"><span>วันที่</span><input class="in" type="date" data-x="date" value="${x.date}"></label><label class="f"><span>ยืนราคา (วัน)</span><input class="in" type="number" data-x="valid" value="${esc(x.valid)}"></label></div>
+      ${O.kitPick(x.kit, 'data-x="kit"')}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>รายการ</h2></div>
+      <input class="in" id="iq" placeholder="${D().items.length ? 'พิมพ์ค้นหาจากราคากลาง (รหัส หรือชื่อ)' : 'ยังไม่มีราคากลาง · เพิ่มรายการเองด้านล่างได้'}" value="${esc(itemQ)}">
+      ${hits.length ? `<div class="ofhits">${hits.map(i => `<button data-add="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.code || '')} · ${money(i.price)} / ${esc(i.unit || '')}</span></button>`).join('')}</div>` : ''}
+      <div class="ofrows">${x.lines.map((l, i) => `<div class="ofrow"><input class="in" data-l="${i}" data-k="name" value="${esc(l.name)}" placeholder="รายการ"><input class="in" data-l="${i}" data-k="qty" type="number" value="${esc(l.qty)}" placeholder="จำนวน"><input class="in" data-l="${i}" data-k="unit" value="${esc(l.unit)}" placeholder="หน่วย"><input class="in" data-l="${i}" data-k="price" type="number" value="${esc(l.price)}" placeholder="ราคา/หน่วย"><input class="in" data-l="${i}" data-k="disc" type="number" value="${esc(l.disc || '')}" placeholder="ลด %"><button data-rl="${i}">×</button></div>`).join('')}</div>
+      <button class="btn sm soft" id="addl" style="margin-top:8px">+ เพิ่มรายการเอง</button>
+      <div class="opt-row" style="margin-top:12px"><span>บวกกำไรทุกรายการ</span><input class="in" id="mk" type="number" placeholder="%" style="max-width:110px"><button class="btn sm soft" id="domk">ใช้</button></div></div>
+    <div class="card"><div class="grid2"><label class="f"><span>ส่วนลดท้ายบิล (บาท)</span><input class="in" type="number" data-x="discount" value="${esc(x.discount || '')}"></label>
+      <label class="f"><span>ภาษีมูลค่าเพิ่ม</span><select class="in" data-x="vat">${[['ex', 'แยก VAT (บวกเพิ่ม)'], ['in', 'รวม VAT ในราคาแล้ว'], ['none', 'ไม่มี VAT']].map(([k, v]) => `<option value="${k}"${x.vat === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      <div class="grid2"><label class="f"><span>หัก ณ ที่จ่าย</span><select class="in" data-x="wht">${[0, 1, 2, 3, 5].map(v => `<option value="${v}"${Number(x.wht) === v ? ' selected' : ''}>${v ? v + '%' : 'ไม่หัก'}</option>`).join('')}</select></label><label class="f"><span>ผู้เสนอราคา</span><input class="in" data-x="by" value="${esc(x.by)}"></label></div>
+      <label class="f"><span>เงื่อนไข</span><input class="in" data-x="terms" value="${esc(x.terms)}"></label><label class="f"><span>หมายเหตุ</span><input class="in" data-x="note" value="${esc(x.note)}"></label>
+      <div class="oftot"><span>รวม</span><b>${money(c.sub)}</b>${x.vat !== 'none' ? `<span>VAT</span><b>${money(c.vat)}</b>` : ''}<span>สุทธิ</span><b class="big">${money(c.net)}</b></div><p class="note" style="text-align:right">(${th(O.bahtText(c.net))})</p></div>
+    <div class="card"><label class="f"><span>สถานะ</span><div class="chips">${Object.entries(ST).map(([k, v]) => `<button data-st="${k}" class="${x.status === k ? 'on' : ''}">${v[1]}</button>`).join('')}</div></label>
+      <div class="grid2" style="margin-top:10px"><button class="btn soft" id="rev">ลูกค้าขอราคาใหม่ (ทำ Rev.)</button><button class="btn soft" id="dup">คัดลอกเป็นใบใหม่</button></div>
+      <button class="btn rose sm" id="delq" style="margin-top:10px">ลบใบนี้</button></div>
+  </div><div><div class="ofstick"><span class="pill">ตัวอย่างเอกสาร</span><div class="ofwrap" style="margin-top:8px">${O.preview(quoteModel(x))}</div>${O.exportBar(x.id)}</div></div></div>`;
+}
+function vItems(){
+  const list = D().items.filter(i => !itemQ || (i.code + ' ' + i.name).toLowerCase().includes(itemQ.toLowerCase()));
+  return `<div class="card"><b style="font-size:18px">${th('นำเข้าราคากลางจาก Excel')}</b><p class="muted" style="margin:4px 0 10px">${th('ไฟล์ .xlsx .xls หรือ .csv ที่มีคอลัมน์ รหัส · ชื่อสินค้า · หน่วย · ราคา ระบบหาคอลัมน์ให้เอง · ราคาเปลี่ยน → อัปไฟล์ใหม่ ระบบบอกว่าตัวไหนขึ้น-ลง')}</p>
+    <div class="grid2"><button class="btn" id="imp">📥 เลือกไฟล์ราคากลาง</button><button class="btn soft" id="expi" ${D().items.length ? '' : 'disabled'}>⬇ ดาวน์โหลดเป็น Excel</button></div>${D().itemsAt ? `<p class="note" style="margin-top:8px">${th('อัปเดตล่าสุด ' + dateTh(D().itemsAt, true))}</p>` : ''}</div>
+    <input class="in" id="iq2" placeholder="ค้นหาในราคากลาง ${D().items.length} รายการ" value="${esc(itemQ)}" style="margin-bottom:12px">
+    <div class="card"><table class="tbl"><tr><th>รหัส</th><th>รายการ</th><th>หน่วย</th><th style="text-align:right">ราคา</th></tr>${list.slice(0, 200).map(i => `<tr><td>${esc(i.code)}</td><td>${esc(i.name)}${i.prev != null && i.prev !== i.price ? ` <span class="st ${i.price > i.prev ? 'bad' : 'ok'}">${i.price > i.prev ? '▲' : '▼'} จาก ${money(i.prev)}</span>` : ''}</td><td>${esc(i.unit)}</td><td class="n">${money(i.price)}</td></tr>`).join('') || `<tr><td colspan="4" class="note">${th('ยังไม่มีราคากลาง')}</td></tr>`}</table>${list.length > 200 ? `<p class="note">${th('แสดง 200 รายการแรก พิมพ์ค้นหาเพื่อดูตัวอื่น')}</p>` : ''}</div>`;
+}
+function vComps(){
+  return `<div class="how" style="margin-bottom:12px">${th('ใส่ราคาจากผู้ขาย 2–5 ราย ระบบรวมยอด ไฮไลต์ราคาต่ำสุด และเขียนข้อความ "เห็นควรจัดซื้อจาก…" ให้ พร้อมพิมพ์แนบบันทึกขออนุมัติ')}</div>
+    <button class="btn block" id="newc" style="margin-bottom:12px">+ ทำตารางเทียบราคาใหม่</button>
+    <div class="card">${D().comps.slice().reverse().map(x => { const r = compModel(x); return `<div class="li"><div class="b"><b>${th(x.title || 'เทียบราคา')}</b><div class="m">${th(O.thDate(x.date) + ' · ' + x.rows.length + ' รายการ' + (r.best >= 0 ? ' · ต่ำสุด ' + x.sup[r.best] + ' ' + baht(r.tot[r.best]) : ''))}</div></div><button class="btn sm" data-ec="${x.id}">เปิด</button></div>`; }).join('') || `<div class="empty">${th('ยังไม่มีตารางเทียบราคา')}</div>`}</div>`;
+}
+function vComp(){
+  const x = ecomp, r = compModel(x);
+  return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm soft" id="back">← กลับ</button><button class="btn sm rose" id="delc">ลบ</button></div>
+  <div class="ofcols"><div><div class="card"><label class="f"><span>เรื่อง</span><input class="in" data-cx="title" value="${esc(x.title)}" placeholder="เช่น จัดซื้อวัสดุสำนักงาน"></label>
+    <div class="grid2"><label class="f"><span>วันที่</span><input class="in" type="date" data-cx="date" value="${x.date}"></label><label class="f"><span>จำนวนผู้ขาย</span><select class="in" id="nsup">${[2, 3, 4, 5].map(n => `<option${x.sup.length === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="grid2">${x.sup.map((s, j) => `<label class="f"><span>ผู้ขายรายที่ ${j + 1}</span><input class="in" data-sup="${j}" value="${esc(s)}"></label>`).join('')}</div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>รายการ</h2><button class="btn sm soft" id="fromq">ดึงจากใบเสนอราคา</button></div>
+      ${x.rows.map((rw, i) => `<div class="ofcmp"><input class="in" data-cr="${i}" data-k="name" value="${esc(rw.name)}" placeholder="รายการ"><input class="in" data-cr="${i}" data-k="qty" type="number" value="${esc(rw.qty)}" placeholder="จำนวน"><input class="in" data-cr="${i}" data-k="unit" value="${esc(rw.unit)}" placeholder="หน่วย"><button data-rc="${i}">×</button>
+        <div class="ofcmpp">${x.sup.map((s, j) => `<input class="in" data-cp="${i}" data-j="${j}" type="number" value="${esc(rw.p[j] || '')}" placeholder="${esc(s || 'ราย ' + (j + 1))}">`).join('')}</div></div>`).join('')}
+      <button class="btn sm soft" id="addr">+ เพิ่มรายการ</button></div>
+    <div class="card"><label class="f"><span>เหตุผลเพิ่มเติม (ไม่ใส่ก็ได้)</span><input class="in" data-cx="note" value="${esc(x.note)}" placeholder="เช่น และมีคุณสมบัติครบตามที่กำหนด"></label>
+      ${r.best >= 0 ? `<p style="font-weight:700">${th('ต่ำสุด: ' + x.sup[r.best] + ' รวม ' + baht(r.tot[r.best]))}</p>` : ''}
+      <button class="btn soft block" id="tomemo" style="margin-top:8px">ส่งไปทำบันทึกขออนุมัติ (โปรแกรมบันทึกข้อความ)</button></div></div>
+  <div><div class="ofstick"><span class="pill">ตัวอย่างเอกสาร</span><div class="ofwrap" style="margin-top:8px">${O.preview(r.model)}</div>${O.exportBar('c:' + x.id)}</div></div></div>`;
+}
+function vConf(){
+  return `<div class="card"><label class="f"><span>อัตราภาษีมูลค่าเพิ่ม (%)</span><input class="in" type="number" id="vr" value="${esc(D().conf.vat)}"></label>
+    <label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="td" ${D().conf.thaiDigits ? 'checked' : ''} style="width:22px;height:22px"> ${th('ใช้เลขไทยในเอกสาร (๑ ๒ ๓)')}</label>
+    <label class="f" style="margin-top:12px"><span>เลขที่ใบเสนอราคาล่าสุด</span><input class="in" type="number" id="sq" value="${esc(D().seq.quote)}"></label></div>`;
+}
+
+/* ---------- นำเข้าราคากลาง ---------- */
+const guess = (hdr, keys) => hdr.findIndex(h => keys.some(k => String(h).toLowerCase().includes(k)));
+async function importItems(){
+  const [f] = await O.pick('.xlsx,.xls,.csv'); if (!f) return;
+  let sheets; try { sheets = await O.readSheet(f); } catch (e) { return AKP.toast(e.message || 'เปิดไฟล์ไม่ได้'); }
+  const sh = sheets.find(s => s.rows.length > 1) || sheets[0]; if (!sh) return AKP.toast('ไฟล์ว่าง');
+  let hr = sh.rows.findIndex(r => r.filter(v => String(v).trim()).length >= 2); if (hr < 0) hr = 0;
+  const hdr = sh.rows[hr].map(String), map = {code: guess(hdr, ['รหัส', 'code', 'sku', 'item no']), name: guess(hdr, ['ชื่อ', 'รายการ', 'สินค้า', 'name', 'desc']), unit: guess(hdr, ['หน่วย', 'unit']), price: guess(hdr, ['ราคา', 'price', 'บาท'])};
+  if (map.name < 0) map.name = 0; if (map.price < 0) map.price = hdr.length - 1;
+  const sel = k => `<select class="in" data-map="${k}"><option value="-1">— ไม่มี —</option>${hdr.map((h, i) => `<option value="${i}"${map[k] === i ? ' selected' : ''}>${esc(h || 'คอลัมน์ ' + (i + 1))}</option>`).join('')}</select>`;
+  AKP.sheet('จับคู่คอลัมน์', `<p class="muted" style="margin-bottom:10px">${th('ไฟล์ "' + f.name + '" · ' + (sh.rows.length - hr - 1) + ' แถว · เช็กว่าคอลัมน์ตรงไหม')}</p>
+    <div class="grid2"><label class="f"><span>รหัส</span>${sel('code')}</label><label class="f"><span>ชื่อสินค้า</span>${sel('name')}</label><label class="f"><span>หน่วย</span>${sel('unit')}</label><label class="f"><span>ราคา</span>${sel('price')}</label></div>
+    <div id="impv" class="note"></div><button class="btn block" id="impok" style="margin-top:10px">นำเข้า</button>`, s => {
+    const parse = () => { s.querySelectorAll('[data-map]').forEach(x => map[x.dataset.map] = Number(x.value)); return sh.rows.slice(hr + 1).map(r => ({code: map.code >= 0 ? String(r[map.code]).trim() : '', name: String(r[map.name] || '').trim(), unit: map.unit >= 0 ? String(r[map.unit]).trim() : '', price: Number(String(r[map.price]).replace(/[^\d.-]/g, '')) || 0})).filter(i => i.name); };
+    const prev = () => { const L = parse(), key = i => (i.code || i.name).toLowerCase(), old = new Map(D().items.map(i => [key(i), i])); const add = L.filter(i => !old.has(key(i))).length, ch = L.filter(i => old.has(key(i)) && old.get(key(i)).price !== i.price).length, gone = D().items.filter(i => !L.some(n => key(n) === key(i))).length;
+      s.querySelector('#impv').innerHTML = th(`พบ ${L.length} รายการ · ใหม่ ${add} · ราคาเปลี่ยน ${ch}` + (D().items.length ? ` · หายไปจากไฟล์ใหม่ ${gone}` : '')) + (L[0] ? `<br>${th('ตัวอย่าง: ' + L[0].name + ' · ' + L[0].price + ' / ' + L[0].unit)}` : ''); };
+    s.addEventListener('change', prev); prev();
+    s.querySelector('#impok').onclick = () => { const L = parse(), key = i => (i.code || i.name).toLowerCase(), old = new Map(D().items.map(i => [key(i), i]));
+      D().items = L.map(i => { const o = old.get(key(i)); return Object.assign({id: o ? o.id : uid()}, i, o && o.price !== i.price ? {prev: o.price} : {}); }); D().itemsAt = new Date().toISOString(); AKP.save(); AKP.closeSheet(); render(); AKP.toast('นำเข้าราคากลาง ' + L.length + ' รายการแล้ว'); };
+  });
+}
+
+/* ---------- เหตุการณ์ ---------- */
+const save = () => { AKP.save(); };
+function saveEdit(){ const i = D().quotes.findIndex(q => q.id === edit.id); if (i >= 0) D().quotes[i] = edit; else D().quotes.push(edit); if (edit.cust.name && !D().customers.some(c => c.name === edit.cust.name)) { D().customers.push(Object.assign({}, edit.cust)); if (D().customers.length > 300) D().customers.shift(); } save(); }
+function saveComp(){ const i = D().comps.findIndex(c => c.id === ecomp.id); if (i >= 0) D().comps[i] = ecomp; else D().comps.push(ecomp); save(); }
+let tm = null; const soon = fn => { clearTimeout(tm); tm = setTimeout(fn, 450); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; edit = ecomp = null; render(); return; }
+  if (b.id === 'newq') { edit = newQuote(); itemQ = ''; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.eq) { edit = JSON.parse(JSON.stringify(D().quotes.find(x => x.id === b.dataset.eq))); itemQ = ''; render(); window.scrollTo(0, 0); return; }
+  if (b.id === 'back') { if (edit) saveEdit(); if (ecomp) saveComp(); edit = ecomp = null; render(); return; }
+  if (b.dataset.add) { const it = D().items.find(i => i.id === b.dataset.add), mk = 0; edit.lines.push({code: it.code, name: it.name, unit: it.unit, qty: 1, price: it.price, disc: 0}); itemQ = ''; saveEdit(); render(); const n = document.getElementById('iq'); n && n.focus(); return; }
+  if (b.id === 'addl') { edit.lines.push({code: '', name: '', unit: '', qty: 1, price: 0, disc: 0}); render(); return; }
+  if (b.dataset.rl) { edit.lines.splice(+b.dataset.rl, 1); saveEdit(); render(); return; }
+  if (b.id === 'domk') { const p = Number(document.getElementById('mk').value) || 0; if (!p) return; edit.lines.forEach(l => l.price = Math.round(l.price * (1 + p / 100) * 100) / 100); saveEdit(); render(); AKP.toast('บวกกำไร ' + p + '% แล้ว'); return; }
+  if (b.dataset.st) { edit.status = b.dataset.st; saveEdit(); render(); return; }
+  if (b.id === 'rev') { saveEdit(); const n = JSON.parse(JSON.stringify(edit)); n.id = uid(); n.rev = (edit.rev || 0) + 1; n.date = O.today(); n.status = 'draft'; n.from = edit.id; edit = n; saveEdit(); render(); AKP.toast('ทำ Rev.' + n.rev + ' แล้ว แก้ราคาได้เลย ใบเดิมยังอยู่'); return; }
+  if (b.id === 'dup') { saveEdit(); const n = JSON.parse(JSON.stringify(edit)); n.id = uid(); n.no = nextNo(); n.rev = 0; n.date = O.today(); n.status = 'draft'; n.cust = {name: '', addr: '', tax: '', contact: ''}; edit = n; render(); return; }
+  if (b.id === 'delq') { AKP.confirm('ลบใบเสนอราคานี้', () => { D().quotes = D().quotes.filter(x => x.id !== edit.id); edit = null; save(); render(); }); return; }
+  if (b.id === 'imp') { importItems(); return; }
+  if (b.id === 'expi') { O.xlsx([{name: 'ราคากลาง', widths: [12, 44, 10, 14], rows: [['รหัส', 'รายการ', 'หน่วย', 'ราคา'], ...D().items.map(i => [i.code, i.name, i.unit, i.price])]}], 'ราคากลาง'); return; }
+  if (b.id === 'newc') { ecomp = {id: uid(), title: '', date: O.today(), sup: ['', '', ''], rows: [{name: '', qty: 1, unit: '', p: ['', '', '']}], note: '', kit: ''}; render(); return; }
+  if (b.dataset.ec) { ecomp = JSON.parse(JSON.stringify(D().comps.find(x => x.id === b.dataset.ec))); render(); return; }
+  if (b.id === 'addr') { ecomp.rows.push({name: '', qty: 1, unit: '', p: ecomp.sup.map(() => '')}); render(); return; }
+  if (b.dataset.rc) { ecomp.rows.splice(+b.dataset.rc, 1); saveComp(); render(); return; }
+  if (b.id === 'delc') { AKP.confirm('ลบตารางนี้', () => { D().comps = D().comps.filter(x => x.id !== ecomp.id); ecomp = null; save(); render(); }); return; }
+  if (b.id === 'fromq') { const qs = D().quotes.slice(-30).reverse(); AKP.sheet('ดึงรายการจากใบเสนอราคา', qs.map(x => `<button class="btn soft block" data-fq="${x.id}" style="margin-bottom:6px">${esc(x.no + ' · ' + (x.cust.name || ''))}</button>`).join('') || 'ยังไม่มีใบเสนอราคา', s => s.querySelectorAll('[data-fq]').forEach(z => z.onclick = () => { const src = D().quotes.find(y => y.id === z.dataset.fq); ecomp.rows = src.lines.map(l => ({name: l.name, qty: l.qty, unit: l.unit, p: ecomp.sup.map((s2, j) => j === 0 ? l.price : '')})); AKP.closeSheet(); saveComp(); render(); })); return; }
+  if (b.id === 'tomemo') { const r = compModel(ecomp); if (r.best < 0) return AKP.toast('ใส่ราคาก่อน'); saveComp();
+    D().memos.push({id: uid(), type: 'memo', created: new Date().toISOString(), date: O.today(), dept: '', no: '', subject: 'ขออนุมัติจัดซื้อ' + (ecomp.title ? ' ' + ecomp.title : ''), to: '', ref: '', att: 'ตารางเปรียบเทียบราคา จำนวน ๑ ฉบับ',
+      body: `ด้วย ${ecomp.title || 'หน่วยงาน'} มีความจำเป็นต้องจัดซื้อ จำนวน ${ecomp.rows.length} รายการ จึงได้สืบราคาจากผู้ขาย ${ecomp.sup.filter(Boolean).length} ราย รายละเอียดตามตารางเปรียบเทียบราคาที่แนบมาพร้อมนี้\n\nจากการเปรียบเทียบราคา ${ecomp.sup[r.best]} เสนอราคาต่ำสุด เป็นเงินทั้งสิ้น ${O.num(r.tot[r.best])} บาท (${O.bahtText(r.tot[r.best])})\n\nจึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ`, kit: ecomp.kit || '', signName: '', signPos: ''});
+    save(); AKP.toast('สร้างร่างบันทึกขออนุมัติแล้ว เปิดในโปรแกรม "บันทึกข้อความ & หนังสือ" ได้เลย'); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.id === 'qq') { q = t.value; const p = t.selectionStart; render(); const n = document.getElementById('qq'); n.focus(); n.setSelectionRange(p, p); return; }
+  if (t.id === 'iq' || t.id === 'iq2') { itemQ = t.value; const id = t.id, p = t.selectionStart; render(); const n = document.getElementById(id); if (n) { n.focus(); n.setSelectionRange(p, p); } return; }
+  if (edit) {
+    if (t.dataset.c) edit.cust[t.dataset.c] = t.value;
+    if (t.dataset.x && t.tagName !== 'SELECT') edit[t.dataset.x] = ['valid', 'discount'].includes(t.dataset.x) ? Number(t.value) || 0 : t.value;
+    if (t.dataset.l) { const l = edit.lines[+t.dataset.l]; l[t.dataset.k] = ['qty', 'price', 'disc'].includes(t.dataset.k) ? Number(t.value) || 0 : t.value; }
+    soon(() => { saveEdit(); const w = document.querySelector('.ofwrap'); if (w) { w.innerHTML = O.preview(quoteModel(edit)); O.fitPreview(); } const tt = document.querySelector('.oftot'); if (tt) { const c = calc(edit); tt.innerHTML = `<span>รวม</span><b>${money(c.sub)}</b>${edit.vat !== 'none' ? `<span>VAT</span><b>${money(c.vat)}</b>` : ''}<span>สุทธิ</span><b class="big">${money(c.net)}</b>`; tt.nextElementSibling.textContent = '(' + O.bahtText(c.net) + ')'; } });
+  }
+  if (ecomp) {
+    if (t.dataset.cx) ecomp[t.dataset.cx] = t.value;
+    if (t.dataset.sup) ecomp.sup[+t.dataset.sup] = t.value;
+    if (t.dataset.cr) ecomp.rows[+t.dataset.cr][t.dataset.k] = t.dataset.k === 'qty' ? Number(t.value) || 0 : t.value;
+    if (t.dataset.cp) ecomp.rows[+t.dataset.cp].p[+t.dataset.j] = Number(t.value) || '';
+    soon(() => { saveComp(); const w = document.querySelector('.ofwrap'); if (w) { w.innerHTML = O.preview(compModel(ecomp).model); O.fitPreview(); } });
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.id === 'pickc') { const c = D().customers[+t.value]; if (c) { edit.cust = Object.assign({}, c); saveEdit(); render(); } }
+  if (edit && t.dataset.x && t.tagName === 'SELECT') { edit[t.dataset.x] = t.dataset.x === 'wht' ? Number(t.value) : t.value; saveEdit(); render(); }
+  if (t.id === 'nsup') { const n = +t.value; while (ecomp.sup.length < n) ecomp.sup.push(''); ecomp.sup.length = n; ecomp.rows.forEach(r => { while (r.p.length < n) r.p.push(''); r.p.length = n; }); saveComp(); render(); }
+  if (t.id === 'vr') { D().conf.vat = Number(t.value) || 7; save(); }
+  if (t.id === 'td') { D().conf.thaiDigits = t.checked; save(); }
+  if (t.id === 'sq') { D().seq.quote = Number(t.value) || 0; save(); }
+});
+async function demo(){ const d = O.blank(); const k = await O.demoKit(); d.kits.push(k); d.kit = k.id;
+  d.items = [['A4-80', 'กระดาษ A4 80 แกรม (500 แผ่น)', 'รีม', 125], ['PEN-B', 'ปากกาลูกลื่น สีน้ำเงิน', 'ด้าม', 6], ['TNR-12A', 'หมึกพิมพ์เลเซอร์ 12A', 'กล่อง', 1890], ['FILE-3', 'แฟ้มสันกว้าง 3 นิ้ว', 'เล่ม', 89], ['STP-35', 'แม็กเย็บกระดาษ เบอร์ 35', 'ตัว', 165], ['CLIP-B', 'คลิปดำ ขนาด 51 มม.', 'กล่อง', 75]].map(([code, name, unit, price]) => ({id: uid(), code, name, unit, price})); d.itemsAt = new Date().toISOString();
+  d.seq.quote = 1; d.quotes.push({id: uid(), no: 'QT' + (new Date().getFullYear() + 543) + '-0001', rev: 0, date: O.today(), valid: 30, cust: {name: 'สำนักงานเขตตัวอย่าง', addr: '1 ถนนตัวอย่าง กรุงเทพฯ 10200', tax: '0994000000000', contact: 'คุณแพร 02-111-1111'}, kit: '', lines: [{code: 'A4-80', name: 'กระดาษ A4 80 แกรม (500 แผ่น)', unit: 'รีม', qty: 20, price: 125, disc: 0}, {code: 'TNR-12A', name: 'หมึกพิมพ์เลเซอร์ 12A', unit: 'กล่อง', qty: 3, price: 1890, disc: 5}], discount: 0, vat: 'ex', wht: 1, terms: 'ยืนราคา 30 วัน · ส่งของภายใน 7 วัน · ชำระเงินภายใน 30 วันหลังส่งของ', note: '', status: 'sent', by: 'สมศรี ใจดี'});
+  d.comps.push({id: uid(), title: 'จัดซื้อหมึกพิมพ์และกระดาษ', date: O.today(), sup: ['ร้าน ก.เครื่องเขียน', 'บจก. ออฟฟิศพลัส', 'หจก. ข.ซัพพลาย'], rows: [{name: 'กระดาษ A4 80 แกรม', qty: 20, unit: 'รีม', p: [125, 119, 130]}, {name: 'หมึกพิมพ์ 12A', qty: 3, unit: 'กล่อง', p: [1890, 1950, 1820]}], note: '', kit: ''});
+  return d; }
+let demoData = null;
+AKP.start({tool:'ofquote', store:'office', name:'ราคากลาง & ใบเสนอราคา', color:'#6B5A8E', icon:ICON, blank:O.blank, demo: () => demoData || O.blank(), migrate:O.migrate, render: async () => {
+  if (AKP.demo && !D().kits.length) { const d = await demo(); Object.assign(AKP.data, d); AKP.save(); }
+  render();
+}});
+}
+</script>
+</body>
+</html>

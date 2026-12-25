@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ตรวจสลิปปลอม — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.drop{border:2.5px dashed #C9B79C;border-radius:24px;background:#FFFCF6;padding:28px 18px;text-align:center;cursor:pointer}
+.drop b{display:block;font-size:21px;margin-bottom:4px}
+.drop .ic{font-size:44px;line-height:1;margin-bottom:8px}
+.res{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:20px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px;border-left:8px solid #8FAE96}
+.res.warn{border-left-color:#D4A65C}.res.bad{border-left-color:#B97A7A}.res.wait{border-left-color:#C9CDE3}
+.res img{width:74px;height:110px;object-fit:cover;border-radius:12px;flex:none;border:1px solid var(--line)}
+.res .b{flex:1;min-width:0}
+.verdict{font-size:20px;font-weight:700;margin-bottom:2px}
+.res.ok .verdict{color:#2F5546}.res.warn .verdict{color:#7A4E1E}.res.bad .verdict{color:#7E3B3B}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:15px;margin-top:6px}
+.kv span{color:var(--mute)}.kv b{font-weight:600;word-break:break-word}
+.quota{font-weight:700;color:var(--ink2)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700}
+.chk input{width:22px;height:22px}
+.how{background:#F4F1EA;border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, uid, baht, dateTh} = AKP;
+const ICON = '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/><path d="M14.5 15.5l1.5 1.5 3-3"/>';
+const D = () => AKP.data;
+const LBL = {ok: ['✅', 'สลิปจริง'], warn: ['⚠️', 'สลิปจริง แต่ต้องเช็ก'], bad: ['❌', 'ไม่ผ่าน'], wait: ['⏳', 'กำลังตรวจ…'], err: ['⚠️', 'ตรวจไม่ได้']};
+let tab = 'check', box = [], live = [], quota = null, amt = '';
+function blank(){ return {v: 1, shop: {match: ''}, checks: [], done: {}, public: {name: '', on: true, ask: 'เลขออเดอร์ หรือชื่อสินค้า', phone: '', theme: 'sage'}}; }
+function migrate(d){ const b = blank(); d = d || b; Object.keys(b).forEach(k => { if (d[k] == null) d[k] = b[k]; }); d.public = Object.assign(b.public, d.public); d.shop = Object.assign(b.shop, d.shop); return d; }
+function demo(){
+  const d = blank(); d.shop.match = 'สมศรี, 1234'; d.public.name = 'ร้านตัวอย่าง';
+  const now = Date.now();
+  d.checks = [
+    {id: 'c1', time: new Date(now - 36e5).toISOString(), status: 'ok', reason: 'สลิปจริง ตรวจกับธนาคารแล้ว', amount: 590, sender: 'นาย ภูมิ ใจดี', receiver: 'น.ส. สมศรี ใจดี', date: '13/12/2569 10:21', ref: '0161A2B3C4D5E6'},
+    {id: 'c2', time: new Date(now - 72e5).toISOString(), status: 'bad', reason: 'สลิปนี้เคยใช้แล้ว เมื่อ 11/12/2569', amount: 1290, sender: 'น.ส. แพร', receiver: 'น.ส. สมศรี ใจดี', date: '11/12/2569 19:02', ref: '0161ZZ99'},
+    {id: 'c3', time: new Date(now - 864e5).toISOString(), status: 'warn', reason: 'ยอดในสลิป 290 บาท ไม่ครบ 390 บาท', amount: 290, sender: 'นาย ต้น', receiver: 'น.ส. สมศรี ใจดี', date: '12/12/2569 15:40', ref: '0161QWE7'}];
+  try { localStorage.setItem('akp_demo_slipchk_inbox', JSON.stringify([{id: 'p1', time: new Date(now - 18e5).toISOString(), data: {kind: 'pay', name: 'คุณเมย์', order: '#A1024 เดรสลินิน', want: 450, status: 'ok', reason: 'สลิปถูกต้อง', amount: 450, sender: 'น.ส. เมย์', receiver: 'น.ส. สมศรี ใจดี', date: '13/12/2569 11:05', ref: '0161MAY45'}},
+    {id: 'p2', time: new Date(now - 54e5).toISOString(), data: {kind: 'pay', name: 'คุณโอ๊ต', order: '#A1019', want: 790, status: 'bad', reason: 'ตรวจกับธนาคารไม่พบรายการนี้ อาจเป็นสลิปปลอม', amount: 0}}])); } catch (e) {}
+  return d;
+}
+function render(){
+  const n = box.filter(x => !D().done[x.id]).length;
+  document.getElementById('tabs').innerHTML = [['check', 'ตรวจสลิป'], ['inbox', 'ลูกค้าแจ้งโอน', n], ['history', 'ประวัติ'], ['setup', 'ตั้งค่า & ลิงก์']].map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'check' ? vCheck() : tab === 'inbox' ? vInbox() : tab === 'history' ? vHist() : vSetup();
+}
+AKP.rerender = render;
+const kv = r => `<div class="kv">${r.amount ? `<span>ยอด</span><b>${baht(r.amount)}${r.want ? ' (ต้องจ่าย ' + baht(r.want) + ')' : ''}</b>` : ''}${r.sender ? `<span>ผู้โอน</span><b>${esc(r.sender)}</b>` : ''}${r.receiver ? `<span>ผู้รับ</span><b>${esc(r.receiver)}</b>` : ''}${r.date && r.date.trim() ? `<span>เวลาโอน</span><b>${esc(r.date)}</b>` : ''}${r.ref ? `<span>เลขอ้างอิง</span><b>${esc(r.ref)}</b>` : ''}</div>`;
+const card = (r, extra) => `<div class="res ${r.status}">${r.img ? `<img src="${esc(r.img)}" alt="">` : ''}<div class="b"><div class="verdict">${LBL[r.status][0]} ${LBL[r.status][1]}</div><div style="font-weight:600">${th(r.reason || '')}</div>${kv(r)}${extra || ''}</div></div>`;
+function vCheck(){
+  return `${quota ? `<p class="quota" style="margin-bottom:10px">${th('เดือนนี้ตรวจไปแล้ว ' + quota.used + ' จาก ' + quota.limit + ' ใบ')}</p>` : ''}
+    <div class="drop" id="drop"><div class="ic">🧾</div><b>เลือกรูปสลิป</b><span class="muted">${th('เลือกได้ทีละหลายใบ · แคปจากแชตลูกค้าได้เลย')}</span></div>
+    <label class="f" style="margin-top:12px"><span>ยอดที่ลูกค้าต้องจ่าย (ไม่ใส่ก็ได้)</span><input class="in" id="amt" type="number" value="${esc(amt)}" placeholder="เช่น 590 · ใส่แล้วระบบเช็กว่ายอดครบไหม"></label>
+    ${!D().shop.match ? `<div class="card" style="background:#FFF4E6"><b>${th('ยังไม่ได้ใส่ชื่อบัญชีร้าน')}</b><p class="muted">${th('ใส่ที่แท็บ "ตั้งค่า & ลิงก์" ระบบจะเช็กให้ด้วยว่าเงินเข้าบัญชีร้านจริง ไม่ใช่โอนเข้าบัญชีอื่น')}</p></div>` : ''}
+    <div id="live">${live.map(r => card(r)).join('')}</div>
+    <div class="how"><b>${th('ระบบตรวจอะไรให้บ้าง')}</b><br>${th('✓ สลิปมีจริงในระบบธนาคาร (อ่าน QR ในสลิป แล้วเช็กกับธนาคาร)')}<br>${th('✓ ยอดเงินครบตามที่ใส่')}<br>${th('✓ เงินเข้าบัญชีร้าน ตามชื่อหรือเลขบัญชีที่ตั้งไว้')}<br>${th('✓ สลิปซ้ำ เคยมีคนส่งมาแล้วหรือยัง')}<br><span class="muted">${th('สลิปที่ไม่มี QR หรือรูปเบลอมาก ตรวจไม่ได้ ให้ขอสลิปใหม่จากลูกค้า')}</span></div>`;
+}
+function vInbox(){
+  const list = box.slice().sort((a, b) => a.time < b.time ? 1 : -1);
+  return `<p class="muted" style="margin-bottom:10px">${th('ลูกค้าส่งสลิปผ่านลิงก์แจ้งโอนของร้าน ระบบตรวจให้ทันที · กด "จัดการแล้ว" เมื่อส่งของหรือยืนยันแล้ว')}</p>` +
+    (list.map(x => { const r = Object.assign({}, x.data, {img: x.data.thumb}); return card(r, `<div class="kv" style="margin-top:8px"><span>ลูกค้า</span><b>${esc(r.name)}${r.phone ? ' · ' + esc(r.phone) : ''}</b>${r.order ? `<span>ออเดอร์</span><b>${esc(r.order)}</b>` : ''}<span>ส่งเมื่อ</span><b>${dateTh(x.time, true)}</b></div>
+      <div style="margin-top:10px">${D().done[x.id] ? '<span class="st ok">จัดการแล้ว</span>' : `<button class="btn sm" data-done="${x.id}">จัดการแล้ว</button>`}</div>`); }).join('') || `<div class="card empty">${th('ยังไม่มีลูกค้าแจ้งโอน · ส่งลิงก์แจ้งโอนให้ลูกค้าได้ที่แท็บ "ตั้งค่า & ลิงก์"')}</div>`);
+}
+function vHist(){
+  const c = D().checks, cnt = k => c.filter(x => x.status === k).length;
+  return `<div class="stats"><div class="stat"><span>ตรวจทั้งหมด</span><b>${c.length}</b></div><div class="stat"><span>จริง</span><b>${cnt('ok')}</b></div><div class="stat"><span>ต้องเช็ก</span><b>${cnt('warn')}</b></div><div class="stat"><span>ไม่ผ่าน</span><b>${cnt('bad')}</b></div></div>` +
+    (c.slice().reverse().slice(0, 100).map(r => card(r, `<div class="note" style="margin-top:6px">${th('ตรวจเมื่อ ' + dateTh(r.time, true))}</div>`)).join('') || `<div class="card empty">${th('ยังไม่มีประวัติ')}</div>`);
+}
+function pubUrl(){ const base = new URL('../slipchk/p.html', location.href).href.split('?')[0]; return AKP.demo ? base + '?demo=1' : base + '?id=' + encodeURIComponent(AKP.info.pub || ''); }
+function qr(text, px){ if (!window.qrcode) return ''; const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true}).replace('<svg ', `<svg style="width:${px}px;height:${px}px" `); }
+function vSetup(){
+  const P = D().public, u = pubUrl();
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>บัญชีของร้าน</h2></div>
+    <label class="f"><span>ชื่อบัญชี หรือเลขท้ายบัญชี / พร้อมเพย์ (คั่นด้วย ,)</span><input class="in" data-shop="match" value="${esc(D().shop.match)}" placeholder="เช่น สมศรี, 1234"></label>
+    <p class="note">${th('ระบบเช็กว่าผู้รับเงินในสลิป มีคำเหล่านี้อยู่ไหม ถ้าไม่มี จะขึ้นเตือนว่าเงินไม่ได้เข้าบัญชีร้าน')}</p></div>
+    <div class="card" style="text-align:center"><span class="pill">ลิงก์แจ้งโอน สำหรับลูกค้า</span><div style="margin:12px 0">${qr(u, 170)}</div>
+    <p class="muted">${th('ส่งลิงก์นี้ในแชต หรือปักหมุดในเพจ ลูกค้าแนบสลิปเอง ระบบตรวจทันที แล้วเด้งเข้าแท็บ "ลูกค้าแจ้งโอน" · ใช้โควตาตรวจของร้าน')}</p>
+    <div class="grid2" style="margin-top:10px"><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener">เปิดหน้าแจ้งโอน</a><button class="btn soft" id="cp">คัดลอกลิงก์</button></div>
+    <label class="chk" style="justify-content:center;margin-top:12px"><input type="checkbox" id="on" ${P.on !== false ? 'checked' : ''}> ${th('เปิดรับแจ้งโอน')}</label></div>
+    <div class="card"><label class="f"><span>ชื่อร้าน (แสดงในหน้าแจ้งโอน)</span><input class="in" data-pub="name" value="${esc(P.name)}"></label>
+    <label class="f"><span>ถามลูกค้าว่า</span><input class="in" data-pub="ask" value="${esc(P.ask)}"></label>
+    <label class="f"><span>เบอร์ร้าน (ถ้ามีปัญหา)</span><input class="in" data-pub="phone" value="${esc(P.phone)}"></label></div>`;
+}
+/* ย่อรูปสลิป: ตัวตรวจ ≤1100px · ตัวเก็บดู ≤40KB */
+function shrink(file, max, q){ return new Promise(res => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); let qq = q, u = c.toDataURL('image/jpeg', qq); while (max < 400 && u.length > 40000 && qq > .3) { qq -= .1; u = c.toDataURL('image/jpeg', qq); } res(u); }; img.onerror = () => { URL.revokeObjectURL(url); res(''); }; img.src = url; }); }
+async function checkFiles(files){
+  for (const f of files) {
+    const r = {id: uid(), time: new Date().toISOString(), status: 'wait', reason: th('กำลังตรวจกับธนาคาร'), img: await shrink(f, 300, .7)};
+    live.unshift(r); render();
+    const big = await shrink(f, 1100, .85);
+    let j;
+    if (AKP.demo) { await new Promise(z => setTimeout(z, 700)); const k = live.length % 3; j = k === 1 ? {ok: true, status: 'ok', reason: 'สลิปจริง ตรวจกับธนาคารแล้ว (ตัวอย่าง)', amount: Number(amt) || 590, sender: 'ลูกค้าตัวอย่าง', receiver: 'น.ส. สมศรี ใจดี', date: '13/12/2569 12:30', ref: 'DEMO' + Date.now().toString(36)} : k === 2 ? {ok: true, status: 'warn', reason: 'ผู้รับเงินในสลิปไม่ตรงกับบัญชีร้าน (ตัวอย่าง)', amount: Number(amt) || 590, sender: 'ลูกค้าตัวอย่าง', receiver: 'นาย ใครก็ไม่รู้'} : {ok: true, status: 'bad', reason: 'ตรวจกับธนาคารไม่พบรายการนี้ อาจเป็นสลิปปลอม (ตัวอย่าง)'}; }
+    else j = await AKP.post('t_slip', {img: big, amount: Number(amt) || 0, match: D().shop.match});
+    if (j.used) quota = {used: j.used, limit: j.limit};
+    if (!j.ok) Object.assign(r, {status: 'err', reason: j.error || 'ตรวจไม่ได้'});
+    else { Object.assign(r, {status: j.status, reason: j.reason, amount: j.amount, sender: j.sender, receiver: j.receiver, date: j.date, ref: j.ref, want: Number(amt) || 0});
+      D().checks.push({id: r.id, time: r.time, status: r.status, reason: r.reason, amount: r.amount, sender: r.sender, receiver: r.receiver, date: r.date, ref: r.ref}); if (D().checks.length > 500) D().checks = D().checks.slice(-400); AKP.save(); }
+    render();
+  }
+}
+async function pull(){
+  let b;
+  if (AKP.demo) { try { b = JSON.parse(localStorage.getItem('akp_demo_slipchk_inbox') || '[]'); } catch (e) { b = []; } }
+  else { const j = await AKP.call('t_inbox').catch(() => ({})); b = j.ok ? j.inbox : null; }
+  if (b) { const n = b.filter(x => !box.some(y => y.id === x.id)).length; box = b.filter(x => x.data && x.data.kind === 'pay'); if (n && box.length) render(); }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#drop')) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.onchange = () => checkFiles([...inp.files].slice(0, 20)); inp.click(); return; }
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.dataset.done) { D().done[b.dataset.done] = new Date().toISOString(); AKP.save(); render(); }
+  if (b.id === 'cp') AKP.copy(pubUrl(), 'คัดลอกลิงก์แล้ว');
+});
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'amt') amt = t.value; if (t.dataset.shop) { D().shop[t.dataset.shop] = t.value; AKP.save(); } if (t.dataset.pub) { D().public[t.dataset.pub] = t.value.trim(); AKP.save(); } });
+document.addEventListener('change', e => { if (e.target.id === 'on') { D().public.on = e.target.checked; AKP.save(); } });
+AKP.start({tool:'slipchk', name:'ตรวจสลิปปลอม', color:'#5E7B62', icon:ICON, blank, demo, migrate, render: () => { quota = AKP.info && AKP.info.quota || null; if (AKP.demo) AKP.save(); render(); pull(); setInterval(() => { if (!document.hidden) pull(); }, 45000); }});
+}
+</script>
+</body>
+</html>

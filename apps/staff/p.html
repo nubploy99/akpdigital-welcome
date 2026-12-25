@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ลงเวลาเข้า-ออกงาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+:root{--c:#8A6A44;--soft:#F2EBDD}
+body{background:#F6F0E6}
+.wrap{max-width:720px}
+.clock{font-family:Inter,sans-serif;font-weight:700;font-size:54px;line-height:1.1;color:var(--ink);letter-spacing:.02em}
+.date{color:var(--ink2);font-weight:600;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.emp{background:#fff;border-radius:20px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(74,48,22,.08);border:1.5px solid transparent;font-weight:700;font-size:18px;text-align:center}
+.emp:active{border-color:var(--c)}
+.emp small{font-weight:500;font-size:14px;color:var(--mute)}
+.ava{width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:700;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.big button{border-radius:22px;padding:22px 10px;font-weight:700;font-size:22px;color:#fff;background:#4E8A66;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.big button.out{background:#8A5A3A}
+.leave-btn{display:block;margin:6px auto 0;font-weight:700;color:var(--c);font-size:16.5px;text-decoration:underline}
+.dots{display:flex;justify-content:center;gap:14px;margin:12px 0 18px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--c)}
+.dots i.on{background:var(--c)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.pad button{background:#fff;border-radius:18px;padding:16px 0;font-family:Inter,sans-serif;font-weight:700;font-size:26px;box-shadow:0 4px 12px rgba(74,48,22,.08)}
+.pad button.k{font-size:17px;font-family:'IBM Plex Sans Thai',sans-serif;color:var(--mute)}
+.cam{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#2A1C12;border:5px solid var(--c)}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cnt{position:absolute;inset:0;display:grid;place-items:center;font-family:Inter;font-weight:700;font-size:80px;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+.done{text-align:center;padding:30px 10px}
+.done .ok{width:96px;height:96px;border-radius:50%;background:#4E8A66;color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-size:54px}
+.done .ok.out{background:#8A5A3A}
+.done h2{font-size:26px}
+.done .t{font-family:Inter;font-weight:700;font-size:46px;margin:6px 0}
+.err{color:#8A3B3B;font-weight:700;text-align:center;min-height:26px;margin-bottom:6px}
+.back{font-weight:700;color:var(--c);font-size:16.5px;margin-bottom:10px;display:inline-block}
+.who{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-sha.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th} = AKPPub;
+const pad2 = n => String(n).padStart(2, '0');
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const LEAVE = {sick:'ลาป่วย', personal:'ลากิจ', vacation:'พักร้อน', unpaid:'ลาไม่รับเงิน'};
+let P = null, st = {}, stream = null, idle = null;
+const root = () => document.getElementById('root');
+const DEMO = () => ({public:{shop:'ครัวคุณแม่ คาเฟ่', photo:true, gps:false, emps:[{id:'a', name:'ใจ', pos:'หัวหน้าครัว'},{id:'b', name:'ภา', pos:'บาริสต้า'}]}});
+
+function stopCam(){ if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function home(){
+  stopCam(); clearTimeout(idle); st = {};
+  const now = new Date();
+  root().innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าลงเวลา · PIN ตัวอย่าง 1234</div>' : '') +
+    `<header class="hero" style="background:var(--soft)"><div class="pill">${th(P.shop || 'ลงเวลาทำงาน')}</div>
+      <div class="clock" id="clk" style="margin-top:10px">${pad2(now.getHours())}:${pad2(now.getMinutes())}</div>
+      <div class="date">${th('วัน' + TH_D[now.getDay()] + ' ' + now.getDate() + ' ' + TH_M[now.getMonth()] + ' ' + (now.getFullYear() + 543))}</div></header>
+    <main class="wrap" style="padding-top:18px"><h2 style="font-size:21px;margin-bottom:12px;text-align:center">แตะชื่อของคุณ</h2>
+      <div class="grid">${(P.emps || []).map(e => `<button class="emp" data-emp="${esc(e.id)}"><div class="ava">${e.photo ? `<img src="${esc(AKPPub.safeUrl(e.photo))}" alt="">` : esc((e.name || '?')[0])}</div>${th(e.name)}<small>${th(e.pos || '')}</small></button>`).join('') || `<div class="msg" style="grid-column:1/-1">${th('ร้านยังไม่ได้เพิ่มพนักงาน')}</div>`}</div>
+      <footer>ระบบลงเวลาโดย <a href="https://akpdigital.com/tools-th.html?tool=staff&src=kiosk" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+setInterval(() => { const c = document.getElementById('clk'); if (c) { const n = new Date(); c.textContent = pad2(n.getHours()) + ':' + pad2(n.getMinutes()); } }, 5000);
+function idleBack(ms){ clearTimeout(idle); idle = setTimeout(home, ms || 60000); }
+function head(){ const e = st.emp; return `<a href="#" class="back" data-home>← กลับ</a><div class="who"><div class="ava" style="width:52px;height:52px;font-size:22px">${e.photo ? `<img src="${esc(AKPPub.safeUrl(e.photo))}" alt="">` : esc((e.name || '?')[0])}</div><b style="font-size:22px">${th(e.name)}</b></div>`; }
+function choose(){
+  idleBack();
+  root().innerHTML = `<main class="wrap" style="padding-top:24px">${head()}
+    <div class="big"><button data-type="in">เข้างาน</button><button class="out" data-type="out">ออกงาน</button></div>
+    <button class="leave-btn" data-type="leave">ขอลางาน</button></main>`;
+}
+function pinPad(){
+  idleBack(); st.pin = '';
+  const draw = () => {
+    root().innerHTML = `<main class="wrap" style="padding-top:24px">${head()}
+      <p style="text-align:center;font-weight:700;font-size:19px">${th('ใส่รหัส PIN 4 หลัก · ' + (st.type === 'in' ? 'เข้างาน' : st.type === 'out' ? 'ออกงาน' : 'ขอลางาน'))}</p>
+      <div class="dots">${[0,1,2,3].map(i => `<i class="${i < st.pin.length ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="err" id="err">${esc(st.err || '')}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button class="k" data-n="c">ล้าง</button><button data-n="0">0</button><button class="k" data-n="b">ลบ</button></div></main>`;
+  };
+  st.drawPin = draw; draw();
+}
+async function camStep(){
+  idleBack();
+  root().innerHTML = `<main class="wrap" style="padding-top:24px">${head()}<p style="text-align:center;font-weight:700;font-size:19px;margin-bottom:10px">มองกล้อง ระบบจะถ่ายรูปยืนยัน</p>
+    <div class="cam"><video id="v" playsinline muted autoplay></video><div class="cnt" id="cnt"></div></div><div class="err" id="err"></div></main>`;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:480}, height:{ideal:480}}, audio:false});
+    const v = document.getElementById('v'); v.srcObject = stream; await v.play();
+    for (let n = 3; n > 0; n--) { const c = document.getElementById('cnt'); if (!c) return; c.textContent = n; await new Promise(r => setTimeout(r, 800)); }
+    const c = document.createElement('canvas'), s = Math.min(v.videoWidth, v.videoHeight) || 240; c.width = c.height = 180;
+    c.getContext('2d').drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 180, 180);
+    st.photo = c.toDataURL('image/jpeg', .6); stopCam();
+  } catch (e) { stopCam(); st.photo = ''; st.noCam = true; }
+  send();
+}
+function getGps(){
+  return new Promise(res => {
+    if (!P.gps || !navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res({lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy)}), () => res(null), {enableHighAccuracy:true, timeout:10000, maximumAge:30000});
+  });
+}
+async function send(){
+  root().innerHTML = `<main class="wrap"><div class="msg"><b>กำลังบันทึก…</b></div></main>`;
+  const gps = await getGps();
+  const data = {emp:st.emp.id, pin:st.pin, type:st.type, photo:st.photo || '', gps};
+  if (st.type === 'leave') Object.assign(data, st.leave);
+  let r;
+  if (AKPPub.demo) r = demoSubmit(data);
+  else r = await AKPPub.submit(data);
+  if (!r.ok) {
+    if (r.pin) { st.err = r.error; st.type === 'leave' ? (st.pin = '', pinPad()) : pinPad(); return; }
+    root().innerHTML = `<main class="wrap"><div class="done"><div class="ok" style="background:#8A3B3B">!</div><h2>${th(r.error || 'บันทึกไม่ได้')}</h2><button class="btn" style="margin-top:18px" data-home>กลับหน้าแรก</button></div></main>`;
+    return idleBack(15000);
+  }
+  const t = r.time ? new Date(r.time) : new Date();
+  const lab = st.type === 'in' ? 'เข้างาน' : st.type === 'out' ? 'ออกงาน' : 'ส่งคำขอลาแล้ว';
+  root().innerHTML = `<main class="wrap"><div class="done"><div class="ok${st.type === 'out' ? ' out' : ''}">✓</div><h2>${th(st.emp.name + ' · ' + lab)}</h2>
+    ${st.type === 'leave' ? `<p>${th('รอเจ้าของร้าน อนุมัติ')}</p>` : `<div class="t">${pad2(t.getHours())}:${pad2(t.getMinutes())}</div><p>${th(st.type === 'in' ? 'ขอให้เป็นวันที่ดีนะคะ' : 'เดินทางกลับปลอดภัยนะคะ')}</p>`}
+    ${st.noCam && P.photo ? `<p class="err">${th('กล้องเปิดไม่ได้ บันทึกโดยไม่มีรูป')}</p>` : ''}${r.far ? `<p class="err">${th('ตำแหน่งอยู่นอกร้าน ระบบแจ้งเจ้าของร้านแล้ว')}</p>` : ''}
+    <button class="btn soft" style="margin-top:18px" data-home>เสร็จแล้ว</button></div></main>`;
+  idleBack(6000);
+}
+function leaveForm(){
+  idleBack(120000);
+  const t = new Date(), d = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+  root().innerHTML = `<main class="wrap" style="padding-top:24px">${head()}<div class="card"><h2 style="font-size:21px;margin-bottom:12px">ขอลางาน</h2>
+    <label class="f"><span>ประเภท</span><select class="in" id="lt">${Object.entries(LEAVE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    <label class="f"><span>ตั้งแต่วันที่</span><input class="in" type="date" id="lf" value="${d}"></label>
+    <label class="f"><span>ถึงวันที่</span><input class="in" type="date" id="lto" value="${d}"></label>
+    <label class="f"><span>เหตุผล</span><textarea class="in" id="ln"></textarea></label>
+    <div class="err" id="err"></div><button class="btn" id="lgo">ถัดไป ใส่ PIN</button></div></main>`;
+  document.getElementById('lgo').onclick = () => {
+    const from = document.getElementById('lf').value, to = document.getElementById('lto').value || from;
+    if (!from || to < from) { document.getElementById('err').textContent = 'เลือกวันให้ถูกต้อง'; return; }
+    st.leave = {leave:document.getElementById('lt').value, from, to, note:document.getElementById('ln').value.trim().slice(0, 300)};
+    pinPad();
+  };
+}
+/* โหมดตัวอย่าง: ตรวจ PIN กับข้อมูลตัวอย่างในเครื่อง แล้วเก็บลงกล่องตัวอย่าง ให้หน้าเจ้าของร้านเห็น */
+function demoSubmit(data){
+  let full = null; try { full = JSON.parse(localStorage.getItem('akp_demo_staff') || 'null'); } catch (e) {}
+  const emp = full && (full.emps || []).find(e => e.id === data.emp);
+  const okPin = emp ? emp.pin === AKPPIN(data.pin) : data.pin === '1234';
+  if (!okPin) return {ok:false, pin:true, error:'PIN ไม่ถูกต้อง'};
+  const now = new Date().toISOString(); delete data.pin;
+  try { const box = JSON.parse(localStorage.getItem('akp_demo_staff_inbox') || '[]'); box.unshift({id:'d' + Date.now().toString(36), time:now, data}); localStorage.setItem('akp_demo_staff_inbox', JSON.stringify(box.slice(0, 300))); } catch (e) {}
+  return {ok:true, time:now};
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-home]')) { e.preventDefault(); return home(); }
+  const em = e.target.closest('[data-emp]'); if (em) { st.emp = P.emps.find(x => x.id === em.dataset.emp); return choose(); }
+  const ty = e.target.closest('[data-type]'); if (ty) { st.type = ty.dataset.type; st.err = ''; return st.type === 'leave' ? leaveForm() : pinPad(); }
+  const n = e.target.closest('[data-n]');
+  if (n) {
+    idleBack(); st.err = '';
+    const k = n.dataset.n;
+    if (k === 'c') st.pin = ''; else if (k === 'b') st.pin = st.pin.slice(0, -1); else if (st.pin.length < 4) st.pin += k;
+    st.drawPin();
+    if (st.pin.length === 4) setTimeout(() => (st.type !== 'leave' && P.photo) ? camStep() : send(), 150);
+  }
+});
+(async () => {
+  const j = await AKPPub.load('staff', DEMO);
+  if (!j.ok) return AKPPub.msg(root(), j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page; document.title = (P.shop ? P.shop + ' · ' : '') + 'ลงเวลาเข้า-ออกงาน'; home();
+})();
+}
+</script>
+</body>
+</html>

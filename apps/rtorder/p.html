@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>สั่งอาหาร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+:root{--c:#8A6A44;--soft:#F2EBDD}
+body{background:#F7F2EA;padding-bottom:110px}
+.cats{position:sticky;top:0;z-index:5;background:#F7F2EA;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.cats a{flex:none;padding:8px 16px;border-radius:999px;background:#fff;font-weight:700;font-size:15px;border:1.5px solid var(--line)}
+.m{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(74,48,22,.06)}
+.m img{width:78px;height:78px;border-radius:14px;object-fit:cover;flex:none}
+.m .b{flex:1}
+.m .b b{display:block;font-size:17px;line-height:1.4}
+.m .b small{display:block;color:var(--mute);font-size:14px}
+.m .p{font-family:Inter,'IBM Plex Sans Thai';font-weight:700;color:var(--c)}
+.m.off{opacity:.5}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--c);font-weight:700;font-size:20px}
+.qty b{min-width:20px;text-align:center;font-family:Inter}
+.add{padding:9px 16px;border-radius:999px;background:var(--c);color:#fff;font-weight:700}
+.cart{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#F7F2EA 70%,rgba(247,242,234,0))}
+.cart .btn{max-width:560px;margin:0 auto;justify-content:space-between;padding:16px 22px}
+h2.cat{font-size:19px;margin:18px 0 10px}
+.ci{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ci input{grid-column:1/-1;font-size:15px;min-height:40px;padding:8px 12px}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.calls button{padding:12px 10px;border-radius:16px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:16px;color:var(--ink)}
+.calls button:disabled{opacity:.55}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลดเมนู…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, baht, Q} = AKPPub;
+const root = document.getElementById('root');
+let P = null, table = null, cart = {}, notes = {}, view = 'menu';
+const qtyOf = id => cart[id] || 0;
+const total = () => Object.entries(cart).reduce((a, [id, q]) => a + q * ((P.menu.find(m => m.id === id) || {}).price || 0), 0);
+const count = () => Object.values(cart).reduce((a, q) => a + q, 0);
+
+function draw(){
+  if (view === 'cart') return drawCart();
+  const cats = (P.cats || []).filter(c => P.menu.some(m => m.cat === c));
+  root.innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าสั่งอาหาร ที่ลูกค้าเห็น</div>' : '') +
+    `<header class="hero" style="padding-bottom:18px"><div class="pill">${th(P.name || 'สั่งอาหาร')}</div><h1 style="margin-top:8px">${th(table.name)}</h1><p>${th('เลือกเมนู แล้วกดส่งเข้าครัวได้เลย')}</p></header>
+    <div class="wrap"><div class="calls"><button data-call="staff">🙋 เรียกพนักงาน</button><button data-call="bill">🧾 ขอเช็กบิล</button></div></div>
+    <nav class="cats">${cats.map((c, i) => `<a href="#c${i}">${esc(c)}</a>`).join('')}</nav>
+    <main class="wrap">${cats.map((c, i) => `<h2 class="cat" id="c${i}">${th(c)}</h2>` + P.menu.filter(m => m.cat === c).map(m => `<div class="m${m.on ? '' : ' off'}">
+      ${m.img ? `<img src="${esc(AKPPub.safeUrl(m.img))}" alt="">` : ''}<div class="b"><b>${th(m.name)}</b>${m.desc ? `<small>${th(m.desc)}</small>` : ''}<span class="p">${m.on ? baht(m.price) : 'หมด'}</span></div>
+      ${!m.on ? '' : qtyOf(m.id) ? `<div class="qty"><button data-q="${m.id}" data-d="-1">−</button><b>${qtyOf(m.id)}</b><button data-q="${m.id}" data-d="1">+</button></div>` : `<button class="add" data-q="${m.id}" data-d="1">เพิ่ม</button>`}</div>`).join('')).join('')}
+      <footer>ระบบสั่งอาหารโดย <a href="https://akpdigital.com/tools-th.html?tool=rtorder&src=menu" target="_blank" rel="noopener">AKP Tools</a></footer></main>
+    ${count() ? `<div class="cart"><button class="btn" id="go"><span>ดูรายการ ${count()} ที่</span><span>${baht(total())}</span></button></div>` : ''}`;
+}
+function drawCart(){
+  const items = Object.entries(cart).filter(([, q]) => q > 0);
+  root.innerHTML = `<main class="wrap" style="padding-top:20px"><a href="#" id="back" style="font-weight:700;color:var(--c)">← เลือกเมนูเพิ่ม</a>
+    <h1 style="font-size:24px;margin:10px 0">${th('รายการสั่ง · ' + table.name)}</h1>
+    <div class="card">${items.map(([id, q]) => { const m = P.menu.find(x => x.id === id); return `<div class="ci"><span><b>${th(m.name)}</b><br><span style="color:var(--mute)">${baht(m.price)} × ${q}</span></span>
+      <div class="qty"><button data-q="${id}" data-d="-1">−</button><b>${q}</b><button data-q="${id}" data-d="1">+</button></div>
+      <input class="in" data-note="${id}" maxlength="80" placeholder="หมายเหตุ เช่น ไม่เผ็ด ไม่ใส่ผัก" value="${esc(notes[id] || '')}"></div>`; }).join('')}
+      <div style="display:flex;justify-content:space-between;padding-top:12px;font-size:20px"><b>รวม</b><b style="font-family:Inter">${baht(total())}</b></div></div>
+    <p id="err" style="color:#8A3B3B;font-weight:700;text-align:center;min-height:24px"></p></main>
+    <div class="cart"><button class="btn" id="send"><span>ส่งเข้าครัว</span><span>${baht(total())}</span></button></div>`;
+}
+document.addEventListener('click', async e => {
+  const q = e.target.closest('[data-q]');
+  if (q) { const id = q.dataset.q; cart[id] = Math.max(0, qtyOf(id) + Number(q.dataset.d)); if (!cart[id]) delete cart[id]; if (view === 'cart' && !count()) view = 'menu'; const y = window.scrollY; draw(); window.scrollTo(0, y); return; }
+  if (e.target.closest('#go')) { view = 'cart'; draw(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('#back')) { e.preventDefault(); view = 'menu'; draw(); return; }
+  const s = e.target.closest('#send');
+  if (s) {
+    s.disabled = true; s.querySelector('span').textContent = 'กำลังส่ง…';
+    const items = Object.entries(cart).map(([m, qty]) => ({m, qty, note: notes[m] || ''}));
+    let r;
+    if (AKPPub.demo) {
+      const full = items.map(i => { const m = P.menu.find(x => x.id === i.m); return Object.assign({name: m.name, price: m.price}, i); });
+      try { const box = JSON.parse(localStorage.getItem('akp_demo_resto_inbox') || '[]'); box.unshift({id: 'd' + Date.now().toString(36), time: new Date().toISOString(), data: {kind: 'order', table: table.id, items: full}}); localStorage.setItem('akp_demo_resto_inbox', JSON.stringify(box.slice(0, 300))); } catch (x) {}
+      r = {ok: true, total: total()};
+    } else r = await AKPPub.submit({kind: 'order', table: table.id, k: Q.get('k') || '', items});
+    if (!r.ok) { s.disabled = false; s.querySelector('span').textContent = 'ส่งเข้าครัว'; document.getElementById('err').textContent = r.error || 'ส่งไม่ได้ ลองใหม่อีกครั้ง'; return; }
+    cart = {}; notes = {}; view = 'menu';
+    root.innerHTML = `<main class="wrap"><div class="msg"><b>${th('ส่งเข้าครัวแล้วค่ะ')}</b>${th('รอสักครู่ อาหารจะมาเสิร์ฟที่ ' + table.name)}<br><br><button class="btn soft" id="more">สั่งเพิ่ม</button></div></main>`;
+    return;
+  }
+  if (e.target.closest('#more')) { draw(); }
+  const c = e.target.closest('[data-call]');
+  if (c) {
+    const what = c.dataset.call; c.disabled = true;
+    let r = {ok: true};
+    if (AKPPub.demo) { try { const box = JSON.parse(localStorage.getItem('akp_demo_resto_inbox') || '[]'); box.unshift({id: 'd' + Date.now().toString(36), time: new Date().toISOString(), data: {kind: 'call', table: table.id, what}}); localStorage.setItem('akp_demo_resto_inbox', JSON.stringify(box.slice(0, 300))); } catch (x) {} }
+    else r = await AKPPub.submit({kind: 'call', table: table.id, k: Q.get('k') || '', what});
+    c.textContent = r.ok ? (what === 'bill' ? '✓ แจ้งเช็กบิลแล้ว' : '✓ เรียกแล้ว รอสักครู่') : (r.error || 'ส่งไม่ได้');
+    setTimeout(() => { c.disabled = false; c.textContent = what === 'bill' ? '🧾 ขอเช็กบิล' : '🙋 เรียกพนักงาน'; }, 45000);
+  }
+});
+document.addEventListener('input', e => { if (e.target.dataset.note) notes[e.target.dataset.note] = e.target.value; });
+(async () => {
+  let j;
+  if (AKPPub.demo) { let d = null; try { d = JSON.parse(localStorage.getItem('akp_demo_resto') || 'null'); } catch (e) {} j = {ok: true, page: d ? d.public : {name: 'ครัวคุณแม่ คาเฟ่', cats: ['อาหาร'], menu: [{id: 'a', name: 'ข้าวกะเพราหมูสับ ไข่ดาว', price: 65, cat: 'อาหาร', on: true}], tables: [{id: 't1', name: 'โต๊ะ 1'}], orderOn: true}}; }
+  else j = await AKPPub.load('resto', () => ({}));
+  if (!j.ok) return AKPPub.msg(root, j.closed ? 'ร้านปิดรับออเดอร์ชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page || {}; P.menu = P.menu || [];
+  table = (P.tables || []).find(t => t.id === Q.get('t')) || (AKPPub.demo ? (P.tables || [])[0] : null);
+  if (!table) return AKPPub.msg(root, 'ไม่พบโต๊ะนี้', 'ลองสแกน QR ที่โต๊ะอีกครั้ง หรือเรียกพนักงานได้เลยค่ะ');
+  if (P.orderOn === false) return AKPPub.msg(root, 'ร้านยังไม่เปิดรับออเดอร์', 'เรียกพนักงานเพื่อสั่งอาหารได้เลยค่ะ');
+  document.title = 'สั่งอาหาร · ' + table.name + (P.name ? ' · ' + P.name : '');
+  draw();
+})();
+}
+</script>
+</body>
+</html>

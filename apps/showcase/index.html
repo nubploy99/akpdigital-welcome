@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>หน้าโปรโมท หน้าเดียว — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.prod{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+.prod:last-child{border:0}
+.thumb{width:64px;height:64px;border-radius:14px;flex:none;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent);font-weight:700;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.prod .b{flex:1}
+.prod .b b{display:block;font-size:17.5px;line-height:1.4}
+.prod .b .m{font-size:14.5px;color:var(--mute)}
+.imgpick{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.imgpick .thumb{width:84px;height:84px}
+.link-box{display:flex;gap:8px;align-items:center;background:#F7F8FC;border:1.5px dashed var(--line);border-radius:16px;padding:10px 12px}
+.link-box code{flex:1;font-family:Inter;font-size:15px;word-break:break-all;font-weight:600}
+.inb{padding:13px 0;border-bottom:1px dashed var(--line)}
+.inb:last-child{border:0}
+.inb.done{opacity:.55}
+.sw{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, uid, dateTh} = AKP;
+const ICON = '<path d="M4 5h16v14H4z M4 9h16 M8 13h5 M8 16h8"/>';
+let tab = 'page', inbox = null;
+const D = () => AKP.data, P = () => AKP.data.public;
+function blank(){ return {v:1, public:{shop:{name:'', tagline:'', logo:''}, theme:'rose', headline:'', sub:'', end:'', items:[], contact:{line:'', phone:'', fb:'', reserve:true, label:'จองสิทธิ์'}}, done:[]}; }
+function demo(){
+  const d = blank(), e = new Date(Date.now() + 5 * 864e5);
+  d.public = {shop:{name:'บ้านขนมแม่น้อย', tagline:'ขนมไทยทำสดทุกเช้า', logo:''}, theme:'rose', headline:'โปรต้อนรับเปิดร้าน ลดสูงสุด 20%', sub:'สั่งล่วงหน้า 1 วัน รับเองที่ร้าน หรือส่งในเมือง', end: AKP.today(e),
+    items:[{id:uid(), title:'ขนมชั้น ใบเตย (กล่อง 12 ชิ้น)', detail:'หอมใบเตยแท้ เนื้อนุ่ม หวานน้อย', highlights:['ไม่ใส่สารกันบูด','ทำสดวันต่อวัน'], price:150, promo:120, badge:'ขายดี', img:''},
+           {id:uid(), title:'ทองหยิบ ทองหยอด (เซตรวม)', detail:'เหมาะกับงานบุญ งานมงคล', highlights:['ใส่กล่องของขวัญ'], price:250, promo:220, badge:'', img:''}],
+    contact:{line:'@baankhanom', phone:'0812345678', fb:'', reserve:true, label:'จองสิทธิ์'}};
+  return d;
+}
+function migrate(d){ d = d || blank(); const b = blank(); d.public = Object.assign(b.public, d.public || {}); d.public.shop = Object.assign(b.public.shop, d.public.shop || {}); d.public.contact = Object.assign(b.public.contact, d.public.contact || {}); d.public.items = d.public.items || []; d.done = d.done || []; return d; }
+
+function renderTabs(){ const n = inbox ? inbox.filter(x => !D().done.includes(x.id)).length : 0; document.getElementById('tabs').innerHTML = [['page','หน้าโปรโมท'],['items','สินค้า', P().items.length],['contact','ปุ่มติดต่อ & แชร์'],['inbox','รายการจอง', n]].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); const el = document.getElementById('app'); el.innerHTML = tab === 'page' ? viewPage() : tab === 'items' ? viewItems() : tab === 'contact' ? viewContact() : viewInbox(); if (tab === 'inbox' && !inbox) loadInbox(); }
+const thumb = (img, txt) => `<div class="thumb">${img ? `<img src="${esc(img)}" alt="">` : esc(txt || '+')}</div>`;
+function viewPage(){
+  const p = P();
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>ร้านของคุณ</h2></div>
+      <div class="imgpick">${thumb(p.shop.logo, (p.shop.name || 'โลโก้')[0])}<div class="row wrap-r"><button class="btn sm soft" id="logo">เลือกรูปโลโก้</button>${p.shop.logo ? '<button class="btn sm rose" id="nologo">ลบรูป</button>' : ''}</div></div>
+      <label class="f"><span>ชื่อร้าน</span><input class="in" data-p="shop.name" value="${esc(p.shop.name)}"></label>
+      <label class="f"><span>คำโปรยร้าน</span><input class="in" data-p="shop.tagline" value="${esc(p.shop.tagline)}" placeholder="เช่น ขนมไทยทำสดทุกเช้า"></label></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>หัวข้อโปรโมชัน</h2></div>
+      <label class="f"><span>หัวข้อใหญ่</span><input class="in" data-p="headline" value="${esc(p.headline)}" placeholder="เช่น โปรต้อนรับเปิดร้าน ลดสูงสุด 20%"></label>
+      <label class="f"><span>รายละเอียดสั้นๆ</span><textarea class="in" data-p="sub" style="min-height:80px">${esc(p.sub)}</textarea></label>
+      <label class="f"><span>โปรหมดวันที่ (มีนับถอยหลังในหน้า · ไม่ใส่ก็ได้)</span><input class="in" type="date" data-p="end" value="${esc(p.end)}"></label>
+      <div style="margin-bottom:8px"><span class="pill">โทนสี</span></div>${AKP.themePick(p.theme)}</div>
+    <a class="btn block" href="${esc(AKP.pubUrl())}" target="_blank" rel="noopener">เปิดดูหน้าจริง</a>`;
+}
+function viewItems(){
+  const L = P().items;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>สินค้า / โปรโมชัน</h2><button class="btn sm" id="additem">+ เพิ่ม</button></div>
+    ${L.length ? L.map((it, i) => `<div class="prod">${thumb(it.img, (it.title || '?')[0])}<div class="b"><b>${th(it.title)}</b><div class="m">${it.promo ? `<s>${baht(it.price)}</s> <b style="display:inline;color:var(--rose)">${baht(it.promo)}</b>` : it.price ? baht(it.price) : ''}${it.badge ? ' · ' + esc(it.badge) : ''}</div>
+      <div class="row" style="gap:6px;margin-top:8px">${i > 0 ? `<button class="btn sm soft" data-up="${it.id}">↑</button>` : ''}${i < L.length - 1 ? `<button class="btn sm soft" data-down="${it.id}">↓</button>` : ''}<button class="btn sm soft" data-edit="${it.id}">แก้ไข</button></div></div></div>`).join('') : `<div class="empty">${th('ยังไม่มีสินค้า กด "+ เพิ่ม"')}</div>`}</div>`;
+}
+function viewContact(){
+  const c = P().contact, url = AKP.pubUrl();
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ลิงก์หน้า ของคุณ')}</h2></div>
+      <p class="muted" style="margin-bottom:10px">${th('ส่งลิงก์นี้ให้ลูกค้า หรือใส่ในโพสต์ / bio ได้เลย')}</p>
+      <div class="link-box"><code>${esc(url)}</code></div>
+      <div class="grid2" style="margin-top:12px"><button class="btn soft" id="cpurl">คัดลอกลิงก์</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">เปิดดูหน้าจริง</a></div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>ปุ่มที่ลูกค้ากดได้</h2></div>
+      <label class="f"><span>LINE ร้าน (@ไอดี LINE OA หรือลิงก์ LINE)</span><input class="in" data-p="contact.line" value="${esc(c.line)}" placeholder="เช่น @baankhanom"></label>
+      <label class="f"><span>เบอร์โทร</span><input class="in num" data-p="contact.phone" inputmode="tel" value="${esc(c.phone)}"></label>
+      <label class="f"><span>ลิงก์ Facebook / Messenger (ไม่ใส่ก็ได้)</span><input class="in" data-p="contact.fb" inputmode="url" value="${esc(c.fb)}" placeholder="https://m.me/..."></label>
+      <label class="sw"><input type="checkbox" id="rsv" ${c.reserve ? 'checked' : ''}> มีปุ่มจองสิทธิ์ (ลูกค้ากรอกชื่อ เบอร์ ส่งเข้ามาที่ "รายการจอง")</label>
+      <label class="f"><span>ข้อความบนปุ่มจอง</span><input class="in" data-p="contact.label" value="${esc(c.label)}" placeholder="จองสิทธิ์"></label>
+      <p class="muted" style="font-size:14px">${th('ใส่ @ไอดี LINE OA ลูกค้ากดแล้ว ข้อความ "สนใจ..." จะพิมพ์ไว้ให้เลย')}</p></div>`;
+}
+async function loadInbox(){
+  if (AKP.demo) { inbox = [{id:'x1', time:new Date().toISOString(), data:{name:'คุณมาลี', phone:'0623334444', item:'ขนมชั้น ใบเตย (กล่อง 12 ชิ้น)', note:'รับวันเสาร์'}}]; }
+  else { const j = await AKP.call('t_inbox').catch(() => ({})); inbox = j.ok ? j.inbox : []; }
+  if (tab === 'inbox') render(); else renderTabs();
+}
+function viewInbox(){
+  if (!inbox) return `<div class="card empty"><div class="spin"></div>กำลังโหลด…</div>`;
+  if (!inbox.length) return `<div class="card empty"><b>ยังไม่มีคนจอง</b>${th('เมื่อลูกค้ากดจองสิทธิ์ ในหน้าโปรโมท รายชื่อจะขึ้นที่นี่')}</div>`;
+  return `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sm soft" id="reload">โหลดใหม่</button></div><div class="card">` + inbox.map(x => { const d = x.data || {}, done = D().done.includes(x.id); return `<div class="inb${done ? ' done' : ''}"><div class="row"><b class="grow" style="font-size:17.5px">${th(d.name || '-')}</b><span class="muted" style="font-size:14px">${dateTh(x.time, true)}</span></div>
+    <div><a href="tel:${esc(d.phone)}" class="num" style="font-weight:700">${esc(d.phone || '')}</a>${d.item ? ' · ' + th(d.item) : ''}</div>${d.note ? `<div class="muted">${esc(d.note)}</div>` : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm ${done ? 'soft' : ''}" data-done="${x.id}">${done ? 'ทำต่อ' : 'ติดต่อแล้ว'}</button></div></div>`; }).join('') + '</div>';
+}
+function itemSheet(it){
+  const isNew = !it, e = it ? JSON.parse(JSON.stringify(it)) : {title:'', detail:'', highlights:[], price:'', promo:'', badge:'', img:''};
+  AKP.sheet(isNew ? 'เพิ่มสินค้า' : 'แก้ไขสินค้า', `<div class="imgpick" id="ip">${thumb(e.img, 'รูป')}<div class="row wrap-r"><button class="btn sm soft" id="pick">เลือกรูปสินค้า</button><button class="btn sm rose" id="noimg" ${e.img ? '' : 'hidden'}>ลบรูป</button></div></div>
+    <label class="f"><span>ชื่อสินค้า / โปร</span><input class="in" id="it" value="${esc(e.title)}"></label>
+    <label class="f"><span>รายละเอียด</span><textarea class="in" id="idt" style="min-height:80px">${esc(e.detail)}</textarea></label>
+    <label class="f"><span>จุดเด่น (บรรทัดละข้อ)</span><textarea class="in" id="ih" style="min-height:80px">${esc((e.highlights || []).join('\n'))}</textarea></label>
+    <div class="grid2"><label class="f"><span>ราคาปกติ</span><input class="in num" id="ipr" type="number" inputmode="decimal" value="${esc(e.price)}"></label><label class="f"><span>ราคาโปร (ไม่มีก็เว้น)</span><input class="in num" id="ipo" type="number" inputmode="decimal" value="${esc(e.promo)}"></label></div>
+    <label class="f"><span>ป้าย (ไม่ใส่ก็ได้)</span><input class="in" id="ib" value="${esc(e.badge)}" placeholder="เช่น ขายดี / ใหม่ / จำนวนจำกัด"></label>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่ม' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบสินค้านี้</button>'}`, sh => {
+    const drawImg = () => { sh.querySelector('#ip .thumb').outerHTML = thumb(e.img, 'รูป'); sh.querySelector('#noimg').hidden = !e.img; };
+    sh.querySelector('#pick').onclick = async () => { const u = await AKP.pickImage(900, 0.72); if (u) { e.img = u; drawImg(); } };
+    sh.querySelector('#noimg').onclick = () => { e.img = ''; drawImg(); };
+    sh.querySelector('#ok').onclick = () => {
+      const title = sh.querySelector('#it').value.trim(); if (!title) return AKP.toast('ใส่ชื่อสินค้าก่อน');
+      const t = it || {id:uid()}; Object.assign(t, {title, detail: sh.querySelector('#idt').value.trim(), highlights: sh.querySelector('#ih').value.split('\n').map(s => s.trim()).filter(Boolean), price: Number(sh.querySelector('#ipr').value) || 0, promo: Number(sh.querySelector('#ipo').value) || 0, badge: sh.querySelector('#ib').value.trim(), img: e.img});
+      if (isNew) P().items.push(t); AKP.save(); AKP.closeSheet(); render(); AKP.toast('บันทึกแล้ว');
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบ "' + it.title + '"', () => { P().items = P().items.filter(x => x !== it); AKP.save(); render(); });
+  });
+}
+function setPath(path, v){ const k = path.split('.'); let o = P(); while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  const L = P().items, find = id => L.find(x => x.id === id);
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.theme) { P().theme = b.dataset.theme; AKP.save(); render(); return; }
+  if (b.id === 'logo') { const u = await AKP.pickImage(300, 0.8); if (u) { P().shop.logo = u; AKP.save(); render(); } return; }
+  if (b.id === 'nologo') { P().shop.logo = ''; AKP.save(); render(); return; }
+  if (b.id === 'additem') { itemSheet(null); return; }
+  if (b.dataset.edit) { itemSheet(find(b.dataset.edit)); return; }
+  if (b.dataset.up || b.dataset.down) { const i = L.findIndex(x => x.id === (b.dataset.up || b.dataset.down)), j = b.dataset.up ? i - 1 : i + 1; [L[i], L[j]] = [L[j], L[i]]; AKP.save(); render(); return; }
+  if (b.id === 'cpurl') { AKP.copy(AKP.pubUrl(), 'คัดลอกลิงก์แล้ว'); return; }
+  if (b.id === 'reload') { inbox = null; render(); return; }
+  if (b.dataset.done) { const d = D().done, i = d.indexOf(b.dataset.done); i >= 0 ? d.splice(i, 1) : d.push(b.dataset.done); if (d.length > 1000) d.shift(); AKP.save(); render(); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.p) { setPath(t.dataset.p, t.value); AKP.save(); } });
+document.addEventListener('change', e => { if (e.target.id === 'rsv') { P().contact.reserve = e.target.checked; AKP.save(); } });
+AKP.start({tool:'showcase', name:'หน้าโปรโมท หน้าเดียว', color:'#B38A73', icon:ICON, blank, demo, migrate, render: () => { render(); loadInbox(); }});
+}
+</script>
+</body>
+</html>

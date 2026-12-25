@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>บิล & วัสดุสำนักงาน — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+/* บิล & วัสดุสำนักงาน (ไอเดียพี่อุ่นใหญ่ 13 ธ.ค.) — รวมบิลรายวัน–รายเดือนแยกตามแผนก · คลังวัสดุ เบิกแล้วตัดสต็อกให้เอง · ใบเบิกวัสดุมีหัวกระดาษ */
+{
+const {esc, th, uid} = AKP, O = OFFICE;
+const ICON = '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>';
+const D = () => AKP.data;
+let tab = 'bills', month = O.today().slice(0, 7), fDept = '', sumMode = 'month', from = '', to = '', supQ = '', wdView = null;
+const vatOf = b => b.vat === 'in' ? b.amount * 7 / 107 : 0;
+const sum = L => L.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+const sup = id => D().sup.find(s => s.id === id);
+
+function render(){
+  const low = D().sup.filter(s => Number(s.qty) <= Number(s.min || 0)).length;
+  document.getElementById('tabs').innerHTML = [['bills', 'บิลค่าใช้จ่าย'], ['sum', 'สรุปแยกแผนก'], ['sup', 'วัสดุสำนักงาน', low], ['kit', 'หัวกระดาษ'], ['conf', 'ตั้งค่า']].map(([k, l, c]) => `<button class="tab${tab === k && !wdView ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const app = document.getElementById('app');
+  app.innerHTML = wdView ? vWd() : tab === 'bills' ? vBills() : tab === 'sum' ? vSum() : tab === 'sup' ? vSup() : tab === 'kit' ? O.kitView() : vConf();
+  O.fitPreview(app);
+}
+AKP.rerender = render;
+const deptSel = (id, cur, all) => `<select class="in" id="${id}">${all ? `<option value="">ทุกแผนก</option>` : ''}${D().depts.map(d => `<option${d === cur ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select>`;
+
+/* ---------- บิล ---------- */
+function vBills(){
+  const L = D().bills.filter(b => b.date.slice(0, 7) === month && (!fDept || b.dept === fDept)).sort((a, b) => b.date.localeCompare(a.date) || (b.created || '').localeCompare(a.created || ''));
+  const unpaid = L.filter(b => !b.paid), byDay = {};
+  L.forEach(b => (byDay[b.date] = byDay[b.date] || []).push(b));
+  return `<div class="grid2" style="margin-bottom:12px"><button class="btn" id="nb">+ บันทึกบิล</button><button class="btn soft" id="imp">⬆ นำเข้าบิลจาก Excel</button></div>
+    <div class="card"><div class="grid2"><label class="f"><span>เดือน</span><input class="in" type="month" id="mo" value="${month}"></label><label class="f"><span>แผนก</span>${deptSel('fd', fDept, true)}</label></div>
+    <div class="stats" style="margin:0"><div class="stat"><span>รวมเดือนนี้</span><b>${O.num(sum(L))}</b></div><div class="stat"><span>บิล</span><b>${L.length}</b></div><div class="stat"><span>ค้างจ่าย</span><b style="color:#7E3B3B">${O.num(sum(unpaid))}</b></div></div></div>
+    <div class="card">${Object.keys(byDay).map(d => `<div class="grp"><span class="pill">${th(O.thDate(d))}</span><b>${O.num(sum(byDay[d]))}</b></div>${byDay[d].map(b => `<div class="li"><div class="b"><b>${th((b.vendor || 'ไม่ระบุร้าน') + (b.detail ? ' · ' + b.detail : ''))}</b><div class="m">${th([b.dept, b.cat, b.no ? 'เลขที่ ' + b.no : ''].filter(Boolean).join(' · '))} ${b.paid ? '<span class="st ok">จ่ายแล้ว</span>' : '<span class="st bad">ค้างจ่าย</span>'}</div></div><b style="font-family:Inter">${O.num(b.amount)}</b><button class="btn sm soft" data-eb="${b.id}">แก้</button></div>`).join('')}`).join('') || `<div class="empty"><b>${th('ยังไม่มีบิลเดือนนี้')}</b>${th('กด "+ บันทึกบิล" หรือนำเข้าจาก Excel ที่จดไว้')}</div>`}</div>`;
+}
+function billSheet(b, copy){
+  const isNew = !b || copy; b = b ? Object.assign({}, b, copy ? {id: uid(), date: O.today(), no: '', paid: false, created: new Date().toISOString()} : {}) : {id: uid(), date: O.today(), vendor: '', no: '', dept: fDept || D().depts[0] || '', cat: D().cats[0] || '', detail: '', amount: '', vat: 'in', paid: false, created: new Date().toISOString()};
+  const vendors = [...new Set(D().bills.map(x => x.vendor).filter(Boolean))];
+  AKP.sheet(isNew ? 'บันทึกบิล' : 'แก้บิล', `<div class="grid2"><label class="f"><span>วันที่บิล</span><input class="in" type="date" id="bd" value="${b.date}"></label><label class="f"><span>เลขที่บิล</span><input class="in" id="bn" value="${esc(b.no)}"></label></div>
+    <label class="f"><span>ร้าน / ผู้ขาย</span><input class="in" id="bv" value="${esc(b.vendor)}" list="vlist"></label><datalist id="vlist">${vendors.map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+    <label class="f"><span>รายการ</span><input class="in" id="bt" value="${esc(b.detail)}" placeholder="เช่น กระดาษ A4 10 รีม"></label>
+    <div class="grid2"><label class="f"><span>แผนก</span>${deptSel('bdp', b.dept)}</label><label class="f"><span>หมวด</span><select class="in" id="bc">${D().cats.map(c => `<option${c === b.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+    <div class="grid2"><label class="f"><span>ยอดตามบิล (บาท)</span><input class="in" type="number" inputmode="decimal" id="ba" value="${esc(b.amount)}"></label><label class="f"><span>VAT</span><select class="in" id="bx"><option value="in">รวม VAT 7% แล้ว</option><option value="none"${b.vat === 'none' ? ' selected' : ''}>ไม่มี VAT</option></select></label></div>
+    <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="bp" ${b.paid ? 'checked' : ''}> ${th('จ่ายแล้ว')}</label>
+    <button class="btn block" id="bok">บันทึก</button>${isNew ? '' : `<div class="grid2" style="margin-top:8px"><button class="btn soft" id="bcp">ใช้เป็นบิลใหม่</button><button class="btn rose" id="bdel">ลบ</button></div>`}`, sh => {
+    sh.querySelector('#bok').onclick = () => {
+      const amt = Number(sh.querySelector('#ba').value); if (!(amt > 0)) return AKP.toast('ใส่ยอดเงินก่อน');
+      Object.assign(b, {date: sh.querySelector('#bd').value || O.today(), no: sh.querySelector('#bn').value.trim(), vendor: sh.querySelector('#bv').value.trim(), detail: sh.querySelector('#bt').value.trim(), dept: sh.querySelector('#bdp').value, cat: sh.querySelector('#bc').value, amount: amt, vat: sh.querySelector('#bx').value, paid: sh.querySelector('#bp').checked});
+      const i = D().bills.findIndex(x => x.id === b.id); if (i >= 0) D().bills[i] = b; else D().bills.push(b);
+      month = b.date.slice(0, 7); AKP.save(); AKP.closeSheet(); render(); AKP.toast('บันทึกบิลแล้ว');
+    };
+    const cp = sh.querySelector('#bcp'); if (cp) cp.onclick = () => { AKP.closeSheet(); billSheet(b, true); };
+    const del = sh.querySelector('#bdel'); if (del) del.onclick = () => { AKP.closeSheet(); AKP.confirm('ลบบิลนี้', () => { D().bills = D().bills.filter(x => x.id !== b.id); AKP.save(); render(); }); };
+  });
+}
+/* นำเข้าบิลจาก Excel: หาคอลัมน์จากหัวตารางให้เอง */
+async function importBills(){
+  const [f] = await O.pick('.xlsx,.xls,.csv'); if (!f) return;
+  let rows; try { rows = (await O.readSheet(f))[0].rows; } catch (err) { return AKP.toast(err.message || 'เปิดไฟล์ไม่ได้'); }
+  const hi = rows.findIndex(r => r.some(c => /ยอด|จำนวนเงิน|ราคา|amount/i.test(c))); if (hi < 0) return AKP.toast('ไม่พบคอลัมน์ยอดเงิน (ต้องมีหัวตาราง เช่น "ยอด" หรือ "จำนวนเงิน")');
+  const H = rows[hi].map(c => String(c)), col = re => H.findIndex(c => re.test(c));
+  const c = {date: col(/วันที่|date/i), vendor: col(/ร้าน|ผู้ขาย|บริษัท|vendor/i), detail: col(/รายการ|รายละเอียด|detail/i), amount: col(/ยอด|จำนวนเงิน|ราคา|amount/i), dept: col(/แผนก|ฝ่าย|dept/i), cat: col(/หมวด|ประเภท/i), no: col(/เลขที่|no/i)};
+  const pDate = v => { v = String(v || '').trim(); let m = v.match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) return m[0]; m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (!m) return O.today(); let y = +m[3]; if (y < 100) y += 2500; if (y > 2400) y -= 543; return y + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'); };
+  const add = []; rows.slice(hi + 1).forEach(r => { const amt = Number(String(r[c.amount] || '').replace(/[^\d.-]/g, '')); if (!(amt > 0)) return;
+    const dept = c.dept >= 0 ? String(r[c.dept]).trim() : '', cat = c.cat >= 0 ? String(r[c.cat]).trim() : '';
+    if (dept && !D().depts.includes(dept)) D().depts.push(dept); if (cat && !D().cats.includes(cat)) D().cats.push(cat);
+    add.push({id: uid(), date: c.date >= 0 ? pDate(r[c.date]) : O.today(), vendor: c.vendor >= 0 ? String(r[c.vendor]).trim() : '', no: c.no >= 0 ? String(r[c.no]).trim() : '', detail: c.detail >= 0 ? String(r[c.detail]).trim() : '', dept: dept || fDept || '', cat: cat || 'อื่น ๆ', amount: amt, vat: 'in', paid: true, created: new Date().toISOString()}); });
+  if (!add.length) return AKP.toast('ไม่พบแถวที่มียอดเงิน');
+  AKP.sheet('นำเข้าบิล', `<p style="margin-bottom:10px">${th('พบ ' + add.length + ' บิล รวม ' + O.num(sum(add)) + ' บาท')}</p><p class="note" style="margin-bottom:12px">${th('คอลัมน์ที่อ่านได้: ' + Object.keys(c).filter(k => c[k] >= 0).map(k => H[c[k]]).join(', ') + ' · นำเข้าเป็น "จ่ายแล้ว" แก้ทีละบิลได้ภายหลัง')}</p><button class="btn block" id="iok">นำเข้า</button>`, sh => sh.querySelector('#iok').onclick = () => {
+    D().bills.push(...add); month = add[0].date.slice(0, 7); AKP.save(); AKP.closeSheet(); render(); AKP.toast('นำเข้าแล้ว ' + add.length + ' บิล'); });
+}
+
+/* ---------- สรุป ---------- */
+function period(){
+  if (sumMode === 'month') return [month + '-01', O.addDays(O.addMonths(month + '-01', 1), -1), 'ประจำเดือน' + O.monthName(month)];
+  if (sumMode === 'today') return [O.today(), O.today(), 'ประจำวันที่ ' + O.thDate(O.today())];
+  const a = from || O.today(), b = to || O.today(); return [a, b, 'ระหว่างวันที่ ' + O.thDate(a) + ' – ' + O.thDate(b)];
+}
+function summary(){
+  const [a, b, label] = period(), L = D().bills.filter(x => x.date >= a && x.date <= b);
+  const depts = [...new Set([...D().depts, ...L.map(x => x.dept || 'ไม่ระบุ')])].filter(d => L.some(x => (x.dept || 'ไม่ระบุ') === d));
+  const cats = [...new Set(L.map(x => x.cat || 'อื่น ๆ'))];
+  const cell = (d, c) => sum(L.filter(x => (x.dept || 'ไม่ระบุ') === d && (c == null || (x.cat || 'อื่น ๆ') === c)));
+  const days = [...new Set(L.map(x => x.date))].sort();
+  const mv = D().moves.filter(m => m.type === 'out' && m.date >= a && m.date <= b), use = {};
+  mv.forEach(m => { const s = sup(m.sid); if (!s) return; const k = (m.dept || 'ไม่ระบุ') + '|' + s.id; use[k] = (use[k] || 0) + Number(m.qty); });
+  return {a, b, label, L, depts, cats, cell, days, use};
+}
+function sumModel(){
+  const s = summary(), k = O.kit(), wide = s.cats.length > 3;
+  const blocks = [{t: 'p', s: 'สรุปค่าใช้จ่ายแยกตามแผนก', a: 'center', b: true, sz: 20}, {t: 'p', s: s.label, a: 'center', after: 10}];
+  if (!s.L.length) blocks.push({t: 'p', s: '- ไม่มีบิลในช่วงนี้ -', a: 'center'});
+  else {
+    blocks.push({t: 'p', s: '1. ค่าใช้จ่ายแยกตามแผนกและหมวด (บาท)', b: true, after: 2});
+    if (wide) blocks.push({t: 'table', sz: 14, cols: [{w: 6.5}, {w: 6.5}, {w: 3.5, a: 'right'}], head: ['แผนก', 'หมวด', 'จำนวนเงิน'], rows: s.depts.flatMap(d => s.cats.filter(c => s.cell(d, c)).map((c, i) => [i ? '' : d, c, O.num(s.cell(d, c))]).concat([[{s: '', b: true}, {s: 'รวม' + d, b: true}, {s: O.num(s.cell(d)), b: true}]])), foot: [['รวมทั้งสิ้น', '', O.num(sum(s.L))]]});
+    else blocks.push({t: 'table', sz: 14, cols: [{w: 5}, ...s.cats.map(() => ({w: 11.5 / (s.cats.length + 1), a: 'right'})), {w: 11.5 / (s.cats.length + 1), a: 'right'}], head: ['แผนก', ...s.cats, 'รวม'], rows: s.depts.map(d => [d, ...s.cats.map(c => O.num(s.cell(d, c))), O.num(s.cell(d))]), foot: [['รวมทั้งสิ้น', ...s.cats.map(c => O.num(sum(s.L.filter(x => (x.cat || 'อื่น ๆ') === c)))), O.num(sum(s.L))]]});
+    blocks.push({t: 'p', s: `(${O.bahtText(sum(s.L))})`, sz: 14, after: 0}, {t: 'p', s: `ภาษีมูลค่าเพิ่มที่รวมอยู่ ${O.num(s.L.reduce((t, x) => t + vatOf(x), 0))} บาท`, sz: 14, after: 0}, {t: 'p', s: `ค้างจ่าย ${O.num(sum(s.L.filter(x => !x.paid)))} บาท`, sz: 14, after: 8});
+    if (s.days.length > 1) { blocks.push({t: 'p', s: '2. ยอดรายวัน', b: true, after: 2}); blocks.push({t: 'table', sz: 14, cols: [{w: 5}, {w: 3, a: 'center'}, {w: 4, a: 'right'}], head: ['วันที่', 'จำนวนบิล', 'จำนวนเงิน'], rows: s.days.map(d => { const x = s.L.filter(y => y.date === d); return [O.thDate(d, true), x.length, O.num(sum(x))]; })}); }
+    const uk = Object.keys(s.use);
+    if (uk.length) { blocks.push({t: 'p', s: (s.days.length > 1 ? '3' : '2') + '. วัสดุที่แต่ละแผนกเบิกใช้', b: true, after: 2}); blocks.push({t: 'table', sz: 14, cols: [{w: 5.5}, {w: 7.5}, {w: 3.5, a: 'right'}], head: ['แผนก', 'วัสดุ', 'จำนวน'], rows: uk.sort().map(key => { const [d, id] = key.split('|'), it = sup(id); return [d, it.name, s.use[key] + ' ' + (it.unit || '')]; })}); }
+  }
+  if (k && k.sign && (k.sign.name || k.sign.img)) blocks.push({t: 'sign', img: k.sign.img, name: k.sign.name, pos: k.sign.pos, before: 20});
+  return {kit: k, margin: {t: 2, r: 2, b: 2, l: 2.5}, thaiDigits: D().conf.thaiDigits, blocks};
+}
+function vSum(){
+  const s = summary();
+  return `${O.noKitNote()}<div class="ofcols"><div><div class="card"><div class="chips" style="margin-bottom:10px">${[['month', 'รายเดือน'], ['today', 'วันนี้'], ['custom', 'ช่วงวันที่']].map(([k, l]) => `<button class="${sumMode === k ? 'on' : ''}" data-sm="${k}">${l}</button>`).join('')}</div>
+    ${sumMode === 'month' ? `<label class="f"><span>เดือน</span><input class="in" type="month" id="mo" value="${month}"></label>` : sumMode === 'custom' ? `<div class="grid2"><label class="f"><span>ตั้งแต่</span><input class="in" type="date" id="sf" value="${from || O.today()}"></label><label class="f"><span>ถึง</span><input class="in" type="date" id="st2" value="${to || O.today()}"></label></div>` : ''}</div>
+    <div class="stats"><div class="stat"><span>รวมทั้งหมด</span><b>${O.num(sum(s.L))}</b></div><div class="stat"><span>บิล</span><b>${s.L.length}</b></div><div class="stat"><span>แผนก</span><b>${s.depts.length}</b></div></div>
+    <div class="card">${s.depts.map(d => { const t = s.cell(d), max = Math.max(...s.depts.map(x => s.cell(x))) || 1; return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-weight:700"><span>${th(d)}</span><span style="font-family:Inter">${O.num(t)}</span></div><div style="height:10px;border-radius:6px;background:#EFEAE0;margin-top:4px"><div style="height:10px;border-radius:6px;background:#8E7A5B;width:${t / max * 100}%"></div></div></div>`; }).join('') || `<div class="empty">${th('ไม่มีบิลในช่วงนี้')}</div>`}</div></div>
+    <div><div class="ofstick"><span class="pill">ตัวอย่างเอกสาร</span><div class="ofwrap" style="margin-top:8px">${O.preview(sumModel())}</div>${O.exportBar('sum')}</div></div></div>`;
+}
+
+/* ---------- วัสดุสำนักงาน ---------- */
+function vSup(){
+  const L = D().sup.filter(s => !supQ || s.name.toLowerCase().includes(supQ.toLowerCase())).sort((a, b) => (Number(a.qty) <= Number(a.min || 0) ? 0 : 1) - (Number(b.qty) <= Number(b.min || 0) ? 0 : 1) || a.name.localeCompare(b.name, 'th'));
+  const low = D().sup.filter(s => Number(s.qty) <= Number(s.min || 0));
+  const wds = [...new Set(D().moves.filter(m => m.wd).map(m => m.wd))].slice(-8).reverse();
+  return `<div class="grid2" style="margin-bottom:12px;grid-template-columns:repeat(3,1fr)"><button class="btn" id="wd">📤 เบิกวัสดุ</button><button class="btn soft" id="rcv">📥 รับเข้า</button><button class="btn soft" id="ns">+ เพิ่มวัสดุ</button></div>
+    ${low.length ? `<div class="card" style="background:#FFF4E6;border:1.5px solid #E8CFA6"><b>${th('⚠️ ใกล้หมด ' + low.length + ' รายการ')}</b><p class="muted" style="margin:4px 0 10px">${th(low.map(s => s.name + ' (เหลือ ' + s.qty + ' ' + (s.unit || '') + ')').join(' · '))}</p><button class="btn sm" id="tomemo">${th('ทำบันทึกขออนุมัติจัดซื้อรายการที่ใกล้หมด')}</button></div>` : ''}
+    <div class="card"><input class="in" id="sq" value="${esc(supQ)}" placeholder="ค้นหาวัสดุ" style="margin-bottom:8px">
+    ${L.map(s => `<div class="li${Number(s.qty) <= Number(s.min || 0) ? ' low' : ''}" style="padding-left:6px;padding-right:6px;border-radius:10px"><div class="b"><b>${th(s.name)}</b><div class="m">${th('ขั้นต่ำ ' + (s.min || 0) + ' ' + (s.unit || '') + (s.price ? ' · ' + O.num(s.price) + ' บาท/' + (s.unit || 'หน่วย') : ''))}</div></div><b style="font-family:Inter;font-size:20px;${Number(s.qty) <= Number(s.min || 0) ? 'color:#7E3B3B' : ''}">${s.qty}</b><span class="muted">${esc(s.unit || '')}</span><button class="btn sm soft" data-es="${s.id}">แก้</button></div>`).join('') || `<div class="empty"><b>${th('ยังไม่มีรายการวัสดุ')}</b>${th('กด "+ เพิ่มวัสดุ" หรือนำเข้ารายการจาก Excel ที่แท็บตั้งค่า')}</div>`}</div>
+    ${wds.length ? `<div class="card"><h2 style="margin-bottom:8px">${th('ใบเบิกล่าสุด')}</h2>${wds.map(no => { const m = D().moves.filter(x => x.wd === no); return `<div class="li"><div class="b"><b>${esc(no)}</b><div class="m">${th(O.thDate(m[0].date, true) + ' · ' + (m[0].dept || '') + ' · ' + m.length + ' รายการ')}</div></div><button class="btn sm soft" data-wdv="${esc(no)}">เปิด</button></div>`; }).join('')}</div>` : ''}`;
+}
+function supSheet(s){
+  const isNew = !s; s = s ? Object.assign({}, s) : {id: uid(), name: '', unit: '', qty: 0, min: 0, price: ''};
+  AKP.sheet(isNew ? 'เพิ่มวัสดุ' : 'แก้วัสดุ', `<label class="f"><span>ชื่อวัสดุ</span><input class="in" id="sn" value="${esc(s.name)}" placeholder="เช่น กระดาษ A4 80 แกรม"></label>
+    <div class="grid2"><label class="f"><span>หน่วยนับ</span><input class="in" id="su" value="${esc(s.unit)}" placeholder="รีม / กล่อง / ด้าม"></label><label class="f"><span>ราคาต่อหน่วย (ไม่ใส่ก็ได้)</span><input class="in" type="number" id="spr" value="${esc(s.price)}"></label></div>
+    <div class="grid2"><label class="f"><span>${isNew ? 'จำนวนตั้งต้น' : 'คงเหลือ (แก้ = ปรับยอด)'}</span><input class="in" type="number" id="sqt" value="${esc(s.qty)}"></label><label class="f"><span>เตือนเมื่อเหลือไม่เกิน</span><input class="in" type="number" id="smn" value="${esc(s.min)}"></label></div>
+    <button class="btn block" id="sok">บันทึก</button>${isNew ? '' : `<button class="btn block rose" id="sdel" style="margin-top:8px">ลบวัสดุนี้</button>`}`, sh => {
+    sh.querySelector('#sok').onclick = () => {
+      const name = sh.querySelector('#sn').value.trim(); if (!name) return AKP.toast('ใส่ชื่อวัสดุ');
+      const q = Number(sh.querySelector('#sqt').value) || 0, old = Number(s.qty) || 0;
+      Object.assign(s, {name, unit: sh.querySelector('#su').value.trim(), price: sh.querySelector('#spr').value, min: Number(sh.querySelector('#smn').value) || 0, qty: q});
+      const i = D().sup.findIndex(x => x.id === s.id); if (i >= 0) D().sup[i] = s; else D().sup.push(s);
+      if (!isNew && q !== old) D().moves.push({id: uid(), date: O.today(), type: 'adj', sid: s.id, qty: q - old, ref: 'ปรับยอด'});
+      AKP.save(); AKP.closeSheet(); render();
+    };
+    const del = sh.querySelector('#sdel'); if (del) del.onclick = () => { AKP.closeSheet(); AKP.confirm('ลบ ' + s.name, () => { D().sup = D().sup.filter(x => x.id !== s.id); AKP.save(); render(); }); };
+  });
+}
+/* ฟอร์มเบิก / รับเข้า — หลายรายการในครั้งเดียว */
+function moveSheet(type){
+  if (!D().sup.length) return AKP.toast('เพิ่มรายการวัสดุก่อน');
+  const lines = [{sid: '', qty: ''}];
+  const opt = cur => `<option value="">เลือกวัสดุ</option>${D().sup.slice().sort((a, b) => a.name.localeCompare(b.name, 'th')).map(s => `<option value="${s.id}"${s.id === cur ? ' selected' : ''}>${esc(s.name + ' (เหลือ ' + s.qty + ' ' + (s.unit || '') + ')')}</option>`).join('')}`;
+  const body = () => `<div class="grid2"><label class="f"><span>วันที่</span><input class="in" type="date" id="md" value="${O.today()}"></label><label class="f"><span>${type === 'out' ? 'แผนกที่เบิก' : 'ลงบิลให้แผนก'}</span>${deptSel('mdp', D().depts[0])}</label></div>
+    ${type === 'out' ? `<label class="f"><span>ผู้เบิก</span><input class="in" id="mw" placeholder="ชื่อผู้เบิก"></label>` : `<label class="f"><span>ร้าน / ผู้ขาย</span><input class="in" id="mv"></label>`}
+    <div id="ml">${lines.map((l, i) => `<div class="act" style="grid-template-columns:2.4fr 1fr${type === 'in' ? ' 1fr' : ''} auto"><select class="in" data-ml="${i}" data-k="sid">${opt(l.sid)}</select><input class="in" type="number" inputmode="decimal" data-ml="${i}" data-k="qty" value="${esc(l.qty)}" placeholder="จำนวน">${type === 'in' ? `<input class="in" type="number" data-ml="${i}" data-k="price" value="${esc(l.price || '')}" placeholder="ราคา/หน่วย">` : ''}<button data-mdel="${i}">✕</button></div>`).join('')}</div>
+    <button class="btn sm soft" id="madd" style="margin:8px 0 14px">+ อีกรายการ</button>
+    ${type === 'in' ? `<label class="chk" style="margin-bottom:14px"><input type="checkbox" id="mbill" checked> ${th('บันทึกเป็นบิลค่าใช้จ่ายด้วย (หมวดวัสดุสำนักงาน)')}</label>` : ''}
+    <button class="btn block" id="mok">${type === 'out' ? 'ยืนยันเบิก + ตัดสต็อก' : 'ยืนยันรับเข้า'}</button>`;
+  AKP.sheet(type === 'out' ? 'เบิกวัสดุ' : 'รับวัสดุเข้า', body(), sh => {
+    const keep = () => sh.querySelectorAll('[data-ml]').forEach(i => lines[+i.dataset.ml][i.dataset.k] = i.value);
+    const redraw = () => { const ids = ['md', 'mdp', 'mw', 'mv'], v = {}; ids.forEach(k => { const el = sh.querySelector('#' + k); if (el) v[k] = el.value; }); const cb = sh.querySelector('#mbill'), ck = cb ? cb.checked : true; sh.querySelector('.sheet-b').innerHTML = body(); ids.forEach(k => { const el = sh.querySelector('#' + k); if (el && v[k] != null) el.value = v[k]; }); const c2 = sh.querySelector('#mbill'); if (c2) c2.checked = ck; };
+    sh.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; keep();
+      if (b.id === 'madd') { lines.push({sid: '', qty: ''}); redraw(); }
+      if (b.dataset.mdel) { lines.splice(+b.dataset.mdel, 1); if (!lines.length) lines.push({sid: '', qty: ''}); redraw(); }
+      if (b.id === 'mok') {
+        const L = lines.filter(l => l.sid && Number(l.qty) > 0); if (!L.length) return AKP.toast('เลือกวัสดุและจำนวน');
+        const date = sh.querySelector('#md').value || O.today(), dept = sh.querySelector('#mdp').value;
+        if (type === 'out') {
+          const need = {}; L.forEach(l => need[l.sid] = (need[l.sid] || 0) + Number(l.qty));
+          const over = Object.keys(need).filter(id => need[id] > Number(sup(id).qty)); if (over.length) return AKP.toast('ของไม่พอ: ' + over.map(id => sup(id).name + ' เหลือ ' + sup(id).qty).join(', '));
+          D().seq.wd = (D().seq.wd || 0) + 1; const no = 'บก.' + String(D().seq.wd).padStart(3, '0') + '/' + (new Date(date + 'T12:00:00').getFullYear() + 543), who = sh.querySelector('#mw').value.trim();
+          L.forEach(l => { const s = sup(l.sid); s.qty = Number(s.qty) - Number(l.qty); D().moves.push({id: uid(), date, type: 'out', sid: l.sid, qty: Number(l.qty), dept, who, wd: no}); });
+          AKP.save(); AKP.closeSheet(); wdView = no; render(); AKP.toast('ตัดสต็อกแล้ว · ใบเบิก ' + no);
+        } else {
+          const vendor = sh.querySelector('#mv').value.trim(); let tot = 0;
+          L.forEach(l => { const s = sup(l.sid); s.qty = Number(s.qty) + Number(l.qty); if (Number(l.price) > 0) { s.price = Number(l.price); tot += Number(l.price) * Number(l.qty); } D().moves.push({id: uid(), date, type: 'in', sid: l.sid, qty: Number(l.qty), ref: vendor}); });
+          if (sh.querySelector('#mbill').checked && tot > 0) D().bills.push({id: uid(), date, vendor, no: '', dept, cat: D().cats.includes('วัสดุสำนักงาน') ? 'วัสดุสำนักงาน' : D().cats[0], detail: L.map(l => sup(l.sid).name + ' ' + l.qty + ' ' + (sup(l.sid).unit || '')).join(', '), amount: Math.round(tot * 100) / 100, vat: 'in', paid: true, created: new Date().toISOString()});
+          if (D().moves.length > 3000) D().moves.splice(0, D().moves.length - 3000);
+          AKP.save(); AKP.closeSheet(); render(); AKP.toast('รับเข้าแล้ว' + (tot > 0 ? ' · ลงบิล ' + O.num(tot) + ' บาท' : ''));
+        }
+      }
+    });
+  });
+}
+function wdModel(no){
+  const m = D().moves.filter(x => x.wd === no); if (!m.length) return null;
+  const k = O.kit();
+  return {kit: k, margin: {t: 2, r: 2, b: 2, l: 2.5}, thaiDigits: D().conf.thaiDigits, blocks: [{t: 'p', s: 'ใบเบิกวัสดุ', a: 'center', b: true, sz: 22, after: 6},
+    {t: 'tab', left: [{s: 'เลขที่ ', b: true}, {s: no}], right: [{s: 'วันที่ ', b: true}, {s: O.thDate(m[0].date)}], pos: 9, after: 2},
+    {t: 'tab', left: [{s: 'แผนก ', b: true}, {s: m[0].dept || '-'}], right: [{s: 'ผู้เบิก ', b: true}, {s: m[0].who || '-'}], pos: 9, after: 8},
+    {t: 'table', sz: 15, cols: [{w: 1.2, a: 'center'}, {w: 7.4}, {w: 2.3, a: 'center'}, {w: 2.3, a: 'center'}, {w: 3.3}], head: ['ที่', 'รายการ', 'จำนวน', 'หน่วย', 'หมายเหตุ'], rows: m.map((x, i) => { const s = sup(x.sid) || {}; return [i + 1, s.name || '-', x.qty, s.unit || '', '']; })},
+    {t: 'gap', pt: 18},
+    {t: 'table', border: false, sz: 15, cols: [{w: 5.5, a: 'center'}, {w: 5.5, a: 'center'}, {w: 5.5, a: 'center'}], rows: [['(ลงชื่อ)....................', '(ลงชื่อ)....................', '(ลงชื่อ)....................'], ['(' + (m[0].who || '.............................') + ')', '(.............................)', '(.............................)'], ['ผู้เบิก', 'ผู้อนุมัติ', 'ผู้จ่ายวัสดุ'], ['วันที่ ........................', 'วันที่ ........................', 'วันที่ ........................']]}]};
+}
+function vWd(){
+  const m = wdModel(wdView); if (!m) { wdView = null; return vSup(); }
+  return `<div class="row" style="margin-bottom:12px"><button class="btn sm soft" id="wback">← กลับไปวัสดุ</button></div><div class="ofcols"><div class="card"><b>${th('ใบเบิก ' + wdView)}</b><p class="muted" style="margin-top:4px">${th('ตัดสต็อกแล้ว · พิมพ์ให้ผู้เบิกและผู้อนุมัติเซ็น หรือบันทึกเป็น Word / Excel')}</p>${O.exportBar('wd:' + wdView)}</div><div><div class="ofwrap">${O.preview(m)}</div></div></div>`;
+}
+O.onExport(id => {
+  if (id.startsWith('wd:')) { const no = id.slice(3), m = wdModel(no); return m && {model: m, name: 'ใบเบิกวัสดุ ' + no, sheets: [{name: 'ใบเบิก', widths: [30, 10, 10, 20, 20], rows: [['รายการ', 'จำนวน', 'หน่วย', 'แผนก', 'ผู้เบิก'], ...D().moves.filter(x => x.wd === no).map(x => [(sup(x.sid) || {}).name, x.qty, (sup(x.sid) || {}).unit, x.dept, x.who])]}]}; }
+  const s = summary();
+  return {model: sumModel(), name: 'สรุปค่าใช้จ่ายแยกแผนก ' + s.label, sheets: [
+    {name: 'สรุปแยกแผนก', widths: [24, ...s.cats.map(() => 16), 16], rows: [['แผนก', ...s.cats, 'รวม'], ...s.depts.map(d => [d, ...s.cats.map(c => s.cell(d, c)), s.cell(d)]), ['รวมทั้งสิ้น', ...s.cats.map(c => sum(s.L.filter(x => (x.cat || 'อื่น ๆ') === c))), sum(s.L)]]},
+    {name: 'ยอดรายวัน', widths: [14, 10, 14], rows: [['วันที่', 'จำนวนบิล', 'จำนวนเงิน'], ...s.days.map(d => { const x = s.L.filter(y => y.date === d); return [d, x.length, sum(x)]; })]},
+    {name: 'รายการบิล', widths: [12, 14, 24, 30, 18, 18, 12, 10, 10], rows: [['วันที่', 'เลขที่', 'ร้าน/ผู้ขาย', 'รายการ', 'แผนก', 'หมวด', 'จำนวนเงิน', 'VAT', 'สถานะ'], ...s.L.slice().sort((a, b) => a.date.localeCompare(b.date)).map(b => [b.date, b.no, b.vendor, b.detail, b.dept, b.cat, b.amount, Math.round(vatOf(b) * 100) / 100, b.paid ? 'จ่ายแล้ว' : 'ค้างจ่าย'])]},
+    {name: 'วัสดุคงเหลือ', widths: [30, 10, 10, 10], rows: [['วัสดุ', 'คงเหลือ', 'หน่วย', 'ขั้นต่ำ'], ...D().sup.map(x => [x.name, x.qty, x.unit, x.min])]}]};
+});
+function vConf(){
+  return `<div class="card"><h2 style="margin-bottom:6px">${th('แผนก / ฝ่าย')}</h2><p class="muted" style="margin-bottom:8px">${th('บรรทัดละ 1 แผนก · ใช้ร่วมกับโปรแกรมตามงาน')}</p><textarea class="in" id="depts" rows="5">${esc(D().depts.join('\n'))}</textarea></div>
+    <div class="card"><h2 style="margin-bottom:6px">${th('หมวดค่าใช้จ่าย')}</h2><textarea class="in" id="cats" rows="6">${esc(D().cats.join('\n'))}</textarea></div>
+    <div class="card"><h2 style="margin-bottom:6px">${th('นำเข้ารายการวัสดุจาก Excel')}</h2><p class="muted" style="margin-bottom:10px">${th('ไฟล์ที่มีคอลัมน์ ชื่อวัสดุ / หน่วย / คงเหลือ (ขั้นต่ำ ราคา ใส่หรือไม่ใส่ก็ได้) · ชื่อซ้ำจะอัปเดตยอด')}</p><button class="btn soft" id="impsup">⬆ เลือกไฟล์ Excel</button></div>
+    <div class="card"><label class="chk"><input type="checkbox" id="td" ${D().conf.thaiDigits ? 'checked' : ''}> ${th('ใช้เลขไทยในเอกสาร (๑ ๒ ๓)')}</label></div>`;
+}
+async function importSup(){
+  const [f] = await O.pick('.xlsx,.xls,.csv'); if (!f) return;
+  let rows; try { rows = (await O.readSheet(f))[0].rows; } catch (err) { return AKP.toast(err.message || 'เปิดไฟล์ไม่ได้'); }
+  const hi = rows.findIndex(r => r.some(c => /ชื่อ|รายการ|วัสดุ/.test(c))); if (hi < 0) return AKP.toast('ไม่พบหัวตาราง "ชื่อวัสดุ" หรือ "รายการ"');
+  const H = rows[hi].map(String), col = re => H.findIndex(c => re.test(c)), c = {name: col(/ชื่อ|รายการ|วัสดุ/), unit: col(/หน่วย/), qty: col(/คงเหลือ|จำนวน|ยอด/), min: col(/ขั้นต่ำ|min/i), price: col(/ราคา/)};
+  let add = 0, upd = 0;
+  rows.slice(hi + 1).forEach(r => { const name = String(r[c.name] || '').trim(); if (!name) return; const n = v => Number(String(v || '').replace(/[^\d.-]/g, '')) || 0;
+    const ex = D().sup.find(s => s.name === name), v = {name, unit: c.unit >= 0 ? String(r[c.unit]).trim() : '', qty: c.qty >= 0 ? n(r[c.qty]) : 0, min: c.min >= 0 ? n(r[c.min]) : 0, price: c.price >= 0 ? n(r[c.price]) || '' : ''};
+    if (ex) { Object.assign(ex, v); upd++; } else { D().sup.push(Object.assign({id: uid()}, v)); add++; } });
+  AKP.save(); tab = 'sup'; render(); AKP.toast('เพิ่ม ' + add + ' · อัปเดต ' + upd + ' รายการ');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; wdView = null; render(); return; }
+  if (b.id === 'nb') return billSheet(null);
+  if (b.dataset.eb) return billSheet(D().bills.find(x => x.id === b.dataset.eb));
+  if (b.id === 'imp') return importBills();
+  if (b.dataset.sm) { sumMode = b.dataset.sm; render(); return; }
+  if (b.id === 'ns') return supSheet(null);
+  if (b.dataset.es) return supSheet(sup(b.dataset.es));
+  if (b.id === 'wd') return moveSheet('out');
+  if (b.id === 'rcv') return moveSheet('in');
+  if (b.dataset.wdv) { wdView = b.dataset.wdv; render(); return; }
+  if (b.id === 'wback') { wdView = null; tab = 'sup'; render(); return; }
+  if (b.id === 'impsup') return importSup();
+  if (b.id === 'tomemo') { const low = D().sup.filter(s => Number(s.qty) <= Number(s.min || 0));
+    D().memos.push({id: uid(), type: 'memo', created: new Date().toISOString(), date: O.today(), dept: '', no: '', subject: 'ขออนุมัติจัดซื้อวัสดุสำนักงาน', to: '', ref: '', att: '',
+      body: `ด้วยวัสดุสำนักงานคงเหลือใกล้หมด จำนวน ${low.length} รายการ ได้แก่ ${low.map((s, i) => (i + 1) + ') ' + s.name + ' คงเหลือ ' + s.qty + ' ' + (s.unit || '')).join(' ')} ซึ่งจำเป็นต้องใช้ในการปฏิบัติงาน\n\nในการนี้ จึงขออนุมัติจัดซื้อวัสดุสำนักงานรายการดังกล่าว เพื่อให้มีใช้ในการปฏิบัติงานอย่างต่อเนื่อง\n\nจึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ`, kit: '', signName: '', signPos: ''});
+    AKP.save(); AKP.toast('สร้างร่างบันทึกขออนุมัติแล้ว เปิดในโปรแกรม "บันทึกข้อความ & หนังสือ" ได้เลย'); }
+});
+let sqT = null;
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'sq') { supQ = t.value; clearTimeout(sqT); sqT = setTimeout(() => { render(); const n = document.getElementById('sq'); n.focus(); n.setSelectionRange(supQ.length, supQ.length); }, 300); } });
+document.addEventListener('change', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.id === 'mo') { month = t.value || month; render(); }
+  if (t.id === 'fd') { fDept = t.value; render(); }
+  if (t.id === 'sf') { from = t.value; render(); } if (t.id === 'st2') { to = t.value; render(); }
+  if (t.id === 'depts') { D().depts = t.value.split('\n').map(x => x.trim()).filter(Boolean); AKP.save(); AKP.toast('บันทึกแผนกแล้ว'); }
+  if (t.id === 'cats') { D().cats = t.value.split('\n').map(x => x.trim()).filter(Boolean); AKP.save(); AKP.toast('บันทึกหมวดแล้ว'); }
+  if (t.id === 'td') { D().conf.thaiDigits = t.checked; AKP.save(); }
+});
+AKP.start({tool:'ofbill', store:'office', name:'บิล & วัสดุสำนักงาน', color:'#7A6A4F', icon:ICON, blank:O.blank, demo:O.blank, migrate:O.migrate, render: async () => {
+  if (AKP.demo && !D().bills.length) {
+    if (!D().kits.length) { const k = await O.demoKit(); D().kits.push(k); D().kit = k.id; }
+    const d = n => O.addDays(O.today(), -n), B = (n, vendor, detail, dept, cat, amount, paid) => ({id: uid(), date: d(n), vendor, no: '', detail, dept, cat, amount, vat: 'in', paid: paid !== false, created: new Date().toISOString()});
+    D().bills.push(B(0, 'ร้านเครื่องเขียนสยาม', 'กระดาษ A4 20 รีม', 'ฝ่ายจัดซื้อ-พัสดุ', 'วัสดุสำนักงาน', 2400), B(0, 'การไฟฟ้า', 'ค่าไฟสำนักงาน', 'ฝ่ายบริหาร', 'ค่าสาธารณูปโภค', 8650.5, false), B(1, 'ร้านแอร์เย็นดี', 'ล้างแอร์ 4 เครื่อง', 'ฝ่ายบริหาร', 'ค่าซ่อมบำรุง', 2800),
+      B(2, 'ปั๊ม ปตท.', 'ค่าน้ำมันรถส่งเอกสาร', 'ฝ่ายบุคคล', 'ค่าเดินทาง', 1200), B(3, 'ร้านเครื่องเขียนสยาม', 'หมึกพิมพ์ HP 2 กล่อง', 'ฝ่ายบัญชี-การเงิน', 'วัสดุสำนักงาน', 3580), B(4, 'ร้านกาแฟหน้าสำนักงาน', 'รับรองลูกค้า', 'ฝ่ายบริหาร', 'ค่ารับรอง', 640));
+    const S = (name, unit, qty, min, price) => ({id: uid(), name, unit, qty, min, price});
+    D().sup.push(S('กระดาษ A4 80 แกรม', 'รีม', 24, 10, 120), S('หมึกพิมพ์ HP 682 ดำ', 'กล่อง', 2, 3, 1790), S('ปากกาลูกลื่น น้ำเงิน', 'ด้าม', 46, 20, 5), S('แฟ้มสันกว้าง 3 นิ้ว', 'เล่ม', 4, 5, 65), S('ลวดเย็บกระดาษ No.10', 'กล่อง', 30, 10, 12));
+    D().seq.wd = 1; D().moves.push({id: uid(), date: d(1), type: 'out', sid: D().sup[0].id, qty: 5, dept: 'ฝ่ายบัญชี-การเงิน', who: 'นางสาวน้ำ ตัวอย่าง', wd: 'บก.001/' + (new Date().getFullYear() + 543)}, {id: uid(), date: d(1), type: 'out', sid: D().sup[2].id, qty: 10, dept: 'ฝ่ายบัญชี-การเงิน', who: 'นางสาวน้ำ ตัวอย่าง', wd: 'บก.001/' + (new Date().getFullYear() + 543)});
+    AKP.save();
+  }
+  render();
+}});
+}
+</script>
+</body>
+</html>

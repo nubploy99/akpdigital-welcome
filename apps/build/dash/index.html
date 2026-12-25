@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP แดชบอร์ด</title>
+<meta name="claude:search" content="แดชบอร์ดเจ้าของบริษัทรับเหมา เห็นทุกโครงการในหน้าเดียว ความคืบหน้าเทียบแผน งบที่ใช้ เงินที่เก็บได้ กำไรที่คาดว่าจะได้ และรายการต้องดูวันนี้ เช่น งานช้า งบใกล้เกิน บิลค้าง ปัญหาด่วน คำขอรออนุมัติ โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+
+.al{display:grid;gap:8px}.al a{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none}
+.al a:hover{border-color:var(--gold)}.al i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--gold)}.al i.r{background:var(--red)}
+.bar2{position:relative;height:10px;background:#E8E2D4;border-radius:5px;min-width:90px}.bar2 b{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:5px}.bar2 s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ch)}
+.bar2.over b{background:var(--red)}
+.pj td{vertical-align:middle}.pj a{color:inherit;font-weight:800}
+
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,addDays,thDate,S,recs}=A;
+function proj(p){const B=A.bills(p),sp=A.spend(p),pr=A.progress(p),G=A.schedule(p);const vat=A.vatOn(p);const ex=x=>vat?x/1.07:x;
+ const contract=A.contractTotal(p),got=B.filter(b=>b.st.paid).reduce((s,b)=>s+b.amt,0);const inv=B.filter(b=>b.st.inv&&!b.st.paid);const bud=A.costBudget(p);
+ const fc=pr.all>=5?sp.total/pr.all*100:bud;const ho=recs('handover',p.id)[0];
+ const started=sp.total>0||got>0||B.some(b=>b.st.inv)||recs('report',p.id).length>0;
+ return{p,B,sp,pr,G,contract,got,inv,bud,due:contract-got,pp:ex(contract)-Math.max(fc,sp.total),started,done:!!(ho&&ho.data.sigCu),late:G.rows.length?G.behindDays:0,used:bud?sp.total/bud*100:0}}
+const go=(pid,page)=>`../${page}/index.html" data-pid="${esc(pid)}`;
+function render(){const X=S.projects.map(proj);const act=X.filter(x=>x.started&&!x.done);const m=today().slice(0,7);
+ const inM=X.reduce((s,x)=>s+x.B.filter(b=>b.st.paid&&b.st.paid.startsWith(m)).reduce((a,b)=>a+num(b.st.got??b.net),0),0);
+ const invDue=X.reduce((s,x)=>s+x.inv.reduce((a,b)=>a+b.amt,0),0);const W=A.pendingAll(),Pay=S.admin?A.toPay():[];
+ const AL=[];
+ act.filter(x=>x.late>0).forEach(x=>AL.push([1,`${x.p.name} ช้ากว่าแผน ${x.late} วัน`,go(x.p.id,'plan')]));
+ act.filter(x=>x.used>80&&x.used>x.pr.all+10).forEach(x=>AL.push([1,`${x.p.name} ใช้งบไป ${A.pct(x.used)}% แต่งานเสร็จ ${x.pr.all}%`,go(x.p.id,'budget')]));
+ act.filter(x=>x.pp<0).forEach(x=>AL.push([1,`${x.p.name} มีแนวโน้มขาดทุน ${fm(-x.pp,0)} บาท`,go(x.p.id,'budget')]));
+ X.forEach(x=>x.inv.filter(b=>A.dayDiff(b.st.inv,today())>7).forEach(b=>AL.push([1,`${x.p.name} ${b.label} วางบิลแล้ว ${A.dayDiff(b.st.inv,today())} วัน ยังไม่ได้เงิน`,go(x.p.id,'finance')])));
+ const urg=recs('issue').filter(r=>r.status!=='done'&&r.data.sev==='urgent');urg.forEach(r=>AL.push([1,`ปัญหาด่วน: ${r.data.title} (${A.projName(r.project_id)})`,go(r.project_id,'site')]));
+ if(W.length)AL.push([0,`รออนุมัติ ${W.length} เรื่อง รวม ${fm(W.reduce((s,r)=>s+(r.kind==='insp'?A.inspGross(r):r.kind==='pr'?A.prTotal(r):num(r.data.amt)),0),0)} บาท`,'../approve/index.html']);
+ if(Pay.length)AL.push([0,`ต้องจ่ายอีก ${Pay.length} รายการ`,'../approve/index.html']);
+ const fu=recs('lead').filter(l=>l.data.next&&l.data.next.d&&l.data.next.d<=today()&&!['won','lost'].includes(l.data.stage));if(fu.length)AL.push([0,`ต้องโทรหาลูกค้า ${fu.length} ราย`,'../crm/index.html']);
+ act.filter(x=>!recs('report',x.p.id).some(r=>r.d===today())).forEach(x=>AL.push([0,`${x.p.name} ยังไม่ส่งรายงานวันนี้`,go(x.p.id,'site')]));
+ S.projects.forEach(p=>{const h=recs('handover',p.id)[0];if(!h||!h.data.sigCu)return;const[y,mo,d]=h.data.d.split('-').map(Number);const e=new Date(y,mo-1+num(h.data.warr),d);const left=Math.round((e-new Date())/864e5);if(left>=0&&left<=30)AL.push([0,`${p.name} หมดประกันใน ${left} วัน โทรถามลูกค้าก่อน`,go(p.id,'handover')])});
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${act.length?`กำลังทำ ${act.length} งาน${AL.filter(a=>a[0]).length?` · มี ${AL.filter(a=>a[0]).length} เรื่องต้องดูด่วน`:' · ทุกงานปกติ'}`:'ยังไม่มีงานที่กำลังทำ'}</h1><p class="lead">ภาพรวมทุกโครงการสำหรับเจ้าของ ความคืบหน้าเทียบแผน งบที่ใช้ เงินที่เก็บได้ และกำไรที่คาดว่าจะได้</p>
+ <div class="kpis sec"><div><span>งานที่กำลังทำ</span><b>${act.length}</b><small>มูลค่า ${fm(act.reduce((s,x)=>s+x.contract,0),0)}</small></div><div><span>เงินเข้าเดือนนี้</span><b>${fm(inM,0)}</b></div><div><span>วางบิลแล้วรอเงิน</span><b>${fm(invDue,0)}</b></div><div><span>กำไรที่คาดว่าจะได้</span><b>${fm(act.reduce((s,x)=>s+x.pp,0),0)}</b><small>รวมงานที่กำลังทำ ไม่รวม VAT</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}${!S.projects.length?A.emptyHTML('แดชบอร์ด'):''}
+ ${AL.length?`<h3 class="sec">ต้องดูวันนี้</h3><div class="al sec">${AL.sort((a,b)=>b[0]-a[0]).map(([r,t,h])=>`<a href="${h}"><i class="${r?'r':''}"></i><span>${esc(t)}</span></a>`).join('')}</div>`:S.projects.length?'<p class="note">วันนี้ไม่มีเรื่องที่ต้องดูด่วน</p>':''}
+ ${X.length?`<h3 class="sec" style="margin-top:24px">ทุกโครงการ</h3><div class="scroll"><table class="tbl pj stack sec"><thead><tr><th>โครงการ</th><th>ความคืบหน้า (เส้นดำ = ตามแผน)</th><th>งบที่ใช้</th><th class="num">เก็บเงินแล้ว</th><th class="num">กำไรคาด</th></tr></thead><tbody>${X.sort((a,b)=>(b.started&&!b.done)-(a.started&&!a.done)).map(x=>{const exp=x.G.rows.length?x.G.exp:null;return`<tr><td><a href="${go(x.p.id,'site')}">${esc(x.p.name)}</a><br><small class="muted">${esc(x.p.customer||'')} · ${x.done?'ส่งมอบแล้ว':x.started?'กำลังทำ':esc(x.p.status||'ยังไม่เริ่ม')}${x.late>0?` · <b style="color:var(--red)">ช้า ${x.late} วัน</b>`:''}</small></td>
+  <td><div class="bar2"><b style="width:${Math.min(100,x.pr.all)}%"></b>${exp!=null?`<s style="left:${Math.min(100,exp)}%"></s>`:''}</div><small class="muted">${x.pr.all}%${exp!=null?` · แผน ${Math.round(exp)}%`:''}</small></td>
+  <td><div class="bar2 ${x.used>100?'over':''}"><b style="width:${Math.min(100,x.used)}%"></b></div><small class="muted">${A.pct(x.used)}% ของ ${fm(x.bud,0)}</small></td>
+  <td class="num">${fm(x.got,0)}<br><small class="muted">จาก ${fm(x.contract,0)}</small></td><td class="num"><b style="color:${x.pp<0?'var(--red)':'inherit'}">${fm(x.pp,0)}</b></td></tr>`}).join('')}</tbody></table></div><p class="muted small sec">กำไรคาด = มูลค่างาน (ไม่รวม VAT) ลบต้นทุนที่คาดว่าจะใช้จนจบงาน ซึ่งคิดจากเงินที่ใช้จริงเทียบกับความคืบหน้าที่ช่างรายงาน</p>`:''}</div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pid]');if(a){try{localStorage.setItem('akp-cur',a.dataset.pid)}catch{}}});
+A.init('dash','AKP แดชบอร์ด',render);
+}
+</script>
+</body>
+</html>

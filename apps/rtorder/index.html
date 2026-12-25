@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>สั่งอาหาร QR & จอครัว — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tk{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;border-top:6px solid #C9A66B}
+.tk.cooking{border-top-color:#7E86B0}
+.tk .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tk .h b{font-size:20px}
+.tk .ago{font-family:Inter;font-weight:700;color:var(--mute);font-size:14px}
+.tk .ago.late{color:#8A3B3B}
+.tk li{list-style:none;padding:6px 0;border-bottom:1px dashed var(--line);font-size:17px}
+.tk li:last-child{border:0}
+.tk li b{font-family:Inter;margin-right:6px}
+.tk li small{display:block;color:#8A4F55;font-weight:600;font-size:14px}
+.tk .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tb{background:#fff;border-radius:18px;padding:16px 12px;box-shadow:var(--shadow);text-align:center;border:2px solid transparent}
+.tb.busy{border-color:#C9A66B;background:#FFF8EC}
+.tb b{display:block;font-size:19px}
+.tb span{font-family:Inter,'IBM Plex Sans Thai';font-weight:700;color:var(--ink2)}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--mute)}
+.live i{width:9px;height:9px;border-radius:50%;background:#4E9A6B;animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.3}}
+.qm{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.qty{display:flex;gap:6px;align-items:center}
+.qty button{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);font-weight:700;font-size:18px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-qr.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../resto-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3M21 14v1"/>';
+const D = () => AKP.data;
+let tab = 'kitchen', sday = today(), timer = null, lastNew = 0;
+const open = t => D().orders.filter(o => o.table === t && !o.bill && o.status !== 'cancel');
+const sum = os => os.reduce((a, o) => a + o.items.reduce((b, i) => b + i.price * i.qty, 0), 0);
+const mins = t => Math.floor((Date.now() - new Date(t)) / 6e4);
+
+function render(){
+  const n = D().orders.filter(o => o.status === 'new').length + (D().calls || []).filter(c => !c.done).length;
+  document.getElementById('tabs').innerHTML = [['kitchen','จอครัว', n],['tables','โต๊ะ & เช็กบิล'],['sales','ยอดขาย'],['menu','เมนู & ร้าน'],['qr','QR โต๊ะ']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const el = document.getElementById('app');
+  el.innerHTML = tab === 'kitchen' ? vKitchen() : tab === 'tables' ? vTables() : tab === 'sales' ? vSales() : tab === 'menu' ? RESTO.menuView() + RESTO.shopView() + vSwitch() : vQR();
+}
+AKP.rerender = render;
+function vCalls(){   // ลูกค้ากดเรียกพนักงาน / ขอเช็กบิลจากโต๊ะ
+  const cs = (D().calls || []).filter(c => !c.done);
+  return cs.length ? `<div class="card" style="background:#FBF3E4;border:2px solid #E4C590;margin-bottom:12px">${cs.map(c => `<div class="row" style="justify-content:space-between;gap:10px;padding:6px 0"><b style="font-size:18px">${c.what === 'bill' ? '🧾' : '🙋'} ${esc(RESTO.tableOf(c.table).name)} ${th(c.what === 'bill' ? 'ขอเช็กบิล' : 'เรียกพนักงาน')} <span class="note">${mins(c.time)} นาที</span></b><button class="btn sm" data-callok="${c.id}">รับทราบ</button></div>`).join('')}</div>` : '';
+}
+function vKitchen(){
+  const list = D().orders.filter(o => o.status === 'new' || o.status === 'cooking').sort((a, b) => a.time < b.time ? -1 : 1);
+  return vCalls() + `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="live"><i></i>${th('ออเดอร์เข้ามาเอง ทุก 15 วินาที')}</span><button class="btn sm soft" id="reload">โหลดเดี๋ยวนี้</button></div>
+    <div class="kgrid">${list.map(o => `<div class="tk ${o.status}"><div class="h"><b>${esc(RESTO.tableOf(o.table).name)}</b><span class="ago${mins(o.time) >= 15 ? ' late' : ''}">${mins(o.time)} นาที</span></div>
+      <ul>${o.items.map(i => `<li><b>${i.qty}×</b>${th(i.name)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>
+      <div class="acts">${o.status === 'new' ? `<button class="btn sm soft" data-cancel="${o.id}">ยกเลิก</button><button class="btn sm" data-st="${o.id}" data-to="cooking">เริ่มทำ</button>` : `<button class="btn sm soft" data-st="${o.id}" data-to="new">ย้อนกลับ</button><button class="btn sm green" data-st="${o.id}" data-to="served">เสิร์ฟแล้ว</button>`}</div></div>`).join('') || `<div class="card empty" style="grid-column:1/-1"><b>ยังไม่มีออเดอร์ค้าง</b>${th('ออเดอร์ที่ลูกค้าสแกนสั่ง จะขึ้นที่นี่ พร้อมเสียงเตือน')}</div>`}</div>`;
+}
+function vTables(){
+  return vCalls() + `<div class="tgrid">${D().tables.map(t => { const os = open(t.id); return `<button class="tb${os.length ? ' busy' : ''}" data-table="${t.id}"><b>${esc(t.name)}</b><span>${os.length ? baht(sum(os)) : 'ว่าง'}</span></button>`; }).join('')}</div>
+    <p class="note" style="margin-top:10px">${th('แตะโต๊ะ เพื่อดูรายการ เช็กบิล โชว์ QR พร้อมเพย์ หรือสั่งเพิ่มแทนลูกค้า')}</p>`;
+}
+function vSales(){
+  const bills = D().bills.filter(b => b.paid && b.time.slice(0, 10) === sday), tot = bills.reduce((a, b) => a + b.total, 0);
+  const cnt = {}; bills.forEach(b => b.items.forEach(i => { cnt[i.name] = (cnt[i.name] || 0) + i.qty; }));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  return `<div class="mbar" style="display:flex;gap:8px;margin-bottom:12px"><input class="in" type="date" id="sday" value="${sday}"></div>
+    <div class="stats"><div class="stat"><span>ยอดขาย</span><b>${baht(tot)}</b></div><div class="stat"><span>จำนวนบิล</span><b>${bills.length}</b></div><div class="stat"><span>เฉลี่ย/บิล</span><b>${baht(bills.length ? Math.round(tot / bills.length) : 0)}</b></div></div>
+    <div class="card"><span class="pill">เมนูขายดี</span><table class="tbl" style="margin-top:8px">${top.map(([n, q]) => `<tr><td>${esc(n)}</td><td class="n">${q}</td></tr>`).join('') || '<tr><td class="note">ยังไม่มียอดขายวันนี้</td></tr>'}</table></div>
+    <div class="card"><span class="pill sage">บิลที่รับเงินแล้ว</span>${bills.map(b => `<div class="ln"><span>${th(RESTO.tableOf(b.table).name + ' · ' + new Date(b.time).toTimeString().slice(0, 5) + (b.pay === 'cash' ? ' · เงินสด' : ' · โอน'))}</span><b class="money">${baht(b.total)}</b></div>`).join('') || `<div class="empty">${th('ยังไม่มีบิล')}</div>`}</div>`;
+}
+function vSwitch(){
+  const P = D().public;
+  return `<div class="card"><label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="orderOn" ${P.orderOn !== false ? 'checked' : ''} style="width:22px;height:22px"> ${th('เปิดรับออเดอร์ผ่าน QR (ปิดตอนร้านปิด)')}</label></div>`;
+}
+function vQR(){
+  return `<div class="card"><p class="muted">${th('พิมพ์ QR วางทุกโต๊ะ ลูกค้าสแกน ดูเมนู แล้วสั่งเองได้ ออเดอร์เข้าจอครัวพร้อมเลขโต๊ะ')}</p>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="print">พิมพ์ QR ทุกโต๊ะ</button><button class="btn soft" id="addt">+ เพิ่มโต๊ะ</button></div>
+    <button class="btn soft block" id="rekey" style="margin-top:10px">${th('🔄 เปลี่ยน QR ทุกโต๊ะ (มีคนแอบสั่งจากนอกร้าน)')}</button>
+    <p class="note" style="margin-top:6px">${th('QR แต่ละโต๊ะมีรหัสลับ เดาเลขโต๊ะสั่งจากที่อื่นไม่ได้ · เปลี่ยน QR แล้ว QR เก่าใช้ไม่ได้ ต้องพิมพ์ใหม่')}</p></div>
+    <div class="stk" id="stk">${D().tables.map(t => `<div>${RESTO.qr(RESTO.pubFile('rtorder', RESTO.qrLink(t)), 130)}<div>${esc(t.name)}</div><div style="font-weight:500;font-size:13px">สแกนสั่งอาหาร</div><button class="btn sm soft" data-rmt="${t.id}" style="margin-top:6px">ลบ</button></div>`).join('')}</div>
+    <a class="btn soft block" style="margin-top:12px" href="${esc(RESTO.pubFile('rtorder', RESTO.qrLink(D().tables[0] || {})))}" target="_blank" rel="noopener">ลองเปิดหน้าสั่งอาหาร</a>`;
+}
+
+/* ---------- เช็กบิล ---------- */
+function tableSheet(tid){
+  const t = RESTO.tableOf(tid);
+  const draw = sh => {
+    const os = open(tid), items = {};
+    os.forEach(o => o.items.forEach(i => { const k = i.name + '|' + i.price; items[k] = items[k] || {name: i.name, price: i.price, qty: 0}; items[k].qty += i.qty; }));
+    const tot = sum(os), P = D().public;
+    sh.querySelector('.sheet-b').innerHTML = (os.length ? `<div class="card" style="box-shadow:none;border:1.5px solid var(--line)">${Object.values(items).map(i => `<div class="ln"><span>${i.qty} × ${th(i.name)}</span><b class="money">${baht(i.qty * i.price)}</b></div>`).join('')}
+      <div class="ln" style="font-size:20px;border:0"><b>รวม</b><b class="money">${baht(tot)}</b></div></div>
+      ${AKPQR.ok(P.promptpay) ? `<div style="display:flex;justify-content:center;background:#fff;border-radius:16px;padding:8px">${AKPQR.svg(P.promptpay, tot, 200)}</div><p class="note" style="text-align:center">${th('ให้ลูกค้าสแกนจ่าย ยอดใส่ไว้แล้ว')}</p>` : `<p class="note">${th('ใส่เลขพร้อมเพย์ ที่แท็บ "เมนู & ร้าน" เพื่อโชว์ QR พร้อมยอด')}</p>`}
+      <div class="grid2" style="margin-top:12px"><button class="btn green" data-pay="qr">รับโอนแล้ว</button><button class="btn green" data-pay="cash">รับเงินสดแล้ว</button></div>` : `<p class="muted">${th('โต๊ะนี้ยังไม่มีรายการ')}</p>`) +
+      `<button class="btn soft block" id="addo" style="margin-top:10px">+ สั่งเพิ่มแทนลูกค้า</button>`;
+  };
+  AKP.sheet(t.name, '', sh => {
+    draw(sh);
+    sh.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.pay) {
+        const os = open(tid), items = [];
+        os.forEach(o => o.items.forEach(i => items.push(i)));
+        const bill = {id: uid(), table: tid, items, total: sum(os), paid: true, time: new Date().toISOString(), pay: b.dataset.pay};
+        D().bills.push(bill); os.forEach(o => { o.bill = bill.id; if (o.status !== 'served') o.status = 'served'; });
+        RESTO.save(); AKP.closeSheet(); render(); AKP.toast('เช็กบิลแล้ว ' + baht(bill.total));
+      }
+      if (b.id === 'addo') manualOrder(tid);
+    });
+  });
+}
+function manualOrder(tid){
+  const cart = {};
+  const body = () => D().cats.map(c => { const ms = D().menu.filter(m => m.cat === c && m.on !== false); return ms.length ? `<span class="pill sm" style="margin-top:8px">${esc(c)}</span>` + ms.map(m => `<div class="qm"><span>${th(m.name)} <span class="note">${baht(m.price)}</span></span><div class="qty"><button data-q="${m.id}" data-d="-1">−</button><b style="min-width:18px;text-align:center">${cart[m.id] || 0}</b><button data-q="${m.id}" data-d="1">+</button></div></div>`).join('') : ''; }).join('') + `<button class="btn block" id="send" style="margin-top:14px">ส่งเข้าครัว</button>`;
+  AKP.sheet('สั่งเพิ่ม ' + RESTO.tableOf(tid).name, body(), sh => {
+    sh.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.q) { cart[b.dataset.q] = Math.max(0, (cart[b.dataset.q] || 0) + Number(b.dataset.d)); const y = sh.querySelector('.sheet-b').scrollTop; sh.querySelector('.sheet-b').innerHTML = body(); sh.querySelector('.sheet-b').scrollTop = y; }
+      if (b.id === 'send') {
+        const items = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => { const m = RESTO.menuOf(id); return {m: id, name: m.name, price: Number(m.price) || 0, qty: q, note: ''}; });
+        if (!items.length) return AKP.toast('เลือกเมนูก่อน');
+        D().orders.push({id: uid(), table: tid, items, time: new Date().toISOString(), status: 'new', src: 'staff'}); RESTO.save(); AKP.closeSheet(); render(); AKP.toast('ส่งเข้าครัวแล้ว');
+      }
+    });
+  });
+}
+
+/* ---------- ดึงออเดอร์จาก QR ---------- */
+function beep(){ try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.15, c.currentTime); o.start(); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .5); o.stop(c.currentTime + .5); } catch (e) {} }
+async function pull(){
+  const box = await RESTO.inbox(); if (!box) return;
+  const seen = new Set(D().seen); let n = 0;
+  let calls = 0;
+  box.slice().reverse().forEach(x => { if (seen.has(x.id) || !x.data) return;
+    if (x.data.kind === 'call') { D().calls = (D().calls || []).filter(c => !c.done && Date.now() - new Date(c.time) < 6 * 36e5); D().calls.push({id: x.id, table: x.data.table, what: x.data.what === 'bill' ? 'bill' : 'staff', time: new Date(x.time).toISOString()}); D().seen.push(x.id); calls++; return; }
+    if (x.data.kind !== 'order') return;
+    D().orders.push({id: x.id, table: x.data.table, items: (x.data.items || []).map(i => ({m: i.m, name: i.name, price: Number(i.price) || 0, qty: Number(i.qty) || 1, note: String(i.note || '').slice(0, 80)})), time: new Date(x.time).toISOString(), status: 'new', src: 'qr'});
+    D().seen.push(x.id); n++; });
+  if (calls && !n) { RESTO.save(); beep(); setTimeout(beep, 350); AKP.toast('มีโต๊ะเรียก ' + calls + ' โต๊ะ'); render(); }
+  if (n) {
+    if (calls) setTimeout(beep, 350);
+    if (D().seen.length > 3000) D().seen = D().seen.slice(-2000);
+    const cut = Date.now() - 120 * 864e5; D().orders = D().orders.filter(o => !o.bill || new Date(o.time) > cut);
+    RESTO.save(); beep(); AKP.toast('ออเดอร์ใหม่ ' + n + ' รายการ');
+    if (tab === 'kitchen' || tab === 'tables') render(); else render();
+  }
+}
+function loop(){ clearInterval(timer); timer = setInterval(() => { if (!document.hidden) pull(); }, 15000); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.id === 'reload') { pull(); AKP.toast('กำลังโหลด…'); }
+  if (b.dataset.st) { const o = D().orders.find(x => x.id === b.dataset.st); o.status = b.dataset.to; RESTO.save(); render(); }
+  if (b.dataset.cancel) AKP.confirm('ยกเลิกออเดอร์นี้', () => { D().orders.find(x => x.id === b.dataset.cancel).status = 'cancel'; RESTO.save(); render(); });
+  if (b.dataset.table) tableSheet(b.dataset.table);
+  if (b.dataset.callok) { const c = (D().calls || []).find(x => x.id === b.dataset.callok); if (c) { c.done = true; D().calls = D().calls.filter(x => !x.done); RESTO.save(); render(); } }
+  if (b.id === 'print') RESTO.printHtml(`<div class="stk">${D().tables.map(t => `<div>${RESTO.qr(RESTO.pubFile('rtorder', RESTO.qrLink(t)), 160)}<div style="font-size:20px">${esc(t.name)}</div><div>สแกนสั่งอาหาร · ${esc(D().public.name || '')}</div></div>`).join('')}</div>`);
+  if (b.id === 'addt') { const n = D().tables.length + 1; D().tables.push({id: uid(), name: 'โต๊ะ ' + n, k: RESTO.tkey()}); RESTO.save(); render(); }
+  if (b.id === 'rekey') AKP.confirm('เปลี่ยน QR ทุกโต๊ะ? QR ที่พิมพ์ไว้จะใช้ไม่ได้ ต้องพิมพ์ใหม่', () => { D().tables.forEach(t => t.k = RESTO.tkey()); RESTO.save(); render(); AKP.toast('เปลี่ยนแล้ว กดพิมพ์ QR ใหม่ได้เลย'); }, 'เปลี่ยน QR');
+  if (b.dataset.rmt) { if (open(b.dataset.rmt).length) return AKP.toast('โต๊ะนี้ยังมีรายการค้าง'); D().tables = D().tables.filter(t => t.id !== b.dataset.rmt); RESTO.save(); render(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'sday') { sday = e.target.value || today(); render(); }
+  if (e.target.id === 'orderOn') { D().public.orderOn = e.target.checked; RESTO.save(); }
+});
+setInterval(() => { if (tab === 'kitchen' && !document.querySelector('#akp-sheet.on')) { const y = window.scrollY; render(); window.scrollTo(0, y); } }, 60000);
+AKP.start({tool:'rtorder', store:'resto', name:'สั่งอาหาร QR & จอครัว', color:'#A07850', icon:ICON, blank:RESTO.blank, demo:RESTO.demo, migrate:RESTO.migrate, render: () => { RESTO.persistDemo(); render(); pull(); loop(); }});
+}
+</script>
+</body>
+</html>

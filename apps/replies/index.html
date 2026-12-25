@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>คลังข้อความ ตอบแชท — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 14px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;cursor:pointer}
+.cats .pill.on{background:var(--accent);color:#fff}
+.msgc{padding:16px;cursor:pointer;border:2px solid transparent;transition:border-color .15s}
+.msgc:active{border-color:var(--accent)}
+.msgc .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.msgc .h b{flex:1;font-size:17.5px}
+.msgc p{white-space:pre-wrap;color:var(--ink2);font-size:16.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.msgc .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.var{background:var(--sand-soft);color:var(--sand);border-radius:6px;padding:0 4px;font-weight:600}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+<button class="btn fab" id="fab">+ เพิ่มข้อความ</button>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, uid} = AKP;
+const ICON = '<path d="M4 6h16v10H9l-5 4z M8 10h8 M8 13h5"/>';
+const SHOPVARS = {'{ร้าน}':'name', '{บัญชี}':'bank', '{ค่าส่ง}':'ship'};
+let tab = 'msgs', cat = 'all', q = '';
+const D = () => AKP.data;
+const T = (c, title, text) => ({id:uid(), cat:c, title, text, uses:0});
+function starter(){
+  return [
+    T('ทักทาย','ทักทายลูกค้าใหม่','สวัสดีค่ะ ขอบคุณที่ทักมาที่ {ร้าน} นะคะ สนใจสินค้าตัวไหน บอกได้เลยค่ะ เดี๋ยวแอดมินช่วยดูให้'),
+    T('ทักทาย','ตอบนอกเวลา','ขอบคุณที่ทักมานะคะ ตอนนี้แอดมินอาจตอบช้าหน่อย ฝากรายละเอียดไว้ได้เลย จะรีบกลับมาตอบโดยเร็วที่สุดค่ะ'),
+    T('รายละเอียดสินค้า','รายละเอียดสินค้า','{สินค้า} ราคา {ราคา} ค่ะ\n• [จุดเด่นข้อ 1]\n• [จุดเด่นข้อ 2]\nสนใจรับกี่ชิ้นดีคะ'),
+    T('ไซซ์ / สี','ถามไซซ์','รบกวนขอส่วนสูง น้ำหนัก หรือรอบอกโดยประมาณได้ไหมคะ เดี๋ยวแอดมินช่วยเลือกไซซ์ที่พอดีให้ค่ะ'),
+    T('ไซซ์ / สี','สีที่มี','ตอนนี้มีสี [สี 1] [สี 2] [สี 3] ค่ะ ชอบโทนไหน เดี๋ยวส่งรูปจริงให้ดูได้เลยนะคะ'),
+    T('ค่าส่ง','ค่าจัดส่ง','ค่าส่ง {ค่าส่ง} ค่ะ ส่งทุกวันจันทร์–เสาร์ ได้รับภายใน 1–3 วันทำการนะคะ'),
+    T('การโอน','แจ้งเลขบัญชี','ยอดโอนทั้งหมด {ราคา} ค่ะ\n{บัญชี}\nโอนแล้วส่งสลิปในแชตนี้ได้เลยนะคะ'),
+    T('การโอน','ได้รับสลิปแล้ว','ได้รับยอดโอนแล้วค่ะ ขอบคุณมากนะคะ {ชื่อลูกค้า} รบกวนส่งชื่อ ที่อยู่ และเบอร์โทร สำหรับจัดส่งได้เลยค่ะ'),
+    T('ปิดการขาย','ชวนตัดสินใจ','ตัวนี้เหลือไม่เยอะแล้วนะคะ ถ้าสนใจ แอดมินจองไว้ให้ก่อนได้เลย โอนภายในวันนี้จัดส่งพรุ่งนี้ค่ะ'),
+    T('ปิดการขาย','โปรวันนี้','วันนี้มีโปร [รายละเอียดโปร] ถึง [วันที่] เท่านั้นนะคะ คุ้มมากค่ะ รับเลยไหมคะ'),
+    T('ปิดการขาย','ลูกค้าเงียบ','ยังสนใจ {สินค้า} อยู่ไหมคะ ถ้ามีคำถามเพิ่ม ถามแอดมินได้เลยนะคะ ยินดีช่วยเลือกค่ะ'),
+    T('หลังการขาย','แจ้งเลขพัสดุ','จัดส่งเรียบร้อยแล้วค่ะ เลขพัสดุ [เลขพัสดุ] ขอบคุณที่อุดหนุน {ร้าน} นะคะ ได้รับของแล้วรีวิวให้หน่อยจะดีใจมากค่ะ'),
+    T('หลังการขาย','ขอรีวิว','ได้รับของแล้วเป็นยังไงบ้างคะ ถ้าชอบ ฝากรีวิวหรือส่งรูปมาให้ร้านดูหน่อยนะคะ ขอบคุณมากค่ะ')
+  ];
+}
+function blank(){ return {v:1, shop:{name:'', bank:'', ship:''}, msgs:starter()}; }
+function demo(){ const d = blank(); d.shop = {name:'ร้านตัวอย่าง', bank:'กสิกรไทย 123-4-56789-0 ชื่อบัญชี ร้านตัวอย่าง', ship:'40 บาท (ส่งฟรีเมื่อซื้อครบ 500)'}; return d; }
+function migrate(d){ d = d || blank(); d.shop = Object.assign(blank().shop, d.shop || {}); d.msgs = d.msgs || []; return d; }
+const cats = () => [...new Set(D().msgs.map(m => m.cat).filter(Boolean))];
+const shopFill = t => Object.entries(SHOPVARS).reduce((s, [k, f]) => D().shop[f] ? s.split(k).join(D().shop[f]) : s, t);
+const vars = t => [...new Set((shopFill(t).match(/\{[^}]+\}/g) || []))];
+const hl = t => esc(t).replace(/(\{[^}]+\}|\[[^\]]+\])/g, '<span class="var">$1</span>');
+
+function renderTabs(){ document.getElementById('tabs').innerHTML = [['msgs','ข้อความ'],['shop','ข้อมูลร้าน']].map(([k,l]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}</button>`).join(''); document.getElementById('fab').hidden = tab !== 'msgs'; }
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'msgs' ? viewMsgs() : viewShop(); }
+function viewMsgs(){
+  let L = D().msgs.filter(m => (cat === 'all' || cat === 'top' || m.cat === cat) && (!q || (m.title + ' ' + m.text).toLowerCase().includes(q.toLowerCase())));
+  if (cat === 'top') L = L.filter(m => m.uses > 0).sort((a,b) => b.uses - a.uses).slice(0, 12);
+  const miss = !D().shop.name || !D().shop.bank;
+  return `${miss ? `<div class="card" style="background:var(--sand-soft)"><b>${th('ใส่ชื่อร้าน และเลขบัญชี ที่แท็บ "ข้อมูลร้าน"')}</b><div class="muted" style="font-size:15px">${th('ข้อความที่มี {ร้าน} {บัญชี} จะเติมให้อัตโนมัติ')}</div></div>` : ''}
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="in" id="q" placeholder="ค้นหาข้อความ" value="${esc(q)}"></div>
+    <div class="cats"><button class="pill ${cat==='all'?'on':''}" data-cat="all">ทั้งหมด</button><button class="pill sand ${cat==='top'?'on':''}" data-cat="top">ใช้บ่อย</button>${cats().map(c => `<button class="pill ${cat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <p class="muted" style="font-size:14.5px;margin-bottom:10px">${th('แตะการ์ด = คัดลอกไปวางในแชต · คำใน {วงเล็บปีกกา} ระบบถามให้เติมก่อน · [วงเล็บเหลี่ยม] แก้ในข้อความได้')}</p>
+    ${L.length ? L.map(m => `<div class="card msgc" data-use="${m.id}"><div class="h"><b>${th(m.title)}</b><span class="pill">${esc(m.cat)}</span></div><p>${hl(shopFill(m.text))}</p>
+      <div class="ft">${m.uses ? `<span class="muted" style="font-size:13.5px;margin-right:auto">ใช้แล้ว ${m.uses} ครั้ง</span>` : ''}<button class="btn sm soft" data-edit="${m.id}">แก้ไข</button><button class="btn sm" data-use="${m.id}">คัดลอก</button></div></div>`).join('') : `<div class="card empty">${th('ไม่พบข้อความ')}</div>`}`;
+}
+function viewShop(){
+  const s = D().shop;
+  return `<div class="card"><label class="f"><span>ชื่อร้าน → แทน {ร้าน}</span><input class="in" data-s="name" value="${esc(s.name)}"></label>
+    <label class="f"><span>ข้อมูลการโอน → แทน {บัญชี}</span><textarea class="in" data-s="bank" placeholder="เช่น กสิกรไทย 123-4-56789-0 ชื่อบัญชี ...">${esc(s.bank)}</textarea></label>
+    <label class="f"><span>ค่าส่ง → แทน {ค่าส่ง}</span><input class="in" data-s="ship" value="${esc(s.ship)}" placeholder="เช่น 40 บาท ส่งฟรีเมื่อซื้อครบ 500"></label>
+    <p class="muted" style="font-size:14.5px">${th('แก้แล้วบันทึกให้อัตโนมัติ · คำอื่นที่ใส่ในวงเล็บปีกกา เช่น {ชื่อลูกค้า} {ราคา} ระบบจะถามตอนคัดลอก')}</p></div>
+    <button class="btn soft block" id="reset">เพิ่มชุดข้อความตัวอย่างกลับมา</button>`;
+}
+function use(m){
+  const done = text => { m.uses = (m.uses || 0) + 1; AKP.save(); AKP.copy(text, 'คัดลอกแล้ว วางในแชตได้เลย'); AKP.closeSheet(); if (cat === 'top') render(); };
+  const v = vars(m.text);
+  if (!v.length) return done(shopFill(m.text));
+  AKP.sheet('เติมข้อมูลก่อนคัดลอก', v.map((k, i) => `<label class="f"><span>${esc(k.slice(1, -1))}</span><input class="in" data-v="${i}"></label>`).join('') + `<button class="btn block" id="ok">คัดลอกข้อความ</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => { let t = shopFill(m.text); v.forEach((k, i) => { const val = sh.querySelector(`[data-v="${i}"]`).value.trim(); if (val) t = t.split(k).join(val); }); done(t); };
+  });
+}
+function editSheet(m){
+  const isNew = !m, e = m || {title:'', cat: cat !== 'all' && cat !== 'top' ? cat : '', text:''};
+  AKP.sheet(isNew ? 'เพิ่มข้อความ' : 'แก้ไขข้อความ', `<label class="f"><span>ชื่อข้อความ</span><input class="in" id="mt" value="${esc(e.title)}" placeholder="เช่น แจ้งเลขบัญชี"></label>
+    <label class="f"><span>หมวด</span><input class="in" id="mc" list="cl" value="${esc(e.cat)}"><datalist id="cl">${cats().map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+    <label class="f"><span>ข้อความ</span><textarea class="in" id="mx" style="min-height:160px">${esc(e.text)}</textarea></label>
+    <p class="muted" style="font-size:14px;margin:-4px 0 12px">${th('ใช้ได้: {ร้าน} {บัญชี} {ค่าส่ง} {ชื่อลูกค้า} {ราคา} {สินค้า} หรือตั้งเองในวงเล็บปีกกา')}</p>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่ม' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบข้อความ</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => { const title = sh.querySelector('#mt').value.trim(), text = sh.querySelector('#mx').value.trim(); if (!title || !text) return AKP.toast('ใส่ชื่อและข้อความก่อน'); const t = m || {id:uid(), uses:0}; Object.assign(t, {title, text, cat: sh.querySelector('#mc').value.trim() || 'อื่นๆ'}); if (isNew) D().msgs.push(t); AKP.save(); AKP.closeSheet(); render(); };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบข้อความ "' + m.title + '"', () => { D().msgs = D().msgs.filter(x => x !== m); AKP.save(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#akp-sheet')) return;
+  const b = e.target.closest('button,[data-use]'); if (!b) return;
+  const find = id => D().msgs.find(x => x.id === id);
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.dataset.cat) { cat = b.dataset.cat; render(); return; }
+  if (b.dataset.edit) { e.stopPropagation(); editSheet(find(b.dataset.edit)); return; }
+  if (b.dataset.use) { use(find(b.dataset.use)); return; }
+  if (b.id === 'fab') { editSheet(null); return; }
+  if (b.id === 'reset') { const have = new Set(D().msgs.map(m => m.title)); const add = starter().filter(m => !have.has(m.title)); D().msgs.push(...add); AKP.save(); AKP.toast('เพิ่ม ' + add.length + ' ข้อความ'); tab = 'msgs'; render(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { q = t.value; const p = t.selectionStart; render(); const s = document.getElementById('q'); s.focus(); s.setSelectionRange(p, p); }
+  if (t.dataset.s) { D().shop[t.dataset.s] = t.value; AKP.save(); }
+});
+AKP.start({tool:'replies', name:'คลังข้อความ ตอบแชท', color:'#9A8AB8', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

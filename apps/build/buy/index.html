@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP จัดซื้อ</title>
+<meta name="claude:search" content="โปรแกรมจัดซื้อวัสดุก่อสร้าง หน้างานขอซื้อ เทียบราคาหลายร้านในตารางเดียว เจ้าของอนุมัติ ออกใบสั่งซื้อ รับของเข้าพร้อมรูป จ่ายเงินร้าน และดูประวัติราคาที่เคยซื้อเทียบกับ BOQ โทนเขียวเข้มกับส้มแบบเดียวกับ AKP BOQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.pr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;cursor:pointer}
+.pr:hover{border-color:var(--gold)}
+.steps{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.steps span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#ece4d4;color:#7a776d}
+.steps span.on{background:var(--ch);color:#fff}.steps span.done{background:#E6EDDF;color:var(--green)}
+.cmp td.best{background:#e5f1e2;font-weight:800}
+.cmp input{width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:15px;text-align:right}
+.irow{display:grid;grid-template-columns:minmax(0,2fr) 80px 80px minmax(0,1.3fr) 36px;gap:6px;margin-top:6px}
+.irow input,.irow select{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font-size:16px;background:#fff}
+@media(max-width:600px){.irow{grid-template-columns:1fr 70px 70px 36px}.irow select{grid-column:1/-1;order:5}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<datalist id="boqItems"></datalist>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,thDate,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+let V='open';
+const STEPS=['ขอซื้อ','เทียบราคา','อนุมัติ','สั่งซื้อ','รับของ','จ่ายเงิน'];
+const recvd=pr=>{const R=recs('recv').filter(r=>r.data.pr===pr.id);return(pr.data.items||[]).map((it,k)=>R.reduce((s,r)=>s+num((r.data.q||[])[k]),0))};
+function stage(pr){if(pr.status==='no')return-1;const q=pr.data.pick!=null&&pr.data.pick>-1;const rv=recvd(pr);const full=(pr.data.items||[]).every((it,k)=>rv[k]>=num(it.q));
+ if(pr.data.paid&&full)return 6;if(pr.data.paid||full&&pr.data.po)return pr.data.paid?5:5;if(pr.data.po)return rv.some(x=>x>0)?4:3;if(pr.status==='ok')return 2.5;return q?2:1}
+function stLabel(pr){const s=stage(pr);if(s<0)return['ไม่อนุมัติ','bad'];if(s===6)return['ครบแล้ว','ok'];if(s===5)return[pr.data.paid?'จ่ายแล้ว รอของ':'รับของครบ รอจ่ายเงิน','warn'];if(s===4)return['รับของบางส่วน','warn'];if(s===3)return['สั่งแล้ว รอของ',''];if(s===2.5)return['อนุมัติแล้ว รอออกใบสั่งซื้อ','warn'];if(s===2)return['เทียบราคาแล้ว รออนุมัติ','warn'];return['รอเทียบราคา','']}
+const done=pr=>stage(pr)===6||stage(pr)<0;
+/* last price paid for an item name, and the BOQ material price */
+function history(){const H={};recs('pr').filter(x=>x.status==='ok'&&x.data.po).sort((a,b)=>a.data.po.d<b.data.po.d?-1:1).forEach(pr=>(pr.data.items||[]).forEach((it,k)=>{const v=A.itemPrice(pr,k);if(!v)return;const q=pr.data.quotes[pr.data.pick];(H[it.n]=H[it.n]||[]).push({d:pr.data.po.d,v,u:it.u,shop:q.shop,pid:pr.project_id})}));return H}
+function boqPrice(p,name){for(const c of p.cats||[])for(const it of c.items||[])if(it.name===name)return{mat:num(it.mat),u:it.unit,c:c.id};return null}
+
+function render(){const p=P();if(!p){$('#main').innerHTML=A.emptyHTML('AKP จัดซื้อ');return}
+ $('#boqItems').innerHTML=(p.cats||[]).flatMap(c=>(c.items||[]).filter(it=>num(it.mat)>0).map(it=>`<option value="${esc(it.name)}">`)).join('');
+ const L=recs('pr',p.id).slice().sort((a,b)=>a.created_at<b.created_at?1:-1);const open=L.filter(x=>!done(x));
+ const wait=L.filter(x=>x.status==='req').length,owe=L.filter(x=>x.data.po&&!x.data.paid&&x.status==='ok').reduce((s,x)=>s+A.prTotal(x),0);
+ const bought=recs('recv',p.id).reduce((s,r)=>s+A.recvValue(r),0);
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${open.length?`มี ${open.length} รายการขอซื้อที่ยังไม่จบ`:'ไม่มีรายการขอซื้อค้าง'}</h1><p class="lead">${esc(p.name)} · หน้างานขอซื้อ ออฟฟิศเทียบราคาหลายร้าน เจ้าของอนุมัติ แล้วออกใบสั่งซื้อ รับของ และจ่ายร้าน ครบในที่เดียว</p>
+ <div class="kpis sec"><div><span>รออนุมัติ</span><b>${wait}</b><small>รายการ</small></div><div><span>ของที่รับเข้าแล้ว</span><b>${fm(bought,0)}</b><small>นับเป็นต้นทุนในคุมงบ (ไม่รวม VAT)</small></div><div><span>ค้างจ่ายร้าน</span><b>${fm(owe,0)}</b><small>สั่งแล้วยังไม่จ่าย</small></div><div><span>ขอซื้อทั้งหมด</span><b>${L.length}</b><small>รายการในโครงการนี้</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}<div class="row sp"><div class="tabs">${[['open','กำลังดำเนินการ'],['all','ทั้งหมด'],['hist','ประวัติราคา']].map(([k,n])=>`<button data-v="${k}" aria-selected="${V===k}">${n}</button>`).join('')}</div><button class="btn g" data-a="new">+ ขอซื้อ</button></div><div class="sec" id="body"></div></div>`;
+ $('#body').innerHTML=V==='hist'?vHist(p):list(p,V==='open'?open:L);A.hydrate($('#body'))}
+function list(p,L){if(!L.length)return'<p class="note">ยังไม่มีรายการ กด "ขอซื้อ" เพื่อเริ่ม หน้างานกดขอจากมือถือได้</p>';
+ return L.map(pr=>{const s=stage(pr),lb=stLabel(pr);const its=pr.data.items||[];return`<div class="pr" data-pr="${esc(pr.id)}"><div class="row sp"><div><b>${esc(its.slice(0,3).map(x=>x.n).join(', '))}${its.length>3?` และอีก ${its.length-3} รายการ`:''}</b><p class="muted small">ขอเมื่อ ${esc(thDate(pr.d))} โดย ${esc(pr.data.by||'-')}${pr.data.need?` · ต้องการวันที่ ${esc(thDate(pr.data.need))}`:''}${pr.data.po?` · ${esc(pr.data.po.no)}`:''}</p></div><div class="row"><span class="chip ${lb[1]}">${lb[0]}</span>${A.prTotal(pr)?`<b>${fm(A.prTotal(pr),0)}</b>`:''}</div></div>
+ ${s>0?`<div class="steps">${STEPS.map((t,i)=>`<span class="${i+1<Math.floor(s+.5)||s===6?'done':i+1===Math.round(s)||(s===2.5&&i===2)?'on':''}">${t}</span>`).join('')}</div>`:''}</div>`}).join('')}
+function vHist(p){const H=history();const names=Object.keys(H).sort((a,b)=>a.localeCompare(b,'th'));if(!names.length)return'<p class="note">ยังไม่มีประวัติราคา จะเริ่มเก็บเมื่อออกใบสั่งซื้อครั้งแรก</p>';
+ return`<table class="tbl stack"><thead><tr><th>รายการ</th><th class="num">ซื้อล่าสุด</th><th>ร้าน</th><th class="num">ราคาใน BOQ</th><th class="num">ต่าง</th></tr></thead><tbody>${names.map(n=>{const L=H[n],x=L[L.length-1],b=boqPrice(p,n);const diff=b&&b.mat?(x.v-b.mat)/b.mat*100:null;return`<tr><td><b>${esc(n)}</b><br><small class="muted">ซื้อ ${L.length} ครั้ง${L.length>1?` · ต่ำสุด ${fm(Math.min(...L.map(y=>y.v)))}`:''}</small></td><td class="num">${fm(x.v)} / ${esc(x.u||'')}<br><small class="muted">${esc(thDate(x.d))}</small></td><td>${esc(x.shop||'')}</td><td class="num">${b?fm(b.mat):'-'}</td><td class="num">${diff==null?'-':`<b style="color:${diff>5?'var(--red)':diff<-5?'var(--green)':'inherit'}">${diff>0?'+':''}${A.pct(diff)}%</b>`}</td></tr>`}).join('')}</tbody></table><p class="muted small sec">ราคาไม่รวม VAT ถ้าซื้อจริงแพงกว่าราคาใน BOQ เกิน 5% ควรอัปเดตคลังราคา เพื่อให้ใบเสนอราคางานหน้าไม่ขาดทุน</p>`}
+
+/* ---------- forms ---------- */
+function formNew(p,pr0){const d=pr0?JSON.parse(JSON.stringify(pr0.data)):{items:[{n:'',q:'',u:'',c:''}],need:A.addDays(today(),2),note:''};
+ const draw=()=>`<p class="muted small">พิมพ์ชื่อของ ระบบจะเสนอรายการจาก BOQ ให้เลือก</p>${d.items.map((it,k)=>`<div class="irow"><input data-in="${k}" list="boqItems" value="${esc(it.n)}" placeholder="ของที่ต้องการ"><input data-iq="${k}" inputmode="decimal" value="${esc(it.q)}" placeholder="จำนวน"><input data-iu="${k}" value="${esc(it.u)}" placeholder="หน่วย"><select data-ic="${k}" aria-label="หมวด">${A.catOptions(p,it.c||(p.cats||[])[0]?.id)}</select><button type="button" class="ib" data-idel="${k}" aria-label="ลบ">✕</button></div>`).join('')}
+ <button type="button" class="btn s" data-a="iadd">+ เพิ่มรายการ</button>
+ <div class="grid2"><label class="f">ต้องการของวันที่<input type="date" id="nd" value="${esc(d.need||'')}"></label><label class="f">หมายเหตุ<input id="nn" value="${esc(d.note||'')}" placeholder="เช่น ส่งหน้างานก่อน 8 โมง"></label></div>
+ <div class="row sp">${pr0?'<button class="btn red" data-a="del">ลบคำขอ</button>':'<span></span>'}<button class="btn d" data-a="ok">${pr0?'บันทึก':'ส่งขอซื้อ'}</button></div>`;
+ const b=openDlg(pr0?'แก้ไขคำขอซื้อ':'ขอซื้อของ',draw());
+ const read=()=>{d.items=d.items.map((it,k)=>({n:b.querySelector(`[data-in="${k}"]`).value.trim(),q:b.querySelector(`[data-iq="${k}"]`).value,u:b.querySelector(`[data-iu="${k}"]`).value.trim(),c:b.querySelector(`[data-ic="${k}"]`).value}));d.need=b.querySelector('#nd').value;d.note=b.querySelector('#nn').value.trim()};
+ b.onchange=e=>{const k=e.target.dataset.in;if(k===undefined)return;const bp=boqPrice(p,e.target.value);if(bp){const u=b.querySelector(`[data-iu="${k}"]`);if(!u.value)u.value=bp.u;b.querySelector(`[data-ic="${k}"]`).value=bp.c}};
+ b.onclick=async e=>{const a=e.target.closest('[data-a],[data-idel]');if(!a)return;
+  if(a.dataset.idel!==undefined){read();d.items.splice(+a.dataset.idel,1);if(!d.items.length)d.items.push({n:'',q:'',u:'',c:''});b.innerHTML=draw();return}
+  if(a.dataset.a==='iadd'){read();d.items.push({n:'',q:'',u:'',c:''});b.innerHTML=draw();b.querySelector(`[data-in="${d.items.length-1}"]`).focus();return}
+  if(a.dataset.a==='del'){if(await ask('ลบคำขอซื้อนี้?','ลบ',true)){await delRec(pr0);render()}return}
+  read();d.items=d.items.filter(x=>x.n&&num(x.q)>0);if(!d.items.length){toast('ใส่ของและจำนวนอย่างน้อย 1 รายการ');return}
+  const r=pr0||{module:'buy',kind:'pr',project_id:p.id,d:today(),status:'req'};r.data={...(r.data||{}),...d};if(!pr0)A.logStep(r,'ขอซื้อ',d.items.length+' รายการ');await saveRec(r);closeDlg();render();toast(pr0?'บันทึกแล้ว':'ส่งคำขอซื้อแล้ว')}}
+function openPR(p,pr){const its=pr.data.items||[];const Q=pr.data.quotes||[];const H=history();const rv=recvd(pr);const s=stage(pr);
+ const best=its.map((it,k)=>{let m=Infinity,bi=-1;Q.forEach((q,qi)=>{const v=num((q.p||[])[k])/(q.vat?1.07:1);if(v>0&&v<m){m=v;bi=qi}});return bi});
+ const tot=q=>its.reduce((a,it,k)=>a+num(it.q)*num((q.p||[])[k]),0)+num(q.ship);
+ const cheapest=Q.length?Q.map((q,i)=>({i,t:tot(q)/(q.vat?1.07:1)})).sort((a,b)=>a.t-b.t)[0].i:-1;
+ const editable=!pr.data.po&&(S.admin||pr.status==='req');
+ const b=openDlg('คำขอซื้อ',`<div class="row sp"><div><b>${esc(A.projName(pr.project_id))}</b><p class="muted small">ขอ ${esc(thDate(pr.d))} โดย ${esc(pr.data.by||'-')}${pr.data.need?' · ต้องการ '+esc(thDate(pr.data.need)):''}${pr.data.note?' · '+esc(pr.data.note):''}</p></div><span class="chip ${stLabel(pr)[1]}">${stLabel(pr)[0]}</span></div>
+ <div class="scroll"><table class="tbl cmp"><thead><tr><th>รายการ</th><th class="num">จำนวน</th>${Q.map((q,qi)=>`<th class="num">${esc(q.shop)}${q.vat?'<br><small>รวม VAT</small>':''}${qi===pr.data.pick?' ✓':''}</th>`).join('')}<th class="num">เคยซื้อ</th></tr></thead>
+ <tbody>${its.map((it,k)=>{const h=H[it.n];const last=h&&h[h.length-1];return`<tr><td>${esc(it.n)}<br><small class="muted">${esc(A.catName(p,it.c))}</small></td><td class="num">${fq(it.q)} ${esc(it.u)}${pr.data.po?`<br><small class="muted">รับแล้ว ${fq(rv[k])}</small>`:''}</td>${Q.map((q,qi)=>`<td class="num ${best[k]===qi&&Q.length>1?'best':''}">${num((q.p||[])[k])?fm(num(q.p[k])):'-'}</td>`).join('')}<td class="num">${last?fm(last.v):'-'}</td></tr>`}).join('')}
+ ${Q.length?`<tr><td><b>ค่าส่ง</b></td><td></td>${Q.map(q=>`<td class="num">${fm(num(q.ship))}</td>`).join('')}<td></td></tr><tr><td><b>รวม</b></td><td></td>${Q.map((q,qi)=>`<td class="num ${qi===cheapest&&Q.length>1?'best':''}"><b>${fm(tot(q))}</b>${editable?`<br><button class="btn s ${qi===pr.data.pick?'d':''}" data-pick="${qi}" style="margin-top:4px">${qi===pr.data.pick?'เลือกแล้ว':'เลือกร้านนี้'}</button>`:''}</td>`).join('')}<td></td></tr>`:''}</tbody></table></div>
+ ${Q.length>1&&cheapest>-1?`<p class="small">ร้านที่ถูกที่สุดรวมทั้งหมด: <b>${esc(Q[cheapest].shop)}</b> (เทียบแบบไม่รวม VAT)</p>`:''}
+ ${editable?'<button class="btn s" data-a="quote">+ ใส่ราคาร้าน</button>':''}
+ ${Q.some(q=>(q.photos||[]).length)?`<div><b class="small">รูปใบเสนอราคา</b>${A.thumbs(Q.flatMap(q=>q.photos||[]))}</div>`:''}
+ <div class="row">${pr.status==='req'&&S.admin?'<button class="btn g" data-a="ok">อนุมัติ</button><button class="btn red" data-a="no">ไม่อนุมัติ</button>':''}
+ ${pr.status==='ok'&&!pr.data.po&&pr.data.pick!=null&&pr.data.pick>-1?'<button class="btn g" data-a="po">ออกใบสั่งซื้อ</button>':''}
+ ${pr.data.po?'<button class="btn" data-a="podoc">ดูใบสั่งซื้อ</button>':''}
+ ${pr.data.po&&its.some((it,k)=>rv[k]<num(it.q))?'<button class="btn d" data-a="recv">รับของเข้า</button>':''}
+ ${pr.data.po&&!pr.data.paid&&S.admin?'<button class="btn" data-a="pay">บันทึกจ่ายร้าน</button>':''}
+ ${editable?'<button class="btn" data-a="edit">แก้รายการ</button>':''}</div>
+ ${recs('recv').filter(r=>r.data.pr===pr.id).map(r=>`<div class="note"><b>รับของ ${esc(thDate(r.d))}</b> โดย ${esc(r.data.by||'-')} · ${(r.data.q||[]).map((q,k)=>num(q)?esc(its[k]?.n)+' '+fq(q):'').filter(Boolean).join(', ')}${r.data.note?' · '+esc(r.data.note):''}${A.thumbs(r.data.photos)}</div>`).join('')}
+ ${pr.data.paid?`<p class="note">จ่ายร้านแล้ว ${esc(thDate(pr.data.paid.d))} ${fm(num(pr.data.paid.amt))} บาท ${esc(pr.data.paid.method||'')}</p>${A.thumbs(pr.data.paid.slip)}`:''}
+ <h3>ประวัติ</h3>${A.trail(pr)||'<p class="muted small">-</p>'}`);
+ b.onclick=async e=>{const t=e.target.closest('[data-a],[data-pick]');if(!t)return;const a=t.dataset.a;
+  if(t.dataset.pick!==undefined){pr.data.pick=+t.dataset.pick;A.logStep(pr,'เลือกร้าน',Q[pr.data.pick].shop+' '+fm(tot(Q[pr.data.pick]))+' บาท');await saveRec(pr);openPR(p,pr);render();return}
+  if(a==='quote')formQuote(p,pr);if(a==='edit')formNew(p,pr);
+  if(a==='ok'||a==='no'){await decide(pr,a);openPR(p,pr);render()}
+  if(a==='po'){const y=String(new Date().getFullYear()+543).slice(2),m=String(new Date().getMonth()+1).padStart(2,'0');const n=recs('pr').filter(x=>x.data.po&&x.data.po.no.startsWith('PO-'+y+m)).length+1;pr.data.po={no:`PO-${y}${m}-${String(n).padStart(3,'0')}`,d:today()};A.logStep(pr,'ออกใบสั่งซื้อ',pr.data.po.no);await saveRec(pr);render();poDoc(p,pr)}
+  if(a==='podoc')poDoc(p,pr);if(a==='recv')formRecv(p,pr);if(a==='pay')formPay(pr)}}
+async function decide(pr,a){let why='';if(a==='no'){why=await A.askText('ไม่อนุมัติคำขอซื้อนี้เพราะอะไร','เช่น ยังมีของเหลือหน้างาน','ไม่อนุมัติ');if(why===null)return false}await A.decideRec(pr,a==='ok',why);toast(a==='ok'?'อนุมัติแล้ว':'ไม่อนุมัติ');return true}
+function formQuote(p,pr){const its=pr.data.items||[];const q={shop:'',p:its.map(()=>''),vat:false,ship:'',photos:[]};
+ const b=openDlg('ใส่ราคาร้าน',`<label class="f">ชื่อร้าน<input id="qs" placeholder="เช่น ร้านวัสดุใกล้หน้างาน"></label>${its.map((it,k)=>`<label class="f">${esc(it.n)} (${fq(it.q)} ${esc(it.u)}) ราคาต่อ${esc(it.u||'หน่วย')}<input data-qp="${k}" inputmode="decimal"></label>`).join('')}<div class="grid2"><label class="f">ค่าส่ง<input id="qh" inputmode="decimal" placeholder="0"></label><label class="row small" style="font-weight:700;align-self:end"><input type="checkbox" id="qv" style="width:22px;height:22px"> ราคานี้รวม VAT แล้ว</label></div><div><b class="small">รูปใบเสนอราคา (ไม่บังคับ)</b>${A.photoBox(q.photos)}</div><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกราคา</button></div>`);
+ A.bindPhotos(b,q.photos,p.id);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;q.shop=b.querySelector('#qs').value.trim();if(!q.shop){toast('ใส่ชื่อร้าน');return}q.p=its.map((it,k)=>num(b.querySelector(`[data-qp="${k}"]`).value));q.vat=b.querySelector('#qv').checked;q.ship=num(b.querySelector('#qh').value);
+  pr.data.quotes=(pr.data.quotes||[]).concat([q]);if(pr.data.pick==null||pr.data.pick<0){const t=x=>its.reduce((a,it,k)=>a+num(it.q)*num(x.p[k]),0)+num(x.ship);pr.data.pick=pr.data.quotes.map((x,i)=>({i,t:t(x)/(x.vat?1.07:1)})).filter(x=>x.t>0).sort((a,b)=>a.t-b.t)[0]?.i??-1}
+  A.logStep(pr,'ใส่ราคาร้าน',q.shop);await saveRec(pr);openPR(p,pr);render()}}
+function formRecv(p,pr){const its=pr.data.items||[];const rv=recvd(pr);const data={photos:[]};
+ const b=openDlg('รับของเข้า',`<p class="muted small">${esc(pr.data.po.no)} · ใส่จำนวนที่มาส่งจริงรอบนี้</p>${its.map((it,k)=>`<label class="f">${esc(it.n)} (สั่ง ${fq(it.q)} รับแล้ว ${fq(rv[k])} ${esc(it.u)})<input data-rq="${k}" inputmode="decimal" value="${Math.max(0,num(it.q)-rv[k])}"></label>`).join('')}<div><b class="small">รูปของที่มาส่ง / ใบส่งของ</b>${A.photoBox(data.photos)}</div><label class="f">หมายเหตุ<input id="rn" placeholder="เช่น แตก 2 แผ่น ร้านจะส่งเปลี่ยน"></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกรับของ</button></div>`);
+ A.bindPhotos(b,data.photos,p.id);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const q=its.map((it,k)=>num(b.querySelector(`[data-rq="${k}"]`).value));if(!q.some(x=>x>0)){toast('ใส่จำนวนที่รับ');return}
+  await saveRec({module:'buy',kind:'recv',project_id:pr.project_id,d:today(),data:{pr:pr.id,q,photos:data.photos.slice(),note:b.querySelector('#rn').value.trim()}});A.logStep(pr,'รับของ',q.filter(x=>x>0).length+' รายการ');await saveRec(pr);closeDlg();render();toast('บันทึกรับของแล้ว')}}
+function formPay(pr){const amt=A.prTotal(pr);const data={slip:[]};const b=openDlg('จ่ายเงินร้าน',`<p>${esc(pr.data.po.no)} · ${esc(pr.data.quotes[pr.data.pick].shop)}</p><div class="grid2"><label class="f">จำนวนเงิน<input id="pa" inputmode="decimal" value="${amt}"></label><label class="f">วันที่จ่าย<input type="date" id="pd" value="${today()}"></label><label class="f">จ่ายทาง<select id="pm"><option>โอน</option><option>เงินสด</option><option>เช็ค</option><option>เครดิตร้าน</option></select></label></div><div><b class="small">สลิป</b>${A.photoBox(data.slip)}</div><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกจ่ายแล้ว</button></div>`);
+ A.bindPhotos(b,data.slip,pr.project_id);b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;pr.data.paid={d:b.querySelector('#pd').value||today(),amt:num(b.querySelector('#pa').value),method:b.querySelector('#pm').value,slip:data.slip.slice()};A.logStep(pr,'จ่ายเงินร้าน',fm(pr.data.paid.amt)+' บาท');await saveRec(pr);closeDlg();render();toast('บันทึกแล้ว')}}
+function poDoc(p,pr){const q=pr.data.quotes[pr.data.pick];const its=pr.data.items||[];const sub=its.reduce((a,it,k)=>a+r2(num(it.q)*num(q.p[k])),0)+num(q.ship);const pre=q.vat?r2(sub/1.07):sub,vat=q.vat?r2(sub-pre):0;
+ const inner=`<div class="q">${A.docHead(null,'ใบสั่งซื้อ','PURCHASE ORDER',[['เลขที่',pr.data.po.no],['วันที่',thDate(pr.data.po.d)],['ต้องการของ',pr.data.need?thDate(pr.data.need):'-']])}
+ <div class="cust"><div><b>ผู้ขาย</b> ${esc(q.shop)}</div><div><b>ส่งของที่</b> ${esc(p.site||p.name)}</div><div style="grid-column:1/-1"><b>งาน</b> ${esc(p.name)}</div></div>
+ <table class="it"><thead><tr><th style="width:36px">ที่</th><th>รายการ</th><th style="width:70px">จำนวน</th><th style="width:56px">หน่วย</th><th style="width:96px">ราคาต่อหน่วย</th><th style="width:100px">จำนวนเงิน</th></tr></thead><tbody>${its.map((it,k)=>`<tr><td class="c">${k+1}</td><td>${esc(it.n)}</td><td class="r">${fq(it.q)}</td><td class="c">${esc(it.u)}</td><td class="r">${fm(num(q.p[k]))}</td><td class="r">${fm(num(it.q)*num(q.p[k]))}</td></tr>`).join('')}${num(q.ship)?`<tr><td></td><td>ค่าขนส่ง</td><td></td><td></td><td></td><td class="r">${fm(num(q.ship))}</td></tr>`:''}</tbody></table>
+ <div class="tot"><div class="tw">(${A.bahtText(sub)})</div><table class="tt">${q.vat?`<tr><td>มูลค่าก่อน VAT</td><td>${fm(pre)}</td></tr><tr><td>VAT 7%</td><td>${fm(vat)}</td></tr>`:''}<tr class="gt"><td>รวมทั้งสิ้น</td><td>${fm(sub)}</td></tr></table></div>
+ ${pr.data.note?`<h4>หมายเหตุ</h4><p>${esc(pr.data.note)}</p>`:''}${A.sig('ผู้สั่งซื้อ','ผู้ขาย')}${A.foot()}</div>`;
+ A.showDoc('ใบสั่งซื้อ '+pr.data.po.no,inner,'ใบสั่งซื้อ '+A.safe(pr.data.po.no)+' '+A.safe(q.shop)+'.html')}
+
+document.addEventListener('click',e=>{const p=P();if(!p||e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-a],[data-pr]');if(!t)return;const d=t.dataset;
+ if(d.v){V=d.v;render();return}if(d.a==='new')formNew(p);if(d.pr)openPR(p,S.recs.find(x=>x.id===d.pr))});
+A.init('buy','AKP จัดซื้อ',()=>{render();const h=A.hashAct(),p=P();if(p&&h==='new'){A.clearHash();formNew(p)}if(p&&h==='recv'){A.clearHash();V='open';const pr=recs('pr',p.id).find(x=>x.data.po&&stage(x)<5);if(pr)formRecv(p,pr);else toast('ไม่มีใบสั่งซื้อที่รอของ')}});
+}
+</script>
+</body>
+</html>

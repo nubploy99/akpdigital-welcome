@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ตามงาน & กำหนดส่ง — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+/* ตามงาน & กำหนดส่ง (ไอเดียพี่อุ่นใหญ่ 13 ธ.ค.) — คิวงาน เตือนกำหนดส่ง สรุปผลส่งหัวหน้า · งานจากรายงานการประชุมส่งเข้ามาได้ */
+{
+const {esc, th, uid} = AKP, O = OFFICE;
+const ICON = '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.5h6v3H9z"/><path d="M8 11l2 2 4-4M8 17h8"/>';
+const D = () => AKP.data;
+const ST = {todo: ['ยังไม่เริ่ม', 'info'], doing: ['กำลังทำ', 'wait'], done: ['เสร็จแล้ว', 'ok']};
+let tab = 'today', fSt = 'open', fWho = '', q = '', per = 'week', from = '', to = '', groupBy = 'who';
+
+function dueTxt(t){
+  if (!t.due) return '';
+  if (t.status === 'done') return 'กำหนด ' + O.thDate(t.due, true);
+  const n = O.daysFrom(t.due);
+  return n < 0 ? 'เลยกำหนด ' + (-n) + ' วัน' : n === 0 ? 'ครบกำหนดวันนี้' : n === 1 ? 'พรุ่งนี้' : 'อีก ' + n + ' วัน · ' + O.thDate(t.due, true);
+}
+function row(t){
+  const n = t.due && t.status !== 'done' ? O.daysFrom(t.due) : null;
+  return `<div class="tk${t.status === 'done' ? ' ok' : ''}"><button class="done" data-tg="${t.id}" aria-label="ทำเสร็จ">${t.status === 'done' ? '✓' : ''}</button>
+    <div class="b"><b>${th(t.title)}</b><div class="m">${t.status === 'doing' ? `<span class="st wait">กำลังทำ</span>` : ''}${t.due ? `<span class="st ${n != null && n < 0 ? 'bad' : n != null && n <= 1 ? 'wait' : 'info'}">${th(dueTxt(t))}</span>` : ''}${t.who ? `<span>${th('👤 ' + t.who)}</span>` : ''}${t.dept ? `<span>${th('· ' + t.dept)}</span>` : ''}${t.repeat ? `<span>${th('· 🔁 ' + (t.repeat === 'week' ? 'ทุกสัปดาห์' : 'ทุกเดือน'))}</span>` : ''}</div>
+    ${t.src ? `<div class="m">${th('📌 จาก' + t.src)}</div>` : ''}</div><button class="btn sm soft" data-ed="${t.id}">แก้</button></div>`;
+}
+const open = () => D().tasks.filter(t => t.status !== 'done');
+
+function render(){
+  const late = open().filter(t => t.due && O.daysFrom(t.due) < 0).length;
+  document.getElementById('tabs').innerHTML = [['today', 'วันนี้', late], ['all', 'งานทั้งหมด'], ['report', 'สรุปส่งหัวหน้า'], ['kit', 'หัวกระดาษ'], ['conf', 'ตั้งค่า']].map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const app = document.getElementById('app');
+  app.innerHTML = tab === 'today' ? vToday() : tab === 'all' ? vAll() : tab === 'report' ? vReport() : tab === 'kit' ? O.kitView() : vConf();
+  O.fitPreview(app);
+}
+AKP.rerender = render;
+const quick = () => `<div class="card"><div class="qadd"><input class="in" id="qt" placeholder="พิมพ์งานใหม่ แล้วกด Enter"><input class="in" id="qw" placeholder="ผู้รับผิดชอบ" list="ofwho"><input class="in" type="date" id="qd"><button class="btn" id="qadd">+ เพิ่ม</button></div>${whoList()}</div>`;
+const whoList = () => `<datalist id="ofwho">${[...new Set(D().tasks.map(t => t.who).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
+
+function vToday(){
+  const o = open(), g = {late: [], today: [], soon: [], week: [], later: [], none: []};
+  o.forEach(t => { if (!t.due) return g.none.push(t); const n = O.daysFrom(t.due); (n < 0 ? g.late : n === 0 ? g.today : n === 1 ? g.soon : n <= 7 ? g.week : g.later).push(t); });
+  Object.values(g).forEach(a => a.sort((x, y) => (x.due || '9').localeCompare(y.due || '9')));
+  const doneWeek = D().tasks.filter(t => t.status === 'done' && t.doneAt && O.daysFrom(t.doneAt.slice(0, 10)) >= -6).length;
+  const sec = (k, label, cls) => g[k].length ? `<div class="grp"><span class="pill ${cls}">${th(label)}</span><b>${g[k].length}</b></div>${g[k].map(row).join('')}` : '';
+  return `<div class="stats"><div class="stat"><span>เลยกำหนด</span><b style="color:#7E3B3B">${g.late.length}</b></div><div class="stat"><span>ต้องส่งวันนี้–พรุ่งนี้</span><b>${g.today.length + g.soon.length}</b></div><div class="stat"><span>ภายใน 7 วัน</span><b>${g.week.length}</b></div><div class="stat"><span>เสร็จใน 7 วันนี้</span><b style="color:#2F5546">${doneWeek}</b></div></div>
+    ${quick()}
+    <div class="card">${o.length ? sec('late', 'เลยกำหนด', 'rose') + sec('today', 'ครบกำหนดวันนี้', 'sand') + sec('soon', 'พรุ่งนี้', 'sand') + sec('week', 'ภายใน 7 วัน', '') + sec('later', 'ถัดไป', 'sage') + sec('none', 'ไม่มีกำหนด', 'sage')
+      : `<div class="empty"><img src="${O.mascot('relax')}" alt="" style="width:130px;height:130px;object-fit:contain;display:block;margin:0 auto 8px"><b>${th('ไม่มีงานค้าง พักจิบชาได้เลย')}</b>${th('เพิ่มงานด้านบน หรือส่งงานมาจากรายงานการประชุม')}</div>`}</div>
+    <div class="how">${th('🏃 มีงานเลยกำหนดหรือใกล้ส่ง น้องจะชูป้ายวิ่งเตือนด้านล่างจอ ทุกโปรแกรมในชุดออฟฟิศ · แตะที่น้องเพื่อดูงานและกดเสร็จได้เลย')}</div>`;
+}
+function vAll(){
+  const who = [...new Set(D().tasks.map(t => t.who).filter(Boolean))];
+  let L = D().tasks.slice();
+  if (fSt === 'open') L = L.filter(t => t.status !== 'done'); else if (fSt) L = L.filter(t => t.status === fSt);
+  if (fWho) L = L.filter(t => t.who === fWho);
+  if (q) L = L.filter(t => (t.title + ' ' + t.note + ' ' + t.src + ' ' + t.dept).toLowerCase().includes(q.toLowerCase()));
+  L.sort((x, y) => (x.status === 'done') - (y.status === 'done') || (x.due || '9').localeCompare(y.due || '9'));
+  return `${quick()}<div class="card"><div class="chips" style="margin-bottom:10px">${[['open', 'ยังไม่เสร็จ'], ['todo', 'ยังไม่เริ่ม'], ['doing', 'กำลังทำ'], ['done', 'เสร็จแล้ว'], ['', 'ทั้งหมด']].map(([k, l]) => `<button class="${fSt === k ? 'on' : ''}" data-fs="${k}">${l}</button>`).join('')}</div>
+    <div class="grid2"><input class="in" id="q" value="${esc(q)}" placeholder="ค้นหางาน"><select class="in" id="fw"><option value="">ทุกคน</option>${who.map(n => `<option${n === fWho ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
+    <div class="card">${L.map(row).join('') || `<div class="empty">${th('ไม่มีงานตามเงื่อนไขนี้')}</div>`}</div>`;
+}
+function vConf(){
+  return `<div class="card"><label class="chk"><input type="checkbox" id="td" ${D().conf.thaiDigits ? 'checked' : ''}> ${th('ใช้เลขไทยในเอกสารสรุป (๑ ๒ ๓)')}</label></div>
+    <div class="card"><h2 style="margin-bottom:6px">${th('แผนก / ฝ่าย')}</h2><p class="muted" style="margin-bottom:8px">${th('บรรทัดละ 1 แผนก · ใช้ร่วมกับโปรแกรมบิล & วัสดุสำนักงาน')}</p><textarea class="in" id="depts" rows="5">${esc(D().depts.join('\n'))}</textarea></div>`;
+}
+
+/* ---------- สรุปส่งหัวหน้า ---------- */
+function range(){
+  const t = O.today();
+  if (per === 'week') { const d = new Date(t + 'T12:00:00'), w = (d.getDay() + 6) % 7; return [O.addDays(t, -w), O.addDays(t, 6 - w)]; }
+  if (per === 'month') return [t.slice(0, 8) + '01', O.addDays(O.addMonths(t.slice(0, 8) + '01', 1), -1)];
+  if (per === 'last') { const s = O.addMonths(t.slice(0, 8) + '01', -1); return [s, O.addDays(t.slice(0, 8) + '01', -1)]; }
+  return [from || t, to || t];
+}
+function report(){
+  const [a, b] = range(), inR = k => k && k >= a && k <= b;
+  const done = D().tasks.filter(t => t.status === 'done' && inR((t.doneAt || '').slice(0, 10)));
+  const pend = D().tasks.filter(t => t.status !== 'done' && (!t.due || t.due <= O.addDays(b, 14)) && (t.created || '').slice(0, 10) <= b);
+  const late = pend.filter(t => t.due && t.due < O.today());
+  const key = t => (groupBy === 'dept' ? t.dept : t.who) || 'ไม่ระบุ';
+  const names = [...new Set([...done, ...pend].map(key))].sort();
+  const sum = names.map(n => [n, done.filter(t => key(t) === n).length, pend.filter(t => key(t) === n && t.status === 'doing').length, pend.filter(t => key(t) === n && t.status === 'todo').length, late.filter(t => key(t) === n).length]);
+  return {a, b, done, pend, late, sum};
+}
+function model(){
+  const r = report(), k = O.kit(), per2 = r.a === r.b ? O.thDate(r.a) : O.thDate(r.a) + ' – ' + O.thDate(r.b);
+  const lst = (L, f) => L.length ? {t: 'table', sz: 14, cols: [{w: 1, a: 'center'}, {w: 7.5}, {w: 3.6}, {w: 3.9, a: 'center'}], head: ['ที่', 'งาน', groupBy === 'dept' ? 'แผนก' : 'ผู้รับผิดชอบ', f === 'done' ? 'เสร็จเมื่อ' : 'กำหนดส่ง'],
+    rows: L.map((t, i) => [i + 1, t.title + (t.status === 'doing' ? ' (กำลังทำ)' : ''), (groupBy === 'dept' ? t.dept : t.who) || '-', f === 'done' ? O.thDate(t.doneAt, true) : t.due ? O.thDate(t.due, true) + (t.due < O.today() ? ' (เลย)' : '') : '-'])} : {t: 'p', s: '- ไม่มี -', ind: 1};
+  const blocks = [{t: 'p', s: 'รายงานสรุปผลการดำเนินงาน', a: 'center', b: true, sz: 20}, {t: 'p', s: 'ระหว่างวันที่ ' + per2, a: 'center', after: 10},
+    {t: 'p', s: 'สรุปภาพรวม', b: true, after: 2}, {t: 'p', s: `ดำเนินการเสร็จ ${r.done.length} งาน`, ind: 1, after: 0}, {t: 'p', s: `อยู่ระหว่างดำเนินการ / รอดำเนินการ ${r.pend.length} งาน`, ind: 1, after: 0}, {t: 'p', s: `เลยกำหนด ${r.late.length} งาน`, ind: 1, after: 4},
+    r.sum.length ? {t: 'table', sz: 14, cols: [{w: 5.3}, {w: 2.3, a: 'center'}, {w: 2.6, a: 'center'}, {w: 2.8, a: 'center'}, {w: 3, a: 'center'}], head: [groupBy === 'dept' ? 'แผนก' : 'ผู้รับผิดชอบ', 'เสร็จ', 'กำลังทำ', 'ยังไม่เริ่ม', 'เลยกำหนด'], rows: r.sum,
+      foot: [['รวม', r.done.length, r.pend.filter(t => t.status === 'doing').length, r.pend.filter(t => t.status === 'todo').length, r.late.length]]} : null,
+    {t: 'p', s: '1. งานที่ดำเนินการเสร็จ', b: true, before: 6, after: 2}, lst(r.done, 'done'),
+    {t: 'p', s: '2. งานที่อยู่ระหว่างดำเนินการ / ครบกำหนดใน 2 สัปดาห์', b: true, before: 6, after: 2}, lst(r.pend.filter(t => !r.late.includes(t)), 'pend'),
+    {t: 'p', s: '3. งานที่เลยกำหนด', b: true, before: 6, after: 2}, lst(r.late, 'pend')];
+  if (k && k.sign && (k.sign.name || k.sign.img)) blocks.push({t: 'sign', img: k.sign.img, name: k.sign.name, pos: k.sign.pos, line: true, before: 20});
+  return {model: {kit: k, margin: {t: 2, r: 2, b: 2, l: 2.5}, thaiDigits: D().conf.thaiDigits, blocks: blocks.filter(Boolean)}, r, per2};
+}
+function lineText(){
+  const {r, per2} = model(), L = (a, f) => a.map(t => '• ' + t.title + (t.who ? ' (' + t.who + ')' : '') + (f ? ' — ' + f(t) : '')).join('\n') || '• ไม่มี';
+  return `สรุปงาน ${per2}\n\n✅ เสร็จแล้ว ${r.done.length} งาน\n${L(r.done)}\n\n⏳ กำลังดำเนินการ ${r.pend.length - r.late.length} งาน\n${L(r.pend.filter(t => !r.late.includes(t)), t => t.due ? 'กำหนด ' + O.thDate(t.due, true) : 'ไม่มีกำหนด')}\n\n⚠️ เลยกำหนด ${r.late.length} งาน\n${L(r.late, t => 'กำหนด ' + O.thDate(t.due, true))}`;
+}
+function vReport(){
+  const m = model();
+  return `${O.noKitNote()}<div class="ofcols"><div><div class="card"><div class="opt-row" style="margin-bottom:10px"><span>ช่วงเวลา</span><div class="chips">${[['week', 'สัปดาห์นี้'], ['month', 'เดือนนี้'], ['last', 'เดือนที่แล้ว'], ['custom', 'กำหนดเอง']].map(([k, l]) => `<button class="${per === k ? 'on' : ''}" data-per="${k}">${l}</button>`).join('')}</div></div>
+    ${per === 'custom' ? `<div class="grid2"><label class="f"><span>ตั้งแต่</span><input class="in" type="date" id="rf" value="${from || O.today()}"></label><label class="f"><span>ถึง</span><input class="in" type="date" id="rt" value="${to || O.today()}"></label></div>` : ''}
+    <div class="opt-row"><span>สรุปตาม</span><div class="chips">${[['who', 'ผู้รับผิดชอบ'], ['dept', 'แผนก']].map(([k, l]) => `<button class="${groupBy === k ? 'on' : ''}" data-gb="${k}">${l}</button>`).join('')}</div></div></div>
+    <div class="stats"><div class="stat"><span>เสร็จ</span><b style="color:#2F5546">${m.r.done.length}</b></div><div class="stat"><span>กำลังดำเนินการ</span><b>${m.r.pend.length - m.r.late.length}</b></div><div class="stat"><span>เลยกำหนด</span><b style="color:#7E3B3B">${m.r.late.length}</b></div></div>
+    <div class="card"><b>${th('ข้อความสรุปสำหรับส่งไลน์ / อีเมล')}</b><textarea class="in" id="lt" rows="9" style="margin:8px 0">${esc(lineText())}</textarea><button class="btn block soft" id="copy">📋 คัดลอกข้อความ</button></div></div>
+    <div><div class="ofstick"><span class="pill">ตัวอย่างเอกสาร</span><div class="ofwrap" style="margin-top:8px">${O.preview(m.model)}</div>${O.exportBar('rep')}</div></div></div>`;
+}
+O.onExport(() => { const m = model(), r = m.r; return {model: m.model, name: 'สรุปผลการดำเนินงาน ' + m.per2,
+  sheets: [{name: 'สรุป', widths: [24, 10, 10, 12, 10], rows: [[groupBy === 'dept' ? 'แผนก' : 'ผู้รับผิดชอบ', 'เสร็จ', 'กำลังทำ', 'ยังไม่เริ่ม', 'เลยกำหนด'], ...r.sum]},
+    {name: 'งานทั้งหมด', widths: [40, 18, 18, 12, 12, 12, 30], rows: [['งาน', 'ผู้รับผิดชอบ', 'แผนก', 'สถานะ', 'กำหนดส่ง', 'เสร็จเมื่อ', 'หมายเหตุ'], ...[...r.done, ...r.pend].map(t => [t.title, t.who, t.dept, ST[t.status][0], t.due, (t.doneAt || '').slice(0, 10), t.note])]}]}; });
+
+/* ---------- แก้งาน ---------- */
+function editSheet(t){
+  const isNew = !t; t = t ? Object.assign({}, t) : {id: uid(), title: '', who: '', dept: '', due: '', status: 'todo', note: '', src: '', repeat: '', created: new Date().toISOString()};
+  AKP.sheet(isNew ? 'เพิ่มงาน' : 'แก้งาน', `<label class="f"><span>งาน</span><input class="in" id="et" value="${esc(t.title)}"></label>
+    <div class="grid2"><label class="f"><span>ผู้รับผิดชอบ</span><input class="in" id="ew" value="${esc(t.who)}" list="ofwho2"></label><label class="f"><span>แผนก</span><select class="in" id="edp"><option value="">-</option>${D().depts.map(d => `<option${d === t.dept ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label></div>
+    <datalist id="ofwho2">${[...new Set(D().tasks.map(x => x.who).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="grid2"><label class="f"><span>กำหนดส่ง</span><input class="in" type="date" id="ed" value="${esc(t.due)}"></label><label class="f"><span>ทำซ้ำ</span><select class="in" id="er"><option value="">ไม่ซ้ำ</option><option value="week"${t.repeat === 'week' ? ' selected' : ''}>ทุกสัปดาห์</option><option value="month"${t.repeat === 'month' ? ' selected' : ''}>ทุกเดือน</option></select></label></div>
+    <div class="opt-row" style="margin-bottom:12px"><span>สถานะ</span><div class="chips" id="es">${Object.keys(ST).map(k => `<button class="${t.status === k ? 'on' : ''}" data-s="${k}">${ST[k][0]}</button>`).join('')}</div></div>
+    <label class="f"><span>หมายเหตุ / ความคืบหน้า</span><textarea class="in" id="en" rows="3">${esc(t.note)}</textarea></label>
+    ${t.src ? `<p class="note" style="margin-bottom:10px">${th('📌 จาก' + t.src)}</p>` : ''}
+    <button class="btn block" id="eok">บันทึก</button>${isNew ? '' : `<button class="btn block rose" id="edel" style="margin-top:8px">ลบงานนี้</button>`}`, sh => {
+    sh.querySelectorAll('#es [data-s]').forEach(b => b.onclick = () => { t.status = b.dataset.s; sh.querySelectorAll('#es button').forEach(x => x.classList.toggle('on', x === b)); });
+    sh.querySelector('#eok').onclick = () => {
+      t.title = sh.querySelector('#et').value.trim(); if (!t.title) return AKP.toast('ใส่ชื่องานก่อน');
+      Object.assign(t, {who: sh.querySelector('#ew').value.trim(), dept: sh.querySelector('#edp').value, due: sh.querySelector('#ed').value, repeat: sh.querySelector('#er').value, note: sh.querySelector('#en').value.trim()});
+      const i = D().tasks.findIndex(x => x.id === t.id), old = i >= 0 ? D().tasks[i] : null;
+      if (i >= 0) D().tasks[i] = t; else D().tasks.push(t);
+      if (t.status === 'done' && (!old || old.status !== 'done')) finish(t, true); else if (t.status !== 'done') delete t.doneAt;
+      AKP.save(); AKP.closeSheet(); render();
+    };
+    const del = sh.querySelector('#edel'); if (del) del.onclick = () => { AKP.closeSheet(); AKP.confirm('ลบงานนี้', () => { D().tasks = D().tasks.filter(x => x.id !== t.id); AKP.save(); render(); }); };
+  });
+}
+const finish = t => O.finishTask(t);
+function addQuick(){
+  const t = document.getElementById('qt'), title = t.value.trim(); if (!title) return t.focus();
+  D().tasks.push({id: uid(), title, who: document.getElementById('qw').value.trim(), dept: '', due: document.getElementById('qd').value, status: 'todo', note: '', src: '', repeat: '', created: new Date().toISOString()});
+  AKP.save(); render(); AKP.toast('เพิ่มงานแล้ว'); const n = document.getElementById('qt'); if (n) n.focus();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.id === 'qadd') return addQuick();
+  if (b.dataset.tg) { const t = D().tasks.find(x => x.id === b.dataset.tg); if (!t) return; if (t.status === 'done') { t.status = 'todo'; delete t.doneAt; } else { finish(t); O.cheer('เก่งมาก! เสร็จไปอีกงาน'); } AKP.save(); render(); return; }
+  if (b.dataset.ed) return editSheet(D().tasks.find(x => x.id === b.dataset.ed));
+  if (b.dataset.fs != null) { fSt = b.dataset.fs; render(); return; }
+  if (b.dataset.per) { per = b.dataset.per; render(); return; }
+  if (b.dataset.gb) { groupBy = b.dataset.gb; render(); return; }
+  if (b.id === 'copy') { const v = document.getElementById('lt').value; try { await navigator.clipboard.writeText(v); AKP.toast('คัดลอกแล้ว วางในไลน์ได้เลย'); } catch (err) { const t = document.getElementById('lt'); t.select(); document.execCommand('copy'); AKP.toast('คัดลอกแล้ว'); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && ['qt', 'qw'].includes(e.target.id)) addQuick(); });
+let qt = null;
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'q') { q = t.value; clearTimeout(qt); qt = setTimeout(() => { render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(q.length, q.length); }, 300); } });
+document.addEventListener('change', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.id === 'fw') { fWho = t.value; render(); }
+  if (t.id === 'td') { D().conf.thaiDigits = t.checked; AKP.save(); }
+  if (t.id === 'depts') { D().depts = t.value.split('\n').map(x => x.trim()).filter(Boolean); AKP.save(); AKP.toast('บันทึกแผนกแล้ว'); }
+  if (t.id === 'rf') { from = t.value; render(); } if (t.id === 'rt') { to = t.value; render(); }
+});
+AKP.start({tool:'ofwork', store:'office', name:'ตามงาน & กำหนดส่ง', color:'#4E6E8E', icon:ICON, blank:O.blank, demo:O.blank, migrate:O.migrate, render: async () => {
+  if (AKP.demo && !D().tasks.some(t => !t.src)) {
+    if (!D().kits.length) { const k = await O.demoKit(); D().kits.push(k); D().kit = k.id; }
+    const T = (title, who, dept, d, st, extra) => Object.assign({id: uid(), title, who, dept, due: d == null ? '' : O.addDays(O.today(), d), status: st || 'todo', note: '', src: '', repeat: '', created: new Date().toISOString()}, extra || {});
+    D().tasks.push(T('ส่งรายงานค่าใช้จ่ายประจำเดือน', 'น้ำ', 'ฝ่ายบัญชี-การเงิน', -2, 'doing', {repeat: 'month'}), T('ทำหนังสือเชิญประชุมคณะกรรมการ', 'น้ำ', 'ฝ่ายบริหาร', 0),
+      T('ขอใบเสนอราคาหมึกพิมพ์ 3 เจ้า', 'สมศรี', 'ฝ่ายจัดซื้อ-พัสดุ', 1, 'doing'), T('ตรวจรับครุภัณฑ์คอมพิวเตอร์', 'สมศรี', 'ฝ่ายจัดซื้อ-พัสดุ', 4),
+      T('จัดงานเลี้ยงปีใหม่ งบไม่เกิน 30,000 บาท', 'ภูมิ', 'ฝ่ายบุคคล', 15, 'todo', {src: 'ประชุม คณะทำงานฝ่ายบริหาร ครั้งที่ 12/2569'}), T('อัปเดตทะเบียนพนักงาน', 'ภูมิ', 'ฝ่ายบุคคล', null),
+      T('ส่งสรุปการประชุมให้ผู้บริหาร', 'น้ำ', 'ฝ่ายบริหาร', -3, 'done', {doneAt: new Date(Date.now() - 2 * 864e5).toISOString()}), T('ต่อสัญญาเช่าเครื่องถ่ายเอกสาร', 'สมศรี', 'ฝ่ายจัดซื้อ-พัสดุ', -1, 'done', {doneAt: new Date(Date.now() - 864e5).toISOString()}));
+    AKP.save();
+  }
+  render();
+}});
+}
+</script>
+</body>
+</html>

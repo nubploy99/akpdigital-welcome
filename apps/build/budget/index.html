@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP คุมงบ</title>
+<meta name="claude:search" content="โปรแกรมคุมงบงานก่อสร้าง เทียบต้นทุนจริงกับ BOQ ทีละหมวด เตือนเมื่อหมวดไหนใกล้เกินงบ หรือใช้เงินเร็วกว่าความคืบหน้างาน อนุมัติรายการขอเบิกจากหน้างาน คิดค่าแรงจากการเช็กชื่อ และดูเงินสำรองหน้างาน โทนเขียวเข้มกับส้มแบบเดียวกับ AKP BOQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.hero{background:var(--ch);color:#fff;padding:16px 0 20px}
+.hero h1{font-size:clamp(22px,3.4vw,34px);font-weight:800;max-width:30em}
+.hero .lead{color:#e8e4da;margin-top:6px;max-width:46em}
+.hero .kpis>div{background:#3A281B}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:4px}
+.tabs button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.tabs [aria-selected=true]{background:var(--ch);border-color:var(--ch);color:#fff}
+.tabs .n{background:var(--red);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+.alerts{display:grid;gap:8px}
+.alert{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.alert i{width:10px;height:10px;border-radius:99px;background:var(--gold)}
+.alert.bad i{background:var(--red)}.alert.ok i{background:var(--green)}
+.cat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 110px 110px;gap:6px 16px;align-items:center;padding:11px 0;border-bottom:1px solid #e6dfd0}
+.cat .nm b{display:block}
+.cat .num b{font-size:15px}
+.cat.h{font-size:12.5px;font-weight:700;color:#5A4636;padding-bottom:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5A4636}
+.legend span::before{content:"";display:inline-block;width:12px;height:8px;border-radius:9px;background:var(--green);margin-right:5px;vertical-align:middle}
+.legend .mk::before{width:2px;height:12px;background:var(--ch);border-radius:0}
+.ex{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #e6dfd0}
+.ex .thumbs img{width:64px;height:64px}
+.ex .amt{font:800 18px Manrope,sans-serif;white-space:nowrap}
+@media(max-width:700px){.cat{grid-template-columns:1fr 1fr}.cat .bw{grid-column:1/-1;order:3}.cat.h{display:none}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,thDate,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+let V='sum',F={c:'',t:''};
+const ST={req:'รออนุมัติ',ok:'อนุมัติแล้ว',no:'ไม่อนุมัติ'};
+
+/* ---------- numbers for one project ---------- */
+function calc(p){const t=A.totals(p),sp=A.spend(p),pr=A.progress(p);
+ const coCost=A.coApproved(p).reduce((s,c)=>s+A.coTot(p,c).cost,0);
+ const rows=t.cats.filter(c=>c.t>0||sp.byCat[c.id]).map(c=>({id:c.id,name:c.name,bud:c.t,m:c.m,l:c.l,act:sp.byCat[c.id]||0,prog:pr.cat[c.id]}));
+ if(coCost||sp.byCat.co)rows.push({id:'co',name:'งานเพิ่ม-ลดที่อนุมัติ',bud:coCost,act:sp.byCat.co||0});
+ if(sp.byCat.oth)rows.push({id:'oth',name:'อื่นๆ นอก BOQ',bud:0,act:sp.byCat.oth});
+ rows.push({id:'lab',name:'ค่าแรงรายวัน (จากเช็กชื่อ)',bud:0,act:sp.lab,daily:1});
+ const bud=t.direct+coCost,act=sp.total;const usedPct=bud?act/bud*100:0;
+ const fc=pr.all>=5?act/pr.all*100:null;const sell=A.contractTotal(p)/(A.vatOn(p)?1.07:1);
+ const labBud=t.l,labAct=sp.lab+recs('expense',p.id).filter(e=>e.status==='ok'&&e.data.t==='lab').reduce((s,e)=>s+A.exBase(e),0);
+ return{t,sp,pr,rows,bud,act,usedPct,fc,sell,labBud,labAct}}
+function alerts(p,c){const L=[];
+ c.rows.filter(r=>!r.daily).forEach(r=>{if(r.bud<=0&&r.act>0)L.push(['bad',`${r.name} มีค่าใช้จ่าย ${fm(r.act,0)} บาท แต่ไม่มีงบใน BOQ`]);
+  else if(r.bud>0&&r.act>r.bud)L.push(['bad',`${r.name} เกินงบแล้ว ${fm(r.act-r.bud,0)} บาท (${A.pct(r.act/r.bud*100)}%)`]);
+  else if(r.bud>0&&r.act>=r.bud*.8)L.push(['warn',`${r.name} ใช้ไป ${A.pct(r.act/r.bud*100)}% ของงบ เหลือ ${fm(r.bud-r.act,0)} บาท`]);
+  if(r.bud>0&&r.prog!==undefined&&r.act/r.bud*100-r.prog>=20&&r.act<=r.bud)L.push(['warn',`${r.name} งานเสร็จ ${A.pct(r.prog)}% แต่ใช้เงินไป ${A.pct(r.act/r.bud*100)}% ของงบหมวด`])});
+ if(c.labBud>0&&c.labAct>c.labBud*.8)L.push([c.labAct>c.labBud?'bad':'warn',`ค่าแรงรวม ${fm(c.labAct,0)} บาท ${c.labAct>c.labBud?'เกิน':'ใกล้'}งบค่าแรงใน BOQ ${fm(c.labBud,0)} บาท`]);
+ if(c.fc&&c.fc>c.bud*1.03)L.push(['bad',`ถ้าใช้เงินในอัตรานี้ไปจนจบงาน ต้นทุนจะประมาณ ${fm(c.fc,0)} บาท เกินงบ ${fm(c.fc-c.bud,0)} บาท`]);
+ if(c.sp.pendN)L.push(['warn',`มี ${c.sp.pendN} รายการรออนุมัติ รวม ${fm(c.sp.pend,0)} บาท`,'req']);
+ const fl=A.floatBal(p);if(fl.tops&&fl.bal<fl.tops*.15)L.push([fl.bal<0?'bad':'warn',`เงินสำรองหน้างานเหลือ ${fm(fl.bal,0)} บาท ${fl.bal<0?'ช่างออกเงินเกินไปแล้ว':'ใกล้หมด'}`,'float']);
+ const own=owed(p);if(own.sum)L.push(['warn',`ค้างคืนเงินที่ช่างออกไปก่อน ${fm(own.sum,0)} บาท`,'float']);
+ return L}
+const owed=p=>{const L=recs('expense',p.id).filter(e=>e.data.pay==='own'&&e.status==='ok'&&!e.data.reimb);return{L,sum:L.reduce((s,e)=>s+num(e.data.amt),0)}};
+
+function render(){const p=P();if(!p){$('#main').innerHTML=A.emptyHTML('AKP คุมงบ');return}
+ const c=calc(p);const L=alerts(p,c);const bad=L.filter(x=>x[0]==='bad').length;
+ const head=c.act===0?'ยังไม่มีค่าใช้จ่ายของงานนี้':bad?`${p.name} มี ${bad} เรื่องที่ต้องรีบดู`:L.length?`${p.name} ยังอยู่ในงบ มี ${L.length} เรื่องที่ควรดู`:`${p.name} ใช้เงินตามแผน`;
+ const pend=c.sp.pendN;
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${esc(head)}</h1><p class="lead">ใช้ไป ${fm(c.act,0)} จากงบต้นทุน ${fm(c.bud,0)} บาท (${A.pct(c.usedPct)}%) ขณะที่งานเสร็จ ${A.pct(c.pr.all)}%</p>
+ <div class="kpis sec"><div><span>งบต้นทุนตาม BOQ</span><b>${fm(c.bud,0)}</b><small>วัสดุ ${fm(c.t.m,0)} · ค่าแรง ${fm(c.t.l,0)}</small></div>
+ <div><span>ใช้จริงแล้ว</span><b class="${c.act>c.bud?'bad':''}">${fm(c.act,0)}</b><small>คงเหลือ ${fm(c.bud-c.act,0)}${pend?` · รออนุมัติอีก ${fm(c.sp.pend,0)}`:''}</small></div>
+ <div><span>งานเสร็จ เทียบ เงินที่ใช้</span><b class="${c.usedPct-c.pr.all>15?'bad':''}">${A.pct(c.pr.all)}% / ${A.pct(c.usedPct)}%</b><small>${c.pr.any?'จากรายงานหน้างานล่าสุด':'ยังไม่มีรายงานความคืบหน้า'}</small></div>
+ <div><span>กำไรที่คาดว่าจะได้</span><b class="${c.fc&&c.sell-c.fc<0?'bad':''}">${c.fc?fm(c.sell-c.fc,0):fm(c.sell-c.bud,0)}</b><small>${c.fc?'คำนวณจากอัตราใช้เงินจริง':'ตามงบ BOQ (ยังเร็วไปที่จะคาด)'} · ไม่รวม VAT</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}
+ <div class="tabs" role="tablist">${[['sum','ภาพรวม'],['req','รออนุมัติ',pend],['all','ค่าใช้จ่ายทั้งหมด'],['lab','ค่าแรง'],['float','เงินสำรองหน้างาน']].map(([k,n,x])=>`<button role="tab" data-v="${k}" aria-selected="${V===k}">${n}${x?`<span class="n">${x}</span>`:''}</button>`).join('')}</div>
+ <div class="sec" id="body"></div></div>`;
+ $('#body').innerHTML=({sum:vSum,req:vReq,all:vAll,lab:vLab,float:vFloat})[V](p,c,L);A.hydrate($('#body'))}
+
+function vSum(p,c,L){
+ return`${L.length?`<div class="alerts">${L.map(([lv,t,go])=>`<div class="alert ${lv}"><i></i><span>${esc(t)}</span>${go?`<button class="btn s" data-v="${go}">ดู</button>`:'<span></span>'}</div>`).join('')}</div>`:'<div class="alert ok"><i></i><span>ทุกหมวดยังอยู่ในงบ</span><span></span></div>'}
+ <div class="panel sec"><div class="row sp"><h3>งบเทียบจ่ายจริง แต่ละหมวด</h3><div class="legend"><span>ใช้เงินไป</span><span class="mk">งานเสร็จถึงตรงนี้</span></div></div>
+ <div class="cat h"><span>หมวดงาน</span><span>ใช้ไปเทียบงบ</span><span class="num">งบ</span><span class="num">ใช้ไป / เหลือ</span></div>
+ ${c.rows.map(r=>{const pc=r.bud>0?r.act/r.bud*100:r.act>0?100:0;const cls=r.daily?'':pc>100?'bad':pc>=80?'warn':'';
+  return`<div class="cat"><div class="nm"><b>${esc(r.name)}</b><small class="muted">${r.daily?'ไม่แยกหมวด เทียบกับงบค่าแรงรวมด้านล่าง':r.prog!==undefined?`งานเสร็จ ${A.pct(r.prog)}%`:r.bud?`วัสดุ ${fm(r.m||0,0)} · แรง ${fm(r.l||0,0)}`:'ไม่มีใน BOQ'}</small></div>
+  <div class="bw">${r.daily?'':`<div class="bar"><i class="${cls}" style="width:${Math.min(100,pc)}%"></i>${r.prog!==undefined?`<b style="left:${Math.min(100,r.prog)}%"></b>`:''}</div><small class="muted">${A.pct(pc)}%</small>`}</div>
+  <span class="num">${r.bud?fm(r.bud,0):'-'}</span><span class="num"><b>${fm(r.act,0)}</b><br><small class="${r.bud-r.act<0?'':'muted'}" style="${r.bud-r.act<0?'color:var(--red)':''}">${r.daily?'':r.bud-r.act<0?'เกิน '+fm(r.act-r.bud,0):'เหลือ '+fm(r.bud-r.act,0)}</small></span></div>`}).join('')}
+ <div class="cat"><div class="nm"><b>ค่าแรงรวมทั้งงาน</b><small class="muted">เช็กชื่อรายวัน + ค่าแรงเหมาที่จ่ายช่างนอก</small></div><div class="bw"><div class="bar"><i class="${c.labAct>c.labBud?'bad':c.labAct>c.labBud*.8?'warn':''}" style="width:${c.labBud?Math.min(100,c.labAct/c.labBud*100):0}%"></i></div><small class="muted">${c.labBud?A.pct(c.labAct/c.labBud*100):0}%</small></div><span class="num">${fm(c.labBud,0)}</span><span class="num"><b>${fm(c.labAct,0)}</b></span></div>
+ </div>
+ <p class="muted small sec">งบมาจาก BOQ ของงานนี้ (ราคาทุน ไม่รวมกำไร) บวกต้นทุนงานเพิ่ม-ลดที่อนุมัติ ค่าใช้จ่ายนับเฉพาะรายการที่อนุมัติแล้ว และไม่รวม VAT ที่ขอคืนได้</p>`}
+
+/* ---------- approvals ---------- */
+const exRow=(p,e,btns)=>`<div class="ex"><div class="thumbs">${(e.data.photos||[]).slice(0,2).map(r=>`<img data-ph="${esc(r)}" alt="รูปบิล" loading="lazy">`).join('')||'<span class="chip">ไม่มีรูปบิล</span>'}</div>
+ <div><b>${esc(e.data.what||'ค่าใช้จ่าย')}</b><p class="muted small">${esc(thDate(e.d))} · ${esc(A.catName(p,e.data.c))} · ${esc(A.EXT[e.data.t]||'')} · ${esc(A.PAYM[e.data.pay]||'')}${e.data.shop?' · '+esc(e.data.shop):''}</p><p class="muted small">บันทึกโดย ${esc(e.data.by||'-')}${num(e.data.vat)?` · VAT ${fm(e.data.vat)}`:''}${num(e.data.wht)?` · หัก ณ ที่จ่าย ${fm(e.data.wht)}`:''}</p>${btns}</div><span class="amt">${fm(num(e.data.amt),0)}</span></div>`;
+function vReq(p){const L=recs('expense',p.id).filter(e=>e.status==='req').sort((a,b)=>a.d<b.d?-1:1);
+ if(!L.length)return'<p class="note">ไม่มีรายการรออนุมัติ</p>';
+ return`${S.admin?'':'<p class="note">อนุมัติได้เฉพาะเจ้าของหรือผู้ดูแลบริษัท</p>'}${L.map(e=>exRow(p,e,S.admin?`<div class="row" style="margin-top:8px"><button class="btn s g" data-ap="${esc(e.id)}">อนุมัติ</button><button class="btn s red" data-rj="${esc(e.id)}">ไม่อนุมัติ</button><button class="btn s" data-ed="${esc(e.id)}">แก้ไข</button></div>`:'')).join('')}`}
+
+/* ---------- all expenses ---------- */
+function vAll(p){let L=recs('expense',p.id).slice().sort((a,b)=>a.d<b.d?1:-1);if(F.c)L=L.filter(e=>(e.data.c||'oth')===F.c);if(F.t)L=L.filter(e=>e.data.t===F.t);
+ const tot=L.filter(e=>e.status==='ok').reduce((s,e)=>s+num(e.data.amt),0);const legacy=p.actual||[];
+ return`<div class="row sp"><div class="row"><select id="fc" class="btn s" style="border-width:1px" aria-label="กรองหมวด"><option value="">ทุกหมวด</option>${A.catOptions(p,F.c)}</select><select id="ft" class="btn s" style="border-width:1px" aria-label="กรองประเภท"><option value="">ทุกประเภท</option>${Object.entries(A.EXT).map(([k,v])=>`<option value="${k}"${F.t===k?' selected':''}>${v}</option>`).join('')}</select></div><div class="row"><button class="btn s" data-a="csv">ดาวน์โหลด Excel (CSV)</button><button class="btn g" data-a="add">+ เพิ่มค่าใช้จ่าย</button></div></div>
+ <p class="sec">${L.length} รายการ · อนุมัติแล้วรวม <b>${fm(tot)}</b> บาท</p>
+ ${L.map(e=>exRow(p,e,`<div class="row" style="margin-top:6px"><span class="chip ${e.status==='req'?'warn':e.status==='no'?'bad':'ok'}">${ST[e.status]||''}</span><button class="btn s" data-ed="${esc(e.id)}">แก้ไข</button></div>`)).join('')}
+ ${legacy.length?`<details class="sec"><summary style="cursor:pointer;font-weight:700">รายการที่บันทึกไว้ในโปรแกรม BOQ (${legacy.length})</summary><table class="tbl stack"><thead><tr><th>วันที่</th><th>รายการ</th><th>หมวด</th><th class="num">บาท</th></tr></thead><tbody>${legacy.map(a=>`<tr><td>${esc(thDate(a.d))}</td><td>${esc(a.n)}</td><td>${esc(A.catName(p,a.c))}</td><td class="num">${fm(num(a.amt))}</td></tr>`).join('')}</tbody></table><p class="muted small">นับรวมในงบแล้ว แก้ไขได้ที่แท็บหลังได้งานในโปรแกรม BOQ</p></details>`:''}`}
+function formExp(p,e){const d=e?JSON.parse(JSON.stringify(e.data)):{amt:'',what:'',c:(p.cats||[])[0]?.id,t:'mat',pay:'co',shop:'',photos:[],vat:'',wht:'',whr:0};
+ const b=openDlg(e?'แก้ไขค่าใช้จ่าย':'เพิ่มค่าใช้จ่าย',`<div class="grid2"><label class="f">จำนวนเงินตามบิล (รวม VAT)<input id="xa" inputmode="decimal" value="${esc(d.amt)}"></label><label class="f">วันที่<input type="date" id="xd" value="${esc(e?e.d:today())}"></label></div>
+ <label class="f">รายการ<input id="xw" value="${esc(d.what)}"></label>
+ <div class="grid2"><label class="f">หมวดงาน<select id="xc">${A.catOptions(p,d.c)}</select></label><label class="f">ประเภท<select id="xt">${Object.entries(A.EXT).map(([k,v])=>`<option value="${k}"${d.t===k?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="f">จ่ายด้วย<select id="xp">${Object.entries(A.PAYM).map(([k,v])=>`<option value="${k}"${d.pay===k?' selected':''}>${v}</option>`).join('')}</select></label><label class="f">ร้าน / ผู้รับเงิน<input id="xs" value="${esc(d.shop||'')}"></label>
+ <label class="f">VAT ในบิล (ถ้าได้ใบกำกับภาษี)<input id="xv" inputmode="decimal" value="${esc(d.vat||'')}" placeholder="0"></label><label class="f">หัก ณ ที่จ่าย<select id="xh">${[0,1,3,5].map(x=>`<option value="${x}"${num(d.whr)===x?' selected':''}>${x?x+'%':'ไม่หัก'}</option>`).join('')}</select></label></div>
+ <div class="row"><button type="button" class="btn s" data-a="v7">คิด VAT 7% จากยอดบิล</button><span class="muted small">หัก ณ ที่จ่าย: ค่าจ้างทำของ/ช่างผู้รับเหมาช่วง 3% ค่าขนส่ง 1% ค่าเช่า 5%</span></div>
+ <label class="f">สถานะ<select id="xst">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${(e?e.status:'ok')===k?' selected':''}${!S.admin&&k!=='req'&&(!e||e.status!==k)?' disabled':''}>${v}</option>`).join('')}</select></label>
+ ${d.photos&&d.photos.length?`<div class="thumbs">${d.photos.map(r=>`<img data-ph="${esc(r)}" alt="รูปบิล">`).join('')}</div>`:''}
+ <div class="row sp">${e?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<button class="btn d" data-a="save">บันทึก</button></div>`);
+ b.onclick=async ev=>{const a=ev.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='v7'){b.querySelector('#xv').value=r2(num(b.querySelector('#xa').value)*7/107);return}
+  if(a.dataset.a==='del'){if(await ask('ลบรายการนี้?','ลบ',true)){await delRec(e);closeDlg();render()}return}
+  const amt=num(b.querySelector('#xa').value);if(!(amt>0)){toast('ใส่จำนวนเงิน');return}
+  const vat=num(b.querySelector('#xv').value),whr=num(b.querySelector('#xh').value);
+  const rec=e||{module:'budget',kind:'expense',project_id:p.id};rec.d=b.querySelector('#xd').value||today();
+  rec.data={...d,amt,what:b.querySelector('#xw').value.trim()||'ไม่ระบุ',c:b.querySelector('#xc').value,t:b.querySelector('#xt').value,pay:b.querySelector('#xp').value,shop:b.querySelector('#xs').value.trim(),vat,whr,wht:r2((amt-vat)*whr/100)};
+  rec.status=b.querySelector('#xst').value;if(!S.admin&&rec.status!=='req'&&(!e||e.status!==rec.status))rec.status='req';
+  await saveRec(rec);closeDlg();render();toast('บันทึกแล้ว')}}
+function csv(p){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=[['วันที่','รายการ','หมวด','ประเภท','จ่ายด้วย','ร้าน','ยอดบิล','VAT','หัก ณ ที่จ่าย','สถานะ','บันทึกโดย']];
+ recs('expense',p.id).slice().sort((a,b)=>a.d<b.d?-1:1).forEach(e=>L.push([e.d,e.data.what,A.catName(p,e.data.c),A.EXT[e.data.t],A.PAYM[e.data.pay],e.data.shop,num(e.data.amt),num(e.data.vat),num(e.data.wht),ST[e.status],e.data.by]));
+ A.saveFile('ค่าใช้จ่าย '+A.safe(p.name)+'.csv','﻿'+L.map(r=>r.map(q).join(',')).join('\r\n'))}
+
+/* ---------- labour ---------- */
+function labour(p){const M={};recs('att',p.id).forEach(a=>(a.data.rows||[]).forEach(x=>{if(!num(x.s)&&!num(x.ot))return;const w=A.worker(x.w);const rate=num(x.rate??w?.data.rate),otr=num(x.otr??(w?A.otRate(w):0));const o=M[x.w]||(M[x.w]={w:x.w,days:0,ot:0,amt:0,paid:0});o.days+=num(x.s);o.ot+=num(x.ot);o.amt+=num(x.s)*rate+num(x.ot)*otr}));
+ recs('wage',p.id).forEach(g=>(g.data.rows||[]).forEach(x=>{const o=M[x.w]||(M[x.w]={w:x.w,days:0,ot:0,amt:0,paid:0});o.paid+=num(x.amt)}));return Object.values(M)}
+function vLab(p){const L=labour(p);const G=recs('wage',p.id).slice().sort((a,b)=>a.d<b.d?1:-1);const owe=L.reduce((s,x)=>s+Math.max(0,x.amt-x.paid),0);
+ return`<div class="row sp"><h3>ค่าแรงทีมช่างรายวัน</h3><button class="btn g" data-a="pay" ${owe>0?'':'disabled'}>บันทึกจ่ายค่าแรง</button></div><p class="muted small">คิดจากการเช็กชื่อในโปรแกรมหน้างาน ค่าแรงนับเป็นต้นทุนตั้งแต่วันที่ทำงาน ส่วนการจ่ายเงินใช้คุมว่ายังค้างใครเท่าไร</p>
+ ${L.length?`<table class="tbl stack sec"><thead><tr><th>ชื่อ</th><th class="num">วัน</th><th class="num">OT ชม.</th><th class="num">ค่าแรงสะสม</th><th class="num">จ่ายแล้ว</th><th class="num">ค้างจ่าย</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(A.worker(x.w)?.data.name||'(ลบแล้ว)')}</b></td><td class="num">${fq(x.days)}</td><td class="num">${fq(x.ot)}</td><td class="num">${fm(x.amt,0)}</td><td class="num">${fm(x.paid,0)}</td><td class="num"><b>${fm(Math.max(0,x.amt-x.paid),0)}</b></td></tr>`).join('')}</tbody></table><p class="sec">ค้างจ่ายรวม <b>${fm(owe,0)}</b> บาท</p>`:'<p class="note sec">ยังไม่มีการเช็กชื่อในงานนี้</p>'}
+ ${G.length?`<h3 class="sec">ประวัติการจ่าย</h3><table class="tbl stack"><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">บาท</th><th></th></tr></thead><tbody>${G.map(g=>`<tr><td>${esc(thDate(g.d))}</td><td>${esc((g.data.rows||[]).map(x=>A.worker(x.w)?.data.name||'?').join(', '))}${g.data.note?'<br><small class="muted">'+esc(g.data.note)+'</small>':''}</td><td class="num">${fm(num(g.data.total),0)}</td><td><button class="ib" data-wdel="${esc(g.id)}" aria-label="ลบ">✕</button></td></tr>`).join('')}</tbody></table>`:''}`}
+function formPay(p){const L=labour(p).filter(x=>x.amt-x.paid>0.5);
+ const b=openDlg('บันทึกจ่ายค่าแรง',`<label class="f">วันที่จ่าย<input type="date" id="gd" value="${today()}"></label>${L.map((x,i)=>`<div class="wk row sp" style="padding:8px 0;border-bottom:1px solid #ece4d4"><label class="row" style="font-weight:700"><input type="checkbox" data-gi="${i}" checked style="width:22px;height:22px"> ${esc(A.worker(x.w)?.data.name||'?')}</label><label class="f" style="width:140px">ค่าแรง (บาท)<input data-ga="${i}" inputmode="decimal" value="${r2(x.amt-x.paid)}"></label>${(()=>{const a=Math.min(A.advLeft({w:x.w}),r2(x.amt-x.paid));return a>0?`<label class="f" style="width:140px">หักเงินเบิก<input data-gv="${i}" inputmode="decimal" value="${a}"></label>`:''})()}</div>`).join('')}<p class="muted small">ช่องหักเงินเบิกขึ้นเมื่อคนงานเบิกล่วงหน้าไว้ (อนุมัติและจ่ายแล้วในหน้าอนุมัติ) เงินที่ให้จริง = ค่าแรง − เงินเบิก</p><label class="f">หมายเหตุ<input id="gn" placeholder="เช่น ค่าแรงงวด 1-15"></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกว่าจ่ายแล้ว</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const rows=L.map((x,i)=>({w:x.w,amt:num(b.querySelector(`[data-ga="${i}"]`).value),adv:Math.min(num(b.querySelector(`[data-gv="${i}"]`)?.value),num(b.querySelector(`[data-ga="${i}"]`).value)),on:b.querySelector(`[data-gi="${i}"]`).checked})).filter(x=>x.on&&x.amt>0).map(({w,amt,adv})=>adv>0?{w,amt,adv}:{w,amt});
+  if(!rows.length){toast('เลือกอย่างน้อย 1 คน');return}await saveRec({module:'budget',kind:'wage',project_id:p.id,d:b.querySelector('#gd').value||today(),data:{rows,total:rows.reduce((s,x)=>s+x.amt,0),cash:rows.reduce((s,x)=>s+x.amt-num(x.adv),0),note:b.querySelector('#gn').value.trim()}});closeDlg();render();toast('บันทึกการจ่ายค่าแรงแล้ว')}}
+
+/* ---------- petty cash ---------- */
+function vFloat(p){const fl=A.floatBal(p),own=owed(p);const T=recs('float',p.id).slice().sort((a,b)=>a.d<b.d?1:-1);const U=recs('expense',p.id).filter(e=>e.data.pay==='float'&&e.status!=='no').sort((a,b)=>a.d<b.d?1:-1);
+ return`<div class="kpis"><div><span>ให้เงินสำรองไปแล้ว</span><b>${fm(fl.tops,0)}</b></div><div><span>ใช้จากเงินสำรอง</span><b>${fm(fl.used,0)}</b></div><div><span>คงเหลือในมือช่าง</span><b class="${fl.bal<0?'bad':''}">${fm(fl.bal,0)}</b></div><div><span>ค้างคืนเงินช่าง</span><b>${fm(own.sum,0)}</b><small>ช่างออกเงินเองไปก่อน</small></div></div>
+ <div class="row sp sec"><h3>เติมเงินสำรองหน้างาน</h3><button class="btn g" data-a="top">+ เติมเงินสำรอง</button></div>
+ ${T.length?`<table class="tbl stack"><thead><tr><th>วันที่</th><th>หมายเหตุ</th><th class="num">บาท</th><th></th></tr></thead><tbody>${T.map(t=>`<tr><td>${esc(thDate(t.d))}</td><td>${esc(t.data.note||'')}</td><td class="num">${fm(num(t.data.amt),0)}</td><td>${S.admin?`<button class="ib" data-fdel="${esc(t.id)}" aria-label="ลบ">✕</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="note">ยังไม่เคยให้เงินสำรอง ถ้าให้หัวหน้าช่างถือเงินไว้ซื้อของหน้างาน บันทึกตรงนี้แล้วระบบจะหักให้ทุกครั้งที่ช่างบันทึกว่าจ่ายด้วยเงินสำรอง</p>'}
+ ${own.L.length?`<h3 class="sec">ค้างคืนเงินช่าง</h3>${own.L.map(e=>exRow(p,e,S.admin?`<button class="btn s g" data-rb="${esc(e.id)}" style="margin-top:6px">คืนเงินแล้ว</button>`:'')).join('')}`:''}
+ ${U.length?`<details class="sec"><summary style="cursor:pointer;font-weight:700">รายการที่จ่ายจากเงินสำรอง (${U.length})</summary>${U.map(e=>exRow(p,e,'')).join('')}</details>`:''}`}
+function formTop(p){const b=openDlg('เติมเงินสำรองหน้างาน',`<div class="grid2"><label class="f">จำนวนเงิน<input id="ta" inputmode="decimal"></label><label class="f">วันที่<input type="date" id="td" value="${today()}"></label></div><label class="f">หมายเหตุ<input id="tn" placeholder="เช่น โอนให้หัวหน้าช่าง รอบที่ 2"></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const amt=num(b.querySelector('#ta').value);if(!(amt>0)){toast('ใส่จำนวนเงิน');return}await saveRec({module:'budget',kind:'float',project_id:p.id,d:b.querySelector('#td').value||today(),data:{amt,note:b.querySelector('#tn').value.trim()}});closeDlg();render()}}
+
+/* ---------- events ---------- */
+document.addEventListener('change',e=>{if(e.target.id==='fc'){F.c=e.target.value;render()}if(e.target.id==='ft'){F.t=e.target.value;render()}});
+document.addEventListener('click',async e=>{const p=P();if(!p||e.target.closest('dialog'))return;const t=e.target.closest('[data-v],[data-a],[data-ap],[data-rj],[data-ed],[data-rb],[data-fdel],[data-wdel]');if(!t)return;const d=t.dataset;
+ if(d.v){V=d.v;render();return}
+ const rec=id=>S.recs.find(x=>x.id===id);
+ if(d.ap){await A.decideRec(rec(d.ap),true);render();toast('อนุมัติแล้ว');return}
+ if(d.rj){const why=await A.askText('ไม่อนุมัติรายการนี้เพราะอะไร','เช่น ไม่มีใบเสร็จ ราคาสูงเกิน','ไม่อนุมัติ');if(why===null)return;await A.decideRec(rec(d.rj),false,why);render();toast('ไม่อนุมัติ');return}
+ if(d.ed){formExp(p,rec(d.ed));return}
+ if(d.rb){const r=rec(d.rb);r.data.reimb=today();await saveRec(r);render();toast('บันทึกว่าคืนเงินแล้ว');return}
+ if(d.fdel){if(await ask('ลบรายการเติมเงินนี้?','ลบ',true)){await delRec(rec(d.fdel));render()}return}
+ if(d.wdel){if(await ask('ลบรายการจ่ายค่าแรงนี้?','ลบ',true)){await delRec(rec(d.wdel));render()}return}
+ if(d.a==='add')formExp(p);if(d.a==='csv')csv(p);if(d.a==='pay')formPay(p);if(d.a==='top')formTop(p)});
+A.init('budget','AKP คุมงบ',render);
+}
+</script>
+</body>
+</html>

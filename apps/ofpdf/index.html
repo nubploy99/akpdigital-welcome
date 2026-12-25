@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>เครื่องมือ PDF — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<link rel="stylesheet" href="../office.css">
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../office-core.js"></script>
+<script>
+{
+const {esc, th} = AKP, O = OFFICE;
+const ICON = '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M8.5 15.5h2a1.5 1.5 0 0 0 0-3h-2v5"/>';
+const D = () => AKP.data;
+const TOOLS = {merge: ['📚', 'รวมไฟล์', 'PDF หลายไฟล์ หรือรูป → ไฟล์เดียว'], split: ['✂️', 'แยก / เลือกหน้า', 'ดึงเฉพาะหน้าที่ต้องการ'], rotate: ['🔄', 'หมุนหน้า', 'แก้หน้าที่สแกนกลับหัว'], compress: ['🗜️', 'ลดขนาดไฟล์', 'ส่งอีเมลหรือแนบระบบได้'],
+  stamp: ['🖋️', 'ประทับ & ลายเซ็น', 'สำเนาถูกต้อง ลายเซ็น ลายน้ำ'], img2pdf: ['🖼️', 'รูป → PDF', 'รูปถ่ายเอกสาร รวมเป็น PDF'], pageno: ['🔢', 'ใส่เลขหน้า', 'หน้า 1/10 ทุกหน้า']};
+let tool = '', F = [], thumbs = [], rot = {}, sel = new Set(), busy = false, opt = {ranges: '', each: false, q: 'mid', stamp: 'สำเนาถูกต้อง', custom: '', sign: true, pos: 'br', pages: 'all', color: '#1B2A6B', fmt: 'หน้า {n} / {t}', npos: 'bc'};
+function render(){
+  document.getElementById('tabs').innerHTML = [['tools', 'เครื่องมือ PDF'], ['kit', 'ลายเซ็น & หัวกระดาษ']].map(([k, l]) => `<button class="tab${(k === 'kit') === (tool === 'kit') ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  const app = document.getElementById('app');
+  if (tool === 'kit') { app.innerHTML = O.kitView(); return; }
+  app.innerHTML = `<div class="how" style="margin-bottom:12px">${th('🔒 ทำในเครื่องของคุณทั้งหมด ไฟล์ไม่ถูกอัปโหลดไปไหน ใช้กับเอกสารราชการและเอกสารลับได้')}</div>
+    <div class="tiles" style="margin-bottom:14px">${Object.entries(TOOLS).map(([k, v]) => `<button data-tool="${k}" class="${tool === k ? 'on' : ''}"><i>${v[0]}</i>${v[1]}<small>${th(v[2])}</small></button>`).join('')}</div>${tool ? panel() : ''}`;
+  drawThumbs();
+}
+AKP.rerender = render;
+const multi = () => ['merge', 'img2pdf'].includes(tool);
+const accept = () => tool === 'img2pdf' ? 'image/*' : tool === 'merge' ? 'application/pdf,image/*' : 'application/pdf';
+const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function panel(){
+  const v = TOOLS[tool], has = F.length > 0;
+  let o = '';
+  if (tool === 'split') o = `<label class="f"><span>หน้าที่ต้องการ (เว้นว่าง = ตามที่ติ๊กในภาพ)</span><input class="in" id="rg" value="${esc(opt.ranges)}" placeholder="เช่น 1-3, 5, 8-10"></label><label class="chk"><input type="checkbox" id="each" ${opt.each ? 'checked' : ''}> ${th('แยกทุกหน้าเป็นไฟล์ละหน้า (ZIP)')}</label>`;
+  if (tool === 'compress') o = `<label class="f"><span>ขนาดที่ต้องการ</span><div class="chips">${[['high', 'คมชัด'], ['mid', 'กลาง (แนะนำ)'], ['low', 'เล็กที่สุด']].map(([k, l]) => `<button data-q="${k}" class="${opt.q === k ? 'on' : ''}">${l}</button>`).join('')}</div></label><p class="note">${th('ไฟล์ที่ลดขนาดแล้ว ข้อความจะกลายเป็นภาพ ก๊อปข้อความไม่ได้')}</p>`;
+  if (tool === 'stamp') { const k = O.kit(); o = `<label class="f"><span>ข้อความประทับ</span><div class="chips">${['สำเนาถูกต้อง', 'ลับ', 'ด่วนที่สุด', 'ใช้ภายในเท่านั้น', 'ลายน้ำ (ทแยงกลางหน้า)', 'ไม่มีข้อความ'].map(t => `<button data-stamp="${t}" class="${opt.stamp === t ? 'on' : ''}">${t}</button>`).join('')}</div></label>
+      ${opt.stamp === 'ลายน้ำ (ทแยงกลางหน้า)' ? `<label class="f"><span>ข้อความลายน้ำ</span><input class="in" id="wm" value="${esc(opt.custom)}" placeholder="เช่น ชื่อบริษัท / DRAFT"></label>` : ''}
+      <label class="chk"><input type="checkbox" id="sg" ${opt.sign ? 'checked' : ''} ${k && k.sign && k.sign.img ? '' : 'disabled'}> ${th(k && k.sign && k.sign.img ? 'ใส่ลายเซ็น + ชื่อ ' + (k.sign.name || '') : 'ยังไม่มีลายเซ็น (ตั้งที่แท็บ "ลายเซ็น & หัวกระดาษ")')}</label>
+      <div class="grid2" style="margin-top:8px"><label class="f"><span>ตำแหน่ง</span><select class="in" id="pos">${[['br', 'มุมขวาล่าง'], ['bl', 'มุมซ้ายล่าง'], ['bc', 'กลางล่าง'], ['tr', 'มุมขวาบน']].map(([a, l]) => `<option value="${a}"${opt.pos === a ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f"><span>หน้า</span><select class="in" id="pgs">${[['all', 'ทุกหน้า'], ['first', 'หน้าแรก'], ['last', 'หน้าสุดท้าย']].map(([a, l]) => `<option value="${a}"${opt.pages === a ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+      <label class="f"><span>สี</span><div class="chips">${[['#1B2A6B', 'น้ำเงิน'], ['#9A2F2F', 'แดง'], ['#333333', 'ดำ']].map(([c, l]) => `<button data-color="${c}" class="${opt.color === c ? 'on' : ''}">${l}</button>`).join('')}</div></label>`; }
+  if (tool === 'pageno') o = `<div class="grid2"><label class="f"><span>รูปแบบ</span><select class="in" id="fmt">${['หน้า {n} / {t}', '- {n} -', '{n}', 'หน้า {n}'].map(f => `<option${opt.fmt === f ? ' selected' : ''}>${f}</option>`).join('')}</select></label><label class="f"><span>ตำแหน่ง</span><select class="in" id="npos">${[['bc', 'กลางล่าง'], ['br', 'ขวาล่าง'], ['tc', 'กลางบน'], ['tr', 'ขวาบน']].map(([a, l]) => `<option value="${a}"${opt.npos === a ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${v[0]} ${v[1]}</h2>${has ? '<button class="btn sm soft" id="clr">ล้าง</button>' : ''}</div>
+    <div class="drop" id="pick"><b>${has && !multi() ? 'เปลี่ยนไฟล์' : multi() ? '+ เพิ่มไฟล์' : 'เลือกไฟล์ PDF'}</b><span class="muted">${th(multi() ? 'เลือกได้หลายไฟล์ · เรียงลำดับได้' : 'ไฟล์ PDF 1 ไฟล์')}</span></div>
+    ${multi() && has ? `<div class="card files" style="box-shadow:none;border:1.5px solid var(--line);margin-top:10px">${F.map((f, i) => `<div class="li"><div class="b"><b>${i + 1}. ${esc(f.name)}</b><div class="m">${f.pages ? f.pages + ' หน้า · ' : ''}${size(f.buf.byteLength)}</div></div><button class="btn sm soft" data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button class="btn sm soft" data-dn="${i}" ${i < F.length - 1 ? '' : 'disabled'}>↓</button><button class="btn sm soft" data-rm="${i}">×</button></div>`).join('')}</div>` : ''}
+    ${!multi() && has ? `<p style="font-weight:700;margin-top:10px">📕 ${esc(F[0].name)} · ${F[0].pages} หน้า · ${size(F[0].buf.byteLength)}</p>${['split', 'rotate'].includes(tool) ? `<p class="note">${th(tool === 'rotate' ? 'แตะหน้าเพื่อหมุนทีละ 90°' : 'แตะเพื่อเลือก/ไม่เลือกหน้า')}</p>` : ''}<div class="thumbs" id="th" style="margin:8px 0"></div>` : ''}
+    ${has ? o + `<button class="btn block" id="run" style="margin-top:12px" ${busy ? 'disabled' : ''}>${busy ? 'กำลังทำ…' : '⬇ ' + v[1] + ' แล้วดาวน์โหลด'}</button>` : ''}</div>`;
+}
+async function drawThumbs(){
+  const box = document.getElementById('th'); if (!box || !F[0]) return;
+  if (!thumbs.length) { const pdf = await O.pdfDoc(F[0].buf.slice(0)); for (let n = 1; n <= Math.min(pdf.numPages, 60); n++) thumbs.push((await O.pdfPage(pdf, n, .35)).toDataURL('image/jpeg', .7)); }
+  box.innerHTML = thumbs.map((u, i) => `<div class="tp${tool === 'split' && sel.size && !sel.has(i) ? ' off' : ''}" data-pg="${i}"><img src="${u}" style="transform:rotate(${rot[i] || 0}deg)"><span>${i + 1}${tool === 'split' && sel.has(i) ? ' ✓' : ''}</span></div>`).join('') + (F[0].pages > 60 ? `<p class="note">${th('แสดง 60 หน้าแรก')}</p>` : '');
+}
+function parseRanges(s, max){ const out = []; String(s).split(/[,\s]+/).filter(Boolean).forEach(p => { const m = p.match(/^(\d+)(?:-(\d+))?$/); if (!m) return; let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a]; for (let i = Math.max(1, a); i <= Math.min(max, b); i++) out.push(i - 1); }); return [...new Set(out)]; }
+/* ข้อความไทยวาดเป็นรูป (pdf-lib วาดสระไทยไม่ได้) */
+async function textPng(lines, color, opts){
+  try { await document.fonts.load('700 60px Sarabun'); } catch (e) {}
+  const c = document.createElement('canvas'), g = c.getContext('2d'), sz = (opts && opts.sz) || 56, pad = 24, imgs = [];
+  if (opts && opts.sign) { const i = await O.loadImg(opts.sign); if (i) imgs.push(i); }
+  g.font = `700 ${sz}px Sarabun, sans-serif`; const w = Math.max(320, ...lines.map((l, i) => { g.font = `${i === 0 && opts && opts.box ? 700 : 400} ${i === 0 && opts && opts.box ? sz : sz * .62}px Sarabun, sans-serif`; return g.measureText(l.s).width; })) + pad * 2;
+  const sigH = imgs.length ? sz * 1.6 : 0, H = pad * 2 + sigH + lines.reduce((a, l, i) => a + (i === 0 && opts && opts.box ? sz * 1.3 : sz * .85), 0);
+  c.width = w; c.height = H; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = color; g.strokeStyle = color;
+  let y = pad;
+  lines.forEach((l, i) => { const big = i === 0 && opts && opts.box; g.font = `${big ? 700 : 400} ${big ? sz : sz * .62}px Sarabun, sans-serif`; if (big) { g.lineWidth = 5; const tw = g.measureText(l.s).width + 36; g.strokeRect((w - tw) / 2, y - 6, tw, sz * 1.15); } g.fillText(l.s, w / 2, y); y += big ? sz * 1.3 : sz * .85; if (big && imgs.length) { const im = imgs[0], ih = sigH * .95, iw = im.width * ih / im.height; g.drawImage(im, (w - iw) / 2, y); y += sigH; } });
+  if (!(opts && opts.box) && imgs.length) { const im = imgs[0], ih = sigH * .95, iw = im.width * ih / im.height; g.drawImage(im, (w - iw) / 2, y); }
+  return {url: c.toDataURL('image/png'), w: c.width, h: c.height};
+}
+const b64bytes = u => Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0));
+async function run(){
+  await O.lib('pdflib'); const {PDFDocument, degrees} = PDFLib, base = O.fileName((F[0] || {}).name ? F[0].name.replace(/\.\w+$/, '') : 'เอกสาร');
+  const A4 = [595.28, 841.89], addImgPage = async (doc, f) => { const bytes = new Uint8Array(f.buf), im = /png/i.test(f.type) ? await doc.embedPng(bytes) : await doc.embedJpg(await toJpg(f)); const pg = doc.addPage(A4), m = 28, s = Math.min((A4[0] - m * 2) / im.width, (A4[1] - m * 2) / im.height); pg.drawImage(im, {x: (A4[0] - im.width * s) / 2, y: (A4[1] - im.height * s) / 2, width: im.width * s, height: im.height * s}); };
+  const out = async (doc, name) => O.save(new Blob([await doc.save()], {type: 'application/pdf'}), name + '.pdf');
+  if (tool === 'merge' || tool === 'img2pdf') { const doc = await PDFDocument.create(); for (const f of F) { if (f.kind === 'pdf') { const src = await PDFDocument.load(f.buf, {ignoreEncryption: true}); (await doc.copyPages(src, src.getPageIndices())).forEach(p => doc.addPage(p)); } else await addImgPage(doc, f); } return out(doc, tool === 'merge' ? 'รวม ' + F.length + ' ไฟล์' : 'รูปเป็น PDF ' + F.length + ' หน้า'); }
+  const src = await PDFDocument.load(F[0].buf, {ignoreEncryption: true}), n = src.getPageCount();
+  if (tool === 'split') { const idx = opt.ranges.trim() ? parseRanges(opt.ranges, n) : sel.size ? [...sel].sort((a, b) => a - b) : []; if (!idx.length) throw new Error('เลือกหน้าก่อน');
+    if (opt.each) { await O.lib('jszip'); const zip = new JSZip(); for (const i of idx) { const d = await PDFDocument.create(); const [p] = await d.copyPages(src, [i]); d.addPage(p); zip.file(base + ' หน้า ' + (i + 1) + '.pdf', await d.save()); } return O.save(await zip.generateAsync({type: 'blob'}), base + ' แยกหน้า.zip'); }
+    const d = await PDFDocument.create(); (await d.copyPages(src, idx)).forEach(p => d.addPage(p)); return out(d, base + ' หน้า ' + opt.ranges.replace(/\s/g, '') || base + ' เลือกหน้า'); }
+  if (tool === 'rotate') { src.getPages().forEach((p, i) => { if (rot[i]) p.setRotation(degrees((p.getRotation().angle + rot[i]) % 360)); }); return out(src, base + ' หมุนแล้ว'); }
+  if (tool === 'compress') { const pdf = await O.pdfDoc(F[0].buf.slice(0)), sc = {high: 1.8, mid: 1.25, low: .9}[opt.q], q = {high: .78, mid: .65, low: .5}[opt.q], d = await PDFDocument.create();
+    for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i), vp = pg.getViewport({scale: 1}), c = await O.pdfPage(pdf, i, sc), im = await d.embedJpg(b64bytes(c.toDataURL('image/jpeg', q))), p = d.addPage([vp.width, vp.height]); p.drawImage(im, {x: 0, y: 0, width: vp.width, height: vp.height}); }
+    const bytes = await d.save(); AKP.toast('จาก ' + size(F[0].buf.byteLength) + ' เหลือ ' + size(bytes.length)); return O.save(new Blob([bytes], {type: 'application/pdf'}), base + ' ลดขนาด.pdf'); }
+  if (tool === 'stamp') { const k = O.kit(), wm = opt.stamp.startsWith('ลายน้ำ'), lines = [];
+    if (!wm && opt.stamp !== 'ไม่มีข้อความ') lines.push({s: opt.stamp}); const signOn = opt.sign && k && k.sign && k.sign.img;
+    if (signOn) { if (!lines.length) lines.push({s: ''}); }
+    const pages = src.getPages(), pick = opt.pages === 'first' ? [0] : opt.pages === 'last' ? [n - 1] : pages.map((_, i) => i);
+    if (wm) { const t = await textPng([{s: opt.custom || 'สำเนา'}], opt.color, {sz: 140}), im = await src.embedPng(b64bytes(t.url)); pick.forEach(i => { const p = pages[i], {width: W, height: H} = p.getSize(), w = W * .8, h = w * t.h / t.w; p.drawImage(im, {x: W / 2 - w / 2 * Math.cos(Math.PI / 6) + h / 2 * Math.sin(Math.PI / 6), y: H / 2 - w / 2 * Math.sin(Math.PI / 6) - h / 2 * Math.cos(Math.PI / 6), width: w, height: h, rotate: degrees(30), opacity: .18}); }); }
+    if (lines.length || signOn) { const names = signOn ? [k.sign.name ? '(' + k.sign.name + ')' : '', k.sign.pos || ''].filter(Boolean).map(s => ({s})) : [];
+      const t = await textPng(lines.concat(names), opt.color, {box: !!lines[0] && lines[0].s, sign: signOn ? k.sign.img : '', sz: 56}), im = await src.embedPng(b64bytes(t.url));
+      pick.forEach(i => { const p = pages[i], {width: W, height: H} = p.getSize(), w = Math.min(W * .34, 200), h = w * t.h / t.w, m = 28, x = opt.pos.endsWith('l') ? m : opt.pos === 'bc' ? (W - w) / 2 : W - w - m, y = opt.pos.startsWith('t') ? H - h - m : m; p.drawImage(im, {x, y, width: w, height: h}); }); }
+    return out(src, base + ' ประทับแล้ว'); }
+  if (tool === 'pageno') { const pages = src.getPages(); for (let i = 0; i < pages.length; i++) { const p = pages[i], {width: W, height: H} = p.getSize(), t = await textPng([{s: opt.fmt.replace('{n}', i + 1).replace('{t}', n)}], '#222222', {sz: 40}), im = await src.embedPng(b64bytes(t.url)), h = 24, w = h * t.w / t.h, x = opt.npos.endsWith('c') ? (W - w) / 2 : W - w - 24, y = opt.npos.startsWith('t') ? H - h - 18 : 14; p.drawImage(im, {x, y, width: w, height: h}); }
+    return out(src, base + ' ใส่เลขหน้า'); }
+}
+async function toJpg(f){ const i = await O.loadImg(URL.createObjectURL(new Blob([f.buf], {type: f.type}))), c = document.createElement('canvas'), s = Math.min(1, 2400 / Math.max(i.width, i.height)); c.width = i.width * s; c.height = i.height * s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return b64bytes(c.toDataURL('image/jpeg', .85)); }
+async function addFiles(files){
+  for (const f of files) { const buf = await f.arrayBuffer(), kind = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : 'img'; let pages = 0;
+    if (kind === 'pdf') { try { pages = (await O.pdfDoc(buf.slice(0))).numPages; } catch (e) { AKP.toast('เปิด ' + f.name + ' ไม่ได้ (ไฟล์มีรหัสผ่าน?)'); continue; } }
+    const it = {name: f.name, buf, kind, pages, type: f.type}; if (multi()) F.push(it); else F = [it]; }
+  thumbs = []; rot = {}; sel = new Set(); render();
+}
+document.addEventListener('click', async e => {
+  const pg = e.target.closest('[data-pg]'); if (pg) { const i = +pg.dataset.pg; if (tool === 'rotate') rot[i] = ((rot[i] || 0) + 90) % 360; if (tool === 'split') sel.has(i) ? sel.delete(i) : sel.add(i); drawThumbs(); return; }
+  if (e.target.closest('#pick')) { const files = await O.pick(accept(), multi()); if (files.length) addFiles(files); return; }
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tool = b.dataset.tab === 'kit' ? 'kit' : ''; F = []; render(); return; }
+  if (b.dataset.tool) { tool = b.dataset.tool; F = []; thumbs = []; rot = {}; sel = new Set(); render(); return; }
+  if (b.id === 'clr') { F = []; thumbs = []; render(); return; }
+  if (b.dataset.up) { const i = +b.dataset.up; [F[i - 1], F[i]] = [F[i], F[i - 1]]; render(); return; }
+  if (b.dataset.dn) { const i = +b.dataset.dn; [F[i + 1], F[i]] = [F[i], F[i + 1]]; render(); return; }
+  if (b.dataset.rm) { F.splice(+b.dataset.rm, 1); render(); return; }
+  if (b.dataset.q) { opt.q = b.dataset.q; render(); return; }
+  if (b.dataset.stamp) { opt.stamp = b.dataset.stamp; render(); return; }
+  if (b.dataset.color) { opt.color = b.dataset.color; render(); return; }
+  if (b.id === 'run') { busy = true; render(); try { await run(); } catch (err) { console.error(err); AKP.toast(err.message || 'ทำไม่สำเร็จ'); } busy = false; render(); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'rg') opt.ranges = t.value; if (t.id === 'wm') opt.custom = t.value; });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'each') opt.each = t.checked; if (t.id === 'sg') opt.sign = t.checked; if (t.id === 'pos') opt.pos = t.value; if (t.id === 'pgs') opt.pages = t.value; if (t.id === 'fmt') opt.fmt = t.value; if (t.id === 'npos') opt.npos = t.value; });
+AKP.start({tool:'ofpdf', store:'office', name:'เครื่องมือ PDF', color:'#8E5A50', icon:ICON, blank:O.blank, demo:O.blank, migrate:O.migrate, render: async () => { if (AKP.demo && !D().kits.length) { const k = await O.demoKit(); D().kits.push(k); D().kit = k.id; AKP.save(); } render(); }});
+}
+</script>
+</body>
+</html>

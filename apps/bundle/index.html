@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>จัดเซต โปรโมชัน — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.bd{padding:16px}
+.bd .h{display:flex;gap:8px;align-items:flex-start}
+.bd h3{flex:1;font-size:19px;line-height:1.4}
+.pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0}
+.pr s{color:var(--mute);font-family:Inter}
+.pr b{font-family:Inter;font-size:26px;color:var(--rose)}
+.its{color:var(--ink2);font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--accent-soft);padding:5px;border-radius:999px;margin-bottom:14px}
+.seg button{padding:9px 6px;border-radius:999px;font-weight:700;font-size:14.5px;color:#2E3A63}
+.seg button.on{background:#fff;box-shadow:var(--shadow)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty b{min-width:28px;text-align:center;font-family:Inter;font-size:18px}
+.qty .icon-btn{width:38px;height:38px;font-size:19px}
+.txt{white-space:pre-wrap;background:#F7F8FC;border-radius:14px;padding:12px 14px;font-size:16.5px;line-height:1.6;margin-bottom:8px}
+.prod{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.prod:last-child{border:0}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid, dateTh} = AKP;
+const ICON = '<path d="M4 8h16v12H4z M3 5h18v3H3z M12 5v15 M8 5c-2-3 2-4 4 0 2-4 6-3 4 0"/>';
+const TYPE = {set:'ราคาเซต', pct:'ลดเป็น %', bogo:'ซื้อ X แถม Y'};
+let tab = 'bundles', open = null;
+const D = () => AKP.data;
+function blank(){ return {v:1, shop:{name:'', contact:''}, products:[], bundles:[]}; }
+function demo(){
+  const d = blank(), p = (name, price, cost) => ({id:uid(), name, price, cost});
+  d.shop = {name:'ร้านตัวอย่าง', contact:'ทักแชท หรือ LINE @shopdemo'};
+  d.products = [p('เซรั่มวิตามินซี', 359, 120), p('ครีมกันแดด SPF50', 289, 95), p('โฟมล้างหน้า', 159, 45)];
+  const [a, b, c] = d.products;
+  d.bundles = [{id:uid(), name:'เซตผิวใส เช้า–เย็น', type:'set', items:[{pid:a.id, qty:1},{pid:b.id, qty:1},{pid:c.id, qty:1}], price:690, pct:0, buy:1, free:1, end:AKP.today(new Date(Date.now() + 7 * 864e5)), note:'ส่งฟรี'},
+               {id:uid(), name:'กันแดด ซื้อ 2 แถม 1', type:'bogo', items:[{pid:b.id, qty:1}], price:0, pct:0, buy:2, free:1, end:'', note:''}];
+  return d;
+}
+function migrate(d){ d = d || blank(); d.shop = Object.assign(blank().shop, d.shop || {}); d.products = d.products || []; d.bundles = d.bundles || []; return d; }
+const prod = id => D().products.find(p => p.id === id) || {name:'(ลบแล้ว)', price:0, cost:0};
+function calc(b){
+  let normal = 0, price = 0, cost = 0, lines = [];
+  if (b.type === 'bogo') {
+    const it = b.items[0]; if (!it) return {normal:0, price:0, save:0, pct:0, lines:[]};
+    const p = prod(it.pid), n = (Number(b.buy) || 1) + (Number(b.free) || 0);
+    normal = p.price * n; price = p.price * (Number(b.buy) || 1); cost = (Number(p.cost) || 0) * n;
+    lines = [`${p.name} ${n} ชิ้น (จ่าย ${b.buy} แถม ${b.free})`];
+  } else {
+    b.items.forEach(it => { const p = prod(it.pid); normal += p.price * it.qty; cost += (Number(p.cost) || 0) * it.qty; lines.push(p.name + (it.qty > 1 ? ' x' + it.qty : '')); });
+    price = b.type === 'pct' ? Math.round(normal * (1 - (Number(b.pct) || 0) / 100)) : Number(b.price) || 0;
+  }
+  const save = normal - price;
+  return {normal, price, save, pct: normal ? save / normal * 100 : 0, cost, profit: cost ? price - cost : null, lines};
+}
+function texts(b){
+  const r = calc(b), sh = D().shop, end = b.end ? 'ถึง ' + dateTh(b.end) + ' เท่านั้น' : 'จำนวนจำกัด';
+  const list = r.lines.map(l => '• ' + l).join('\n');
+  return [
+    ['โพสต์เพจ', `${b.name}\n\n${list}\n\nปกติ ${baht(r.normal)} เหลือเพียง ${baht(r.price)}\nประหยัด ${baht(r.save)} (${Math.round(r.pct)}%)${b.note ? '\n' + b.note : ''}\n\nโปรนี้ ${end}\n${sh.contact || 'ทักแชทสั่งได้เลยค่ะ'}`],
+    ['โพสต์กลุ่ม', `ฝากร้านค่ะ ${sh.name ? '— ' + sh.name : ''}\n${b.name} ${baht(r.price)} (จากปกติ ${baht(r.normal)})\n${r.lines.join(' + ')}\n${end} ${sh.contact ? '· ' + sh.contact : ''}`],
+    ['สตอรี่ (สั้น)', `${b.name}\nเหลือ ${baht(r.price)} · ลด ${Math.round(r.pct)}%\n${end}\nทักเลย!`]
+  ];
+}
+function renderTabs(){ document.getElementById('tabs').innerHTML = [['bundles','เซตโปรโมชัน', D().bundles.length],['products','สินค้า', D().products.length],['shop','ข้อมูลร้าน']].map(([k,l,b]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}${b?` <span class="b" style="background:var(--accent-soft);color:#2E3A63">${b}</span>`:''}</button>`).join(''); }
+function render(){ renderTabs(); document.getElementById('app').innerHTML = tab === 'bundles' ? viewBundles() : tab === 'products' ? viewProducts() : viewShop(); }
+function viewBundles(){
+  if (!D().products.length) return `<div class="card empty"><b>ใส่สินค้าก่อน</b>${th('ไปที่แท็บ "สินค้า" ใส่ชื่อ และราคา แล้วกลับมาจัดเซต')}<div style="margin-top:14px"><button class="btn" data-tab="products">ไปใส่สินค้า</button></div></div>`;
+  return `<button class="btn block" id="newb" style="margin-bottom:14px">+ จัดเซตใหม่</button>` + (D().bundles.length ? D().bundles.slice().reverse().map(b => {
+    const r = calc(b), expired = b.end && b.end < AKP.today();
+    return `<div class="card bd"><div class="h"><h3>${th(b.name)}</h3><span class="pill ${expired ? 'rose' : 'sage'}">${expired ? 'หมดเวลาแล้ว' : TYPE[b.type]}</span></div>
+      <div class="its">${r.lines.map(th).join(' + ')}</div>
+      <div class="pr"><s>${baht(r.normal)}</s><b>${baht(r.price)}</b><span class="pill rose">ลด ${Math.round(r.pct)}%</span></div>
+      <div class="muted" style="font-size:15px">ประหยัด ${baht(r.save)}${r.profit !== null ? ` · กำไรเซตนี้ <b style="color:${r.profit >= 0 ? 'var(--sage)' : 'var(--rose)'}">${r.profit < 0 ? '−' : ''}${baht(Math.abs(r.profit))}</b>` : ''}${b.end ? ' · ถึง ' + dateTh(b.end) : ''}</div>
+      ${open === b.id ? texts(b).map(([l, t]) => `<div style="margin-top:12px"><span class="pill">${l}</span></div><div class="txt" style="margin-top:8px">${esc(t)}</div><button class="btn sm" data-cp="${esc(t)}">คัดลอก</button>`).join('') : ''}
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn sm soft" data-edit="${b.id}">แก้ไข</button><button class="btn sm" data-open="${b.id}">${open === b.id ? 'ซ่อนข้อความ' : 'สร้างข้อความโพสต์'}</button></div></div>`;
+  }).join('') : `<div class="card empty">${th('ยังไม่มีเซต กด "+ จัดเซตใหม่"')}</div>`);
+}
+function viewProducts(){
+  const L = D().products;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>สินค้า</h2><button class="btn sm" id="addp">+ เพิ่ม</button></div>
+    <p class="muted" style="font-size:14.5px">${th('ใส่ต้นทุน (ไม่บังคับ) ระบบจะบอกกำไรของแต่ละเซตให้ จะได้ไม่จัดโปรจนเข้าเนื้อ')}</p>
+    ${L.length ? L.map(p => `<div class="prod"><div class="grow"><b>${th(p.name)}</b><div class="muted" style="font-size:14.5px">${p.cost ? 'ทุน ' + baht(p.cost) : 'ยังไม่ใส่ทุน'}</div></div><b class="num">${baht(p.price)}</b><button class="btn sm soft" data-editp="${p.id}">แก้ไข</button></div>`).join('') : `<div class="empty">${th('ยังไม่มีสินค้า')}</div>`}</div>`;
+}
+function viewShop(){ const s = D().shop; return `<div class="card"><label class="f"><span>ชื่อร้าน</span><input class="in" data-s="name" value="${esc(s.name)}"></label><label class="f"><span>ช่องทางสั่งซื้อ (ต่อท้ายข้อความโพสต์)</span><input class="in" data-s="contact" value="${esc(s.contact)}" placeholder="เช่น ทักแชท หรือ LINE @ร้าน"></label></div>`; }
+function bundleSheet(b){
+  const isNew = !b, e = b ? JSON.parse(JSON.stringify(b)) : {name:'', type:'set', items:[], price:'', pct:10, buy:1, free:1, end:'', note:''};
+  const draw = sh => {
+    const r = calc(e), P = D().products;
+    sh.querySelector('#body').innerHTML = `<div class="seg">${Object.entries(TYPE).map(([k,l]) => `<button class="${e.type===k?'on':''}" data-type="${k}">${l}</button>`).join('')}</div>
+      ${e.type === 'bogo' ? `<label class="f"><span>สินค้า</span><select class="in" id="bp">${P.map(p => `<option value="${p.id}" ${e.items[0] && e.items[0].pid === p.id ? 'selected' : ''}>${esc(p.name)} · ${baht(p.price)}</option>`).join('')}</select></label>
+        <div class="grid2"><label class="f"><span>ซื้อ (ชิ้น)</span><input class="in num" type="number" id="bb" value="${esc(e.buy)}"></label><label class="f"><span>แถม (ชิ้น)</span><input class="in num" type="number" id="bf" value="${esc(e.free)}"></label></div>`
+      : `<div style="margin-bottom:6px"><span class="pill">เลือกสินค้าในเซต</span></div>${P.map(p => { const it = e.items.find(i => i.pid === p.id), q = it ? it.qty : 0; return `<div class="pick"><div><b>${th(p.name)}</b><div class="muted" style="font-size:14px">${baht(p.price)}</div></div><div class="qty"><button class="icon-btn" data-q="${p.id}|-1">−</button><b>${q}</b><button class="icon-btn" data-q="${p.id}|1">+</button></div></div>`; }).join('')}
+        <div style="height:12px"></div>${e.type === 'set' ? `<label class="f"><span>ราคาเซต (บาท)</span><input class="in num" type="number" id="bpr" value="${esc(e.price)}"></label>` : `<label class="f"><span>ลด (%)</span><input class="in num" type="number" id="bpc" value="${esc(e.pct)}"></label>`}`}
+      <div class="card" style="background:#F7F8FC;box-shadow:none"><div class="pr" style="margin:0"><span>ปกติ</span><s>${baht(r.normal)}</s><span>เหลือ</span><b>${baht(r.price)}</b></div><div class="muted">ประหยัด ${baht(r.save)} (${Math.round(r.pct)}%)${r.profit !== null ? ` · กำไร ${r.profit < 0 ? '−' : ''}${baht(Math.abs(r.profit))}` : ''}</div>${r.profit !== null && r.profit < 0 ? `<p style="color:var(--rose);font-weight:700;margin-top:6px">${th('เซตนี้ขาดทุน ลองปรับราคา')}</p>` : ''}</div>`;
+  };
+  AKP.sheet(isNew ? 'จัดเซตใหม่' : 'แก้ไขเซต', `<label class="f"><span>ชื่อเซต</span><input class="in" id="bn" value="${esc(e.name)}" placeholder="เช่น เซตผิวใส เช้า–เย็น"></label><div id="body"></div>
+    <label class="f"><span>โปรหมดวันที่ (ไม่ใส่ = จำนวนจำกัด)</span><input class="in" type="date" id="be" value="${esc(e.end)}"></label>
+    <label class="f"><span>ของแถม / เงื่อนไขเพิ่ม (ไม่ใส่ก็ได้)</span><input class="in" id="bno" value="${esc(e.note)}" placeholder="เช่น ส่งฟรี / แถมถุงผ้า"></label>
+    <button class="btn block" id="ok">${isNew ? 'สร้างเซต' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบเซตนี้</button>'}`, sh => {
+    if (e.type === 'bogo' && !e.items.length && D().products[0]) e.items = [{pid:D().products[0].id, qty:1}];
+    draw(sh);
+    sh.querySelector('#body').onclick = ev => {
+      const t = ev.target.closest('[data-type],[data-q]'); if (!t) return;
+      if (t.dataset.type) { e.type = t.dataset.type; if (e.type === 'bogo') e.items = e.items.slice(0, 1).length ? e.items.slice(0, 1) : [{pid:D().products[0].id, qty:1}]; }
+      if (t.dataset.q) { const [pid, d] = t.dataset.q.split('|'); let it = e.items.find(i => i.pid === pid); if (!it) { it = {pid, qty:0}; e.items.push(it); } it.qty = Math.max(0, it.qty + Number(d)); e.items = e.items.filter(i => i.qty > 0); }
+      draw(sh);
+    };
+    sh.querySelector('#body').oninput = ev => { const t = ev.target; if (t.id === 'bpr') e.price = t.value; if (t.id === 'bpc') e.pct = t.value; if (t.id === 'bb') e.buy = t.value; if (t.id === 'bf') e.free = t.value; const pos = t.selectionStart, id = t.id; draw(sh); const n = sh.querySelector('#' + id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } };
+    sh.querySelector('#body').onchange = ev => { if (ev.target.id === 'bp') { e.items = [{pid: ev.target.value, qty:1}]; draw(sh); } };
+    sh.querySelector('#ok').onclick = () => {
+      e.name = sh.querySelector('#bn').value.trim(); e.end = sh.querySelector('#be').value; e.note = sh.querySelector('#bno').value.trim();
+      if (!e.name) return AKP.toast('ตั้งชื่อเซตก่อน'); if (!e.items.length) return AKP.toast('เลือกสินค้าอย่างน้อย 1 ชิ้น');
+      if (e.type === 'set' && !(Number(e.price) > 0)) return AKP.toast('ใส่ราคาเซต');
+      if (b) Object.assign(b, e); else { e.id = uid(); D().bundles.push(e); open = e.id; }
+      AKP.save(); AKP.closeSheet(); render();
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบเซต "' + b.name + '"', () => { D().bundles = D().bundles.filter(x => x !== b); AKP.save(); render(); });
+  });
+}
+function prodSheet(p){
+  const isNew = !p, e = p || {name:'', price:'', cost:''};
+  AKP.sheet(isNew ? 'เพิ่มสินค้า' : 'แก้ไขสินค้า', `<label class="f"><span>ชื่อสินค้า</span><input class="in" id="pn" value="${esc(e.name)}"></label>
+    <div class="grid2"><label class="f"><span>ราคาขาย</span><input class="in num" type="number" inputmode="decimal" id="pp" value="${esc(e.price)}"></label><label class="f"><span>ต้นทุน (ไม่บังคับ)</span><input class="in num" type="number" inputmode="decimal" id="pc" value="${esc(e.cost)}"></label></div>
+    <button class="btn block" id="ok">${isNew ? 'เพิ่ม' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบสินค้า</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => { const name = sh.querySelector('#pn').value.trim(), price = Number(sh.querySelector('#pp').value) || 0; if (!name || !price) return AKP.toast('ใส่ชื่อ และราคา'); const t = p || {id:uid()}; Object.assign(t, {name, price, cost: Number(sh.querySelector('#pc').value) || 0}); if (isNew) D().products.push(t); AKP.save(); AKP.closeSheet(); render(); };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบสินค้า ' + p.name, () => { D().products = D().products.filter(x => x !== p); AKP.save(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.id === 'newb') { bundleSheet(null); return; }
+  if (b.dataset.edit) { bundleSheet(D().bundles.find(x => x.id === b.dataset.edit)); return; }
+  if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; render(); return; }
+  if (b.dataset.cp !== undefined) { AKP.copy(b.dataset.cp, 'คัดลอกข้อความแล้ว'); return; }
+  if (b.id === 'addp') { prodSheet(null); return; }
+  if (b.dataset.editp) { prodSheet(D().products.find(x => x.id === b.dataset.editp)); }
+});
+document.addEventListener('input', e => { if (e.target.dataset.s) { D().shop[e.target.dataset.s] = e.target.value; AKP.save(); } });
+AKP.start({tool:'bundle', name:'จัดเซต โปรโมชัน', color:'#A9787D', icon:ICON, blank, demo, migrate, render});
+}
+</script>
+</body>
+</html>

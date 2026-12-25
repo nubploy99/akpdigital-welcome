@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คูปองส่วนลด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+.v{margin-bottom:18px}
+.v .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.v .acts .btn{min-height:46px;font-size:16px;padding:10px}
+.tip{text-align:center;color:var(--mute);font-size:15px;margin:6px 0 16px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script src="card.js"></script>
+<script>
+{
+const {esc, th, Q} = AKPPub;
+let P = null;
+const DEMO = () => ({public:{shop:'ร้านตัวอย่าง', chat:'@shopdemo', theme:'rose', vouchers:[{id:'a', code:'WELCOME50', title:'ลด 50 บาท', detail:'สำหรับลูกค้าใหม่ ทักแชทแล้วแจ้งโค้ด', min:300, end:new Date(Date.now() + 14 * 864e5).toISOString().slice(0,10), limit:100}]}});
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function render(){
+  AKPPub.theme(P.theme); const t = AKPPub.THEMES[P.theme] || AKPPub.THEMES.rose;
+  const want = (Q.get('v') || '').toUpperCase();
+  let L = (P.vouchers || []).filter(v => !v.hide);
+  if (want) L = L.filter(v => v.code.toUpperCase() === want);
+  const ok = v => !v.full && !(v.end && v.end < today());
+  document.title = (want && L[0] ? L[0].title + ' · ' : 'คูปอง · ') + (P.shop || '');
+  document.getElementById('root').innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าคูปอง</div>' : '') +
+    `<header class="hero"><div class="av">${esc((P.shop || '★')[0])}</div><h1>${th(want ? 'คูปองของคุณ' : 'คูปองส่วนลด')}</h1><p>${th(P.shop || '')}</p></header>
+    <main class="wrap" style="padding-top:18px"><p class="tip">${th('แคปหน้าจอเก็บไว้ หรือกดบันทึกเป็นรูป แล้วแจ้งโค้ดตอนทักแชทสั่งซื้อ')}</p>
+    ${L.length ? L.map(v => `<div class="v" style="${ok(v) ? '' : 'opacity:.5'}">${VoucherCard.html(v, P.shop, t)}
+      ${ok(v) ? `<div class="acts"><button class="btn soft" data-cp="${esc(v.code)}">คัดลอกโค้ด</button><button class="btn soft" data-png="${esc(v.id)}">บันทึกเป็นรูป</button>${AKPPub.chatLink(P.chat, 'ขอใช้คูปอง ' + v.code + ' ค่ะ') ? `<a class="btn line" style="grid-column:1/-1" href="${esc(AKPPub.chatLink(P.chat, 'ขอใช้คูปอง ' + v.code + ' ค่ะ'))}" target="_blank" rel="noopener">ทักแชทใช้สิทธิ์</a>` : ''}</div>` : `<p class="tip" style="margin-top:8px">${v.full ? 'สิทธิ์ครบจำนวนแล้ว' : 'คูปองหมดอายุแล้ว'}</p>`}</div>`).join('') : `<div class="msg"><b>${th(want ? 'ไม่พบคูปองนี้' : 'ยังไม่มีคูปอง')}</b></div>`}
+    <footer>สร้างคูปองด้วย <a href="https://akpdigital.com/tools-th.html?tool=voucher&src=voucher" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cp) AKPPub.copy(b.dataset.cp, b);
+  if (b.dataset.png) { const v = P.vouchers.find(x => x.id === b.dataset.png), url = await VoucherCard.png(v, P.shop, AKPPub.THEMES[P.theme] || AKPPub.THEMES.rose); const a = document.createElement('a'); a.href = url; a.download = 'คูปอง-' + v.code + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
+});
+(async () => {
+  const j = await AKPPub.load('voucher', DEMO);
+  if (!j.ok) return AKPPub.msg(document.getElementById('root'), j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page; render();
+})();
+}
+</script>
+</body>
+</html>

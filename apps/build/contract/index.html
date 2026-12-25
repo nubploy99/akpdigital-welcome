@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP สัญญา</title>
+<meta name="claude:search" content="โปรแกรมทำสัญญาจ้างผู้รับเหมา สร้างสัญญาจากใบเสนอราคา งวดเงิน และแผนงานอัตโนมัติ มีข้อรับประกัน ค่าปรับ งานเพิ่มลด ให้ลูกค้าเซ็นด้วยนิ้วบนมือถือหรือแท็บเล็ต ดาวน์โหลดพิมพ์เป็น PDF โทนเขียวเข้มกับส้ม">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+
+.pad{width:100%;height:170px;background:#fff;border:1.5px dashed #c9bfa9;border-radius:12px;display:block}
+.sgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sgs .card img{max-height:70px;max-width:100%;object-fit:contain}
+@media(max-width:600px){.sgs{grid-template-columns:1fr}}
+.cl{font-size:12.5px;line-height:1.65}.cl h4{margin:12px 0 2px;font-size:13px}.cl p{margin:2px 0}
+
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,addDays,thDate,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+const KT={build:'สัญญาจ้างเหมาก่อสร้างอาคาร',renov:'สัญญาจ้างเหมาปรับปรุงอาคาร',built:'สัญญาจ้างทำเฟอร์นิเจอร์บิวท์อิน'};
+const cOf=p=>recs('contract',p.id).sort((a,b)=>a.created_at<b.created_at?1:-1)[0];
+function defaults(p){const G=A.schedule(p);const st=G.rows.length?G.start:addDays(today(),7);const days=G.rows.length?Math.max(1,A.dayDiff(G.start,G.end)+1):60;
+ const y=String(new Date().getFullYear()+543).slice(2);return{no:'CT-'+y+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(recs('contract').length+1).padStart(3,'0'),d:today(),start:st,days,warr:12,pen:500,cuAddr:p.caddr||'',cuId:'',coBy:'',extra:'',w1:'',w2:''}}
+function render(){const p=P();if(!p){$('#main').innerHTML=A.emptyHTML('AKP สัญญา');return}const c=cOf(p);setTimeout(()=>{if(c)drawLinks(p,c)},0);const g=A.contractGrand(p);
+ const st=!c?'ยังไม่ได้ทำสัญญา':c.data.sigCo&&c.data.sigCu?'เซ็นครบทั้งสองฝ่ายแล้ว':'ร่างแล้ว รอเซ็น';
+ const co=A.coApproved(p);
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${esc(st)}</h1><p class="lead">${esc(p.name)} · มูลค่าตามใบเสนอราคาฉบับล่าสุด ${fm(g,0)} บาท · สร้างสัญญาจาก BOQ งวดเงิน และแผนงานที่มีอยู่แล้ว เซ็นบนมือถือหรือแท็บเล็ตได้เลย</p>
+ <div class="kpis sec"><div><span>มูลค่าสัญญา</span><b>${fm(g,0)}</b><small>${A.vatOn(p)?'รวม VAT':'ไม่มี VAT'}</small></div><div><span>งวดเงิน</span><b>${(p.pay||[]).length}</b><small>งวด</small></div><div><span>ระยะเวลา</span><b>${c?c.data.days:'-'}</b><small>${c?'วัน เริ่ม '+thDate(c.data.start):'วัน'}</small></div><div><span>งานเพิ่ม-ลดที่อนุมัติ</span><b>${co.length}</b><small>ใบ (ต่อท้ายสัญญา)</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}${!g?'<p class="note">โครงการนี้ยังไม่มีราคาใน BOQ ทำ BOQ ให้เสร็จก่อน แล้วค่อยออกสัญญา</p>':''}
+ <div class="row">${c?`<button class="btn g" data-a="doc">ดูสัญญา / ดาวน์โหลด</button><button class="btn" data-a="edit">แก้รายละเอียด</button>`:`<button class="btn g" data-a="new"${g?'':' disabled'}>สร้างสัญญาจากโครงการนี้</button>`}</div>
+ ${c?`<h3 class="sec">ลายเซ็น</h3><div class="sgs">${[['sigCo','ผู้รับจ้าง',S.company.name||'บริษัท',c.data.coBy],['sigCu','ผู้ว่าจ้าง',p.customer||'ลูกค้า','']].map(([k,r,n,by])=>`<div class="card"><b>${r}: ${esc(n)}</b>${c.data[k]?`<img src="${esc(c.data[k])}" alt="ลายเซ็น${r}"><small class="muted">เซ็นเมื่อ ${esc(A.thTime(c.data[k+'At']))}</small>`:'<span class="muted small">ยังไม่ได้เซ็น</span>'}<div class="row"><button class="btn s ${c.data[k]?'':'d'}" data-sign="${k}">${c.data[k]?'เซ็นใหม่':'เซ็นตรงนี้'}</button></div></div>`).join('')}</div>
+ <div class="panel sec" id="online"><h3>ให้ลูกค้าเซ็นออนไลน์</h3><p class="muted small">ส่งลิงก์ให้ลูกค้าเปิดบนมือถือ อ่านสัญญา แล้วเซ็นได้เลยโดยไม่ต้องสมัคร ระบบเก็บชื่อ เวลา และข้อมูลเครื่องไว้เป็นหลักฐาน ลิงก์ใช้ได้ 30 วัน</p><div id="links" class="sec"><span class="muted small">กำลังโหลด…</span></div></div>
+ <h3 class="sec">ประวัติ</h3>${A.trail(c)||'<p class="muted small">-</p>'}`:''}
+ <p class="note sec">ข้อสัญญานี้เป็นแบบตั้งต้นที่ใช้กันทั่วไป ควรให้นักกฎหมายตรวจหนึ่งครั้งก่อนใช้จริง แล้วปรับในช่อง "ข้อตกลงเพิ่มเติม"</p></div>`}
+function form(p,c){const d=c?{...c.data}:defaults(p);
+ const b=openDlg(c?'แก้รายละเอียดสัญญา':'สร้างสัญญา',`<div class="grid2"><label class="f">เลขที่สัญญา<input id="no" value="${esc(d.no)}"></label><label class="f">วันที่ทำสัญญา<input type="date" id="dd" value="${esc(d.d)}"></label><label class="f">วันเริ่มงาน<input type="date" id="st" value="${esc(d.start)}"></label><label class="f">ทำงานกี่วัน<input id="dy" inputmode="numeric" value="${esc(d.days)}"></label><label class="f">รับประกันผลงาน (เดือน)<input id="wr" inputmode="numeric" value="${esc(d.warr)}"></label><label class="f">ค่าปรับส่งงานช้า (บาท/วัน)<input id="pn" inputmode="decimal" value="${esc(d.pen)}"></label><label class="f">ผู้มีอำนาจลงนามฝั่งบริษัท<input id="cb" value="${esc(d.coBy||'')}" placeholder="ชื่อ-นามสกุล"></label><label class="f">เลขบัตรประชาชนผู้ว่าจ้าง<input id="ci" inputmode="numeric" value="${esc(d.cuId||'')}" placeholder="ไม่บังคับ"></label></div>
+ <label class="f">ที่อยู่ผู้ว่าจ้าง<input id="ca" value="${esc(d.cuAddr||'')}"></label><div class="grid2"><label class="f">พยานคนที่ 1<input id="w1" value="${esc(d.w1||'')}"></label><label class="f">พยานคนที่ 2<input id="w2" value="${esc(d.w2||'')}"></label></div>
+ <label class="f">ข้อตกลงเพิ่มเติม<textarea id="ex" style="min-height:80px" placeholder="เช่น ผู้ว่าจ้างจัดหาสุขภัณฑ์เอง">${esc(d.extra||'')}</textarea></label>
+ ${c&&(c.data.sigCo||c.data.sigCu)?'<p class="note small">แก้สัญญาที่เซ็นแล้ว ลายเซ็นเดิมจะถูกล้าง ต้องเซ็นใหม่</p>':''}
+ <div class="row sp">${c?'<button class="btn red" data-a="del">ลบสัญญา</button>':'<span></span>'}<button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='del'){if(await ask('ลบสัญญานี้?','ลบ',true)){await delRec(c);render()}return}
+  const v=q=>b.querySelector(q).value.trim();if(!(num(v('#dy'))>0)){toast('ใส่จำนวนวันทำงาน');return}
+  const r=c||{module:'contract',kind:'contract',project_id:p.id,d:today()};r.data={...d,no:v('#no'),d:v('#dd')||today(),start:v('#st')||today(),days:num(v('#dy')),warr:num(v('#wr')),pen:num(v('#pn')),coBy:v('#cb'),cuId:v('#ci').replace(/\D/g,''),cuAddr:v('#ca'),w1:v('#w1'),w2:v('#w2'),extra:v('#ex'),grand:A.contractGrand(p)};
+  if(c&&(c.data.sigCo||c.data.sigCu)){['sigCo','sigCu','sigCoAt','sigCuAt'].forEach(k=>delete r.data[k])}
+  A.logStep(r,c?'แก้สัญญา':'สร้างสัญญา',r.data.no);await saveRec(r);closeDlg();render();toast('บันทึกแล้ว')}}
+function sign(p,c,k){const who=k==='sigCo'?'ผู้รับจ้าง ('+(c.data.coBy||S.company.name||'บริษัท')+')':'ผู้ว่าจ้าง ('+(p.customer||'ลูกค้า')+')';
+ const b=openDlg('เซ็นสัญญา',`<p>${esc(who)} เซ็นในกรอบด้านล่างด้วยนิ้วหรือปากกา</p><canvas class="pad" id="pad" aria-label="กรอบเซ็นชื่อ"></canvas><p class="muted small">การเซ็นถือว่าได้อ่านและยอมรับสัญญาเลขที่ ${esc(c.data.no)} มูลค่า ${fm(num(c.data.grand||A.contractGrand(p)))} บาท</p><div class="row sp"><button class="btn" data-a="clr">ล้าง</button><button class="btn d" data-a="ok">ยืนยันลายเซ็น</button></div>`);
+ const pad=A.sigPad(b.querySelector('#pad'));
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='clr'){pad.clear();return}const img=pad.get();if(!img){toast('ยังไม่ได้เซ็น');return}
+  c.data[k]=img;c.data[k+'At']=new Date().toISOString();A.logStep(c,'เซ็นสัญญา',who);await saveRec(c);closeDlg();render();toast('บันทึกลายเซ็นแล้ว')}}
+function docHTML(p,c){const d=c.data,co=S.company,g=num(d.grand||A.contractGrand(p)),B=A.bills(p).filter(x=>!x.co),end=addDays(d.start,num(d.days)-1),vat=A.vatOn(p);
+ const sg=(img,role,name)=>`<div>${img?`<img src="${esc(img)}" alt="" style="height:56px;max-width:220px;object-fit:contain">`:'<div style="height:56px"></div>'}<br>ลงชื่อ ..................................................... ${role}<br>( ${esc(name||'.....................................................')} )</div>`;
+ let n=0;const H=t=>`<h4>ข้อ ${++n} ${t}</h4>`;
+ return`<div class="q">${A.docHead(null,esc(KT[p.kind]||KT.renov),'CONSTRUCTION CONTRACT',[['เลขที่',d.no],['วันที่',thDate(d.d)],['อ้างอิงใบเสนอราคา',p.no||'-']])}
+ <div class="cl"><p>สัญญาฉบับนี้ทำขึ้นระหว่าง <b>${esc(co.name||'-')}</b> ${co.addr?'ที่อยู่ '+esc(co.addr):''}${co.tax?' เลขประจำตัวผู้เสียภาษี '+esc(co.tax):''} ${d.coBy?'โดย '+esc(d.coBy)+' ผู้มีอำนาจลงนาม':''} ซึ่งต่อไปเรียกว่า "ผู้รับจ้าง" ฝ่ายหนึ่ง กับ <b>${esc(p.customer||'-')}</b>${d.cuId?' เลขบัตรประชาชน '+esc(d.cuId):''}${d.cuAddr?' ที่อยู่ '+esc(d.cuAddr):''}${p.phone?' โทร '+esc(p.phone):''} ซึ่งต่อไปเรียกว่า "ผู้ว่าจ้าง" อีกฝ่ายหนึ่ง ทั้งสองฝ่ายตกลงกันดังนี้</p>
+ ${H('งานที่จ้าง')}<p>ผู้ว่าจ้างตกลงจ้างและผู้รับจ้างตกลงรับจ้างทำงาน <b>${esc(p.name)}</b> ณ ${esc(p.site||'-')} ตามรายการและรายละเอียดในใบเสนอราคาเลขที่ ${esc(p.no||'-')} ฉบับล่าสุด ซึ่งถือเป็นส่วนหนึ่งของสัญญานี้ ประกอบด้วย ${esc((A.totals(p).cats||[]).filter(x=>x.n).map(x=>x.name).join(' ')||'-')}</p>
+ ${H('ค่าจ้าง')}<p>ค่าจ้างทั้งสิ้น <b>${fm(g)} บาท</b> (${esc(A.bahtText(g))}) ${vat?'รวมภาษีมูลค่าเพิ่มแล้ว':'ผู้รับจ้างไม่ได้จดทะเบียนภาษีมูลค่าเพิ่ม'} ราคานี้คงที่ตลอดสัญญา เว้นแต่มีงานเพิ่มหรือลดตามข้อ 5</p>
+ ${H('การชำระเงิน')}<p>ผู้ว่าจ้างชำระค่าจ้างเป็นงวด ดังนี้</p><table class="it"><thead><tr><th style="width:60px">งวด</th><th>เงื่อนไข</th><th style="width:70px">%</th><th style="width:120px">จำนวนเงิน (บาท)</th></tr></thead><tbody>${B.map(b=>`<tr><td class="c">${b.no}</td><td>${esc(b.desc||'')}</td><td class="c">${fq(b.pct)}</td><td class="r">${fm(b.amt)}</td></tr>`).join('')}</tbody></table><p>ผู้ว่าจ้างชำระภายใน 7 วันนับจากได้รับใบแจ้งหนี้ ${co.bank?`โดยโอนเข้าบัญชี ${esc(co.bank)} เลขที่ ${esc(co.acct||'')} ชื่อบัญชี ${esc(co.acctName||co.name||'')}`:''}</p>
+ ${H('ระยะเวลา')}<p>ผู้รับจ้างเริ่มงานวันที่ ${esc(thDate(d.start))} และทำงานให้แล้วเสร็จภายใน ${fq(d.days)} วัน คือภายในวันที่ ${esc(thDate(end))} หากล่าช้าเพราะผู้ว่าจ้างชำระเงินช้า ขอเปลี่ยนแบบหรือเพิ่มงาน หรือเหตุสุดวิสัย ให้ขยายเวลาออกไปเท่าที่ล่าช้าจริง</p>
+ ${H('งานเพิ่มหรือลด')}<p>งานที่เพิ่ม ลด หรือเปลี่ยนจากใบเสนอราคา ต้องทำใบสั่งงานเพิ่ม-ลด ระบุราคาและระยะเวลาที่เปลี่ยน และลงนามทั้งสองฝ่ายก่อนเริ่มทำ ใบสั่งงานที่ลงนามแล้วถือเป็นส่วนหนึ่งของสัญญานี้</p>
+ ${H('วัสดุ')}<p>วัสดุเป็นไปตามยี่ห้อ รุ่น และสเปกที่ระบุในใบเสนอราคา หากหาไม่ได้ ผู้รับจ้างจะเสนอวัสดุที่คุณภาพเทียบเท่าให้ผู้ว่าจ้างอนุมัติเป็นลายลักษณ์อักษรก่อนใช้</p>
+ ${H('ค่าปรับ')}<p>หากผู้รับจ้างทำงานไม่เสร็จตามกำหนดในข้อ 4 โดยไม่มีเหตุตามที่ระบุไว้ ผู้รับจ้างยอมเสียค่าปรับวันละ ${fm(num(d.pen))} บาท รวมไม่เกินร้อยละ 10 ของค่าจ้าง</p>
+ ${H('การผิดนัดชำระ')}<p>หากผู้ว่าจ้างไม่ชำระเงินงวดใดเกิน 15 วันนับจากครบกำหนด ผู้รับจ้างมีสิทธิ์หยุดงานได้หลังจากแจ้งเป็นลายลักษณ์อักษรล่วงหน้า 7 วัน และให้ขยายระยะเวลาทำงานออกไปเท่าจำนวนวันที่หยุด</p>
+ ${H('การตรวจรับและส่งมอบ')}<p>เมื่องานแต่ละงวดเสร็จ ผู้รับจ้างแจ้งให้ผู้ว่าจ้างตรวจ ผู้ว่าจ้างต้องตรวจและแจ้งข้อบกพร่องภายใน 7 วัน หากไม่แจ้งภายในกำหนดให้ถือว่าตรวจรับงานงวดนั้นแล้ว ข้อบกพร่องเล็กน้อยที่ไม่กระทบการใช้งาน ไม่เป็นเหตุให้ระงับการจ่ายเงินทั้งงวด</p>
+ ${H('การรับประกันผลงาน')}<p>ผู้รับจ้างรับประกันผลงาน ${fq(d.warr)} เดือนนับจากวันส่งมอบงาน หากเกิดความชำรุดบกพร่องจากฝีมือหรือวัสดุที่ผู้รับจ้างจัดหา ผู้รับจ้างจะเข้าตรวจภายใน 7 วันและแก้ไขโดยไม่คิดค่าใช้จ่าย ไม่รวมความเสียหายจากการใช้งานผิดวิธี ภัยธรรมชาติ หรือการดัดแปลงโดยผู้อื่น</p>
+ ${H('ความปลอดภัยและทรัพย์สิน')}<p>ผู้รับจ้างดูแลความปลอดภัยของคนงานและความเรียบร้อยของหน้างาน และรับผิดชอบความเสียหายต่อทรัพย์สินของผู้ว่าจ้างหรือบุคคลอื่นที่เกิดจากการทำงานของผู้รับจ้าง</p>
+ ${H('การบอกเลิกสัญญา')}<p>ฝ่ายใดผิดสัญญาข้อสำคัญ และไม่แก้ไขภายใน 15 วันหลังได้รับแจ้งเป็นลายลักษณ์อักษร อีกฝ่ายบอกเลิกสัญญาได้ โดยผู้ว่าจ้างชำระค่างานที่ทำไปแล้วตามจริง</p>
+ ${d.extra?H('ข้อตกลงเพิ่มเติม')+`<p style="white-space:pre-line">${esc(d.extra)}</p>`:''}
+ <p style="margin-top:10px">สัญญานี้ทำขึ้นสองฉบับมีข้อความตรงกัน ทั้งสองฝ่ายได้อ่านและเข้าใจแล้ว จึงลงลายมือชื่อไว้เป็นสำคัญ</p></div>
+ <div class="sig">${sg(d.sigCo,'ผู้รับจ้าง',d.coBy||co.name)}${sg(d.sigCu,'ผู้ว่าจ้าง',p.customer)}</div>
+ <div class="sig" style="margin-top:28px">${sg('','พยาน',d.w1)}${sg('','พยาน',d.w2)}</div>${A.foot?'':''}</div>`}
+document.addEventListener('click',e=>{const p=P();if(!p||e.target.closest('dialog'))return;const t=e.target.closest('[data-a],[data-sign],[data-cpl]');if(t&&t.dataset.cpl){A.copyText(t.dataset.cpl);return}if(!t)return;const c=cOf(p);
+ if(t.dataset.a==='new')form(p);if(t.dataset.a==='edit')form(p,c);if(t.dataset.a==='doc')A.showDoc('สัญญา '+c.data.no,docHTML(p,c),'สัญญา '+A.safe(c.data.no)+' '+A.safe(p.customer||p.name)+'.html');if(t.dataset.sign)sign(p,c,t.dataset.sign);if(t.dataset.a==='link')makeLink(p,c)});
+const LSS='akp-sign-v1';
+const linkUrl=t=>new URL('../sign/index.html#'+t,location.href).href;
+async function links(c){if(A.S.store==='local'){const L=A.lsJ(LSS,{});return Object.entries(L).filter(([k,v])=>v.record_id===c.id).map(([token,v])=>({token,...v}))}
+ const r=await A.SB.from('sign_links').select('token,created_at,expires_at,signed_at,revoked,sig_name,sig_meta').eq('record_id',c.id).order('created_at',{ascending:false});return r.data||[]}
+async function drawLinks(p,c){const el=$('#links');if(!el)return;if(!S.admin){el.innerHTML='<p class="muted small">เจ้าของหรือผู้ดูแลเป็นคนส่งลิงก์</p>';return}const L=await links(c);const now=new Date().toISOString();
+ const st=l=>l.signed_at?`<span class="chip ok">ลูกค้าเซ็นแล้ว ${esc(A.thTime(l.signed_at))}</span>${l.sig_name?' โดย '+esc(l.sig_name):''}${l.sig_meta&&l.sig_meta.ip?` <small class="muted">(IP ${esc(l.sig_meta.ip)})</small>`:''}`:l.revoked?'<span class="chip">ยกเลิกแล้ว (มีลิงก์ใหม่กว่า)</span>':l.expires_at<now?'<span class="chip bad">หมดอายุ</span>':'<span class="chip warn">รอลูกค้าเซ็น</span>';
+ el.innerHTML=(L.length?L.map(l=>`<div class="card" style="margin-bottom:8px"><div class="row sp">${st(l)}<small class="muted">สร้าง ${esc(A.thTime(l.created_at))}</small></div>${!l.signed_at&&!l.revoked&&l.expires_at>=now?`<div class="row"><input readonly value="${esc(linkUrl(l.token))}" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:14px" aria-label="ลิงก์"><button class="btn s" data-cpl="${esc(linkUrl(l.token))}">คัดลอกลิงก์</button><button class="btn s" data-cpl="${esc(`สวัสดีค่ะ คุณ${p.customer||''}\nสัญญาจ้างงาน ${p.name} เลขที่ ${c.data.no}\nอ่านและเซ็นสัญญาออนไลน์ได้ที่ลิงก์นี้ (ใช้ได้ 30 วัน)\n${linkUrl(l.token)}\n${S.company.name||''}`)}">คัดลอกข้อความส่ง LINE</button></div>`:''}</div>`).join(''):'')+
+  (c.data.sigCu?'':`<button class="btn g" data-a="link">${L.some(l=>!l.signed_at&&!l.revoked)?'สร้างลิงก์ใหม่ (ลิงก์เดิมจะใช้ไม่ได้)':'สร้างลิงก์ให้ลูกค้าเซ็น'}</button>`)}
+async function makeLink(p,c){const html=await A.docFile(docHTML(p,c),'สัญญา '+c.data.no,false);const title='สัญญา '+c.data.no+' · '+p.name;let token;
+ if(A.S.store==='local'){const L=A.lsJ(LSS,{});Object.values(L).forEach(v=>{if(v.record_id===c.id&&!v.signed_at)v.revoked=true});token=(A.uid()+A.uid()).replace(/[^A-Za-z0-9]/g,'');L[token]={record_id:c.id,html,title,signer:p.customer||'',company:S.company.name||'',created_at:new Date().toISOString(),expires_at:A.addDays(today(),30)+'T23:59:59Z'};try{localStorage.setItem(LSS,JSON.stringify(L))}catch{toast('พื้นที่ในเบราว์เซอร์เต็ม');return}}
+ else{const r=await A.SB.rpc('sign_new',{p_record:c.id,p_html:html,p_title:title,p_signer:p.customer||''});if(r.error){toast('สร้างลิงก์ไม่ได้: '+r.error.message);return}token=r.data}
+ A.logStep(c,'สร้างลิงก์เซ็นออนไลน์','');await saveRec(c);render();toast('สร้างลิงก์แล้ว คัดลอกส่งให้ลูกค้าได้เลย')}
+A.init('contract','AKP สัญญา',render);
+}
+</script>
+</body>
+</html>

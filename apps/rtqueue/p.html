@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>รับบัตรคิว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+:root{--c:#8A6A44;--soft:#F2EBDD}
+.ticket{background:#fff;border-radius:26px;padding:26px 18px;text-align:center;box-shadow:0 10px 30px rgba(74,48,22,.10)}
+.ticket .no{font-family:Inter;font-weight:700;font-size:86px;line-height:1;color:var(--c);margin:8px 0}
+.ticket .ah{font-size:20px;font-weight:700}
+.called{background:#4E8A66;color:#fff}
+.called .no{color:#fff}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sizes button{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 0;font-weight:700;font-size:18px}
+.sizes button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.tv{min-height:100vh;background:#1E140D;color:#F6E8D2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.tv h2{font-size:3vw;opacity:.85}
+.tv .no{font-family:Inter;font-weight:700;font-size:22vw;line-height:1;color:#F0D49A}
+.tv .w{font-size:2.6vw;margin-top:10px}
+.small{color:var(--mute);font-size:14.5px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, Q, CFG} = AKPPub;
+const root = document.getElementById('root'), KEY = 'akp_q_' + (Q.get('id') || 'demo'), DAY = new Date().toDateString();
+let P = {}, info = {}, size = 2;
+function myTicket(){ try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.day === DAY ? t : null; } catch (e) { return null; } }
+async function fetchInfo(qid){
+  if (AKPPub.demo) return demoInfo(qid);
+  try { const r = await fetch(CFG.api + '?action=t_pub&id=' + encodeURIComponent(Q.get('id')) + (qid ? '&q=' + encodeURIComponent(qid) : '')); return await r.json(); }
+  catch (e) { return {ok: false, error: 'โหลดไม่ได้ เช็กอินเทอร์เน็ต'}; }
+}
+function demoInfo(qid){
+  let d = null; try { d = JSON.parse(localStorage.getItem('akp_demo_resto') || 'null'); } catch (e) {}
+  if (!d) return {ok: true, page: {name: 'ครัวคุณแม่ คาเฟ่'}, qinfo: {now: '', waiting: 0, open: true}};
+  let box = []; try { box = JSON.parse(localStorage.getItem('akp_demo_resto_inbox') || '[]'); } catch (e) {}
+  const qz = d.public.queue, mine = box.filter(x => x.data && x.data.kind === 'queue' && new Date(x.time).toDateString() === DAY).map(x => ({id: x.id, no: x.data.no})).concat(d.queue || []);
+  const stOf = id => qz.cancel.includes(id) ? 'cancel' : qz.done.includes(id) ? 'done' : qz.called.includes(id) ? 'called' : 'wait';
+  const last = qz.called.length ? mine.find(t => t.id === qz.called[qz.called.length - 1]) : null, wait = mine.filter(t => stOf(t.id) === 'wait');
+  const r = {ok: true, page: d.public, qinfo: {now: last ? last.no : '', waiting: wait.length, open: qz.open !== false}};
+  if (qid) { const t = mine.find(x => x.id === qid); if (t) r.ticket = {no: t.no, status: stOf(t.id), ahead: wait.filter(x => Number(x.no) < Number(t.no)).length}; }
+  return r;
+}
+async function tv(){
+  const j = await fetchInfo('');
+  if (!j.ok) return AKPPub.msg(root, 'ไม่พบหน้านี้', j.error || '');
+  const q = j.qinfo || {};
+  root.innerHTML = `<div class="tv"><h2>${th((j.page || {}).name || '')} · กำลังเรียกคิว</h2><div class="no">${esc(q.now || '–')}</div><div class="w">${th('รอคิวอยู่ ' + (q.waiting || 0) + ' คิว')}</div></div>`;
+  setTimeout(tv, 10000);
+}
+async function home(){
+  const t = myTicket(), j = await fetchInfo(t ? t.id : '');
+  if (!j.ok) return AKPPub.msg(root, j.closed ? 'ร้านปิดรับคิวชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page || {}; info = j.qinfo || {};
+  const demo = AKPPub.demo ? '<div class="demo">ตัวอย่างหน้ารับบัตรคิว</div>' : '';
+  if (t && j.ticket && j.ticket.status !== 'done' && j.ticket.status !== 'cancel') {
+    const k = j.ticket, called = k.status === 'called';
+    root.innerHTML = demo + `<main class="wrap" style="padding-top:24px"><div class="ticket${called ? ' called' : ''}"><div>${th(P.name || '')}</div><div class="no">${esc(k.no)}</div>
+      <div class="ah">${called ? th('ถึงคิวของคุณแล้ว เชิญที่หน้าร้านค่ะ') : k.ahead ? th('อีก ' + k.ahead + ' คิว จะถึงคุณ') : th('คิวถัดไปคือคุณ เตรียมตัวได้เลย')}</div>
+      <div class="small" style="${called ? 'color:#E6F2EA' : ''}">${th('กำลังเรียกคิว ' + (info.now || '–') + ' · หน้านี้อัปเดตเอง ทุก 20 วินาที')}</div></div>
+      <footer>ระบบคิวโดย <a href="https://akpdigital.com/tools-th.html?tool=rtqueue&src=queue" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+    if (called && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    setTimeout(home, 20000); return;
+  }
+  if (t && j.ticket) localStorage.removeItem(KEY);
+  if (info.open === false) return AKPPub.msg(root, 'ปิดรับคิวออนไลน์ชั่วคราว', 'ติดต่อพนักงานหน้าร้านได้เลยค่ะ');
+  root.innerHTML = demo + `<header class="hero"><div class="pill">${th(P.name || 'รับบัตรคิว')}</div><h1 style="margin-top:10px">รับบัตรคิว</h1><p>${th('กำลังเรียกคิว ' + (info.now || '–') + ' · รออยู่ ' + (info.waiting || 0) + ' คิว')}</p></header>
+    <main class="wrap" style="padding-top:16px"><div class="card">
+      <label class="f"><span>ชื่อ</span><input class="in" id="nm" maxlength="40" placeholder="ชื่อที่ให้พนักงานเรียก"></label>
+      <label class="f"><span>จำนวนคน</span></label><div class="sizes">${[1,2,3,4,5,6,8,10].map(n => `<button data-s="${n}" class="${n === size ? 'on' : ''}">${n}${n === 10 ? '+' : ''}</button>`).join('')}</div>
+      <label class="f" style="margin-top:14px"><span>เบอร์โทร (ไม่ใส่ก็ได้)</span><input class="in" id="ph" type="tel" maxlength="20"></label>
+      <p id="err" style="color:#8A3B3B;font-weight:700;text-align:center;min-height:24px"></p><button class="btn" id="get">รับบัตรคิว</button></div>
+      <footer>ระบบคิวโดย <a href="https://akpdigital.com/tools-th.html?tool=rtqueue&src=queue" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+document.addEventListener('click', async e => {
+  const s = e.target.closest('[data-s]'); if (s) { size = Number(s.dataset.s); document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', b === s)); return; }
+  const g = e.target.closest('#get'); if (!g) return;
+  const name = document.getElementById('nm').value.trim(), phone = document.getElementById('ph').value.trim();
+  if (!name) return document.getElementById('err').textContent = 'ใส่ชื่อก่อนค่ะ';
+  g.disabled = true; g.textContent = 'กำลังรับคิว…';
+  let r;
+  if (AKPPub.demo) {
+    let box = []; try { box = JSON.parse(localStorage.getItem('akp_demo_resto_inbox') || '[]'); } catch (x) {}
+    const no = box.filter(x => x.data && x.data.kind === 'queue' && new Date(x.time).toDateString() === DAY).length + 4, id = 'd' + Date.now().toString(36);
+    box.unshift({id, time: new Date().toISOString(), data: {kind: 'queue', no, name, size, phone}}); localStorage.setItem('akp_demo_resto_inbox', JSON.stringify(box.slice(0, 300)));
+    r = {ok: true, id, no};
+  } else r = await AKPPub.submit({kind: 'queue', name, size, phone});
+  if (!r.ok) { g.disabled = false; g.textContent = 'รับบัตรคิว'; document.getElementById('err').textContent = r.error || 'รับคิวไม่ได้ ลองใหม่อีกครั้ง'; return; }
+  localStorage.setItem(KEY, JSON.stringify({id: r.id, no: r.no, day: DAY}));
+  home();
+});
+Q.get('tv') ? tv() : home();
+}
+</script>
+</body>
+</html>

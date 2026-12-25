@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2B1D13">
+<title>AKP การเงิน</title>
+<meta name="claude:search" content="โปรแกรมการเงินสำหรับผู้รับเหมา วางบิลตามงวดงาน ออกใบแจ้งหนี้และใบเสร็จ บันทึกรับเงินและภาษีหัก ณ ที่จ่าย สรุป VAT ภาษีซื้อภาษีขายรายเดือน กระแสเงินสดเข้าออก และกำไรของแต่ละโครงการ โทนเขียวเข้มกับส้มแบบเดียวกับ AKP BOQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%222%22 y=%222%22 width=%2236%22 height=%2236%22 rx=%229%22 fill=%22%232B1D13%22/%3E%3Cpath d=%22M11 28V18l9-7 9 7v10%22 fill=%22none%22 stroke=%22%23C9A066%22 stroke-width=%222.6%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+.hero{background:var(--ch);color:#fff;padding:16px 0 20px}
+.hero h1{font-size:clamp(22px,3.4vw,34px);font-weight:800;max-width:30em}
+.hero .lead{color:#e8e4da;margin-top:6px;max-width:46em}
+.hero .kpis>div{background:#3A281B}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:4px}
+.tabs button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.tabs [aria-selected=true]{background:var(--ch);border-color:var(--ch);color:#fff}
+.tabs .n{background:var(--gold);color:var(--ch);border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+.cf{display:grid;gap:10px}
+.cf .m{display:grid;grid-template-columns:70px minmax(0,1fr) 110px;gap:12px;align-items:center}
+.cf .bars{display:grid;gap:3px}
+.cf .bars i{display:block;height:12px;border-radius:0 6px 6px 0;background:var(--green);min-width:2px}
+.cf .bars i.o{background:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5A4636}
+.legend span::before{content:"";display:inline-block;width:12px;height:10px;border-radius:3px;background:var(--green);margin-right:5px;vertical-align:middle}
+.legend .o::before{background:var(--gold)}
+.bill{display:grid;grid-template-columns:minmax(0,1.6fr) 130px minmax(0,1.2fr);gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid #e6dfd0}
+.bill .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tax{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tax .panel h3{margin-bottom:8px}
+.tax .tl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e3dccd;font-size:14.5px}
+.tax .tl.t{border-bottom:0;font-weight:800;font-size:16px;padding-top:8px}
+@media(max-width:760px){.bill{grid-template-columns:1fr auto}.bill .act{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main id="main"><p class="wrap sec muted">กำลังเปิด…</p></main>
+<script src="../app/config.js"></script>
+<script src="../app/vendor/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script>
+{
+const A=window.AKP,{$,esc,fm,fq,num,r2,today,thDate,thMonth,addDays,S,P,recs,saveRec,delRec,toast,openDlg,closeDlg,ask}=A;
+let V='all',M=today().slice(0,7);
+const OEX={office:'สำนักงาน/เช่าที่',salary:'เงินเดือน',car:'รถ/น้ำมัน',mkt:'การตลาด/โฆษณา',acc:'บัญชี/ภาษี/ค่าธรรมเนียม',oth:'อื่นๆ'};
+
+/* ---------- money in and out, by date ---------- */
+function flows(){const F=[];
+ S.projects.forEach(p=>A.bills(p).forEach(b=>{if(b.st.paid)F.push({d:b.st.paid,inn:num(b.st.got??b.net),pid:p.id,what:p.name+' '+b.label})}));
+ S.recs.forEach(r=>{const a=num(r.data.amt);
+  if(r.kind==='float')F.push({d:r.d,out:a,pid:r.project_id,what:'เงินสำรองหน้างาน'});
+  if(r.kind==='expense'&&r.status==='ok'&&r.data.pay==='co')F.push({d:r.d,out:a-num(r.data.wht),pid:r.project_id,what:r.data.what});
+  if(r.kind==='expense'&&r.status==='ok'&&r.data.pay==='own'&&r.data.reimb)F.push({d:r.data.reimb,out:a,pid:r.project_id,what:'คืนเงินช่าง '+r.data.what});
+  if(r.kind==='wage')F.push({d:r.d,out:num(r.data.cash??r.data.total),pid:r.project_id,what:'ค่าแรง'});
+  if(r.kind==='insp'&&r.data.pay)F.push({d:r.data.pay.d,out:num(r.data.pay.amt),pid:r.project_id,what:'จ่ายช่างเหมา '+((A.jobOf(r)||{data:{}}).data.title||'')+' งวด '+(num(r.data.stage)+1)});
+  if(r.kind==='adv'&&r.status==='ok'&&r.data.paid)F.push({d:r.data.paid,out:a,pid:r.project_id,what:'เบิกล่วงหน้า'});
+  if(r.kind==='pr'&&r.data.paid)F.push({d:r.data.paid.d,out:num(r.data.paid.amt),pid:r.project_id,what:'จ่ายร้าน '+((r.data.po||{}).no||'')});
+  if(r.kind==='job'&&r.data.retPaid)F.push({d:r.data.retPaid.d,out:num(r.data.retPaid.amt),pid:r.project_id,what:'คืนเงินประกันผลงาน '+(r.data.title||'')});
+  if(r.kind==='oexp')F.push({d:r.d,out:a,what:r.data.what})});
+ return F.filter(x=>x.d)}
+const months=n=>{const L=[];const t=new Date();for(let i=n-1;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);L.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return L};
+/* one project's money picture */
+function proj(p){const B=A.bills(p),sp=A.spend(p),pr=A.progress(p);const vat=A.vatOn(p);const ex=x=>vat?x/1.07:x;
+ const contract=A.contractTotal(p),got=B.filter(b=>b.st.paid).reduce((s,b)=>s+b.amt,0);const inv=B.filter(b=>b.st.inv&&!b.st.paid);
+ const fc=pr.all>=5?sp.total/pr.all*100:A.costBudget(p);
+ return{p,B,sp,pr,contract,got,due:contract-got,invDue:inv.reduce((s,b)=>s+b.amt,0),inv,gp:ex(got)-sp.total,pp:ex(contract)-Math.max(fc,sp.total),started:sp.total>0||got>0||B.some(b=>b.st.inv)}}
+/* installment probably reached, from progress reported on site */
+function ready(x,b,i){if(b.st.inv||b.st.paid||b.co)return false;const n=x.p.pay.length;if(i===0)return true;const need=i===n-1?100:Math.round(i/(n-1)*100);return x.pr.all>=need-2}
+
+function render(){if(!S.projects.length){$('#main').innerHTML=A.emptyHTML('AKP การเงิน');return}
+ const X=S.projects.map(proj);const F=flows();const m=today().slice(0,7);
+ const inM=F.filter(f=>f.d.startsWith(m)).reduce((s,f)=>s+(f.inn||0),0),outM=F.filter(f=>f.d.startsWith(m)).reduce((s,f)=>s+(f.out||0),0);
+ const due=X.reduce((s,x)=>s+x.invDue,0),overdue=X.flatMap(x=>x.inv.filter(b=>addDays(b.st.inv,7)<today()));
+ const rdy=X.flatMap(x=>x.B.map((b,i)=>({x,b,i})).filter(o=>ready(o.x,o.b,o.i)&&o.x.started));
+ const head=overdue.length?`มีบิลเลยกำหนด ${overdue.length} ใบ รวม ${fm(overdue.reduce((s,b)=>s+b.amt,0),0)} บาท`:rdy.length?`มี ${rdy.length} งวดที่งานถึงแล้ว พร้อมวางบิล`:due?`วางบิลแล้ว รอรับเงินจากลูกค้า ${fm(due,0)} บาท`:`ยังไม่มีบิลค้างรับ · มูลค่างานที่ยังไม่ได้เก็บ ${fm(X.reduce((s,x)=>s+x.due,0),0)} บาท`;
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>${esc(head)}</h1><p class="lead">เดือนนี้เงินเข้า ${fm(inM,0)} ออก ${fm(outM,0)} บาท ${inM-outM>=0?'เหลือ':'ขาด'} ${fm(Math.abs(inM-outM),0)} บาท</p>
+ <div class="kpis sec"><div><span>เงินเข้าเดือนนี้</span><b>${fm(inM,0)}</b><small>รับจากลูกค้า</small></div><div><span>เงินออกเดือนนี้</span><b>${fm(outM,0)}</b><small>ค่าของ ค่าแรง เงินสำรอง ค่าใช้จ่ายบริษัท</small></div>
+ <div><span>วางบิลแล้ว รอรับเงิน</span><b class="${overdue.length?'bad':''}">${fm(due,0)}</b><small>${overdue.length?`เลยกำหนด ${overdue.length} ใบ`:'ยังไม่มีใบไหนเลยกำหนด'}</small></div>
+ <div><span>กำไรขั้นต้นที่เกิดขึ้นแล้ว</span><b class="${X.reduce((s,x)=>s+x.gp,0)<0?'bad':''}">${fm(X.reduce((s,x)=>s+x.gp,0),0)}</b><small>เงินที่รับแล้ว ลบ ต้นทุนจริง ทุกงาน</small></div></div></div></section>
+ <div class="wrap sec">${A.demoBar()}<div class="tabs" role="tablist">${[['all','ภาพรวมทุกงาน'],['job','งวดเงินงานนี้',rdy.filter(o=>o.x.p.id===S.cur).length],['tax','ภาษีรายเดือน'],['oexp','ค่าใช้จ่ายบริษัท']].map(([k,n,c])=>`<button role="tab" data-v="${k}" aria-selected="${V===k}">${n}${c?`<span class="n">${c}</span>`:''}</button>`).join('')}</div><div class="sec" id="body"></div></div>`;
+ $('#proj').hidden=V!=='job';
+ $('#body').innerHTML=({all:vAll,job:vJob,tax:vTax,oexp:vOexp})[V](X,F,rdy,overdue)}
+
+/* ---------- company overview ---------- */
+function vAll(X,F,rdy,overdue){const Ms=months(6);const mx=Math.max(1,...Ms.map(m=>Math.max(F.filter(f=>f.d.startsWith(m)).reduce((s,f)=>s+(f.inn||0),0),F.filter(f=>f.d.startsWith(m)).reduce((s,f)=>s+(f.out||0),0))));
+ const todo=[...overdue.map(b=>{const x=X.find(x=>x.inv.includes(b));return`<div class="alert bad" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span><b>${esc(x.p.name)}</b> ${esc(b.label)} วางบิล ${esc(thDate(b.st.inv))} เลยกำหนด ${Math.round((new Date()-new Date(addDays(b.st.inv,7)))/864e5)} วัน · ${fm(b.amt,0)} บาท</span><button class="btn s" data-goj="${esc(x.p.id)}">ดู</button></div>`}),
+  ...rdy.map(o=>`<div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span><b>${esc(o.x.p.name)}</b> ${esc(o.b.label)} (${esc(o.b.desc||'')}) งานเสร็จ ${fq(o.x.pr.all)}% พร้อมวางบิล ${fm(o.b.amt,0)} บาท</span><button class="btn s g" data-goj="${esc(o.x.p.id)}">วางบิล</button></div>`)];
+ return`${todo.length?`<div style="display:grid;gap:8px">${todo.join('')}</div>`:''}
+ <div class="panel sec"><div class="row sp"><h3>เงินเข้าออก 6 เดือน</h3><div class="legend"><span>เงินเข้า</span><span class="o">เงินออก</span></div></div><div class="cf sec">${Ms.map(m=>{const i=F.filter(f=>f.d.startsWith(m)).reduce((s,f)=>s+(f.inn||0),0),o=F.filter(f=>f.d.startsWith(m)).reduce((s,f)=>s+(f.out||0),0);return`<div class="m"><b>${thMonth(m)}</b><div class="bars"><i style="width:${i/mx*100}%" title="เข้า ${fm(i,0)}"></i><i class="o" style="width:${o/mx*100}%" title="ออก ${fm(o,0)}"></i></div><span class="num small">${fm(i,0)}<br><span class="muted">${o?'-':''}${fm(o,0)}</span></span></div>`}).join('')}</div></div>
+ <div class="panel sec"><h3>กำไรแต่ละงาน</h3><div class="scroll"><table class="tbl stack" style="margin-top:8px;min-width:0"><thead><tr><th>งาน</th><th class="num">มูลค่างาน</th><th class="num">รับแล้ว</th><th class="num">ค้างรับ</th><th class="num">ต้นทุนจริง</th><th class="num">งานเสร็จ</th><th class="num">กำไรที่คาด</th></tr></thead><tbody>${X.map(x=>`<tr><td><b>${esc(x.p.name)}</b><br><small class="muted">${esc(x.p.customer||'')}</small></td><td class="num">${fm(x.contract,0)}</td><td class="num">${fm(x.got,0)}</td><td class="num">${fm(x.due,0)}</td><td class="num">${fm(x.sp.total,0)}</td><td class="num">${fq(x.pr.all)}%</td><td class="num"><b style="color:${x.pp<0?'var(--red)':'inherit'}">${fm(x.pp,0)}</b><br><small class="muted">${x.contract?A.pct(x.pp/(x.contract/(A.vatOn(x.p)?1.07:1))*100):0}%</small></td></tr>`).join('')}</tbody></table></div>
+ <p class="muted small sec">กำไรที่คาด = มูลค่างาน (ไม่รวม VAT) ลบ ต้นทุนที่คาดว่าจะใช้จนจบงาน คิดจากเงินที่ใช้จริงเทียบความคืบหน้าในรายงานหน้างาน ถ้างานยังไม่ถึง 5% ใช้งบ BOQ แทน</p></div>
+ ${pl()}`}
+/* monthly profit and loss (receipts on cash basis, costs when they happen) */
+function pl(){const Ms=months(6);const row=m=>{let rev=0,cost=0,oex=0;S.projects.forEach(p=>{A.bills(p).forEach(b=>{if(b.st.paid&&b.st.paid.startsWith(m))rev+=b.pre});
+  recs('expense',p.id).filter(e=>e.status==='ok'&&e.d&&e.d.startsWith(m)).forEach(e=>cost+=A.exBase(e));recs('att',p.id).filter(a=>a.d.startsWith(m)).forEach(a=>cost+=A.attCost(a));(p.actual||[]).filter(a=>String(a.d).startsWith(m)).forEach(a=>cost+=num(a.amt));
+  recs('insp',p.id).filter(i=>i.status==='ok'&&String(i.data.dec?.at||i.d).startsWith(m)).forEach(i=>cost+=A.inspGross(i));recs('recv',p.id).filter(r=>String(r.d).startsWith(m)).forEach(r=>cost+=A.recvValue(r))});
+  recs('oexp').filter(r=>r.d.startsWith(m)).forEach(r=>oex+=num(r.data.amt)-num(r.data.vat));return{m,rev,cost,oex,net:rev-cost-oex}};const R=Ms.map(row);
+ return`<div class="panel sec"><h3>กำไรขาดทุนรายเดือน (บริษัท)</h3><div class="scroll"><table class="tbl stack" style="margin-top:8px"><thead><tr><th>เดือน</th><th class="num">รายรับ (ไม่รวม VAT)</th><th class="num">ต้นทุนงาน</th><th class="num">ค่าใช้จ่ายบริษัท</th><th class="num">กำไรสุทธิ</th></tr></thead><tbody>${R.map(r=>`<tr><td>${thMonth(r.m)}</td><td class="num">${fm(r.rev,0)}</td><td class="num">${fm(r.cost,0)}</td><td class="num">${fm(r.oex,0)}</td><td class="num"><b style="color:${r.net<0?'var(--red)':'inherit'}">${fm(r.net,0)}</b></td></tr>`).join('')}</tbody></table></div><p class="muted small sec">รายรับนับเมื่อได้รับเงิน ต้นทุนนับเมื่อเกิดค่าใช้จ่ายหรือวันที่ช่างทำงาน เดือนที่เก็บเงินงวดใหญ่จะดูกำไรสูง เดือนที่ซื้อของเยอะจะดูขาดทุน ดูกำไรจริงที่ตารางกำไรแต่ละงาน</p></div>`}
+
+/* ---------- installments of the chosen project ---------- */
+function vJob(X){const x=X.find(x=>x.p.id===S.cur)||X[0];const p=x.p;const vat=A.vatOn(p);
+ return`<div class="kpis"><div><span>มูลค่างานตามสัญญา</span><b>${fm(x.contract,0)}</b><small>${(p.revs||[]).length?'ตามใบเสนอราคาที่ส่งลูกค้าล่าสุด':'ยังไม่ได้บันทึกฉบับที่ส่งลูกค้าใน BOQ ใช้ราคาปัจจุบัน'}</small></div><div><span>รับแล้ว</span><b>${fm(x.got,0)}</b><small>ค้างรับ ${fm(x.due,0)}</small></div><div><span>ต้นทุนจริง</span><b>${fm(x.sp.total,0)}</b><small>งานเสร็จ ${fq(x.pr.all)}%</small></div><div><span>เงินในมือของงานนี้</span><b class="${x.got-x.sp.total<0?'bad':''}">${fm(x.got-x.sp.total,0)}</b><small>รับแล้ว ลบ ต้นทุนที่เกิดขึ้น</small></div></div>
+ ${x.got-x.sp.total<0?'<p class="note red sec">งานนี้ใช้เงินไปมากกว่าที่รับจากลูกค้าแล้ว บริษัทกำลังสำรองเงินให้ ลองดูว่าวางบิลงวดถัดไปได้หรือยัง</p>':''}
+ <div class="panel sec"><div class="row sp"><h3>งวดเงิน</h3><span class="muted small">${vat?'ราคารวม VAT 7%':'ไม่มี VAT'}${p.wht?' · ลูกค้าหัก ณ ที่จ่าย 3%':''}</span></div>
+ ${x.B.length?x.B.map((b,i)=>{const rd=ready(x,b,i);return`<div class="bill"><div><b>${esc(b.label)}</b>${b.pct?` <span class="muted small">${fq(b.pct)}%</span>`:''}<br><small class="muted">${esc(b.desc||'')}</small></div><span class="num"><b>${fm(b.amt)}</b>${b.st.paid&&num(b.st.wht)?`<br><small class="muted">ถูกหัก ${fm(b.st.wht)}</small>`:''}</span>
+  <div class="act">${b.st.paid?`<span class="chip ok">รับเงิน ${esc(thDate(b.st.paid))}</span>`:b.st.inv?`<span class="chip ${addDays(b.st.inv,7)<today()?'bad':''}">วางบิล ${esc(thDate(b.st.inv))}</span>`:rd&&x.started?'<span class="chip warn">งานถึงแล้ว วางบิลได้</span>':'<span class="chip">ยังไม่วางบิล</span>'}
+  <button class="btn s" data-inv="${i}">ใบแจ้งหนี้</button>${b.st.paid?`<button class="btn s g" data-rc="${i}">ใบเสร็จ</button><button class="btn s" data-un="${i}">ยกเลิกรับเงิน</button>`:`<button class="btn s d" data-pay="${i}">บันทึกรับเงิน</button>`}</div></div>`}).join(''):'<p class="note">งานนี้ยังไม่มีงวดชำระ ตั้งงวดได้ในโปรแกรม BOQ แท็บใบเสนอราคา</p>'}
+ </div><p class="muted small sec">งวดและมูลค่างานมาจากโปรแกรม BOQ (รวมใบสั่งงานเพิ่มที่อนุมัติแล้ว) "งานถึงแล้ว" ประเมินจากความคืบหน้าที่หน้างานรายงาน ตรวจกับเงื่อนไขงวดจริงก่อนวางบิล</p>`}
+function billRec(p,b){return b.rec||{module:'finance',kind:'bill',project_id:p.id,data:{key:b.key}}}
+function billHTML(p,b,kind){const rc=kind==='rc',vat=A.vatOn(p),co=S.company,taxInv=rc&&vat&&co.tax;const wht=rc?num(b.st.wht):b.wht;const net=r2(b.amt-wht);
+ const title=rc?(taxInv?'ใบเสร็จรับเงิน/ใบกำกับภาษี':'ใบเสร็จรับเงิน'):'ใบแจ้งหนี้',en=rc?(taxInv?'RECEIPT / TAX INVOICE':'RECEIPT'):'INVOICE';const d=rc?b.st.paid:(b.st.inv||today());
+ return`<div class="q">${A.docHead(p,title,en,[['เลขที่',A.billNo(p,b,kind)],['วันที่',thDate(d)],...(rc?[]:[['ครบกำหนดชำระ',thDate(addDays(d,7))]]),['อ้างอิงใบเสนอราคา',p.no||'']])}
+ <table class="it"><thead><tr><th style="width:44px">ลำดับ</th><th>รายการ</th><th style="width:130px">จำนวนเงิน (บาท)</th></tr></thead><tbody><tr><td class="c">1</td><td>ค่างาน${esc(p.name)} ${esc(b.label)}${b.pct?` (${fq(b.pct)}% ของมูลค่างาน ${fm(A.contractGrand(p))} บาท)`:''}<span class="sp">${esc(b.desc||'')}</span></td><td class="r">${fm(b.pre)}</td></tr></tbody></table>
+ <div class="tot"><div class="tw">(${A.bahtText(wht?net:b.amt)})</div><table class="tt"><tr><td>มูลค่าก่อน VAT</td><td>${fm(b.pre)}</td></tr>${vat?`<tr><td>ภาษีมูลค่าเพิ่ม 7%</td><td>${fm(b.vat)}</td></tr>`:''}<tr class="gt"><td>รวมทั้งสิ้น</td><td>${fm(b.amt)}</td></tr>${wht?`<tr><td>หัก ณ ที่จ่าย</td><td>-${fm(wht)}</td></tr><tr><td><b>ยอดชำระสุทธิ</b></td><td><b>${fm(net)}</b></td></tr>`:''}</table></div>
+ ${!rc&&wht?'<p style="font-size:11.5px;margin-top:8px">ลูกค้าที่เป็นนิติบุคคลหักภาษี ณ ที่จ่าย 3% ของมูลค่าก่อน VAT และส่งหนังสือรับรองการหักภาษี ณ ที่จ่ายให้ผู้รับจ้าง</p>':''}
+ ${!rc&&(co.bank||co.acct)?`<h4>ช่องทางชำระเงิน</h4><p style="font-size:12.5px">${esc([co.bank,co.acct?'เลขที่บัญชี '+co.acct:'',co.acctName?'ชื่อบัญชี '+co.acctName:''].filter(Boolean).join(' · '))}</p>`:''}
+ ${rc?`<p style="margin-top:14px;font-size:12.5px">ได้รับเงินเรียบร้อยแล้ว${b.st.method?' โดย '+esc(b.st.method):''}</p>`:''}
+ ${A.sig(rc?'ผู้รับเงิน':'ผู้วางบิล',rc?'ผู้จ่ายเงิน':'ผู้รับวางบิล')}${A.foot()}</div>`}
+async function invoice(p,b){if(!b.st.inv){const r=billRec(p,b);r.d=today();r.data={...r.data,inv:today()};await saveRec(r);render();b=A.bills(p).find(x=>x.key===b.key)}
+ A.showDoc('ใบแจ้งหนี้ '+b.label,billHTML(p,b,'iv'),'ใบแจ้งหนี้ '+A.billNo(p,b,'iv')+' '+A.safe(p.customer||p.name)+'.html')}
+function formPay(p,b){const b2=openDlg('บันทึกรับเงิน '+b.label,`<p>ยอดตามบิล <b>${fm(b.amt)}</b> บาท</p><div class="grid2"><label class="f">วันที่ได้รับ<input type="date" id="pd" value="${today()}"></label><label class="f">รับทาง<select id="pm">${['โอนเข้าบัญชี','เงินสด','เช็ค'].map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">ลูกค้าหัก ณ ที่จ่ายไว้ (บาท)<input id="pw" inputmode="decimal" value="${b.wht||0}"></label><label class="f">ได้รับจริง (บาท)<input id="pg" inputmode="decimal" value="${b.net}"></label></div><label class="f">หมายเหตุ<input id="pn"></label><div class="row" style="justify-content:flex-end"><button class="btn d" data-a="ok">บันทึกรับเงิน</button></div>`);
+ b2.oninput=e=>{if(e.target.id==='pw')b2.querySelector('#pg').value=r2(b.amt-num(e.target.value))};
+ b2.onclick=async e=>{if(!e.target.closest('[data-a=ok]'))return;const r=billRec(p,b);const d=b2.querySelector('#pd').value||today();r.d=d;r.data={...r.data,inv:r.data.inv||b.st.inv||d,paid:d,method:b2.querySelector('#pm').value,wht:num(b2.querySelector('#pw').value),got:num(b2.querySelector('#pg').value),note:b2.querySelector('#pn').value.trim()};await saveRec(r);closeDlg();render();toast('บันทึกรับเงินแล้ว')}}
+
+
+/* ---------- หนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ) ---------- */
+const certOf=r=>recs('cert').find(c=>c.data.exp===r.id);
+/* a paid subcontractor inspection, shaped like an expense so the 50 ทวิ forms can use it */
+function inspAsExp(i){const j=A.jobOf(i)||{data:{}},sb=A.subOf(j.data.sub)||{data:{}},py=i.data.pay;return{id:i.id,kind:'insp',d:py.d,status:'ok',project_id:i.project_id,data:{amt:num(py.gross),vat:0,wht:num(py.wht),whr:num(j.data.whr),what:'ค่าจ้างเหมา '+(j.data.title||'')+' งวด '+(num(i.data.stage)+1),shop:sb.data.name||'',tax:sb.data.tax||'',addr:sb.data.addr||'',ptype:sb.data.type||'p'}}}
+const wRec=id=>{const r=S.recs.find(x=>x.id===id);return r&&r.kind==='insp'?inspAsExp(r):r};
+const payee=id=>S.recs.find(r=>r.id===id&&r.kind==='payee');
+const INC={3:'ค่าจ้างทำของ',1:'ค่าขนส่ง',5:'ค่าเช่า',2:'ค่าโฆษณา'};
+const tid=s=>String(s||'').replace(/\D/g,'');
+const tidFmt=s=>{const d=tid(s);return d.length===13?`${d[0]}-${d.slice(1,5)}-${d.slice(5,10)}-${d.slice(10,12)}-${d[12]}`:String(s||'')};
+function nextNo(y){const L=recs('cert').filter(c=>String(c.d||'').startsWith(y)).map(c=>num(String(c.data.no).split('/')[1]));return(Math.max(0,...L)+1)}
+function formCert(r){const c=certOf(r);const pys=recs('payee').sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name),'th'));
+ const guess=c?payee(c.data.payee):pys.find(x=>x.data.name===r.data.shop);const pd=guess?guess.data:{name:r.data.shop||'',tax:r.data.tax||'',addr:r.data.addr||'',type:r.data.ptype||'p'};const y=String(r.d).slice(0,4);
+ const b=openDlg('หนังสือรับรองการหักภาษี ณ ที่จ่าย',`${A.S.company.tax?'':'<p class="note red">ยังไม่มีเลขประจำตัวผู้เสียภาษีของบริษัท ใส่ได้ที่โปรแกรม BOQ แท็บคลังราคาและตั้งค่า หนังสือรับรองต้องมีเลขนี้</p>'}
+ <p><b>${esc(r.data.what)}</b> · จ่ายวันที่ ${esc(thDate(r.d))} · ${fm(num(r.data.amt)-num(r.data.vat))} บาท (ก่อน VAT) · หัก ${fq(r.data.whr)}% = <b>${fm(num(r.data.wht))}</b></p>
+ ${pys.length?`<label class="f">ผู้รับเงินที่เคยบันทึก<select id="cpk"><option value="">+ ผู้รับเงินใหม่</option>${pys.map(x=>`<option value="${esc(x.id)}"${guess&&guess.id===x.id?' selected':''}>${esc(x.data.name)}</option>`).join('')}</select></label>`:''}
+ <div class="grid2"><label class="f">ชื่อผู้รับเงิน (ผู้ถูกหักภาษี)<input id="cn" value="${esc(pd.name)}"></label><label class="f">เลขประจำตัวผู้เสียภาษี 13 หลัก<input id="ct" inputmode="numeric" value="${esc(pd.tax||'')}" placeholder="เลขบัตรประชาชน หรือเลขนิติบุคคล"></label></div>
+ <label class="f">ที่อยู่ผู้รับเงิน<input id="ca" value="${esc(pd.addr||'')}"></label>
+ <div class="grid2"><label class="f">ประเภทผู้รับเงิน<select id="cty"><option value="p"${pd.type!=='c'?' selected':''}>บุคคลธรรมดา (ภ.ง.ด.3)</option><option value="c"${pd.type==='c'?' selected':''}>นิติบุคคล (ภ.ง.ด.53)</option></select></label><label class="f">ประเภทเงินได้<input id="ci" value="${esc(c?c.data.inc:(INC[num(r.data.whr)]||'ค่าจ้างทำของ'))}"></label>
+ <label class="f">เลขที่หนังสือรับรอง<input id="cno" value="${esc(c?c.data.no:(+y+543)+'/'+String(nextNo(y)).padStart(3,'0'))}"></label><label class="f">ลำดับที่ในแบบ ภ.ง.ด.<input id="cseq" inputmode="numeric" value="${esc(c?c.data.seq:'')}" placeholder="ไม่บังคับ"></label></div>
+ <div class="row sp">${c?'<button class="btn red" data-a="del">ลบหนังสือรับรอง</button>':'<span></span>'}<button class="btn g" data-a="ok">บันทึกและดูหนังสือรับรอง</button></div>`);
+ const pk=b.querySelector('#cpk');if(pk)pk.onchange=()=>{const x=payee(pk.value);const d=x?x.data:{name:'',tax:'',addr:'',type:'p'};b.querySelector('#cn').value=d.name;b.querySelector('#ct').value=d.tax||'';b.querySelector('#ca').value=d.addr||'';b.querySelector('#cty').value=d.type||'p'};
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='del'){if(await ask('ลบหนังสือรับรองเลขที่ '+esc(c.data.no)+'?','ลบ',true)){await delRec(c);closeDlg();render()}return}
+  const name=b.querySelector('#cn').value.trim();if(!name){toast('ใส่ชื่อผู้รับเงิน');return}const t=tid(b.querySelector('#ct').value);if(t&&t.length!==13){toast('เลขผู้เสียภาษีต้องมี 13 หลัก');return}
+  let py=pk&&pk.value?payee(pk.value):null;const pdata={name,tax:t,addr:b.querySelector('#ca').value.trim(),type:b.querySelector('#cty').value};
+  py=py||{module:'finance',kind:'payee',project_id:null};py.data={...(py.data||{}),...pdata};await saveRec(py);
+  const cr=c||{module:'finance',kind:'cert',project_id:null};cr.d=r.d;cr.data={...(cr.data||{}),exp:r.id,payee:py.id,no:b.querySelector('#cno').value.trim(),seq:b.querySelector('#cseq').value.trim(),inc:b.querySelector('#ci').value.trim()||'ค่าจ้างทำของ'};await saveRec(cr);
+  closeDlg();render();showCert(r,cr,py)}}
+function showCert(r,c,py){const co=A.S.company,base=r2(num(r.data.amt)-num(r.data.vat)),wht=num(r.data.wht),[y,m,d]=r.d.split('-').map(Number);const dt=`${d}/${m}/${y+543}`;
+ const box=(on,t)=>`<span style="display:inline-block;width:12px;height:12px;border:1px solid #2A1C12;vertical-align:-1px;margin:0 4px 0 10px;text-align:center;line-height:11px;font-size:11px">${on?'✓':''}</span>${t}`;
+ const rows=[['1. เงินเดือน ค่าจ้าง เบี้ยเลี้ยง โบนัส ฯลฯ ตามมาตรา 40 (1)'],['2. ค่าธรรมเนียม ค่านายหน้า ฯลฯ ตามมาตรา 40 (2)'],['3. ค่าแห่งลิขสิทธิ์ ฯลฯ ตามมาตรา 40 (3)'],['4. ดอกเบี้ย เงินปันผล ฯลฯ ตามมาตรา 40 (4)'],['5. การจ่ายเงินได้ที่ต้องหักภาษี ณ ที่จ่าย ตามคำสั่งกรมสรรพากรที่ออกตามมาตรา 3 เตรส เช่น ค่าจ้างทำของ ค่าโฆษณา ค่าเช่า ค่าขนส่ง ค่าบริการ ฯลฯ',1],['6. อื่น ๆ (ระบุ)']];
+ const part=(n,t)=>`<div class="q" style="min-height:0;margin-bottom:24px;font-size:12.5px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px"><div><div style="font-size:11px">ฉบับที่ ${n} ${t}</div><h1 style="font-size:19px;margin:6px 0 2px">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h1><div>ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</div></div><table style="font-size:12px"><tr><td>เล่มที่</td><td style="padding-left:8px"><b>-</b></td></tr><tr><td>เลขที่</td><td style="padding-left:8px"><b>${esc(c.data.no)}</b></td></tr></table></div>
+ <div style="border:1px solid #A8937A;border-radius:4px;padding:8px 10px;margin-top:10px"><b>ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</b><div style="display:flex;justify-content:space-between;gap:12px"><span>ชื่อ ${esc(co.name||'-')}</span><span>เลขประจำตัวผู้เสียภาษีอากร <b>${esc(tidFmt(co.tax)||'-')}</b></span></div><div>ที่อยู่ ${esc(co.addr||'-')}</div></div>
+ <div style="border:1px solid #A8937A;border-radius:4px;padding:8px 10px;margin-top:8px"><b>ผู้ถูกหักภาษี ณ ที่จ่าย</b><div style="display:flex;justify-content:space-between;gap:12px"><span>ชื่อ ${esc(py.data.name)}</span><span>เลขประจำตัวผู้เสียภาษีอากร <b>${esc(tidFmt(py.data.tax)||'-')}</b></span></div><div>ที่อยู่ ${esc(py.data.addr||'-')}</div>
+ <div style="margin-top:6px">ลำดับที่ <b>${esc(c.data.seq||'....')}</b> ในแบบ ${box(0,'ภ.ง.ด.1ก')}${box(0,'ภ.ง.ด.2')}${box(py.data.type!=='c','ภ.ง.ด.3')}${box(py.data.type==='c','ภ.ง.ด.53')}</div></div>
+ <table class="it" style="margin-top:8px"><thead><tr><th>ประเภทเงินได้พึงประเมินที่จ่าย</th><th style="width:92px">วัน เดือน ปี ที่จ่าย</th><th style="width:110px">จำนวนเงินที่จ่าย</th><th style="width:110px">ภาษีที่หักและนำส่งไว้</th></tr></thead><tbody>${rows.map(([t,on])=>`<tr><td>${t}${on?`<span class="sp">(${esc(c.data.inc)} · ${esc(r.data.what)})</span>`:''}</td><td class="c">${on?dt:''}</td><td class="r">${on?fm(base):''}</td><td class="r">${on?fm(wht):''}</td></tr>`).join('')}<tr><td colspan="2" class="r"><b>รวมเงินที่จ่ายและภาษีที่หักนำส่ง</b></td><td class="r"><b>${fm(base)}</b></td><td class="r"><b>${fm(wht)}</b></td></tr></tbody></table>
+ <div style="background:#F3F2EE;padding:8px 10px;border-radius:4px;margin-top:8px"><b>รวมเงินภาษีที่หักนำส่ง (ตัวอักษร)</b> ${A.bahtText(wht)}</div>
+ <div style="margin-top:8px">ผู้จ่ายเงิน ${box(1,'หัก ณ ที่จ่าย')}${box(0,'ออกให้ตลอดไป')}${box(0,'ออกให้ครั้งเดียว')}${box(0,'อื่น ๆ')}</div>
+ <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:20px;margin-top:22px;align-items:end"><div style="font-size:11px;border:1px solid #D6D3CA;padding:6px 8px;border-radius:4px">คำเตือน ผู้มีหน้าที่ออกหนังสือรับรองการหักภาษี ณ ที่จ่าย ฝ่าฝืนไม่ปฏิบัติตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร ต้องรับโทษทางอาญาตามมาตรา 35 แห่งประมวลรัษฎากร</div><div style="text-align:center">ขอรับรองว่าข้อความและตัวเลขดังกล่าวข้างต้นถูกต้องตรงกับความจริงทุกประการ<br><br>ลงชื่อ .................................................. ผู้จ่ายเงิน<br>${dt}<br><small>(ประทับตรานิติบุคคล ถ้ามี)</small></div></div></div>`;
+ const inner=part(1,'(สำหรับผู้ถูกหักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี)')+part(2,'(สำหรับผู้ถูกหักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน)');
+ A.showDoc('หนังสือรับรอง 50 ทวิ เลขที่ '+c.data.no,inner,'50ทวิ '+A.safe(c.data.no)+' '+A.safe(py.data.name)+'.html')}
+
+/* ---------- tax month ---------- */
+function vTax(){const anyVat=S.projects.some(A.vatOn);
+ const sales=[],buys=[],wIn=[],wOut=[];
+ S.projects.forEach(p=>A.bills(p).forEach(b=>{if(!b.st.paid||!b.st.paid.startsWith(M))return;if(A.vatOn(p))sales.push({p,b});if(num(b.st.wht))wIn.push({p,b})}));
+ S.recs.filter(r=>(r.kind==='expense'&&r.status==='ok'||r.kind==='oexp')&&r.d&&r.d.startsWith(M)).forEach(r=>{if(num(r.data.vat))buys.push(r);if(num(r.data.wht))wOut.push(r)});
+ S.recs.filter(r=>r.kind==='insp'&&r.data.pay&&num(r.data.pay.wht)&&String(r.data.pay.d).startsWith(M)).forEach(r=>wOut.push(inspAsExp(r)));
+ const sv=sales.reduce((s,x)=>s+x.b.vat,0),bv=buys.reduce((s,r)=>s+num(r.data.vat),0),wi=wIn.reduce((s,x)=>s+num(x.b.st.wht),0),wo=wOut.reduce((s,r)=>s+num(r.data.wht),0);
+ const[y,m]=M.split('-').map(Number);const nx=new Date(y,m,1);const nm=MTHf(nx);
+ const pn=id=>(S.projects.find(p=>p.id===id)||{}).name||'บริษัท';
+ return`<div class="row sp"><label class="f" style="display:flex;gap:8px;align-items:center;white-space:nowrap">เดือนภาษี<input type="month" id="mm" value="${M}" style="min-height:42px"></label>${anyVat?'':'<span class="chip">ยังไม่มีงานที่คิด VAT</span>'}</div>
+ <div class="tax sec">
+ <div class="panel"><h3>ภาษีมูลค่าเพิ่ม (ภ.พ.30)</h3>${anyVat||bv?`<div class="tl"><span>ภาษีขาย จากใบเสร็จ ${sales.length} ใบ</span><b>${fm(sv)}</b></div><div class="tl"><span>ภาษีซื้อ จากบิลที่มีใบกำกับ ${buys.length} ใบ</span><b>-${fm(bv)}</b></div><div class="tl t"><span>${sv-bv>=0?'ต้องชำระ':'ภาษีซื้อเกิน ยกไปเดือนหน้า'}</span><span>${fm(Math.abs(sv-bv))}</span></div><p class="muted small">ยื่นภายในวันที่ 15 ${nm} (ยื่นออนไลน์ได้ถึงวันที่ 23)</p>`:'<p class="muted">บริษัทยังไม่ได้จด VAT หรือยังไม่มีงานที่คิด VAT เปิด VAT ได้ทีละงานในโปรแกรม BOQ แท็บตั้งราคา</p>'}</div>
+ <div class="panel"><h3>ภาษีที่เราหักผู้รับจ้าง (ภ.ง.ด.3 / 53)</h3>${wOut.length?wOut.map(r=>{const c=certOf(r),py=c&&payee(c.data.payee);return`<div class="tl"><span>${esc(py?py.data.name:(r.data.shop||r.data.what))} <small class="muted">${esc(thDate(r.d))} · ${fq(r.data.whr)}%${py?' · '+(py.data.type==='c'?'ภ.ง.ด.53':'ภ.ง.ด.3'):''}</small><br><button class="btn s ${c?'':'g'}" data-cert50="${esc(r.id)}" style="margin-top:4px">${c?'ดูหนังสือรับรอง เลขที่ '+esc(c.data.no):'ออกหนังสือรับรอง 50 ทวิ'}</button>${c?` <button class="btn s" data-certed="${esc(r.id)}" style="margin-top:4px">แก้ไข</button>`:''}</span><b>${fm(num(r.data.wht))}</b></div>`}).join('')+`${(()=>{const g={p:0,c:0,u:0};wOut.forEach(r=>{const c=certOf(r),py=c&&payee(c.data.payee);g[py?py.data.type==='c'?'c':'p':'u']+=num(r.data.wht)});return(g.p?`<div class="tl"><span>รวม ภ.ง.ด.3 (บุคคลธรรมดา)</span><span>${fm(g.p)}</span></div>`:'')+(g.c?`<div class="tl"><span>รวม ภ.ง.ด.53 (นิติบุคคล)</span><span>${fm(g.c)}</span></div>`:'')+(g.u?`<div class="tl"><span>ยังไม่ได้ระบุผู้รับเงิน</span><span>${fm(g.u)}</span></div>`:'')})()}<div class="tl t"><span>ต้องนำส่ง</span><span>${fm(wo)}</span></div><p class="muted small">นำส่งภายในวันที่ 7 ${nm} (ยื่นออนไลน์ได้ถึงวันที่ 15) และให้หนังสือรับรอง 50 ทวิ กับผู้รับจ้างทุกราย บุคคลธรรมดาใช้ ภ.ง.ด.3 นิติบุคคลใช้ ภ.ง.ด.53</p>`:'<p class="muted">เดือนนี้ไม่ได้หัก ณ ที่จ่ายใคร ตั้งอัตราหักได้ตอนแก้ค่าใช้จ่ายในโปรแกรมคุมงบ</p>'}</div>
+ <div class="panel"><h3>ภาษีที่ลูกค้าหักเรา (เครดิตภาษี)</h3>${wIn.length?wIn.map(x=>`<div class="tl"><span>${esc(x.p.customer||x.p.name)} ${esc(x.b.label)}<br><label class="small"><input type="checkbox" data-cert="${esc(x.p.id)}|${esc(x.b.key)}" ${x.b.st.cert?'checked':''}> ได้หนังสือรับรอง 50 ทวิ แล้ว</label></span><b>${fm(num(x.b.st.wht))}</b></div>`).join('')+`<div class="tl t"><span>รวม</span><span>${fm(wi)}</span></div><p class="muted small">เก็บหนังสือรับรองทุกใบไว้ใช้หักภาษีตอนสิ้นปี</p>`:'<p class="muted">เดือนนี้ไม่มีลูกค้าหัก ณ ที่จ่าย</p>'}</div>
+ </div><p class="muted small sec">ตัวเลขนี้ช่วยเตรียมข้อมูลให้นักบัญชี ไม่ได้ยื่นภาษีแทน ตรวจวันครบกำหนดกับนักบัญชีหรือกรมสรรพากรทุกปี</p>`}
+const MTHf=d=>['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][d.getMonth()]+' '+(d.getFullYear()+543);
+
+/* ---------- company overheads ---------- */
+function vOexp(){const L=recs('oexp').slice().sort((a,b)=>a.d<b.d?1:-1);const m=today().slice(0,7);
+ return`<div class="row sp"><div><h3>ค่าใช้จ่ายบริษัท</h3><p class="muted small">ค่าใช้จ่ายที่ไม่ได้เป็นของงานใดงานหนึ่ง เช่น เงินเดือน ค่าเช่า น้ำมันรถ ค่าโฆษณา</p></div><button class="btn g" data-oe="new">+ เพิ่ม</button></div>
+ <p class="sec">เดือนนี้ <b>${fm(L.filter(r=>r.d.startsWith(m)).reduce((s,r)=>s+num(r.data.amt),0),0)}</b> บาท</p>
+ ${L.length?`<table class="tbl stack sec"><thead><tr><th>วันที่</th><th>รายการ</th><th>ประเภท</th><th class="num">บาท</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${esc(thDate(r.d))}</td><td>${esc(r.data.what)}</td><td>${esc(OEX[r.data.t]||'')}</td><td class="num">${fm(num(r.data.amt))}</td><td><button class="btn s" data-oe="${esc(r.id)}">แก้ไข</button></td></tr>`).join('')}</tbody></table>`:'<p class="note sec">ยังไม่มีรายการ</p>'}`}
+function formO(r){const d=r?r.data:{amt:'',what:'',t:'office',vat:'',whr:0};const b=openDlg(r?'แก้ไขค่าใช้จ่ายบริษัท':'เพิ่มค่าใช้จ่ายบริษัท',`<div class="grid2"><label class="f">จำนวนเงิน<input id="oa" inputmode="decimal" value="${esc(d.amt)}"></label><label class="f">วันที่<input type="date" id="od" value="${esc(r?r.d:today())}"></label><label class="f">รายการ<input id="ow" value="${esc(d.what)}"></label><label class="f">ประเภท<select id="ot">${Object.entries(OEX).map(([k,v])=>`<option value="${k}"${d.t===k?' selected':''}>${v}</option>`).join('')}</select></label><label class="f">VAT ในบิล<input id="ov" inputmode="decimal" value="${esc(d.vat||'')}"></label><label class="f">หัก ณ ที่จ่าย<select id="oh">${[0,1,3,5].map(x=>`<option value="${x}"${num(d.whr)===x?' selected':''}>${x?x+'%':'ไม่หัก'}</option>`).join('')}</select></label></div><div class="row sp">${r?'<button class="btn red" data-a="del">ลบ</button>':'<span></span>'}<button class="btn d" data-a="ok">บันทึก</button></div>`);
+ b.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='del'){if(await ask('ลบรายการนี้?','ลบ',true)){await delRec(r);closeDlg();render()}return}
+  const amt=num(b.querySelector('#oa').value);if(!(amt>0)){toast('ใส่จำนวนเงิน');return}const vat=num(b.querySelector('#ov').value),whr=num(b.querySelector('#oh').value);
+  const rec=r||{module:'finance',kind:'oexp',project_id:null};rec.d=b.querySelector('#od').value||today();rec.data={...d,amt,what:b.querySelector('#ow').value.trim()||'ไม่ระบุ',t:b.querySelector('#ot').value,vat,whr,wht:r2((amt-vat)*whr/100)};await saveRec(rec);closeDlg();render()}}
+
+/* ---------- events ---------- */
+document.addEventListener('change',async e=>{if(e.target.id==='mm'){M=e.target.value||M;render()}
+ if(e.target.dataset.cert){const[pid,key]=e.target.dataset.cert.split('|');const p=S.projects.find(x=>x.id===pid);const b=A.bills(p).find(x=>x.key===key);const r=billRec(p,b);r.data={...r.data,...b.st,cert:e.target.checked};await saveRec(r)}});
+document.addEventListener('click',async e=>{if(e.target.closest('dialog'))return;const c5=e.target.closest('[data-cert50]');if(c5){const r=wRec(c5.dataset.cert50);const c=certOf(r);if(c&&payee(c.data.payee))showCert(r,c,payee(c.data.payee));else formCert(r);return}const ce=e.target.closest('[data-certed]');if(ce){formCert(wRec(ce.dataset.certed));return}const t=e.target.closest('[data-v],[data-goj],[data-inv],[data-rc],[data-pay],[data-un],[data-oe]');if(!t)return;const d=t.dataset;
+ if(d.v){V=d.v;render();return}
+ if(d.goj){S.cur=d.goj;try{localStorage.setItem('akp-cur',S.cur)}catch{}A.renderPick();V='job';render();return}
+ if(d.oe){formO(d.oe==='new'?null:S.recs.find(r=>r.id===d.oe));return}
+ const p=P();if(!p)return;const b=A.bills(p)[+(d.inv??d.rc??d.pay??d.un)];if(!b)return;
+ if(d.inv!==undefined)invoice(p,b);
+ if(d.rc!==undefined)A.showDoc('ใบเสร็จ '+b.label,billHTML(p,b,'rc'),'ใบเสร็จ '+A.billNo(p,b,'rc')+' '+A.safe(p.customer||p.name)+'.html');
+ if(d.pay!==undefined)formPay(p,b);
+ if(d.un!==undefined&&await ask('ยกเลิกการรับเงิน '+esc(b.label)+'?','ยกเลิกรับเงิน',true)){const r=billRec(p,b);r.data={...r.data,...b.st};delete r.data.paid;delete r.data.got;delete r.data.wht;await saveRec(r);render()}});
+A.init('finance','AKP การเงิน',render);
+}
+</script>
+</body>
+</html>

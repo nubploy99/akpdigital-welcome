@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>แอดมิน AI ตอบแชต 24 ชม. — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{padding:8px 15px;border-radius:999px;font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips button .n{font-family:Inter;font-size:12.5px;margin-left:4px;opacity:.85}
+.prow{display:grid;grid-template-columns:1.6fr .8fr .9fr auto;gap:6px;margin-bottom:6px;align-items:center}
+.prow .in{min-height:44px;padding:9px 10px;font-size:15.5px}
+.prow button{width:36px;height:36px;border-radius:50%;background:#F3E2E2;color:#7E3B3B;font-weight:700}
+@media (max-width:560px){.prow{grid-template-columns:1fr 1fr}.prow .nm{grid-column:1/-1}}
+.chat{background:#EEF1F6;border-radius:22px;padding:14px;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:82%;padding:10px 14px;border-radius:18px;font-size:16.5px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.bub.u,.bub.in{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.bub.a,.bub.ai{align-self:flex-end;background:#DCE3F2;color:#26314F;border-bottom-right-radius:6px}
+.bub.admin{align-self:flex-end;background:#4F6E62;color:#fff;border-bottom-right-radius:6px}
+.bub.h{border:2px dashed #C9A15E}
+.bub .tag{display:block;font-size:12.5px;font-weight:700;margin-top:4px;opacity:.85}
+.bub .tm{display:block;font-size:12px;opacity:.65;margin-top:2px;font-family:Inter}
+.bub.test-u{align-self:flex-end;background:#6FA67C;color:#fff;border-bottom-right-radius:6px;box-shadow:none}
+.bub.test-a{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:6px}
+.teach{align-self:flex-start;margin:-2px 0 4px 6px;font-size:13.5px;font-weight:700;color:#7A4E1E;background:#F6ECD9;border-radius:999px;padding:4px 12px}
+.salem{align-self:center;background:#E3EDE8;color:#2F5D4E;font-weight:700;border-radius:999px;padding:6px 16px;font-size:15px}
+.send{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;align-items:end}
+.send textarea{min-height:52px;resize:vertical}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{list-style:none;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.6}
+.steps li:before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-family:Inter,sans-serif}
+.code{background:#F4F1EA;border-radius:12px;padding:10px 12px;font-family:monospace;font-size:13px;word-break:break-all}
+.quota{font-weight:700;color:var(--ink2)}
+.how{background:#F4F1EA;border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.7}
+/* กล่องแชต */
+.conv{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;border:2px solid transparent}
+.conv.wait{border-color:#E4C590;background:#FFFBF3}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;position:relative}
+.av.line{background:#5E9B72}.av.web{background:#6E7FA3}
+.av i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:10.5px;font-weight:700;background:#fff;color:var(--ink);border-radius:8px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-family:Inter}
+.conv .nm{font-weight:700;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.conv .pv{color:var(--ink2);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.conv .rt{text-align:right;font-size:13px;color:var(--mute);font-family:Inter;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;background:#C27A5A}
+.chead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.chead .back{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:20px;font-weight:700}
+.chead b{font-size:19px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill.wait{background:#F6ECD9;color:#7A4E1E}
+/* แดชบอร์ด */
+.kpi .stat b small{font-size:15px;font-weight:600;color:var(--ink2)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:8px}
+.bars .col{flex:1;display:flex;flex-direction:column-reverse;min-width:6px;height:100%;position:relative}
+.bars .col span{display:block;border-radius:4px 4px 0 0}
+.bars .col .ai{background:#9FB0D3}.bars .col .ad{background:#E0C089}
+.bars .col em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mute);font-family:Inter;white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14.5px;color:var(--ink2);margin-top:28px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:90px}
+.hours span{background:#C9D4EA;border-radius:3px 3px 0 0;min-height:2px}
+.hours span.top{background:#6E7FA3}
+.hx{display:grid;grid-template-columns:repeat(24,1fr);font-size:11px;color:var(--mute);font-family:Inter;text-align:center;margin-top:4px}
+.qrow span:first-child{word-break:keep-all;overflow-wrap:anywhere}
+.qrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.qrow:last-child{border-bottom:0}
+.qrow .c{font-family:Inter;font-weight:700;color:var(--ink2);flex:none}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chbox{border-radius:16px;padding:12px 14px;background:#F4F6FA}
+.chbox b{display:block;font-size:22px;font-family:Inter,'IBM Plex Sans Thai'}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:44px;height:44px;border-radius:50%;font-weight:700;background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.days button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.colors button.on{box-shadow:0 0 0 3px var(--ink)}
+.pv-frame{width:100%;height:560px;border:0;border-radius:18px;background:#F4F1EA;margin-top:10px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, uid, baht, dateTh} = AKP;
+const ICON = '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h.01M12 9.5h.01M15 9.5h.01"/><path d="M18 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>';
+const D = () => AKP.data, K = () => AKP.data.kb;
+const TONES = {friendly:'เป็นกันเอง', polite:'สุภาพ ทางการ', cute:'น่ารัก สดใส'};
+const MODES = {always:'AI ตอบตลอด 24 ชม.', offhours:'AI ตอบเฉพาะนอกเวลาทำการ', off:'ปิด AI (แอดมินตอบเอง)'};
+const DAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+const WCOLORS = ['#6E7FA3', '#4F7A6B', '#9A6268', '#8A6D3F', '#6E5E8E', '#3F5468'];
+const CH = {line: 'LINE', web: 'เว็บ'};
+/* ข้อความแชต (ลูกค้า/AI พิมพ์เอง ไม่มีช่องว่างระหว่างคำ) → ตัดบรรทัดตรงขอบเขตคำเท่านั้น ไม่ตัดกลางคำ */
+const WSEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', {granularity: 'word'}) : null;
+const wt = x => WSEG ? [...WSEG.segment(String(x ?? ''))].map(z => esc(z.segment)).join('<wbr>') : esc(x);
+let tab = 'inbox', chat = [], draftIn = '', draftOut = '', busy = false, quota = null, oa = null, hook = '', pub = '';
+let msgs = [], human = new Set(), cur = '', filt = 'all', period = 7, since = '', timer = null, reply = '';
+
+function blank(){ return {v: 2, read: {}, kb: {shopName: '', tone: 'friendly', about: '', hours: '', shipping: '', payment: '', order: '', policy: '', products: [], faqs: [], handoff: 'แอดมิน, คุยกับคน, ติดต่อเจ้าหน้าที่', handoffMsg: 'รับทราบค่ะ เดี๋ยวแอดมินมาตอบเองนะคะ 🙏',
+  aiMode: 'always', open: {days: [1, 2, 3, 4, 5, 6], from: '09:00', to: '18:00'}, humanMin: 60, channels: {line: true, web: true}, widget: {color: '#6E7FA3', title: 'แชตกับร้าน', greet: 'สวัสดีค่ะ สอบถามได้เลยนะคะ 😊', pos: 'right'}}}; }
+function migrate(d){
+  const b = blank(); d = d || b; d.kb = Object.assign(b.kb, d.kb || {}); d.read = d.read || {};
+  ['products', 'faqs'].forEach(k => { if (!Array.isArray(d.kb[k])) d.kb[k] = []; });
+  d.kb.open = Object.assign(b.kb.open, d.kb.open || {}); d.kb.channels = Object.assign(b.kb.channels, d.kb.channels || {}); d.kb.widget = Object.assign(b.kb.widget, d.kb.widget || {});
+  return d;
+}
+function demo(){
+  const d = blank();
+  Object.assign(d.kb, {shopName: 'ร้านมินิมอล เสื้อผ้าผู้หญิง', about: 'ร้านเสื้อผ้าผู้หญิงสไตล์มินิมอล ผ้าใส่สบาย มีไซซ์ S–XL', hours: 'แอดมินตอบ 9:00–18:00 จ.–ส.',
+    shipping: 'ส่ง Flash ค่าส่ง 40 บาท ซื้อครบ 500 ส่งฟรี ส่งภายใน 1–2 วันหลังโอน', payment: 'โอนผ่านพร้อมเพย์ หรือเก็บเงินปลายทาง (+20 บาท)', order: 'แจ้งชื่อสินค้า ไซซ์ สี ชื่อ ที่อยู่ เบอร์โทร แล้วร้านส่งยอดให้',
+    policy: 'เปลี่ยนไซซ์ได้ภายใน 7 วัน สินค้าต้องไม่ผ่านการซัก', products: [{name: 'เดรสลินินแขนตุ๊กตา', price: 450, stock: 'เหลือ ครีม M, L · ดำ S', note: 'อก 34–38 นิ้ว'}, {name: 'เสื้อเชิ้ตคอจีน', price: 290, stock: 'มีครบทุกไซซ์', note: 'ผ้าคอตตอน'}, {name: 'กางเกงขากว้าง', price: 390, stock: 'หมดสีเทา', note: 'เอวยางยืด 26–34 นิ้ว'}],
+    faqs: [{q: 'ผ้ายับง่ายไหม', a: 'ลินินยับเล็กน้อยตามธรรมชาติผ้า รีดไฟอ่อนได้ค่ะ'}, {q: 'มีหน้าร้านไหม', a: 'ขายออนไลน์อย่างเดียวค่ะ'}]});
+  return d;
+}
+/* โหมดตัวอย่าง: แชตจำลอง 14 วัน (เห็นหน้าตากล่องแชตและแดชบอร์ด) */
+function demoMsgs(){
+  let m = null; try { m = JSON.parse(localStorage.getItem('akp_demo_aichat_msgs') || 'null'); } catch (e) {}
+  if (m) return m;
+  const Q = [['เดรสลินินมีไซซ์ M ไหมคะ', 'มีค่ะ เดรสลินินแขนตุ๊กตา สีครีมเหลือไซซ์ M และ L ราคา 450 บาทค่ะ สนใจสีไหนบอกได้เลยนะคะ'], ['ค่าส่งเท่าไหร่คะ', 'ส่ง Flash ค่าส่ง 40 บาท ซื้อครบ 500 ส่งฟรีค่ะ ส่งภายใน 1–2 วันหลังโอนนะคะ'],
+    ['เก็บเงินปลายทางได้ไหม', 'ได้ค่ะ เก็บเงินปลายทางบวกเพิ่ม 20 บาทนะคะ'], ['กางเกงขากว้างมีสีเทาไหม', 'สีเทาหมดแล้วค่ะ ตอนนี้มีสีอื่นนะคะ อยากให้แอดมินเช็กสีที่เหลือให้ไหมคะ'], ['ผ้ายับง่ายไหม', 'ลินินยับเล็กน้อยตามธรรมชาติผ้า รีดไฟอ่อนได้ค่ะ'],
+    ['เสื้อเชิ้ตมีไซซ์ XL ไหม', 'เสื้อเชิ้ตคอจีนมีครบทุกไซซ์ค่ะ ราคา 290 บาท ผ้าคอตตอนนะคะ'], ['ค่าส่งเท่าไหร่คะ', 'ส่ง Flash ค่าส่ง 40 บาท ซื้อครบ 500 ส่งฟรีค่ะ']];
+  const H = [['ขอดูรูปสินค้าจริงได้ไหมคะ', 'ขอเช็กข้อมูลก่อนนะคะ เดี๋ยวแอดมินมาตอบค่ะ 🙏'], ['ส่งไปต่างประเทศได้ไหม', 'ขอเช็กข้อมูลก่อนนะคะ เดี๋ยวแอดมินมาตอบค่ะ 🙏'], ['ขอคุยกับแอดมิน', 'รับทราบค่ะ เดี๋ยวแอดมินมาตอบเองนะคะ 🙏'], ['ซื้อ 3 ตัวลดได้ไหม', 'ขอเช็กข้อมูลก่อนนะคะ เดี๋ยวแอดมินมาตอบค่ะ 🙏']];
+  const N = ['คุณมะปราง', 'Nok', 'ฝน', 'คุณแอน', 'Jib', 'พี่หญิง', 'มิ้นท์', 'คุณบี', 'Ploy.s', 'เมย์', 'ต้นข้าว', 'คุณจอย'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = [], now = Date.now(); let id = 0;
+  for (let day = 13; day >= 0; day--) {
+    const n = 2 + Math.floor(rnd() * 4);
+    for (let k = 0; k < n; k++) {
+      const ch = rnd() < .65 ? 'line' : 'web', c = (ch === 'line' ? 'Udemo' : 'Wdemo') + day + 'x' + k, nm = ch === 'line' ? N[Math.floor(rnd() * N.length)] : 'ลูกค้าเว็บ ' + (1000 + Math.floor(rnd() * 8999));
+      let t = now - day * 864e5 - (8 + Math.floor(rnd() * 14)) * 36e5 + Math.floor(rnd() * 36e5); if (t > now - 6e4) t = now - 6e4 * (k + 2);
+      const push = (d, x, f, dt) => out.push({id: 'd' + (id++), ch, c, n: nm, t: new Date(t + (dt || 0)).toISOString(), d, x, f: f || ''});
+      const qa = Q[Math.floor(rnd() * Q.length)]; push('in', qa[0], '', 0); push('ai', qa[1], '', 4000);
+      if (rnd() < .35) { const h = H[Math.floor(rnd() * H.length)]; push('in', h[0], '', 60000); push('ai', h[1], 'handoff', 64000); if (day > 0 || k > 0) { push('admin', 'แอดมินมาตอบแล้วค่ะ เดี๋ยวส่งรายละเอียดให้นะคะ', '', 900000); if (rnd() < .6) push('sale', String([290, 390, 450, 740, 840][Math.floor(rnd() * 5)]), '', 1800000); } }
+      else if (rnd() < .3) push('sale', String([290, 450, 580][Math.floor(rnd() * 3)]), '', 600000);
+    }
+  }
+  return out.sort((a, b) => a.t < b.t ? -1 : 1);
+}
+const saveDemoMsgs = () => { try { localStorage.setItem('akp_demo_aichat_msgs', JSON.stringify(msgs.slice(-3000))); } catch (e) {} };
+
+/* ---------- รวมข้อความเป็นห้องแชต ---------- */
+function convs(){
+  const map = {};
+  msgs.forEach(m => { const k = m.ch + '|' + m.c; (map[k] = map[k] || {key: k, ch: m.ch, c: m.c, n: '', list: []}).list.push(m); if (m.n) map[k].n = m.n; });
+  return Object.values(map).map(v => {
+    const real = v.list.filter(m => m.d !== 'sale'), last = real[real.length - 1] || v.list[v.list.length - 1];
+    const wait = !!last && ((last.d === 'in' && (last.f === 'wait' || last.f === 'human')) || (last.d === 'ai' && last.f === 'handoff'));
+    const lastIn = [...v.list].reverse().find(m => m.d === 'in');
+    return Object.assign(v, {last, wait, human: human.has(v.key), time: v.list[v.list.length - 1].t, unread: !!lastIn && (D().read[v.key] || '') < lastIn.t});
+  }).sort((a, b) => (b.wait - a.wait) || (a.time < b.time ? 1 : -1));
+}
+const waitCount = () => convs().filter(c => c.wait).length;
+const ago = t => { const s = (Date.now() - new Date(t).getTime()) / 1000; if (s < 60) return 'เมื่อกี้'; if (s < 3600) return Math.floor(s / 60) + ' นาที'; if (s < 86400) return Math.floor(s / 3600) + ' ชม.'; return dateTh(t); };
+const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
+function render(){
+  const w = waitCount();
+  document.getElementById('tabs').innerHTML = [['inbox', 'กล่องแชต', w], ['dash', 'แดชบอร์ด'], ['kb', 'สอน AI'], ['ch', 'ช่องทาง & เวลา'], ['test', 'ลองแชต'], ['draft', 'ตอบแชตช่องอื่น']].map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  const v = {inbox: vInbox, dash: vDash, kb: vKb, ch: vCh, test: vTest, draft: vDraft}[tab] || vInbox;
+  document.getElementById('app').innerHTML = v();
+  const c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;
+  const r = document.getElementById('rep'); if (r) r.value = reply;
+}
+AKP.rerender = render;
+const qline = () => quota ? `<p class="quota" style="margin-bottom:10px">${th('เดือนนี้ AI ตอบไปแล้ว ' + quota.used + ' จาก ' + quota.limit + ' ข้อความ')}</p>` : '';
+
+/* ---------- กล่องแชต ---------- */
+function vInbox(){
+  if (cur) return vConv();
+  const all = convs(), list = all.filter(c => filt === 'all' || (filt === 'wait' ? c.wait : c.ch === filt));
+  const mode = K().aiMode || 'always';
+  const head = `<div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="chips">${[['all', 'ทั้งหมด', all.length], ['wait', 'รอแอดมิน', all.filter(c => c.wait).length], ['line', 'LINE', all.filter(c => c.ch === 'line').length], ['web', 'เว็บไซต์', all.filter(c => c.ch === 'web').length]].map(([k, l, n]) => `<button data-filt="${k}" class="${filt === k ? 'on' : ''}">${l}<span class="n">${n}</span></button>`).join('')}</div>
+    <span class="pill ${mode === 'off' ? 'rose' : 'sage'}">${th(MODES[mode])}</span></div>`;
+  if (!all.length) return head + `<div class="card empty"><b>${th('ยังไม่มีแชต')}</b>${th('เชื่อม LINE OA หรือติดปุ่มแชตบนเว็บไซต์ร้านในแท็บ "ช่องทาง & เวลา" แล้วแชตของลูกค้าจะขึ้นที่นี่ทั้งหมด')}</div>`;
+  return head + (list.map(c => `<button class="conv${c.wait ? ' wait' : ''}" data-open="${esc(c.key)}"><div class="av ${c.ch}">${esc((c.n || '?').trim().slice(0, 1).toUpperCase())}<i>${CH[c.ch]}</i></div>
+      <div style="min-width:0"><div class="nm">${esc(c.n || 'ลูกค้า')} ${c.wait ? `<span class="pill wait">${th('รอแอดมิน')}</span>` : c.human ? `<span class="pill">${th('แอดมินรับเอง')}</span>` : ''}</div>
+      <div class="pv">${esc(c.last.d === 'in' ? c.last.x : (c.last.d === 'ai' ? 'AI: ' : c.last.d === 'admin' ? 'แอดมิน: ' : '') + c.last.x)}</div></div>
+      <div class="rt">${esc(ago(c.time))}${c.unread ? '<span class="dot"></span>' : ''}</div></button>`).join('') || `<div class="card empty">${th('ไม่มีแชตในหมวดนี้')}</div>`) +
+    `<p class="note" style="text-align:center;margin-top:6px">${th('แสดงแชต ' + period30() + ' · อัปเดตเองทุก 15 วินาที')}</p>`;
+}
+const period30 = () => '30 วันล่าสุด';
+function vConv(){
+  const c = convs().find(x => x.key === cur); if (!c) { cur = ''; return vInbox(); }
+  D().read[c.key] = c.time; AKP.save();
+  const L = c.list, out = [];
+  L.forEach((m, i) => {
+    if (m.d === 'sale') return out.push(`<div class="salem">💰 ${th('ปิดการขายได้')} ${baht(m.x)}${m.f ? ' · ' + esc(m.f) : ''}</div>`);
+    const who = m.d === 'ai' ? 'AI ตอบ' : m.d === 'admin' ? 'แอดมิน' : '';
+    out.push(`<div class="bub ${m.d}${m.f === 'handoff' ? ' h' : ''}">${wt(m.x)}<span class="tm">${who ? who + ' · ' : ''}${hm(m.t)}${m.f === 'handoff' ? ' · ส่งต่อแอดมิน' : ''}</span></div>`);
+    const nx = L[i + 1];
+    if (m.d === 'in' && !/^\[/.test(m.x) && !hand().some(h => m.x.includes(h)) && ((nx && nx.d === 'ai' && nx.f === 'handoff') || m.f === 'wait')) out.push(`<button class="teach" data-teach="${esc(m.id)}">${th('✨ สอน AI ตอบคำถามนี้')}</button>`);
+  });
+  const sales = L.filter(m => m.d === 'sale').reduce((a, m) => a + Number(m.x), 0);
+  return `<div class="chead"><button class="back" data-back aria-label="กลับ">‹</button><div class="av ${c.ch}">${esc((c.n || '?').slice(0, 1).toUpperCase())}<i>${CH[c.ch]}</i></div>
+      <div><b>${esc(c.n || 'ลูกค้า')}</b><div class="note">${th(c.ch === 'line' ? 'LINE OA' : 'แชตบนเว็บไซต์')}${sales ? ' · ' + th('ยอดขายจากแชตนี้') + ' ' + baht(sales) : ''}</div></div>
+      <span style="margin-left:auto" class="pill ${c.human ? '' : 'sage'}">${th(c.human ? 'แอดมินรับเอง · AI เงียบ' : 'AI ดูแลอยู่')}</span></div>
+    <div class="chat" id="chat">${out.join('')}</div>
+    <div class="send"><textarea class="in" id="rep" rows="2" placeholder="พิมพ์ตอบลูกค้า"></textarea><button class="btn" id="rgo" ${busy ? 'disabled' : ''}>ส่ง</button></div>
+    <div class="acts"><button class="btn sm soft" id="rdraft" ${busy ? 'disabled' : ''}>${th('✨ ให้ AI ร่างคำตอบ')}</button>
+      <button class="btn sm ${c.human ? '' : 'soft'}" data-human="${c.human ? 0 : 1}">${th(c.human ? 'ให้ AI ตอบคนนี้ต่อ' : 'แอดมินรับเอง (AI เงียบ)')}</button>
+      <button class="btn sm soft" id="rsale">${th('💰 บันทึกยอดขาย')}</button></div>
+    <p class="note" style="margin-top:8px">${th(c.ch === 'line' ? 'ตอบจากที่นี่ = ส่งเข้า LINE ลูกค้า (ใช้โควตาข้อความส่งออกของ LINE OA) · ตอบในแอป LINE OA เองก็ได้ ไม่เสียโควตา' : 'ลูกค้าจะเห็นคำตอบในหน้าต่างแชตบนเว็บ ภายในไม่กี่วินาที') + ' · ' + th('แอดมินตอบแล้ว AI จะเงียบกับลูกค้าคนนี้ ' + (K().humanMin || 60) + ' นาที')}</p>`;
+}
+
+/* ---------- แดชบอร์ด ---------- */
+function stats(days){
+  const t0 = Date.now() - days * 864e5, L = msgs.filter(m => new Date(m.t).getTime() >= t0), cs = {};
+  L.forEach(m => { const k = m.ch + '|' + m.c; (cs[k] = cs[k] || {ch: m.ch, list: []}).list.push(m); });
+  const C = Object.values(cs), aiOnly = C.filter(c => c.list.some(m => m.d === 'ai') && !c.list.some(m => m.d === 'admin' || m.f === 'handoff' || (m.d === 'in' && m.f)));
+  const need = C.filter(c => c.list.some(m => m.f === 'handoff' || (m.d === 'in' && m.f)));
+  const sales = L.filter(m => m.d === 'sale'), sum = sales.reduce((a, m) => a + Number(m.x), 0);
+  const per = {}; for (let i = days - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); per[d.toDateString()] = {ai: 0, ad: 0, lb: d.getDate()}; }
+  L.forEach(m => { const p = per[new Date(m.t).toDateString()]; if (!p) return; if (m.d === 'ai') p.ai++; if (m.d === 'admin') p.ad++; });
+  const hrs = Array(24).fill(0); L.filter(m => m.d === 'in').forEach(m => hrs[new Date(m.t).getHours()]++);
+  const byCh = ch => ({conv: C.filter(c => c.ch === ch).length, sale: sales.filter(m => m.ch === ch).reduce((a, m) => a + Number(m.x), 0)});
+  const norm = x => String(x).toLowerCase().replace(/[\s?!.,~ๆ]+/g, '').replace(/(ค่ะ|คะ|ครับ|คับ|นะ|จ้า|จ้ะ)+$/g, '');
+  const freq = {}; L.filter(m => m.d === 'in' && !/^\[/.test(m.x)).forEach(m => { const k = norm(m.x); if (k.length < 3) return; (freq[k] = freq[k] || {x: m.x, n: 0}).n++; });
+  const top = Object.values(freq).sort((a, b) => b.n - a.n).slice(0, 8);
+  const miss = [], seen = new Set(); L.forEach((m, i) => { if (m.d !== 'in' || /^\[/.test(m.x)) return; const nx = L.slice(i + 1).find(z => z.ch === m.ch && z.c === m.c);
+    if ((m.f === 'wait') || (nx && nx.d === 'ai' && nx.f === 'handoff')) { const k = norm(m.x); if (!seen.has(k) && !hand().some(h => m.x.includes(h)) && !K().faqs.some(f => f.q && norm(f.q) === k)) { seen.add(k); miss.push(m); } } });
+  return {conv: C.length, inN: L.filter(m => m.d === 'in').length, aiN: L.filter(m => m.d === 'ai').length, adN: L.filter(m => m.d === 'admin').length, aiRate: C.length ? Math.round(aiOnly.length / C.length * 100) : 0, need: need.length, sum, saleN: sales.length, per: Object.values(per), hrs, line: byCh('line'), web: byCh('web'), top, miss: miss.reverse().slice(0, 8)};
+}
+const hand = () => String(K().handoff || '').split(',').map(x => x.trim()).filter(Boolean);
+function vDash(){
+  const s = stats(period), mx = Math.max(1, ...s.per.map(p => p.ai + p.ad)), hx = Math.max(1, ...s.hrs), every = period > 14 ? 5 : period > 7 ? 2 : 1, peak = s.hrs.indexOf(hx);
+  return `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div class="chips">${[[7, '7 วัน'], [30, '30 วัน']].map(([k, l]) => `<button data-period="${k}" class="${period === k ? 'on' : ''}">${l}</button>`).join('')}</div>${qline()}</div>
+    <div class="stats kpi">
+      <div class="stat"><span>ลูกค้าที่ทักมา</span><b>${s.conv} <small>คน</small></b></div>
+      <div class="stat"><span>AI ตอบจบเอง</span><b>${s.aiRate}<small>%</small></b></div>
+      <div class="stat"><span>ส่งต่อแอดมิน</span><b>${s.need} <small>คน</small></b></div>
+      <div class="stat"><span>ยอดขายจากแชต</span><b>${baht(s.sum)}</b><span>${s.saleN} รายการ</span></div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ข้อความที่ตอบรายวัน')}</h2></div>
+      <div class="bars">${s.per.map((p, i) => `<div class="col"><span class="ai" style="height:${p.ai / mx * 100}%"></span><span class="ad" style="height:${p.ad / mx * 100}%"></span>${i % every === 0 || i === s.per.length - 1 ? `<em>${p.lb}</em>` : ''}</div>`).join('')}</div>
+      <div class="legend"><span><i style="background:#9FB0D3"></i>AI ตอบ ${s.aiN}</span><span><i style="background:#E0C089"></i>${th('แอดมินตอบ')} ${s.adN}</span><span>${th('ข้อความลูกค้า')} ${s.inN}</span></div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('แยกตามช่องทาง')}</h2></div>
+      <div class="split"><div class="chbox"><span class="pill sage">LINE OA</span><b>${s.line.conv} คน</b><span class="note">${th('ยอดขาย')} ${baht(s.line.sale)}</span></div><div class="chbox"><span class="pill">${th('เว็บไซต์')}</span><b>${s.web.conv} คน</b><span class="note">${th('ยอดขาย')} ${baht(s.web.sale)}</span></div></div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ลูกค้าทักช่วงไหน')}</h2></div>
+      <div class="hours">${s.hrs.map((n, i) => `<span class="${i === peak && n ? 'top' : ''}" style="height:${n / hx * 100}%" title="${i}:00 · ${n}"></span>`).join('')}</div><div class="hx">${s.hrs.map((n, i) => `<span>${i % 3 === 0 ? i : ''}</span>`).join('')}</div>
+      ${s.inN ? `<p class="note" style="margin-top:8px">${th('ทักมากที่สุดช่วง ' + peak + ':00–' + (peak + 1) + ':00 น. · ช่วงนี้ควรมีแอดมินดูแชต หรือให้ AI ตอบ')}</p>` : ''}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('คำถามที่ AI ยังตอบไม่ได้')}</h2></div>
+      <p class="note" style="margin-bottom:6px">${th('สอนคำตอบครั้งเดียว ครั้งหน้า AI ตอบเองได้ทันที')}</p>
+      ${s.miss.map(m => `<div class="qrow"><span>${wt(m.x)}</span><button class="btn sm soft" data-teach="${esc(m.id)}">${th('สอน AI')}</button></div>`).join('') || `<p class="note">${th('ไม่มี เยี่ยมมาก AI ตอบได้ทุกคำถามในช่วงนี้')}</p>`}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('คำถามที่ลูกค้าถามบ่อย')}</h2></div>
+      ${s.top.map(q => `<div class="qrow"><span>${wt(q.x)}</span><span class="c">${q.n} ครั้ง</span></div>`).join('') || `<p class="note">${th('ยังไม่มีข้อมูล')}</p>`}</div>
+    <p class="note">${th('"AI ตอบจบเอง" = ลูกค้าที่ AI ตอบได้ทั้งหมด ไม่ต้องส่งต่อแอดมิน · ยอดขายนับจากที่กดบันทึกในห้องแชต')}</p>`;
+}
+
+/* ---------- สอน AI (ข้อมูลร้าน) ---------- */
+function vKb(){
+  const k = K(), f = (key, label, ph, ta) => `<label class="f"><span>${label}</span>${ta ? `<textarea class="in" data-kb="${key}" rows="2" placeholder="${esc(ph)}">${esc(k[key])}</textarea>` : `<input class="in" data-kb="${key}" value="${esc(k[key])}" placeholder="${esc(ph)}">`}</label>`;
+  return `<div class="how" style="margin-bottom:14px">${th('AI ตอบจากข้อมูลในหน้านี้เท่านั้น ไม่เดาราคาหรือสต๊อกเอง ถ้าไม่มีข้อมูล จะบอกลูกค้าว่าแอดมินจะมาตอบ · ยิ่งใส่ละเอียด ยิ่งตอบได้มาก')}</div>
+    <div class="card">${f('shopName', 'ชื่อร้าน', 'เช่น ร้านมินิมอล เสื้อผ้าผู้หญิง')}
+      <label class="f"><span>น้ำเสียงตอบแชต</span><div class="chips">${Object.entries(TONES).map(([x, v]) => `<button data-tone="${x}" class="${k.tone === x ? 'on' : ''}">${v}</button>`).join('')}</div></label>
+      ${f('about', 'ร้านขายอะไร', 'สั้นๆ 1–2 ประโยค', 1)}${f('hours', 'เวลาที่แอดมินตอบ (บอกลูกค้า)', 'เช่น 9:00–18:00 จ.–ส.')}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>สินค้า ราคา สต๊อก</h2><button class="btn sm" id="addp">+ เพิ่ม</button></div>
+      ${k.products.map((p, i) => `<div class="prow"><input class="in nm" data-p="${i}" data-k="name" value="${esc(p.name)}" placeholder="ชื่อสินค้า"><input class="in" data-p="${i}" data-k="price" type="number" value="${esc(p.price)}" placeholder="ราคา"><input class="in" data-p="${i}" data-k="stock" value="${esc(p.stock)}" placeholder="สต๊อก/ไซซ์"><button data-rp="${i}">×</button><input class="in" style="grid-column:1/-1" data-p="${i}" data-k="note" value="${esc(p.note)}" placeholder="รายละเอียด เช่น ขนาด วัสดุ"></div>`).join('') || `<p class="note">${th('ยังไม่มีสินค้า เพิ่มอย่างน้อยตัวที่ลูกค้าถามบ่อย')}</p>`}</div>
+    <div class="card">${f('shipping', 'การจัดส่ง', 'ขนส่ง ค่าส่ง ส่งฟรีเมื่อไหร่ กี่วันถึง', 1)}${f('payment', 'การชำระเงิน', 'โอน พร้อมเพย์ ปลายทาง', 1)}${f('order', 'วิธีสั่งซื้อ', 'ลูกค้าต้องแจ้งอะไรบ้าง', 1)}${f('policy', 'เปลี่ยน/คืนสินค้า', 'เงื่อนไขการเปลี่ยนคืน', 1)}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>คำถามที่พบบ่อย</h2><button class="btn sm" id="addf">+ เพิ่ม</button></div>
+      ${k.faqs.map((q, i) => `<div style="border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:8px"><div class="row" style="gap:6px"><input class="in" data-f="${i}" data-k="q" value="${esc(q.q)}" placeholder="คำถาม"><button class="btn sm soft" data-rf="${i}">ลบ</button></div><textarea class="in" style="margin-top:6px" rows="2" data-f="${i}" data-k="a" placeholder="คำตอบ">${esc(q.a)}</textarea></div>`).join('') || `<p class="note">${th('เช่น ผ้ายับไหม มีหน้าร้านไหม ส่งต่างประเทศไหม')}</p>`}</div>
+    <div class="card">${f('handoff', 'คำที่ลูกค้าพิมพ์แล้วให้ส่งต่อแอดมิน (คั่นด้วย ,)', 'แอดมิน, คุยกับคน')}${f('handoffMsg', 'ข้อความตอบตอนส่งต่อแอดมิน', '')}</div>`;
+}
+
+/* ---------- ช่องทาง & เวลา ---------- */
+function vCh(){
+  const k = K(), o = k.open, w = k.widget, api = (window.AKP_CFG || {}).api || '', base = location.href.replace(/aichat\/index\.html.*$/, 'aichat/').replace(/aichat\/?(\?.*)?$/, 'aichat/');
+  const snippet = `<script src="${base}w.js" data-id="${pub || 'รหัสร้าน'}" data-api="${api}" async><\/script>`;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('AI ตอบเมื่อไหร่')}</h2></div>
+      <div class="chips" style="margin-bottom:12px">${Object.entries(MODES).map(([x, v]) => `<button data-mode="${x}" class="${(k.aiMode || 'always') === x ? 'on' : ''}">${th(v)}</button>`).join('')}</div>
+      <label class="f"><span>${th('วันทำการ (แอดมินอยู่)')}</span><div class="days">${DAYS.map((d, i) => `<button data-day="${i}" class="${o.days.includes(i) ? 'on' : ''}">${d}</button>`).join('')}</div></label>
+      <div class="grid2"><label class="f"><span>เริ่ม</span><input class="in" type="time" data-open="from" value="${esc(o.from)}"></label><label class="f"><span>ถึง</span><input class="in" type="time" data-open="to" value="${esc(o.to)}"></label></div>
+      <label class="f"><span>${th('หลังแอดมินตอบ หรือ AI ส่งต่อ ให้ AI เงียบกับลูกค้าคนนั้นกี่นาที')}</span><div class="chips">${[30, 60, 120, 240].map(n => `<button data-hmin="${n}" class="${Number(k.humanMin) === n ? 'on' : ''}">${n} นาที</button>`).join('')}</div></label>
+      <p class="note">${th('"นอกเวลาทำการ" = แอดมินตอบเองในเวลางาน AI ช่วยตอบตอนกลางคืน วันหยุด ข้อความทุกช่องทางยังเข้ากล่องแชตเหมือนกัน')}</p></div>
+    ${vOa()}
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ปุ่มแชตบนเว็บไซต์ร้าน')}</h2><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" data-chan="web" ${k.channels.web !== false ? 'checked' : ''}> เปิดใช้</label></div>
+      <p class="muted" style="margin-bottom:10px">${th('ปุ่มแชตลอยมุมจอบนเว็บไซต์ของร้าน ลูกค้าพิมพ์ถามได้เลยไม่ต้องมี LINE · AI ตอบทันที แอดมินตอบต่อจากกล่องแชตนี้')}</p>
+      <label class="f"><span>${th('หัวหน้าต่างแชต')}</span><input class="in" data-w="title" value="${esc(w.title)}"></label>
+      <label class="f"><span>${th('ข้อความทักทาย')}</span><input class="in" data-w="greet" value="${esc(w.greet)}"></label>
+      <label class="f"><span>สีปุ่ม</span><div class="colors">${WCOLORS.map(c => `<button data-wcolor="${c}" class="${w.color === c ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></label>
+      <label class="f"><span>ตำแหน่ง</span><div class="chips">${[['right', 'มุมขวาล่าง'], ['left', 'มุมซ้ายล่าง']].map(([x, l]) => `<button data-wpos="${x}" class="${w.pos === x ? 'on' : ''}">${l}</button>`).join('')}</div></label>
+      <p class="note" style="margin:12px 0 6px"><b>${th('โค้ดสำหรับวางในเว็บไซต์')}</b> ${th('(วางก่อนปิด </body> · เว็บที่ AKP Studio ทำให้ ติดให้แล้ว)')}</p>
+      <div class="code">${esc(snippet)}</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="cpsn">คัดลอกโค้ด</button><button class="btn sm soft" id="pvw">ดูตัวอย่างหน้าต่างแชต</button></div>
+      <div id="pvbox"></div></div>`;
+}
+function vOa(){
+  const chk = `<label class="row" style="gap:6px;font-weight:700"><input type="checkbox" data-chan="line" ${K().channels.line !== false ? 'checked' : ''}> ${th('ให้ AI ตอบ')}</label>`;
+  if (oa && oa.connected) return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>LINE OA</h2>${chk}</div><span class="pill sage">${th('เชื่อมแล้ว' + (oa.name ? ': ' + oa.name : ''))}</span>
+    <p style="margin:10px 0">${th(oa.on === false ? 'ตอนนี้ AI หยุดตอบใน LINE ข้อความยังเข้ากล่องแชต' : 'ข้อความลูกค้าใน LINE OA เข้ากล่องแชต และ AI ตอบให้ตามเวลาที่ตั้ง')}</p>
+    <div class="grid2"><button class="btn ${oa.on === false ? '' : 'soft'}" id="opause">${oa.on === false ? 'เปิดให้ AI ตอบ' : 'หยุด AI ชั่วคราว'}</button><button class="btn rose" id="ooff">ยกเลิกการเชื่อม</button></div>
+    ${hook ? `<p class="note" style="margin-top:12px">ลิงก์ Webhook (ใส่ใน LINE Developers แล้ว)</p><div class="code">${esc(hook)}</div><button class="btn sm soft" id="cph" style="margin-top:8px">คัดลอกลิงก์</button>` : ''}</div>`;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>LINE OA</h2></div><ol class="steps">
+      <li><span>${th('เข้า LINE Official Account Manager → ตั้งค่า → Messaging API → กด "ใช้ Messaging API" (ถ้ายังไม่เปิด)')}</span></li>
+      <li><span>${th('เข้า developers.line.biz → เลือก channel ของร้าน → แท็บ Messaging API → กด Issue ที่ "Channel access token" แล้วคัดลอกมา')}</span></li>
+      <li><span>${th('วาง token ด้านล่าง แล้วกด "เชื่อม" ระบบจะได้ลิงก์ Webhook')}</span></li>
+      <li><span>${th('กลับไปที่ developers.line.biz วางลิงก์ Webhook → กด Verify → เปิด "Use webhook"')}</span></li>
+      <li><span>${th('ใน LINE OA Manager → ตั้งค่าการตอบกลับ: เปิด "แชท" และ "Webhook" ไว้ทั้งคู่ ปิด "ข้อความตอบกลับอัตโนมัติ" กันตอบซ้ำ')}</span></li></ol>
+    ${AKP.demo ? `<p class="note" style="margin-top:14px">${th('โหมดตัวอย่างเชื่อมจริงไม่ได้ ลองแท็บ "ลองแชต" และดูกล่องแชตตัวอย่างได้เลย')}</p>` : `<label class="f" style="margin-top:14px"><span>Channel access token</span><textarea class="in" id="tok" rows="3" placeholder="วาง token ที่นี่"></textarea></label><button class="btn block" id="ocon" ${busy ? 'disabled' : ''}>${busy ? 'กำลังเชื่อม…' : 'เชื่อม LINE OA'}</button>`}
+    <p class="note" style="margin-top:10px">${th('token เก็บแยกในระบบหลังบ้าน ไม่แสดงให้ใครเห็น · ยกเลิกการเชื่อมได้ตลอด')}</p></div>`;
+}
+
+/* ---------- ลองแชต / ตอบแชตช่องอื่น ---------- */
+function bubbles(list){ return list.map(m => `<div class="bub ${m.r === 'u' ? 'test-u' : 'test-a'}${m.h ? ' h' : ''}">${wt(m.t)}${m.h ? `<span class="tag">${th('ส่งต่อแอดมิน')}</span>` : ''}</div>`).join(''); }
+function vTest(){
+  return `${qline()}<p class="muted" style="margin-bottom:10px">${th('ลองพิมพ์เป็นลูกค้า ดูว่า AI ตอบจากข้อมูลร้านยังไง ก่อนเปิดใช้จริง')}</p>
+    <div class="chat" id="chat">${bubbles(chat) || `<div class="bub test-a">${th('ลองถามเช่น "เดรสมีไซซ์ M ไหม" "ส่งกี่วันถึง" "ขอคุยกับแอดมิน"')}</div>`}${busy ? '<div class="bub test-a">…</div>' : ''}</div>
+    <div class="send"><input class="in" id="msg" placeholder="พิมพ์ข้อความลูกค้า" ${busy ? 'disabled' : ''}><button class="btn" id="go" ${busy ? 'disabled' : ''}>ส่ง</button></div>
+    ${chat.length ? '<button class="btn sm soft" id="clr" style="margin-top:8px">ล้างแชต</button>' : ''}`;
+}
+function vDraft(){
+  return `${qline()}<div class="how" style="margin-bottom:12px">${th('สำหรับ Facebook, Shopee, TikTok หรือ IG: ก๊อปข้อความลูกค้ามาวาง AI ร่างคำตอบจากข้อมูลร้าน แล้วกดคัดลอกไปตอบเอง')}</div>
+    <div class="card"><label class="f"><span>ข้อความลูกค้า</span><textarea class="in" id="din" rows="3">${esc(draftIn)}</textarea></label>
+    <button class="btn block" id="dgo" ${busy ? 'disabled' : ''}>${busy ? 'AI กำลังคิด…' : '✨ ร่างคำตอบ'}</button>
+    ${draftOut ? `<label class="f" style="margin-top:14px"><span>คำตอบที่ AI ร่าง (แก้ได้)</span><textarea class="in" id="dout" rows="4">${esc(draftOut)}</textarea></label><button class="btn soft block" id="dcp">คัดลอกคำตอบ</button>` : ''}</div>`;
+}
+
+/* ตัวอย่าง: ตอบจากข้อมูลร้านแบบง่าย (ของจริงใช้ AI) */
+function demoReply(t){
+  const k = K();
+  if (hand().some(h => t.includes(h))) return {reply: k.handoffMsg, handoff: true};
+  const f = k.faqs.find(x => x.q && x.a && t.includes(x.q.slice(0, 4))); if (f) return {reply: f.a};
+  const p = k.products.find(x => x.name.split(/\s+/).some(w => w.length > 2 && t.includes(w.slice(0, 4))));
+  if (p) return {reply: p.name + ' ราคา ' + p.price + ' บาทค่ะ ' + (p.stock ? '(' + p.stock + ')' : '') + (p.note ? ' ' + p.note : '') + ' สนใจไซซ์ไหนบอกได้เลยนะคะ'};
+  if (/ส่ง|ค่าส่ง|กี่วัน/.test(t)) return {reply: k.shipping + ' ค่ะ'};
+  if (/โอน|จ่าย|ปลายทาง/.test(t)) return {reply: k.payment + ' ค่ะ'};
+  if (/เปลี่ยน|คืน/.test(t)) return {reply: k.policy + ' ค่ะ'};
+  return {reply: 'ขอเช็กข้อมูลก่อนนะคะ เดี๋ยวแอดมินมาตอบค่ะ 🙏', handoff: true};
+}
+async function ask(text, history){
+  if (AKP.demo) { await new Promise(z => setTimeout(z, 600)); return Object.assign({ok: true}, demoReply(text)); }
+  const r = await AKP.post('t_ai', {kind: 'chat', text, history, kb: K()}); if (r.quota) quota = r.quota; return r;
+}
+
+/* ---------- ดึงข้อความใหม่ ---------- */
+function addMsgs(list){ const have = new Set(msgs.map(m => m.id)); list.forEach(m => { if (!have.has(m.id)) msgs.push(m); }); msgs.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); }
+async function pull(){
+  if (AKP.demo) return;
+  for (let guard = 0; guard < 20; guard++) {
+    const r = await AKP.post('t_chat', {op: 'list', since: since || new Date(Date.now() - 30 * 864e5).toISOString()});
+    if (!r.ok) return;
+    human = new Set(r.human || []); addMsgs(r.msgs || []);
+    const last = r.msgs && r.msgs.length ? r.msgs[r.msgs.length - 1].t : since;
+    const stuck = last === since; since = last || since; if (!r.more || stuck) break;
+  }
+  if (!document.querySelector('#rep:focus, .in:focus')) render();
+}
+function poll(){ clearInterval(timer); timer = setInterval(() => { if (!document.hidden && (tab === 'inbox' || tab === 'dash')) pull(); }, 15000); }
+
+function teach(id){
+  const m = msgs.find(x => x.id === id); if (!m) return;
+  AKP.sheet('สอน AI ตอบคำถามนี้', `<p class="muted" style="margin-bottom:10px">${th('คำตอบจะเพิ่มเข้า "คำถามที่พบบ่อย" ครั้งหน้าลูกค้าถามแบบนี้ AI ตอบเองได้')}</p>
+    <label class="f"><span>คำถาม</span><input class="in" id="tq" value="${esc(m.x)}"></label><label class="f"><span>คำตอบ</span><textarea class="in" id="ta" rows="3" placeholder="พิมพ์คำตอบที่อยากให้ AI ใช้"></textarea></label>
+    <button class="btn block" id="tok2">บันทึก</button>`, sh => {
+    sh.querySelector('#tok2').onclick = () => { const q = sh.querySelector('#tq').value.trim(), a = sh.querySelector('#ta').value.trim(); if (!q || !a) return AKP.toast('ใส่คำตอบก่อน');
+      K().faqs.push({q, a}); AKP.save(); AKP.closeSheet(); AKP.toast('สอนแล้ว AI จะตอบคำถามนี้ได้ครั้งหน้า'); render(); };
+  });
+}
+async function sendReply(){
+  const c = convs().find(x => x.key === cur), t = (document.getElementById('rep').value || '').trim(); if (!c || !t) return;
+  busy = true; reply = t; render();
+  if (AKP.demo) { msgs.push({id: 'd' + Date.now(), ch: c.ch, c: c.c, n: c.n, t: new Date().toISOString(), d: 'admin', x: t, f: ''}); human.add(c.key); saveDemoMsgs(); busy = false; reply = ''; render(); return; }
+  const r = await AKP.post('t_chat', {op: 'reply', ch: c.ch, cust: c.c, name: c.n, text: t}); busy = false;
+  if (r.ok) { addMsgs([r.msg]); human.add(c.key); reply = ''; } else AKP.toast(r.error || 'ส่งไม่ได้');
+  render();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; cur = ''; render(); if (tab === 'inbox' || tab === 'dash') pull(); return; }
+  if (b.dataset.filt) { filt = b.dataset.filt; render(); return; }
+  if (b.dataset.open) { cur = b.dataset.open; reply = ''; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.back !== undefined) { cur = ''; render(); return; }
+  if (b.dataset.period) { period = Number(b.dataset.period); render(); return; }
+  if (b.dataset.teach) { teach(b.dataset.teach); return; }
+  if (b.id === 'rgo') { sendReply(); return; }
+  if (b.id === 'rdraft') { const c = convs().find(x => x.key === cur); if (!c) return; const ins = c.list.filter(m => m.d === 'in'), q = ins.length ? ins[ins.length - 1].x : ''; if (!q) return;
+    const hist = c.list.filter(m => m.d !== 'sale').slice(-9, -1).map(m => ({r: m.d === 'in' ? 'u' : 'a', t: m.x})); busy = true; render();
+    const r = await ask(q, hist); busy = false; reply = r.ok ? r.reply : (document.getElementById('rep') || {}).value || ''; if (!r.ok) AKP.toast(r.error || 'AI ไม่ตอบ'); render(); return; }
+  if (b.dataset.human) { const c = convs().find(x => x.key === cur); if (!c) return; const on = b.dataset.human === '1';
+    if (!AKP.demo) { const r = await AKP.post('t_chat', {op: 'human', ch: c.ch, cust: c.c, on}); if (!r.ok) return AKP.toast(r.error || 'ทำไม่ได้'); }
+    on ? human.add(c.key) : human.delete(c.key); AKP.toast(on ? 'แอดมินรับเอง AI จะเงียบกับลูกค้าคนนี้' : 'AI กลับมาตอบลูกค้าคนนี้แล้ว'); render(); return; }
+  if (b.id === 'rsale') { const c = convs().find(x => x.key === cur); if (!c) return;
+    AKP.sheet('บันทึกยอดขายจากแชตนี้', `<label class="f"><span>ยอดขาย (บาท)</span><input class="in" id="samt" type="number" inputmode="decimal" placeholder="เช่น 450"></label><label class="f"><span>หมายเหตุ (ไม่ใส่ก็ได้)</span><input class="in" id="snote" placeholder="เช่น เดรส 1 ตัว"></label><button class="btn block" id="sok">บันทึก</button>`, sh => {
+      sh.querySelector('#sok').onclick = async () => { const amount = Number(sh.querySelector('#samt').value), note = sh.querySelector('#snote').value.trim(); if (!(amount > 0)) return AKP.toast('ใส่ยอดขายก่อน');
+        if (AKP.demo) { msgs.push({id: 'd' + Date.now(), ch: c.ch, c: c.c, n: c.n, t: new Date().toISOString(), d: 'sale', x: String(amount), f: note}); saveDemoMsgs(); }
+        else { const r = await AKP.post('t_chat', {op: 'sale', ch: c.ch, cust: c.c, name: c.n, amount, note}); if (!r.ok) return AKP.toast(r.error || 'บันทึกไม่ได้'); addMsgs([r.msg]); }
+        AKP.closeSheet(); AKP.toast('บันทึกยอดขายแล้ว'); render(); };
+    }); return; }
+  if (b.dataset.tone) { K().tone = b.dataset.tone; AKP.save(); render(); return; }
+  if (b.dataset.mode) { K().aiMode = b.dataset.mode; AKP.save(); render(); return; }
+  if (b.dataset.day) { const d = Number(b.dataset.day), o = K().open; o.days = o.days.includes(d) ? o.days.filter(x => x !== d) : o.days.concat(d).sort(); AKP.save(); render(); return; }
+  if (b.dataset.hmin) { K().humanMin = Number(b.dataset.hmin); AKP.save(); render(); return; }
+  if (b.dataset.wcolor) { K().widget.color = b.dataset.wcolor; AKP.save(); render(); return; }
+  if (b.dataset.wpos) { K().widget.pos = b.dataset.wpos; AKP.save(); render(); return; }
+  if (b.id === 'cpsn') { AKP.copy(document.querySelector('.code:last-of-type') ? [...document.querySelectorAll('.code')].pop().textContent : '', 'คัดลอกโค้ดแล้ว'); return; }
+  if (b.id === 'pvw') { const box = document.getElementById('pvbox'); try { localStorage.setItem('akp_demo_aichat_widget', JSON.stringify({kb: K()})); } catch (x) {} box.innerHTML = `<iframe class="pv-frame" src="w-demo.html?t=${Date.now()}" title="ตัวอย่างหน้าต่างแชต"></iframe>`; return; }
+  if (b.id === 'addp') { K().products.push({name: '', price: '', stock: '', note: ''}); render(); return; }
+  if (b.dataset.rp) { K().products.splice(Number(b.dataset.rp), 1); AKP.save(); render(); return; }
+  if (b.id === 'addf') { K().faqs.push({q: '', a: ''}); render(); return; }
+  if (b.dataset.rf) { K().faqs.splice(Number(b.dataset.rf), 1); AKP.save(); render(); return; }
+  if (b.id === 'go') { const t = document.getElementById('msg').value.trim(); if (!t) return; const hist = chat.map(m => ({r: m.r === 'u' ? 'u' : 'a', t: m.t})); chat.push({r: 'u', t}); busy = true; render();
+    const r = await ask(t, hist); busy = false; chat.push(r.ok ? {r: 'a', t: r.reply, h: r.handoff} : {r: 'a', t: '⚠️ ' + (r.error || 'AI ไม่ตอบ')}); render(); const m = document.getElementById('msg'); if (m) m.focus(); return; }
+  if (b.id === 'clr') { chat = []; render(); return; }
+  if (b.id === 'dgo') { draftIn = document.getElementById('din').value.trim(); if (!draftIn) return AKP.toast('วางข้อความลูกค้าก่อน'); busy = true; render(); const r = await ask(draftIn, []); busy = false; draftOut = r.ok ? r.reply : ''; if (!r.ok) AKP.toast(r.error || 'AI ไม่ตอบ'); render(); return; }
+  if (b.id === 'dcp') { AKP.copy(document.getElementById('dout').value, 'คัดลอกแล้ว'); return; }
+  if (b.id === 'ocon') { const token = document.getElementById('tok').value.trim(); if (!token) return AKP.toast('วาง token ก่อน'); busy = true; render(); const r = await AKP.post('t_oa', {token}); busy = false; if (r.ok) { oa = r.oa; hook = r.webhook; AKP.toast('เชื่อมแล้ว คัดลอกลิงก์ Webhook ไปใส่ต่อได้เลย'); } else AKP.toast(r.error || 'เชื่อมไม่ได้'); render(); return; }
+  if (b.id === 'cph') { AKP.copy(hook, 'คัดลอกลิงก์แล้ว'); return; }
+  if (b.id === 'opause') { const r = await AKP.post('t_oa', {op: 'pause', on: oa.on === false}); if (r.ok) oa = r.oa; render(); return; }
+  if (b.id === 'ooff') { AKP.confirm('ยกเลิกการเชื่อม LINE OA (AI จะหยุดตอบทันที)', async () => { const r = await AKP.post('t_oa', {op: 'off'}); if (r.ok) { oa = r.oa; hook = ''; } render(); }, 'ยกเลิกการเชื่อม'); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'msg') { e.preventDefault(); document.getElementById('go').click(); } });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.chan) { K().channels[t.dataset.chan] = t.checked; AKP.save(); } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'rep') reply = t.value;
+  if (t.dataset.kb) { K()[t.dataset.kb] = t.value; AKP.save(); }
+  if (t.dataset.open) { K().open[t.dataset.open] = t.value; AKP.save(); }
+  if (t.dataset.w) { K().widget[t.dataset.w] = t.value; AKP.save(); }
+  if (t.dataset.p) { K().products[Number(t.dataset.p)][t.dataset.k] = t.dataset.k === 'price' ? (Number(t.value) || '') : t.value; AKP.save(); }
+  if (t.dataset.f) { K().faqs[Number(t.dataset.f)][t.dataset.k] = t.value; AKP.save(); }
+});
+AKP.start({tool:'aichat', name:'แอดมิน AI ตอบแชต 24 ชม.', color:'#6E7FA3', icon:ICON, blank, demo, migrate, render: () => {
+  const I = AKP.info || {}; quota = I.quota || null; oa = I.oa || null; hook = oa && oa.webhook || ''; pub = I.pub || (AKP.demo ? 'demo123' : '');
+  if (AKP.demo && !msgs.length) { msgs = demoMsgs(); human = new Set(); if (!Object.keys(D().read).length) convs().forEach((c, i) => { if (!c.wait && i > 2) D().read[c.key] = c.time; }); }
+  render(); pull(); poll();
+}});
+}
+</script>
+</body>
+</html>

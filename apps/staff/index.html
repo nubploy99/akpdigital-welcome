@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>พนักงาน & ลงเวลา — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.emp{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px dashed var(--line)}
+.emp:last-child{border:0}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff;background:var(--accent);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.emp .b{flex:1}
+.emp .b b{display:block;font-size:17.5px;line-height:1.4}
+.emp .b .m{font-size:14.5px;color:var(--mute)}
+.st{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.st.ok{background:#E3EDE8;color:#2F5546}.st.late{background:#F5E8D6;color:#7A4E1E}.st.abs{background:#F3E2E2;color:#7E3B3B}
+.st.leave{background:#E7E8F3;color:#3D4470}.st.off{background:#EEEFF3;color:#5A627A}.st.wait{background:#F2EBDD;color:#6B5530}
+.times{font-family:Inter,'IBM Plex Sans Thai';font-weight:700;font-size:15px;color:var(--ink2)}
+.ph{width:40px;height:40px;border-radius:10px;object-fit:cover;cursor:zoom-in;border:1.5px solid var(--line)}
+.daybar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.daybar .in{flex:1}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--accent-soft);padding:5px;border-radius:999px;margin-bottom:14px}
+.seg button{padding:9px 4px;border-radius:999px;font-weight:700;font-size:14.5px;color:#2E3A63}
+.seg button.on{background:#fff;box-shadow:var(--shadow)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13.5px;color:var(--mute);font-weight:700;padding:8px 6px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+.tbl td.n{text-align:right;font-family:Inter,'IBM Plex Sans Thai';font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:46px;height:46px;border-radius:14px;font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line)}
+.days button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.link-box{display:flex;gap:8px;align-items:center;background:#F7F8FC;border:1.5px dashed var(--line);border-radius:16px;padding:10px 12px}
+.link-box code{flex:1;font-family:Inter;font-size:15px;word-break:break-all;font-weight:600}
+.qrbox{display:flex;justify-content:center;background:#fff;border-radius:16px;padding:10px}
+.sw{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+.kv dt{color:var(--mute)}
+.kv dd{font-weight:600;white-space:pre-wrap}
+.slip{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.slip .row2{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line)}
+.slip .tot{font-weight:700;font-size:19px;border:0;padding-top:10px}
+.money{font-family:Inter,'IBM Plex Sans Thai';font-weight:700}
+.minus{color:#8A4F55}
+.item-row{display:grid;grid-template-columns:1fr 110px 40px;gap:6px;margin-bottom:6px}
+.note{font-size:14px;color:var(--mute)}
+.req{background:#FFF8EC;border:1.5px solid #E8D3AE;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+@media print{body *{visibility:hidden}#printarea,#printarea *{visibility:visible}#printarea{position:absolute;inset:0;padding:20px}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+<div id="printarea" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-sha.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid, today, dateTh, TH_M} = AKP;
+const ICON = '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17.5" cy="15.5" r="4"/><path d="M17.5 13.6v2l1.3 1"/>';
+const WD = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const LEAVE = {sick:'ลาป่วย', personal:'ลากิจ', vacation:'พักร้อน', unpaid:'ลาไม่รับเงิน'};
+const COLORS = ['#8A6A44','#5E7B62','#7E86B0','#9A6268','#6E9AA3','#8E9A6E','#A07850'];
+let tab = 'today', day = today(), month = today().slice(0, 7), inbox = null, sub = 'sum';
+const D = () => AKP.data;
+const pad = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return isNaN(d) ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const ymd = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const mins = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const mOfDay = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+const emps = (all) => D().emps.filter(e => all || e.active !== false);
+const empOf = id => D().emps.find(e => e.id === id) || {name: '(ลบแล้ว)', id};
+const short = e => e.nick || e.name;
+
+/* ---------- ข้อมูล ---------- */
+function blank(){ return {v:1, public:{shop:'', theme:'sand', gps:false, photo:true, emps:[]}, geo:{lat:null, lng:null, r:150, strict:false},
+  emps:[], events:[], leaves:[], pay:{}, holidays:[], set:{grace:10, latePen:0, otRate:0, sso:true, ssoRate:5, ssoMax:17500, ssoMin:1650}, seen:[]}; }
+function demo(){
+  const d = blank(), now = new Date();
+  d.public.shop = 'ครัวคุณแม่ คาเฟ่';
+  const mk = (name, nick, pos, pay, sal, shIn, shOut, wd, ph) => ({id:uid(), name, nick, pos, phone:ph, start:'2025-06-01', birth:'', address:'', emergency:'', edu:'', exp:'', skills:'', note:'', photo:'',
+    pin:AKPPIN('1234'), payType:pay, salary:sal, shiftIn:shIn, shiftOut:shOut, workDays:wd, active:true, sso:pay === 'month'});
+  d.emps = [mk('สมใจ ใจดี','ใจ','หัวหน้าครัว','month',18000,'08:00','17:00',[1,2,3,4,5,6],'0891112222'),
+            mk('วิภา สุขสันต์','ภา','บาริสต้า','month',13000,'09:00','18:00',[2,3,4,5,6,0],'0893334444'),
+            mk('ธนา รุ่งเรือง','ต้น','พนักงานเสิร์ฟ','day',450,'10:00','19:00',[1,2,3,4,5],'0895556666'),
+            mk('กมล แก้วใส','มล','แคชเชียร์','day',420,'10:00','19:00',[3,4,5,6,0],'0897778888')];
+  d.emps[0].edu = 'ปวส. อาหารและโภชนาการ'; d.emps[0].exp = 'ผู้ช่วยเชฟ ร้านอาหารไทย 3 ปี\nเชฟร้านข้าวต้ม 2 ปี'; d.emps[0].skills = 'อาหารไทย ขนมหวาน คุมต้นทุนวัตถุดิบ';
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  for (let dt = new Date(start); dt <= now; dt.setDate(dt.getDate() + 1)) {
+    const key = ymd(dt), isToday = key === today();
+    d.emps.forEach((e, i) => {
+      if (!e.workDays.includes(dt.getDay())) return;
+      const seed = (dt.getDate() * 7 + i * 13) % 23;
+      if (seed === 5 && !isToday) return;                            // ขาด
+      if (seed === 9 && !isToday) { d.leaves.push({id:uid(), emp:e.id, from:key, to:key, type:'sick', note:'ไม่สบาย', status:'approved'}); return; }
+      const late = seed % 6 === 0 ? 8 + seed : -(seed % 9);
+      const tin = new Date(dt); tin.setHours(0, mins(e.shiftIn) + late, 0);
+      if (isToday && tin > now) return;
+      d.events.push({id:uid(), emp:e.id, type:'in', t:tin.toISOString(), src:'kiosk', ph:0});
+      const tout = new Date(dt); tout.setHours(0, mins(e.shiftOut) + (seed % 4) * 9, 0);
+      if (!isToday) d.events.push({id:uid(), emp:e.id, type:'out', t:tout.toISOString(), src:'kiosk', ph:0});
+    });
+  }
+  const tm = new Date(now); tm.setDate(tm.getDate() + 3);
+  d.leaves.push({id:uid(), emp:d.emps[1].id, from:ymd(tm), to:ymd(tm), type:'personal', note:'ไปธุระที่อำเภอ', status:'pending', src:'kiosk'});
+  d.pay[month] = {}; d.pay[month][d.emps[0].id] = {inc:[{t:'ยอดขายถึงเป้า', amt:1000}], ded:[], paid:false};
+  return d;
+}
+function migrate(d){
+  const b = blank(); d = d || b;
+  d.public = Object.assign(b.public, d.public || {}); d.geo = Object.assign(b.geo, d.geo || {}); d.set = Object.assign(b.set, d.set || {});
+  ['emps','events','leaves','holidays','seen'].forEach(k => d[k] = d[k] || []); d.pay = d.pay || {};
+  return d;
+}
+/* รายชื่อที่หน้าลงเวลาเห็น — ชื่อเล่นกับตำแหน่งเท่านั้น (ไม่มีรหัส PIN ไม่มีเงินเดือน) */
+function syncPublic(){ D().public.emps = emps().map(e => ({id:e.id, name:short(e), pos:e.pos || '', photo:e.photo || ''})); }
+function save(){ syncPublic(); AKP.save(); }
+
+/* ---------- ดึงการลงเวลาจากหน้าลงเวลา ---------- */
+async function loadInbox(){
+  if (AKP.demo) { try { inbox = JSON.parse(localStorage.getItem('akp_demo_staff_inbox') || '[]'); } catch (e) { inbox = []; } }
+  else if (!D().inboxAt) { const j = await AKP.call('t_inbox').catch(() => ({})); inbox = j.ok ? j.inbox : (inbox || []); }
+  else {   // ดึงต่อจากครั้งก่อนจนครบ — ไม่เปิดโปรแกรมหลายวัน การลงเวลาก็ไม่หาย
+    const recent = new Date(Date.now() - 36 * 3600e3).toISOString();   // ย้อน 36 ชม. ไว้ดูรูปเซลฟีลงเวลาล่าสุดได้ (ที่นำเข้าแล้วไม่ซ้ำ)
+    let since = D().inboxAt < recent ? D().inboxAt : recent, all = [];
+    for (let k = 0; k < 15; k++) { const j = await AKP.call('t_inbox', {since}).catch(() => ({})); if (!j.ok) break; all = all.concat(j.inbox); if (!j.more || !j.inbox.length) break; since = j.inbox[j.inbox.length - 1].time; }
+    inbox = all;
+  }
+  const lastT = inbox.reduce((m, x) => { const d = new Date(x.time), t = isNaN(d) ? '' : d.toISOString(); return t > m ? t : m; }, D().inboxAt || '');
+  if (lastT) D().inboxAt = lastT;
+  let added = 0; const seen = new Set(D().seen);
+  inbox.forEach(x => {
+    if (seen.has(x.id)) return; const v = x.data || {};
+    if (v.type === 'in' || v.type === 'out') { D().events.push({id:x.id, emp:v.emp, type:v.type, t:new Date(x.time).toISOString(), src:'kiosk', ph:v.photo ? 1 : 0, gps:v.gps || null, far:!!v.far}); added++; }
+    if (v.type === 'leave') { D().leaves.push({id:x.id, emp:v.emp, from:v.from, to:v.to || v.from, type:v.leave || 'personal', note:v.note || '', status:'pending', src:'kiosk'}); added++; }
+    D().seen.push(x.id);
+  });
+  if (D().seen.length > 3000) D().seen = D().seen.slice(-2000);
+  const cut = Date.now() - 400 * 864e5; D().events = D().events.filter(e => new Date(e.t) > cut);
+  if (added) save();
+  render();
+}
+const photoOf = id => { const x = (inbox || []).find(i => i.id === id); return x && x.data && x.data.photo || ''; };
+
+/* ---------- คำนวณ ---------- */
+function holiday(key){ return D().holidays.includes(key); }
+function leaveOn(e, key){ return D().leaves.find(l => l.emp === e.id && l.status === 'approved' && l.from <= key && (l.to || l.from) >= key); }
+function dayInfo(e, key){
+  const ev = D().events.filter(x => x.emp === e.id && ymd(x.t) === key).sort((a, b) => a.t < b.t ? -1 : 1);
+  const ins = ev.filter(x => x.type === 'in'), outs = ev.filter(x => x.type === 'out');
+  const r = {key, ev, in: ins[0] || null, out: outs.length ? outs[outs.length - 1] : null, work: (e.workDays || []).includes(new Date(key + 'T12:00:00').getDay()) && !holiday(key)};
+  if (r.in) {
+    const late = mOfDay(r.in.t) - mins(e.shiftIn) - Number(D().set.grace || 0);
+    r.late = r.work && late > 0 ? late + Number(D().set.grace || 0) : 0;
+    r.ot = r.out ? Math.max(0, mOfDay(r.out.t) - mins(e.shiftOut)) : 0;
+    r.status = r.late ? 'late' : 'ok';
+    return r;
+  }
+  const lv = leaveOn(e, key);
+  if (lv) { r.status = 'leave'; r.leave = lv; return r; }
+  if (!r.work) { r.status = 'off'; return r; }
+  if (e.start && key < e.start) { r.status = 'off'; return r; }
+  const t = today();
+  if (key > t || (key === t && mOfDay(new Date()) < mins(e.shiftOut))) { r.status = 'wait'; return r; }
+  r.status = 'abs'; return r;
+}
+function monthDays(m){ const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate(), out = []; for (let i = 1; i <= n; i++) out.push(m + '-' + pad(i)); return out; }
+function summary(e, m){
+  const s = {work:0, late:0, lateMin:0, abs:0, otMin:0, leave:{sick:0, personal:0, vacation:0, unpaid:0}, days:[]};
+  monthDays(m).forEach(k => { const r = dayInfo(e, k); s.days.push(r);
+    if (r.status === 'ok' || r.status === 'late') { s.work++; s.otMin += r.ot || 0; }
+    if (r.status === 'late') { s.late++; s.lateMin += r.late; }
+    if (r.status === 'abs') s.abs++;
+    if (r.status === 'leave') s.leave[r.leave.type] = (s.leave[r.leave.type] || 0) + 1; });
+  return s;
+}
+function payOf(e, m){
+  const S = D().set, s = summary(e, m), p = (D().pay[m] || {})[e.id] || {inc:[], ded:[], paid:false};
+  const sal = Number(e.salary) || 0, perDay = e.payType === 'month' ? sal / 30 : sal;
+  const base = e.payType === 'month' ? sal : sal * s.work;
+  const absDed = e.payType === 'month' ? Math.round(perDay * (s.abs + s.leave.unpaid)) : 0;
+  const ot = Math.round((s.otMin / 60) * Number(S.otRate || 0));
+  const inc = (p.inc || []).reduce((a, x) => a + (Number(x.amt) || 0), 0);
+  const ded = (p.ded || []).reduce((a, x) => a + (Number(x.amt) || 0), 0);
+  const lateDed = s.late * Number(S.latePen || 0);
+  const wage = Math.max(0, base - absDed) + ot;
+  const sso = S.sso && e.sso !== false ? Math.round(Math.min(Math.max(wage, Number(S.ssoMin) || 0), Number(S.ssoMax) || 0) * Number(S.ssoRate || 0) / 100) : 0;
+  const net = base + ot + inc - absDed - lateDed - ded - sso;
+  return {s, p, base, absDed, ot, inc, ded, lateDed, sso, net, perDay};
+}
+const monthTh = m => { const [y, mo] = m.split('-').map(Number); return TH_M[mo - 1] + ' ' + (y + 543); };
+
+/* ---------- หน้าจอ ---------- */
+function renderTabs(){
+  const pend = D().leaves.filter(l => l.status === 'pending').length;
+  document.getElementById('tabs').innerHTML = [['today','วันนี้'],['emps','พนักงาน', emps().length],['leave','ลา · ขาด · สาย', pend],['pay','เงินเดือน'],['set','จุดลงเวลา & ตั้งค่า']]
+    .map(([k, l, b]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${b ? ` <span class="b">${b}</span>` : ''}</button>`).join('');
+}
+function render(){
+  renderTabs();
+  const el = document.getElementById('app');
+  el.innerHTML = tab === 'today' ? vToday() : tab === 'emps' ? vEmps() : tab === 'leave' ? vLeave() : tab === 'pay' ? vPay() : vSet();
+  if (tab === 'set') drawQR();
+}
+function avatar(e, size){
+  const c = COLORS[Math.abs([...String(e.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0)) % COLORS.length];
+  return `<div class="av" style="background:${c}${size ? ';width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.4) + 'px' : ''}">${e.photo ? `<img src="${esc(e.photo)}" alt="">` : esc(short(e)[0] || '?')}</div>`;
+}
+const ST = {ok:['ok','มาตรงเวลา'], late:['late','สาย'], abs:['abs','ขาดงาน'], leave:['leave','ลา'], off:['off','วันหยุด'], wait:['wait','ยังไม่เข้างาน']};
+function stChip(r){
+  if (r.status === 'late') return `<span class="st late">สาย ${r.late} นาที</span>`;
+  if (r.status === 'leave') return `<span class="st leave">${LEAVE[r.leave.type] || 'ลา'}</span>`;
+  const [c, t] = ST[r.status]; return `<span class="st ${c}">${t}</span>`;
+}
+function vToday(){
+  if (!emps().length) return `<div class="card empty"><b>ยังไม่มีพนักงาน</b>${th('เพิ่มพนักงานที่แท็บ "พนักงาน" แล้วตั้งรหัส PIN ให้แต่ละคน')}<br><br><button class="btn" data-tab="emps">ไปเพิ่มพนักงาน</button></div>`;
+  const rows = emps().map(e => ({e, r: dayInfo(e, day)}));
+  const cnt = k => rows.filter(x => x.r.status === k).length;
+  return `<div class="daybar"><input class="in" type="date" id="day" value="${day}"><button class="btn sm soft" id="reload">โหลดใหม่</button></div>
+    <div class="stats"><div class="stat"><span>มาทำงาน</span><b>${cnt('ok') + cnt('late')}</b></div><div class="stat"><span>สาย</span><b>${cnt('late')}</b></div><div class="stat"><span>ขาด</span><b>${cnt('abs')}</b></div><div class="stat"><span>ลา</span><b>${cnt('leave')}</b></div></div>
+    <div class="card">${rows.map(({e, r}) => `<div class="emp">${avatar(e)}<div class="b"><b>${th(short(e))} <span class="note">${esc(e.pos || '')}</span></b>
+      <div class="times">${r.in ? 'เข้า ' + hm(r.in.t) : '–'} · ${r.out ? 'ออก ' + hm(r.out.t) : 'ยังไม่ออก'}${r.in && r.in.far ? ' <span class="st abs">นอกร้าน</span>' : ''}</div>
+      <div style="margin-top:4px">${stChip(r)}</div></div>
+      <div class="row" style="gap:6px">${[r.in, r.out].filter(x => x && x.ph && photoOf(x.id)).map(x => `<img class="ph" src="${esc(photoOf(x.id))}" data-photo="${x.id}" alt="">`).join('')}
+      <button class="btn sm soft" data-manual="${e.id}">แก้เวลา</button></div></div>`).join('')}</div>
+    <p class="note">${th('ลงเวลาจากหน้าลงเวลา จะใช้เวลาของระบบ (แก้จากเครื่องพนักงานไม่ได้) · กด "โหลดใหม่" เพื่อดึงรายการล่าสุด · รูปถ่ายดูย้อนหลังได้ราว 300 ครั้งล่าสุด')}</p>`;
+}
+function vEmps(){
+  const all = D().emps;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="pill">พนักงาน ${emps().length} คน</span><button class="btn sm" id="addemp">+ เพิ่มพนักงาน</button></div>
+    <div class="card">${all.length ? all.map(e => { const s = summary(e, month); return `<div class="emp"${e.active === false ? ' style="opacity:.5"' : ''}>${avatar(e)}<div class="b"><b>${th(e.name)}${e.nick ? ' (' + esc(e.nick) + ')' : ''}</b>
+      <div class="m">${th((e.pos || 'ไม่ระบุตำแหน่ง') + ' · กะ ' + e.shiftIn + '–' + e.shiftOut + (e.active === false ? ' · พักงาน' : ''))}</div>
+      <div class="m">${th('เดือนนี้ มา ' + s.work + ' วัน · สาย ' + s.late + ' · ขาด ' + s.abs)}</div></div>
+      <button class="btn sm soft" data-view="${e.id}">ดูประวัติ</button></div>`; }).join('') : `<div class="empty">${th('ยังไม่มีพนักงาน')}</div>`}</div>`;
+}
+function vLeave(){
+  const pend = D().leaves.filter(l => l.status === 'pending');
+  return `${pend.length ? `<div class="sec-h"><h2>คำขอลา รออนุมัติ</h2></div>` + pend.map(l => `<div class="req"><b>${th(short(empOf(l.emp)) + ' · ' + (LEAVE[l.type] || 'ลา'))}</b>
+      <div>${th(dateTh(l.from) + (l.to && l.to !== l.from ? ' – ' + dateTh(l.to) : ''))}</div>${l.note ? `<div class="note">${th(l.note)}</div>` : ''}
+      <div class="grid2" style="margin-top:10px"><button class="btn sm rose" data-lv="${l.id}" data-ok="0">ไม่อนุมัติ</button><button class="btn sm green" data-lv="${l.id}" data-ok="1">อนุมัติ</button></div></div>`).join('') : ''}
+    <div class="sec-h"><h2>สรุปเดือน ${monthTh(month)}</h2><div class="row" style="gap:6px"><input class="in" type="month" id="month" value="${month}" style="min-height:40px;padding:6px 10px"><button class="btn sm" id="addleave">+ บันทึกการลา</button></div></div>
+    <div class="card scroll"><table class="tbl"><tr><th>พนักงาน</th><th>มา</th><th>สาย (ครั้ง/นาที)</th><th>ขาด</th><th>ป่วย</th><th>กิจ</th><th>พักร้อน</th><th>ไม่รับเงิน</th></tr>
+      ${emps().map(e => { const s = summary(e, month); return `<tr><td><b>${esc(short(e))}</b></td><td class="n">${s.work}</td><td class="n">${s.late} / ${s.lateMin}</td><td class="n">${s.abs}</td><td class="n">${s.leave.sick}</td><td class="n">${s.leave.personal}</td><td class="n">${s.leave.vacation}</td><td class="n">${s.leave.unpaid}</td></tr>`; }).join('')}</table></div>
+    <div class="sec-h"><h2>ประวัติการลา</h2></div>
+    <div class="card">${D().leaves.filter(l => l.status !== 'pending').slice().sort((a, b) => a.from < b.from ? 1 : -1).slice(0, 60).map(l => `<div class="emp"><div class="b"><b>${th(short(empOf(l.emp)) + ' · ' + (LEAVE[l.type] || 'ลา'))}</b>
+      <div class="m">${th(dateTh(l.from) + (l.to && l.to !== l.from ? ' – ' + dateTh(l.to) : '') + (l.note ? ' · ' + l.note : ''))}</div></div>
+      <span class="st ${l.status === 'approved' ? 'ok' : 'abs'}">${l.status === 'approved' ? 'อนุมัติ' : 'ไม่อนุมัติ'}</span><button class="btn sm soft" data-dellv="${l.id}">ลบ</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีการลา')}</div>`}</div>`;
+}
+function vPay(){
+  const list = emps().map(e => ({e, x: payOf(e, month)}));
+  const total = list.reduce((a, r) => a + r.x.net, 0);
+  return `<div class="sec-h" style="margin-top:0"><h2>เงินเดือน ${monthTh(month)}</h2><input class="in" type="month" id="month" value="${month}" style="min-height:40px;padding:6px 10px;width:auto"></div>
+    <div class="stats"><div class="stat"><span>รวมจ่ายสุทธิ</span><b>${baht(total)}</b></div><div class="stat"><span>จ่ายแล้ว</span><b>${list.filter(r => r.x.p.paid).length}/${list.length}</b></div></div>
+    <div class="card">${list.map(({e, x}) => `<div class="emp">${avatar(e)}<div class="b"><b>${th(short(e))} <span class="note">${e.payType === 'month' ? 'รายเดือน' : 'รายวัน ' + baht(e.salary)}</span></b>
+      <div class="m">${th('ฐาน ' + baht(x.base) + (x.inc ? ' · อินเซนทีฟ +' + baht(x.inc) : '') + (x.ot ? ' · OT +' + baht(x.ot) : '') + ((x.absDed + x.lateDed + x.ded + x.sso) ? ' · หัก −' + baht(x.absDed + x.lateDed + x.ded + x.sso) : ''))}</div>
+      <div class="money" style="font-size:18px">${baht(x.net)} ${x.p.paid ? '<span class="st ok">จ่ายแล้ว</span>' : ''}</div></div>
+      <button class="btn sm soft" data-pay="${e.id}">รายละเอียด</button></div>`).join('') || `<div class="empty">${th('ยังไม่มีพนักงาน')}</div>`}</div>
+    <button class="btn soft block" id="paycsv">ดาวน์โหลดสรุปเงินเดือน (CSV)</button>
+    <p class="note" style="margin-top:10px">${th('รายเดือน: หักวันขาดและลาไม่รับเงิน วันละ เงินเดือน ÷ 30 · รายวัน: จ่ายตามวันที่มาทำงาน · ประกันสังคมคิด ' + D().set.ssoRate + '% ของค่าจ้าง ฐานไม่เกิน ' + baht(D().set.ssoMax) + ' (ตรวจอัตราล่าสุดได้ที่ สำนักงานประกันสังคม แล้วแก้ในตั้งค่า)')}</p>`;
+}
+function vSet(){
+  const p = D().public, S = D().set, G = D().geo, url = AKP.pubUrl();
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('หน้าลงเวลา ของร้าน')}</h2></div>
+    <p class="muted" style="margin-bottom:10px">${th('เปิดลิงก์นี้ บนแท็บเล็ตหรือมือถือที่วางไว้หน้าร้าน หรือให้พนักงานสแกน QR ด้วยมือถือตัวเอง เลือกชื่อ ใส่ PIN 4 หลัก ถ่ายรูปยืนยัน แล้วกดเข้างาน หรือออกงาน')}</p>
+    <div class="link-box"><code>${esc(url)}</code></div>
+    <div class="grid2" style="margin-top:12px"><button class="btn soft" id="cpurl">คัดลอกลิงก์</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">เปิดหน้าลงเวลา</a></div>
+    <div class="qrbox" id="qr" style="margin-top:12px"></div><p class="note" style="text-align:center">${th('พิมพ์ QR นี้ แปะไว้ที่ร้าน')}</p></div>
+    <div class="card"><label class="f"><span>ชื่อร้าน (ขึ้นที่หน้าลงเวลา)</span><input class="in" data-p="shop" value="${esc(p.shop)}"></label>
+      <label class="sw"><input type="checkbox" data-pc="photo" ${p.photo ? 'checked' : ''}> ${th('ถ่ายรูปยืนยันตัวตน ทุกครั้งที่ลงเวลา')}</label>
+      <label class="sw"><input type="checkbox" data-pc="gps" ${p.gps ? 'checked' : ''}> ${th('เก็บตำแหน่ง GPS ตอนลงเวลา')}</label>
+      ${p.gps ? `<div class="req"><b>ตำแหน่งร้าน</b><div class="note">${G.lat ? th('ตั้งไว้แล้ว ' + Number(G.lat).toFixed(5) + ', ' + Number(G.lng).toFixed(5)) : th('ยังไม่ได้ตั้ง — กดปุ่มนี้ ตอนอยู่ที่ร้าน')}</div>
+        <button class="btn sm" id="setgeo" style="margin:8px 0">ใช้ตำแหน่งของเครื่องนี้ เป็นตำแหน่งร้าน</button>
+        <label class="f"><span>รัศมีที่ยอมรับ (เมตร)</span><input class="in" type="number" data-g="r" value="${esc(G.r)}"></label>
+        <label class="sw"><input type="checkbox" data-gc="strict" ${G.strict ? 'checked' : ''}> ${th('ไม่ให้ลงเวลา ถ้าอยู่นอกรัศมี')}</label></div>` : ''}</div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>กติกาเวลา & เงิน</h2></div>
+      <div class="grid2"><label class="f"><span>มาสายได้ไม่เกิน (นาที)</span><input class="in" type="number" data-s="grace" value="${esc(S.grace)}"></label>
+      <label class="f"><span>หักมาสาย ครั้งละ (บาท)</span><input class="in" type="number" data-s="latePen" value="${esc(S.latePen)}"></label></div>
+      <label class="f"><span>ค่าล่วงเวลา OT ชั่วโมงละ (บาท · 0 = ไม่คิด)</span><input class="in" type="number" data-s="otRate" value="${esc(S.otRate)}"></label>
+      <label class="sw"><input type="checkbox" data-sc="sso" ${S.sso ? 'checked' : ''}> หักประกันสังคม</label>
+      ${S.sso ? `<div class="grid2"><label class="f"><span>อัตรา (%)</span><input class="in" type="number" data-s="ssoRate" value="${esc(S.ssoRate)}"></label><label class="f"><span>ฐานค่าจ้างสูงสุด (บาท)</span><input class="in" type="number" data-s="ssoMax" value="${esc(S.ssoMax)}"></label></div>` : ''}
+      <label class="f"><span>วันหยุดร้าน (ไม่นับขาด) — บรรทัดละวัน เช่น 2026-12-31</span><textarea class="in" id="hol">${esc(D().holidays.join('\n'))}</textarea></label></div>`;
+}
+function drawQR(){
+  const el = document.getElementById('qr'); if (!el || !window.qrcode) return;
+  const q = window.qrcode(0, 'M'); q.addData(AKP.pubUrl()); q.make(); el.innerHTML = q.createSvgTag({cellSize: 5, margin: 2, scalable: true});
+  const s = el.querySelector('svg'); if (s) { s.style.width = '200px'; s.style.height = '200px'; }
+}
+
+/* ---------- แผ่นฟอร์ม ---------- */
+function empSheet(e){
+  const isNew = !e, x = e ? JSON.parse(JSON.stringify(e)) : {name:'', nick:'', pos:'', phone:'', start:today(), birth:'', address:'', emergency:'', edu:'', exp:'', skills:'', note:'', photo:'', payType:'month', salary:'', shiftIn:'09:00', shiftOut:'18:00', workDays:[1,2,3,4,5,6], active:true, sso:true};
+  const f = (k, l, type, ph) => `<label class="f"><span>${l}</span><input class="in" data-k="${k}" type="${type || 'text'}" value="${esc(x[k])}" placeholder="${esc(ph || '')}"></label>`;
+  const ta = (k, l, ph) => `<label class="f"><span>${l}</span><textarea class="in" data-k="${k}" placeholder="${esc(ph || '')}" style="min-height:80px">${esc(x[k])}</textarea></label>`;
+  AKP.sheet(isNew ? 'เพิ่มพนักงาน' : 'แก้ไขข้อมูลพนักงาน', `
+    <div class="row" style="margin-bottom:14px">${avatar(Object.assign({id: x.id || 'new'}, x, {nick: x.nick || x.name || '?'}), 64)}<button class="btn sm soft" id="pic">${x.photo ? 'เปลี่ยนรูป' : 'ใส่รูปพนักงาน'}</button></div>
+    <span class="pill">ข้อมูลส่วนตัว & เรซูเม่</span><div style="height:10px"></div>
+    <div class="grid2">${f('name','ชื่อ-นามสกุล')}${f('nick','ชื่อเล่น')}</div>
+    <div class="grid2">${f('pos','ตำแหน่ง','text','เช่น บาริสต้า')}${f('phone','เบอร์โทร','tel')}</div>
+    <div class="grid2">${f('start','วันเริ่มงาน','date')}${f('birth','วันเกิด','date')}</div>
+    ${ta('address','ที่อยู่')}${f('emergency','ผู้ติดต่อฉุกเฉิน','text','ชื่อ ความสัมพันธ์ เบอร์โทร')}
+    ${ta('edu','การศึกษา','เช่น ปวส. การโรงแรม')}${ta('exp','ประสบการณ์ทำงาน','บรรทัดละที่')}${ta('skills','ทักษะ / ความสามารถ')}${ta('note','บันทึกเพิ่มเติม')}
+    <span class="pill sage">เวลางาน & ค่าจ้าง</span><div style="height:10px"></div>
+    <div class="seg" id="ptype"><button class="${x.payType === 'month' ? 'on' : ''}" data-pt="month">รายเดือน</button><button class="${x.payType === 'day' ? 'on' : ''}" data-pt="day">รายวัน</button></div>
+    <label class="f"><span id="sallab">${x.payType === 'month' ? 'เงินเดือน (บาท)' : 'ค่าแรงต่อวัน (บาท)'}</span><input class="in" type="number" data-k="salary" value="${esc(x.salary)}"></label>
+    <div class="grid2">${f('shiftIn','เวลาเข้างาน','time')}${f('shiftOut','เวลาเลิกงาน','time')}</div>
+    <label class="f"><span>วันทำงาน</span><div class="days" id="wd">${[1,2,3,4,5,6,0].map(i => `<button class="${x.workDays.includes(i) ? 'on' : ''}" data-wd="${i}">${WD[i]}</button>`).join('')}</div></label>
+    <label class="sw"><input type="checkbox" id="sso" ${x.sso !== false ? 'checked' : ''}> หักประกันสังคม</label>
+    <label class="f"><span>${isNew ? 'ตั้งรหัส PIN 4 หลัก (ใช้ลงเวลา)' : 'เปลี่ยนรหัส PIN (เว้นว่าง = ใช้รหัสเดิม)'}</span><input class="in" id="pin" inputmode="numeric" maxlength="4" placeholder="••••"></label>
+    ${isNew ? '' : `<label class="sw"><input type="checkbox" id="act" ${x.active !== false ? 'checked' : ''}> ยังทำงานอยู่ (ไม่ติ๊ก = พักงาน/ลาออก ไม่ขึ้นที่หน้าลงเวลา)</label>`}
+    <button class="btn block" id="ok">${isNew ? 'เพิ่มพนักงาน' : 'บันทึก'}</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบพนักงาน</button>'}`, sh => {
+    sh.querySelector('#pic').onclick = async () => { const u = await AKP.pickImage(300, .75); if (u) { x.photo = u; sh.querySelector('.av').innerHTML = `<img src="${u}" alt="">`; } };
+    sh.querySelector('#ptype').onclick = ev => { const b = ev.target.closest('[data-pt]'); if (!b) return; x.payType = b.dataset.pt; sh.querySelectorAll('#ptype button').forEach(z => z.classList.toggle('on', z === b)); sh.querySelector('#sallab').textContent = x.payType === 'month' ? 'เงินเดือน (บาท)' : 'ค่าแรงต่อวัน (บาท)'; };
+    sh.querySelector('#wd').onclick = ev => { ev.preventDefault(); const b = ev.target.closest('[data-wd]'); if (!b) return; const i = +b.dataset.wd, k = x.workDays.indexOf(i); k >= 0 ? x.workDays.splice(k, 1) : x.workDays.push(i); b.classList.toggle('on'); };
+    sh.querySelector('#ok').onclick = () => {
+      sh.querySelectorAll('[data-k]').forEach(i => x[i.dataset.k] = i.value.trim());
+      if (!x.name) return AKP.toast('ใส่ชื่อพนักงานก่อน');
+      const pin = sh.querySelector('#pin').value.trim();
+      if (pin && !/^\d{4}$/.test(pin)) return AKP.toast('PIN ต้องเป็นตัวเลข 4 หลัก');
+      if (isNew && !pin) return AKP.toast('ตั้ง PIN 4 หลัก ให้พนักงานก่อน');
+      x.salary = Number(x.salary) || 0; x.sso = sh.querySelector('#sso').checked;
+      if (!isNew) x.active = sh.querySelector('#act').checked;
+      if (pin) x.pin = AKPPIN(pin);
+      if (isNew) { x.id = uid(); D().emps.push(x); } else Object.assign(e, x);
+      save(); AKP.closeSheet(); render(); AKP.toast(pin ? 'บันทึกแล้ว · แจ้ง PIN ให้พนักงานด้วยนะคะ' : 'บันทึกแล้ว');
+    };
+    const d = sh.querySelector('#del'); if (d) d.onclick = () => AKP.confirm('ลบ ' + e.name + ' และประวัติทั้งหมด (ถ้าแค่ลาออก แนะนำให้ติ๊ก "ยังทำงานอยู่" ออกแทน)', () => {
+      D().emps = D().emps.filter(z => z !== e); D().events = D().events.filter(z => z.emp !== e.id); D().leaves = D().leaves.filter(z => z.emp !== e.id); save(); render(); });
+  });
+}
+function viewSheet(e){
+  const s = summary(e, month);
+  const kv = [['ตำแหน่ง', e.pos], ['เบอร์โทร', e.phone], ['เริ่มงาน', e.start && dateTh(e.start)], ['วันเกิด', e.birth && dateTh(e.birth)], ['ที่อยู่', e.address], ['ติดต่อฉุกเฉิน', e.emergency], ['การศึกษา', e.edu], ['ประสบการณ์', e.exp], ['ทักษะ', e.skills], ['บันทึก', e.note],
+    ['ค่าจ้าง', (e.payType === 'month' ? 'เดือนละ ' : 'วันละ ') + baht(e.salary)], ['กะงาน', e.shiftIn + '–' + e.shiftOut + ' · ' + (e.workDays || []).slice().sort().map(i => WD[i]).join(' ')]].filter(r => r[1]);
+  AKP.sheet(e.name, `<div class="row" style="margin-bottom:14px">${avatar(e, 64)}<div><b style="font-size:19px">${th(e.name)}${e.nick ? ' (' + esc(e.nick) + ')' : ''}</b><div class="note">${th(e.pos || '')}</div></div></div>
+    <div class="row" style="gap:8px;margin-bottom:14px"><button class="btn sm" id="edit">แก้ไขข้อมูล</button><button class="btn sm soft" id="cv">พิมพ์ประวัติ</button></div>
+    <span class="pill">เรซูเม่</span><dl class="kv" style="margin:12px 0 18px">${kv.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+    <span class="pill sage">เดือน ${monthTh(month)}</span>
+    <div class="stats" style="margin-top:10px"><div class="stat"><span>มา</span><b>${s.work}</b></div><div class="stat"><span>สาย</span><b>${s.late}</b></div><div class="stat"><span>ขาด</span><b>${s.abs}</b></div><div class="stat"><span>ลา</span><b>${s.leave.sick + s.leave.personal + s.leave.vacation + s.leave.unpaid}</b></div></div>
+    <div class="scroll"><table class="tbl"><tr><th>วันที่</th><th>เข้า</th><th>ออก</th><th>สถานะ</th></tr>
+    ${s.days.filter(r => r.status !== 'off' && r.status !== 'wait').reverse().map(r => `<tr><td>${dateTh(r.key)}</td><td class="n">${r.in ? hm(r.in.t) : '–'}</td><td class="n">${r.out ? hm(r.out.t) : '–'}</td><td>${stChip(r)}</td></tr>`).join('') || '<tr><td colspan="4" class="note">ยังไม่มีข้อมูลเดือนนี้</td></tr>'}</table></div>`, sh => {
+    sh.querySelector('#edit').onclick = () => empSheet(e);
+    sh.querySelector('#cv').onclick = () => printHtml(`<h2 style="margin-bottom:6px">ประวัติพนักงาน</h2><div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${e.photo ? `<img src="${esc(e.photo)}" style="width:90px;height:90px;border-radius:12px;object-fit:cover">` : ''}<div><b style="font-size:20px">${esc(e.name)}${e.nick ? ' (' + esc(e.nick) + ')' : ''}</b><div>${esc(e.pos || '')} · ${esc(D().public.shop || '')}</div></div></div><dl class="kv">${kv.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`);
+  });
+}
+function manualSheet(e){
+  const r = dayInfo(e, day);
+  AKP.sheet('แก้เวลา ' + short(e) + ' · ' + dateTh(day), `<p class="note" style="margin-bottom:12px">${th('ใช้เมื่อพนักงานลืมลงเวลา ระบบจะบันทึกว่า แก้โดยเจ้าของร้าน')}</p>
+    <div class="grid2"><label class="f"><span>เวลาเข้า</span><input class="in" type="time" id="tin" value="${r.in ? hm(r.in.t) : ''}"></label><label class="f"><span>เวลาออก</span><input class="in" type="time" id="tout" value="${r.out ? hm(r.out.t) : ''}"></label></div>
+    <button class="btn block" id="ok">บันทึก</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const set = (type, v) => {
+        D().events = D().events.filter(x => !(x.emp === e.id && x.type === type && ymd(x.t) === day));
+        if (v) { const t = new Date(day + 'T' + v + ':00'); D().events.push({id:uid(), emp:e.id, type, t:t.toISOString(), src:'manual', ph:0}); }
+      };
+      set('in', sh.querySelector('#tin').value); set('out', sh.querySelector('#tout').value);
+      save(); AKP.closeSheet(); render();
+    };
+  });
+}
+function leaveSheet(){
+  AKP.sheet('บันทึกการลา', `<label class="f"><span>พนักงาน</span><select class="in" id="le">${emps().map(e => `<option value="${e.id}">${esc(short(e))}</option>`).join('')}</select></label>
+    <label class="f"><span>ประเภท</span><select class="in" id="lt">${Object.entries(LEAVE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    <div class="grid2"><label class="f"><span>ตั้งแต่</span><input class="in" type="date" id="lf" value="${today()}"></label><label class="f"><span>ถึง</span><input class="in" type="date" id="lto" value="${today()}"></label></div>
+    <label class="f"><span>เหตุผล</span><input class="in" id="ln"></label><button class="btn block" id="ok">บันทึก (อนุมัติแล้ว)</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const from = sh.querySelector('#lf').value, to = sh.querySelector('#lto').value || from;
+      if (!from || to < from) return AKP.toast('เลือกวันให้ถูกต้อง');
+      D().leaves.push({id:uid(), emp:sh.querySelector('#le').value, type:sh.querySelector('#lt').value, from, to, note:sh.querySelector('#ln').value.trim(), status:'approved', src:'manual'});
+      save(); AKP.closeSheet(); render();
+    };
+  });
+}
+function paySheet(e){
+  const P = D().pay[month] = D().pay[month] || {}, p = P[e.id] = P[e.id] || {inc:[], ded:[], paid:false};
+  const draw = sh => {
+    const x = payOf(e, month), s = x.s;
+    const line = (l, v, minus) => `<div class="row2"><span>${th(l)}</span><span class="money${minus ? ' minus' : ''}">${minus ? '−' : ''}${baht(v)}</span></div>`;
+    sh.querySelector('#slipbox').innerHTML = `<div class="slip" id="slip"><b style="font-size:18px">${esc(D().public.shop || 'ร้าน')} · สลิปเงินเดือน ${monthTh(month)}</b><div class="note" style="margin-bottom:8px">${esc(e.name)} · ${esc(e.pos || '')}</div>
+      ${line(e.payType === 'month' ? 'เงินเดือน' : 'ค่าแรง ' + s.work + ' วัน × ' + baht(e.salary), x.base)}
+      ${x.ot ? line('OT ' + nf(s.otMin / 60) + ' ชม.', x.ot) : ''}
+      ${(p.inc || []).filter(i => Number(i.amt)).map(i => line('อินเซนทีฟ: ' + (i.t || '-'), Number(i.amt) || 0)).join('')}
+      ${x.absDed ? line('หักขาด/ลาไม่รับเงิน ' + (s.abs + s.leave.unpaid) + ' วัน', x.absDed, 1) : ''}
+      ${x.lateDed ? line('หักมาสาย ' + s.late + ' ครั้ง', x.lateDed, 1) : ''}
+      ${(p.ded || []).filter(i => Number(i.amt)).map(i => line('หัก: ' + (i.t || '-'), Number(i.amt) || 0, 1)).join('')}
+      ${x.sso ? line('ประกันสังคม', x.sso, 1) : ''}
+      <div class="row2 tot"><span>รับสุทธิ</span><span class="money">${baht(x.net)}</span></div>
+      <div class="note">${th('มา ' + s.work + ' วัน · สาย ' + s.late + ' ครั้ง · ขาด ' + s.abs + ' วัน · ลา ' + (s.leave.sick + s.leave.personal + s.leave.vacation + s.leave.unpaid) + ' วัน')}</div></div>`;
+  };
+  const rows = (k) => (p[k] || []).map((i, n) => `<div class="item-row"><input class="in" data-it="${k}" data-n="${n}" data-f="t" value="${esc(i.t)}" placeholder="รายการ"><input class="in" type="number" data-it="${k}" data-n="${n}" data-f="amt" value="${esc(i.amt)}" placeholder="บาท"><button class="btn sm soft" data-rm="${k}" data-n="${n}">×</button></div>`).join('');
+  const body = () => `<div id="slipbox"></div>
+    <div style="height:14px"></div><span class="pill sage">อินเซนทีฟ / โบนัส</span><div style="height:8px"></div><div id="inc">${rows('inc')}</div><button class="btn sm soft" data-add="inc">+ เพิ่มอินเซนทีฟ</button>
+    <div style="height:14px"></div><span class="pill rose">รายการหักอื่นๆ</span><div style="height:8px"></div><div id="ded">${rows('ded')}</div><button class="btn sm soft" data-add="ded">+ เพิ่มรายการหัก</button>
+    <div class="grid2" style="margin-top:16px"><button class="btn soft" id="print">พิมพ์สลิป</button><button class="btn ${p.paid ? 'soft' : 'green'}" id="paid">${p.paid ? 'ยกเลิก จ่ายแล้ว' : 'จ่ายแล้ว'}</button></div>`;
+  AKP.sheet('เงินเดือน ' + short(e), body(), sh => {
+    const redraw = () => { sh.querySelector('.sheet-b').innerHTML = body(); draw(sh); };
+    draw(sh);
+    sh.addEventListener('input', ev => { const t = ev.target; if (!t.dataset.it) return; p[t.dataset.it][+t.dataset.n][t.dataset.f] = t.dataset.f === 'amt' ? Number(t.value) || 0 : t.value; AKP.save(); draw(sh); });
+    sh.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.add) { p[b.dataset.add].push({t:'', amt:0}); AKP.save(); redraw(); }
+      else if (b.dataset.rm) { p[b.dataset.rm].splice(+b.dataset.n, 1); AKP.save(); redraw(); }
+      else if (b.id === 'print') printHtml(sh.querySelector('#slip').outerHTML);
+      else if (b.id === 'paid') { p.paid = !p.paid; AKP.save(); redraw(); render(); }
+    });
+  });
+}
+function printHtml(html){ const a = document.getElementById('printarea'); a.innerHTML = html; a.hidden = false; setTimeout(() => { window.print(); a.hidden = true; }, 50); }
+
+/* ---------- ปุ่ม ---------- */
+document.addEventListener('click', e => {
+  const im = e.target.closest('[data-photo]'); if (im) { AKP.sheet('รูปตอนลงเวลา', `<img src="${esc(im.src)}" style="width:100%;border-radius:16px" alt="">`); return; }
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
+  if (b.id === 'reload') { loadInbox(); AKP.toast('กำลังโหลด…'); return; }
+  if (b.id === 'addemp') return empSheet(null);
+  if (b.dataset.view) return viewSheet(empOf(b.dataset.view));
+  if (b.dataset.manual) return manualSheet(empOf(b.dataset.manual));
+  if (b.id === 'addleave') { if (!emps().length) return AKP.toast('เพิ่มพนักงานก่อน'); return leaveSheet(); }
+  if (b.dataset.lv) { const l = D().leaves.find(x => x.id === b.dataset.lv); l.status = b.dataset.ok === '1' ? 'approved' : 'rejected'; save(); render(); return; }
+  if (b.dataset.dellv) return AKP.confirm('ลบรายการลานี้', () => { D().leaves = D().leaves.filter(x => x.id !== b.dataset.dellv); save(); render(); });
+  if (b.dataset.pay) return paySheet(empOf(b.dataset.pay));
+  if (b.id === 'paycsv') {
+    const rows = [['พนักงาน','ตำแหน่ง','ประเภท','มา (วัน)','สาย (ครั้ง)','ขาด (วัน)','ฐาน','OT','อินเซนทีฟ','หักขาด','หักสาย','หักอื่น','ประกันสังคม','สุทธิ','จ่ายแล้ว']];
+    emps().forEach(e => { const x = payOf(e, month); rows.push([e.name, e.pos, e.payType === 'month' ? 'รายเดือน' : 'รายวัน', x.s.work, x.s.late, x.s.abs, x.base, x.ot, x.inc, x.absDed, x.lateDed, x.ded, x.sso, x.net, x.p.paid ? 'ใช่' : '']); });
+    AKP.download('เงินเดือน-' + month + '.csv', AKP.csv(rows)); return;
+  }
+  if (b.id === 'cpurl') { AKP.copy(AKP.pubUrl(), 'คัดลอกลิงก์แล้ว'); return; }
+  if (b.id === 'setgeo') {
+    if (!navigator.geolocation) return AKP.toast('เครื่องนี้หาตำแหน่งไม่ได้');
+    AKP.toast('กำลังหาตำแหน่ง…');
+    navigator.geolocation.getCurrentPosition(p => { D().geo.lat = p.coords.latitude; D().geo.lng = p.coords.longitude; save(); render(); AKP.toast('ตั้งตำแหน่งร้านแล้ว'); }, () => AKP.toast('หาตำแหน่งไม่ได้ อนุญาตให้เข้าถึงตำแหน่งก่อน'), {enableHighAccuracy:true, timeout:15000});
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'day') { day = t.value || today(); render(); }
+  if (t.id === 'month') { month = t.value || today().slice(0, 7); render(); }
+  if (t.dataset.pc) { D().public[t.dataset.pc] = t.checked; save(); render(); }
+  if (t.dataset.sc) { D().set[t.dataset.sc] = t.checked; save(); render(); }
+  if (t.dataset.gc) { D().geo[t.dataset.gc] = t.checked; save(); }
+  if (t.id === 'hol') { D().holidays = t.value.split(/\s+/).map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)); save(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (t.closest('#akp-sheet')) return;
+  if (t.dataset.p) { D().public[t.dataset.p] = t.value; save(); }
+  if (t.dataset.s) { D().set[t.dataset.s] = Number(t.value) || 0; save(); }
+  if (t.dataset.g) { D().geo[t.dataset.g] = Number(t.value) || 0; save(); }
+});
+AKP.start({tool:'staff', name:'พนักงาน & ลงเวลา', color:'#8A6A44', icon:ICON, blank, demo, migrate, render: () => { syncPublic(); if (AKP.demo) AKP.save(); render(); loadInbox(); }});
+}
+</script>
+</body>
+</html>

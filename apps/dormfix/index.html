@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>แจ้งซ่อมหอพัก — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.job{padding:14px 0;border-bottom:1px dashed var(--line)}
+.job:last-child{border:0}
+.job .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.job .h b{font-size:17.5px}
+.job .m{font-size:14.5px;color:var(--mute)}
+.job .ph{width:72px;height:72px;border-radius:12px;object-fit:cover;border:1.5px solid var(--line);cursor:zoom-in;margin-top:8px}
+.job .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.filters .pill{flex:none;cursor:pointer}
+.filters .pill.on{background:var(--accent);color:#fff}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stk div{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px;text-align:center;font-weight:700}
+.stk svg{width:120px;height:120px}
+@media print{.stk div{break-inside:avoid;border:1px solid #999}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../config.js"></script>
+<script src="../akp-app.js"></script>
+<script src="../dorm-core.js"></script>
+<script>
+{
+const {esc, th, baht, uid, today, dateTh} = AKP;
+const ICON = '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>';
+const D = () => AKP.data;
+const ST = {new: ['bad', 'แจ้งใหม่'], doing: ['wait', 'กำลังซ่อม'], done: ['ok', 'เสร็จแล้ว']};
+let tab = 'jobs', flt = 'open', inbox = [];
+
+function render(){
+  const n = D().fixes.filter(f => f.status === 'new').length;
+  document.getElementById('tabs').innerHTML = [['jobs','งานซ่อม', n],['qr','QR หน้าห้อง'],['techs','ช่าง'],['rooms','ห้อง']]
+    .map(([k, l, c]) => `<button class="tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}${c ? ` <span class="b">${c}</span>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = tab === 'jobs' ? vJobs() : tab === 'qr' ? vQR() : tab === 'techs' ? vTechs() : DORM.roomsView();
+  if (tab === 'qr') drawQR();
+}
+AKP.rerender = render;
+const qrSvg = (text, px) => { if (!window.qrcode) return ''; const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true}); };
+const photo = id => { const x = inbox.find(i => i.id === id); return x && x.data && x.data.photo || ''; };
+function vJobs(){
+  const all = D().fixes.slice().sort((a, b) => a.created < b.created ? 1 : -1);
+  const list = all.filter(f => flt === 'open' ? f.status !== 'done' : flt === 'all' ? true : f.status === flt);
+  const cost = all.filter(f => f.status === 'done' && (f.done || '').slice(0, 7) === DORM.ym(new Date())).reduce((a, f) => a + (Number(f.cost) || 0), 0);
+  return `<div class="stats"><div class="stat"><span>แจ้งใหม่</span><b>${all.filter(f => f.status === 'new').length}</b></div><div class="stat"><span>กำลังซ่อม</span><b>${all.filter(f => f.status === 'doing').length}</b></div><div class="stat"><span>ค่าซ่อมเดือนนี้</span><b>${baht(cost)}</b></div></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="filters">${[['open','ยังไม่เสร็จ'],['new','แจ้งใหม่'],['doing','กำลังซ่อม'],['done','เสร็จแล้ว'],['all','ทั้งหมด']].map(([k, l]) => `<span class="pill${flt === k ? ' on' : ''}" data-f="${k}">${l}</span>`).join('')}</div></div>
+    <div class="grid2" style="margin-bottom:12px"><button class="btn soft" id="reload">โหลดรายการใหม่</button><button class="btn" id="add">+ บันทึกงานซ่อม</button></div>
+    <div class="card">${list.map(f => { const r = DORM.room(f.room), t = DORM.tenantOf(f.room), [c, l] = ST[f.status]; return `<div class="job">
+      <div class="h"><div><b>${th('ห้อง ' + r.name + ' · ' + f.title)}</b><div class="m">${th(dateTh(f.created, true) + (t ? ' · ' + t.name : '') + (f.phone ? ' · ' + f.phone : ''))}</div></div><span class="st ${c}">${l}</span></div>
+      ${f.detail ? `<div style="margin-top:4px">${th(f.detail)}</div>` : ''}${f.photo && photo(f.photo) ? `<img class="ph" src="${esc(photo(f.photo))}" data-big alt="">` : ''}
+      ${f.tech || f.cost ? `<div class="m" style="margin-top:4px">${th((f.tech ? 'ช่าง: ' + f.tech : '') + (f.cost ? ' · ค่าซ่อม ' + baht(f.cost) : ''))}</div>` : ''}
+      <div class="acts">${f.status === 'new' ? `<button class="btn sm" data-st="${f.id}" data-to="doing">รับงาน</button>` : ''}${f.status !== 'done' ? `<button class="btn sm green" data-st="${f.id}" data-to="done">ซ่อมเสร็จ</button>` : ''}<button class="btn sm soft" data-edit="${f.id}">แก้ / ใส่ช่าง & ค่าซ่อม</button>
+      ${t && t.phone ? `<a class="btn sm soft" href="tel:${esc(t.phone)}">โทรหาผู้เช่า</a>` : ''}</div></div>`; }).join('') || `<div class="empty">${th('ไม่มีงานในหมวดนี้')}</div>`}</div>`;
+}
+function vQR(){
+  return `<div class="card"><p class="muted">${th('พิมพ์สติกเกอร์ QR แปะหน้าห้อง หรือในห้อง ผู้เช่าสแกนแล้วแจ้งซ่อมได้ทันที ไม่ต้องโทร ไม่ต้องทักแชต เลขห้องเลือกให้อัตโนมัติ')}</p>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="print">พิมพ์สติกเกอร์ทุกห้อง</button><a class="btn soft" href="${esc(DORM.fixUrl(''))}" target="_blank" rel="noopener">เปิดหน้าแจ้งซ่อม</a></div>
+    <label class="sw" style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="fixon" ${D().public.fixOn !== false ? 'checked' : ''} style="width:22px;height:22px"> ${th('เปิดรับแจ้งซ่อม')}</label></div>
+    <div class="stk" id="stk"></div>`;
+}
+function drawQR(){
+  const el = document.getElementById('stk'); if (!el) return;
+  el.innerHTML = DORM.roomsOf('').map(r => `<div>${qrSvg(DORM.fixUrl(r.id))}<div>แจ้งซ่อม ห้อง ${esc(r.name)}</div><div style="font-weight:500;font-size:13px">${esc(D().public.name || '')}</div></div>`).join('') || `<p class="muted">${th('ยังไม่มีห้อง')}</p>`;
+}
+function vTechs(){
+  return `<div class="card"><p class="muted" style="margin-bottom:10px">${th('รายชื่อช่างประจำ เลือกได้เร็วตอนมอบหมายงาน')}</p>
+    ${D().techs.map((t, i) => `<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)"><b>${esc(t)}</b><button class="btn sm soft" data-rmt="${i}">ลบ</button></div>`).join('')}
+    <div class="row" style="gap:8px;margin-top:12px"><input class="in" id="tn" placeholder="ชื่อช่าง + เบอร์โทร"><button class="btn sm" id="addt">เพิ่ม</button></div></div>`;
+}
+function jobSheet(f){
+  const isNew = !f, x = f ? Object.assign({}, f) : {room: '', title: '', detail: '', tech: '', cost: 0, status: 'new'};
+  AKP.sheet(isNew ? 'บันทึกงานซ่อม' : 'งานซ่อม ห้อง ' + DORM.room(f.room).name, `
+    <label class="f"><span>ห้อง</span><select class="in" id="jr">${DORM.roomsOf('').map(r => `<option value="${r.id}"${r.id === x.room ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>เรื่อง</span><input class="in" id="jt" value="${esc(x.title)}" placeholder="เช่น แอร์ไม่เย็น"></label>
+    <label class="f"><span>รายละเอียด</span><textarea class="in" id="jd">${esc(x.detail)}</textarea></label>
+    <label class="f"><span>ช่าง</span><input class="in" id="jtech" list="tl" value="${esc(x.tech)}"><datalist id="tl">${D().techs.map(t => `<option value="${esc(t)}">`).join('')}</datalist></label>
+    <label class="f"><span>ค่าซ่อม (บาท)</span><input class="in" type="number" id="jc" value="${esc(x.cost)}"></label>
+    <p class="note">${th('ซ่อมเสร็จแล้ว ค่าซ่อมจะลงเป็นรายจ่ายของตึกนั้น ในโปรแกรมรายรับ-รายจ่ายอัตโนมัติ')}</p>
+    <button class="btn block" id="ok">บันทึก</button>${isNew ? '' : '<button class="btn rose block" id="del" style="margin-top:10px">ลบงานนี้</button>'}`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      Object.assign(x, {room: sh.querySelector('#jr').value, title: sh.querySelector('#jt').value.trim(), detail: sh.querySelector('#jd').value.trim(), tech: sh.querySelector('#jtech').value.trim(), cost: Number(sh.querySelector('#jc').value) || 0});
+      if (!x.room || !x.title) return AKP.toast('เลือกห้อง และใส่เรื่องก่อน');
+      if (isNew) { x.id = uid(); x.created = new Date().toISOString(); x.src = 'manual'; D().fixes.push(x); } else Object.assign(f, x);
+      syncCost(isNew ? x : f); DORM.save(); AKP.closeSheet(); render();
+    };
+    const del = sh.querySelector('#del'); if (del) del.onclick = () => AKP.confirm('ลบงานซ่อมนี้', () => { D().fixes = D().fixes.filter(z => z !== f); D().cash = D().cash.filter(c => c.ref !== f.id); DORM.save(); render(); });
+  });
+}
+/* งานที่เสร็จและมีค่าซ่อม → รายจ่ายของตึก (อัปเดตตามค่าซ่อมล่าสุด) */
+function syncCost(f){
+  D().cash = D().cash.filter(c => c.ref !== f.id);
+  if (f.status === 'done' && Number(f.cost) > 0) D().cash.push({id: uid(), ref: f.id, b: DORM.room(f.room).b, date: (f.done || new Date().toISOString()).slice(0, 10), type: 'out', cat: 'ค่าซ่อม', amt: Number(f.cost), note: DORM.room(f.room).name + ' ' + f.title});
+}
+async function loadInbox(){
+  if (AKP.demo) { try { inbox = JSON.parse(localStorage.getItem('akp_demo_dorm_inbox') || '[]'); } catch (e) { inbox = []; } }
+  else { const j = await AKP.call('t_inbox').catch(() => ({})); inbox = j.ok ? j.inbox : inbox; }
+  const seen = new Set(D().seen); let n = 0;
+  inbox.forEach(x => { if (seen.has(x.id) || !x.data || x.data.kind !== 'fix') return;
+    const v = x.data; D().fixes.push({id: uid(), room: v.room, title: v.cat || 'แจ้งซ่อม', detail: String(v.detail || '').slice(0, 500), phone: String(v.phone || '').slice(0, 30), photo: v.photo ? x.id : '', status: 'new', created: new Date(x.time).toISOString(), tech: '', cost: 0, src: 'qr'});
+    D().seen.push(x.id); n++; });
+  if (n) { DORM.save(); AKP.toast('มีแจ้งซ่อมใหม่ ' + n + ' รายการ'); }
+  render();
+}
+document.addEventListener('click', e => {
+  const im = e.target.closest('[data-big]'); if (im) return AKP.sheet('รูปที่ผู้เช่าส่งมา', `<img src="${esc(im.src)}" style="width:100%;border-radius:16px" alt="">`);
+  const p = e.target.closest('[data-f]'); if (p && !p.closest('#akp-sheet')) { flt = p.dataset.f; render(); return; }
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); }
+  if (b.id === 'reload') { AKP.toast('กำลังโหลด…'); loadInbox(); }
+  if (b.id === 'add') { if (!D().rooms.length) return AKP.toast('เพิ่มห้องก่อน'); jobSheet(null); }
+  if (b.dataset.edit) jobSheet(D().fixes.find(f => f.id === b.dataset.edit));
+  if (b.dataset.st) { const f = D().fixes.find(z => z.id === b.dataset.st); f.status = b.dataset.to; if (f.status === 'done') f.done = new Date().toISOString(); syncCost(f); DORM.save(); render(); }
+  if (b.id === 'print') DORM.printHtml(`<div class="stk">${document.getElementById('stk').innerHTML}</div>`);
+  if (b.id === 'addt') { const v = document.getElementById('tn').value.trim(); if (v) { D().techs.push(v); DORM.save(); render(); } }
+  if (b.dataset.rmt) { D().techs.splice(+b.dataset.rmt, 1); DORM.save(); render(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'fixon') { D().public.fixOn = e.target.checked; DORM.save(); } });
+AKP.start({tool:'dormfix', store:'dorm', name:'แจ้งซ่อมหอพัก', color:'#7C8C6E', icon:ICON, blank:DORM.blank, demo:DORM.demo, migrate:DORM.migrate, render: () => { DORM.persistDemo(); render(); loadInbox(); }});
+}
+</script>
+</body>
+</html>

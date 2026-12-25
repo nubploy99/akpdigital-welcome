@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>คลังลิงก์ นายหน้า — AKP Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-app.css">
+<style>
+.lk{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.lk:last-child{border:0}
+.lk .tile{width:52px;height:52px;border-radius:14px;flex:none;display:grid;place-items:center;font-family:Inter;font-weight:700;font-size:20px;overflow:hidden}
+.lk .tile img{width:100%;height:100%;object-fit:cover}
+.lk .b{flex:1}
+.lk .b b{display:block;font-size:17.5px;line-height:1.4}
+.lk .b .m{font-size:14.5px;color:var(--mute);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lk.off{opacity:.5}
+.lk .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.lk .acts button{padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:#2E3A63;font-weight:700;font-size:14px}
+.lk .acts button.on{background:var(--accent);color:#fff}
+.link-box{display:flex;gap:8px;align-items:center;background:#F7F8FC;border:1.5px dashed var(--line);border-radius:16px;padding:10px 12px}
+.link-box code{flex:1;font-family:Inter;font-size:15px;word-break:break-all;font-weight:600}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.themes button{border-radius:16px;padding:12px 6px;font-weight:700;font-size:14px;border:2.5px solid transparent}
+.themes button.on{border-color:var(--ink)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin-bottom:12px;font-size:16px}
+.bar .tr{grid-column:1/-1;height:12px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:999px;background:#7C8BB5}
+.days{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:10px}
+.days div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.days i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#9AA6C8;min-height:3px}
+.days span{font-size:11.5px;color:var(--mute);font-family:Inter}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px}
+.seg button{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14.5px;color:#2E3A63}
+.seg button.on{background:#fff;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"></main>
+
+<script src="../config.js"></script>
+<script src="demo.js"></script>
+<script src="../akp-app.js"></script>
+<script>
+{
+const {esc, th, baht, nf, uid, today} = AKP;
+const ICON = '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>';
+const PLAT = window.LINKHUB_PLAT, THEMES = window.LINKHUB_THEMES, detect = window.LINKHUB_DETECT;
+let tab = 'links', stats = null, statDays = 7, lf = 'all', lq = '';
+const D = () => AKP.data;
+
+function blank(){ return {v:1, profile:{name:'', bio:'', theme:'slate'}, cats:[], items:[]}; }
+function migrate(d){ d = d || blank(); d.profile = Object.assign(blank().profile, d.profile || {}); d.cats = d.cats || []; d.items = d.items || []; return d; }
+const pubUrl = () => {
+  const base = new URL('p.html', location.href).href.split('?')[0];
+  return AKP.demo ? base + '?demo=1' : base + '?id=' + encodeURIComponent(AKP.info.pub || '');
+};
+
+function renderTabs(){
+  const T = [['links','คลังลิงก์'],['stats','สถิติคลิก'],['share','หน้ารวมลิงก์ & แชร์']];
+  document.getElementById('tabs').innerHTML = T.map(([k,l]) => `<button class="tab${tab===k?' on':''}" data-tab="${k}">${l}</button>`).join('');
+}
+function render(){
+  renderTabs();
+  document.getElementById('app').innerHTML = tab === 'links' ? viewLinks() : tab === 'stats' ? viewStats() : viewShare();
+  if (tab === 'stats' && !stats) loadStats();
+}
+
+function tile(it){
+  const p = PLAT[it.platform] || PLAT.other;
+  return `<div class="tile" style="background:${p.soft};color:${p.c}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.remove()">` : esc(p.t[0])}</div>`;
+}
+function viewLinks(){
+  const d = D(), cats = d.cats;
+  const items = d.items;
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>เพิ่มลิงก์</h2></div>
+      <label class="f"><span>ลิงก์สินค้า (Shopee / Lazada / TikTok)</span><input class="in" id="nu" inputmode="url" placeholder="วางลิงก์ที่นี่" autocomplete="off"></label>
+      <label class="f"><span>ชื่อที่จะโชว์</span><input class="in" id="nt" placeholder="เช่น หม้อทอดไร้น้ำมัน 5 ลิตร"></label>
+      <div class="grid2"><label class="f"><span>ราคา</span><input class="in num" id="np" type="number" inputmode="decimal"></label>
+        <label class="f"><span>ค่าคอม (%)</span><input class="in num" id="nk" type="number" inputmode="decimal" placeholder="เช่น 10"></label></div>
+      <div class="grid2"><label class="f"><span>หมวด</span><input class="in" id="nc" list="cats" placeholder="เช่น สกินแคร์"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+        <label class="f"><span>โปรหมดวันที่</span><input class="in" id="ne" type="date"></label></div>
+      <button class="btn block" id="add">เพิ่มลิงก์</button></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('คลังลิงก์ ทั้งหมด')}</h2><span class="pill">${items.length} ลิงก์</span></div>
+      <div class="search" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="in" id="lq" placeholder="ค้นหาชื่อสินค้า" value="${esc(lq)}"></div>
+      <div class="row wrap-r" style="gap:8px;margin-bottom:6px">${[['all','ทั้งหมด'],['soon','โปรใกล้หมด ' + items.filter(endSoon).length],['comm','ค่าคอมสูงสุด'],...Object.entries(PLAT).map(([k,p]) => [k, p.t])].map(([k,l]) => `<button class="pill ${lf===k?'solid':''}" data-lf="${k}">${l}</button>`).join('')}</div>
+      ${shown().length ? shown().map(it => linkRow(it, items.indexOf(it), items.length)).join('') : `<div class="empty">${th(items.length ? 'ไม่พบลิงก์ตามที่เลือก' : 'ยังไม่มีลิงก์ วางลิงก์แรกด้านบนได้เลย')}</div>`}</div>`;
+}
+const daysLeft = it => it.end ? Math.ceil((new Date(it.end + 'T23:59:59') - Date.now()) / 864e5) : null;
+const endSoon = it => { const d = daysLeft(it); return d !== null && d <= 3; };
+function shown(){
+  let L = D().items.filter(it => !lq || (it.title + ' ' + (it.note || '')).toLowerCase().includes(lq.toLowerCase()));
+  if (lf === 'soon') L = L.filter(endSoon).sort((a,b) => daysLeft(a) - daysLeft(b));
+  else if (lf === 'comm') L = L.filter(it => it.comm).sort((a,b) => (b.price * b.comm) - (a.price * a.comm));
+  else if (PLAT[lf]) L = L.filter(it => it.platform === lf);
+  return L;
+}
+function linkRow(it, i, n){
+  const p = PLAT[it.platform] || PLAT.other;
+  return `<div class="lk${it.hide ? ' off' : ''}">${tile(it)}<div class="b"><b>${th(it.title || 'ไม่มีชื่อ')}</b>
+    <div class="m"><span class="pill" style="background:${p.soft};color:${p.c};font-size:13px;padding:3px 10px">${p.t}</span>${it.price ? `<span class="num">${baht(it.price)}</span>` : ''}${it.comm ? `<span>· คอม ${nf(it.comm)}%${it.price ? ' ≈ <b class="num">' + baht(Math.round(it.price * it.comm) / 100) + '</b>/ชิ้น' : ''}</span>` : ''}${it.cat ? `<span>· ${esc(it.cat)}</span>` : ''}${it.pin ? '<span>· ปักหมุด</span>' : ''}${it.hide ? '<span>· ซ่อนอยู่</span>' : ''}</div>
+    ${it.end ? `<div style="margin-top:6px">${(d => d < 0 ? '<span class="pill rose" style="font-size:13px">โปรหมดแล้ว</span>' : d <= 3 ? `<span class="pill rose" style="font-size:13px">โปรหมดใน ${d} วัน</span>` : `<span class="pill sand" style="font-size:13px">โปรถึง ${AKP.dateTh(it.end)}</span>`)(daysLeft(it))}</div>` : ''}
+    ${it.note ? `<div class="muted" style="font-size:14.5px;margin-top:4px">${esc(it.note)}</div>` : ''}
+    <div class="acts"><button class="on" data-cplink="${it.id}">ก๊อปลิงก์</button><button class="${it.pin?'on':''}" data-pin="${it.id}">${it.pin ? 'ปักหมุดแล้ว' : 'ปักหมุด'}</button><button data-hide="${it.id}">${it.hide ? 'แสดง' : 'ซ่อน'}</button>
+      ${i > 0 ? `<button data-up="${it.id}" aria-label="เลื่อนขึ้น">↑</button>` : ''}${i < n - 1 ? `<button data-down="${it.id}" aria-label="เลื่อนลง">↓</button>` : ''}<button data-edit="${it.id}">แก้ไข</button></div></div></div>`;
+}
+
+async function loadStats(){
+  if (AKP.demo) {
+    const s = {total:0, items:{}, days:{}};
+    D().items.forEach((it, i) => { const n = Math.max(0, 48 - i * 9) * statDays / 7 | 0; s.items[it.id] = n; s.total += n; });
+    for (let i = 0; i < statDays; i++) { const d = new Date(Date.now() - i * 864e5); s.days[today(d)] = Math.round(s.total / statDays * (0.6 + ((i * 37) % 9) / 10)); }
+    stats = s; if (tab === 'stats') render(); return;
+  }
+  const j = await AKP.call('t_stats', {days: statDays}).catch(() => ({}));
+  stats = j.ok ? j.stats : {total:0, items:{}, days:{}, err:true};
+  if (tab === 'stats') render();
+}
+function viewStats(){
+  const head = `<div class="sec-h"><h2>สถิติคลิก</h2><div class="seg"><button class="${statDays===7?'on':''}" data-days="7">7 วัน</button><button class="${statDays===30?'on':''}" data-days="30">30 วัน</button></div></div>`;
+  if (!stats) return head + `<div class="card empty"><div class="spin"></div>กำลังโหลด…</div>`;
+  if (stats.err) return head + `<div class="card empty">${th('โหลดสถิติไม่ได้ ลองใหม่อีกครั้ง')}</div>`;
+  const rows = D().items.map(it => [it, stats.items[it.id] || 0]).sort((a,b) => b[1] - a[1]);
+  const mx = Math.max(1, ...rows.map(r => r[1]));
+  const days = []; for (let i = Math.min(statDays, 14) - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); days.push([d, stats.days[today(d)] || 0]); }
+  const dmx = Math.max(1, ...days.map(x => x[1]));
+  return head + `<div class="stats"><div class="stat"><span>คลิกทั้งหมด</span><b class="num">${nf(stats.total)}</b></div>
+      <div class="stat"><span>ลิงก์ที่โชว์อยู่</span><b class="num">${D().items.filter(i => !i.hide).length}</b></div></div>
+    <div class="card"><h3 style="margin-bottom:6px"><span class="pill">คลิกรายวัน ${days.length} วันล่าสุด</span></h3>
+      <div class="days">${days.map(([d, n]) => `<div title="${n} คลิก"><i style="height:${Math.max(3, n / dmx * 100)}%"></i><span>${d.getDate()}</span></div>`).join('')}</div></div>
+    <div class="card"><h3 style="margin-bottom:12px"><span class="pill sage">ลิงก์ที่คนกดมากที่สุด</span></h3>
+      ${rows.length ? rows.map(([it, n]) => `<div class="bar"><span>${th(it.title)}</span><b class="num">${nf(n)} คลิก</b><div class="tr"><i style="width:${Math.max(2, n / mx * 100)}%"></i></div></div>`).join('') : `<p class="muted">${th('ยังไม่มีลิงก์')}</p>`}
+      ${AKP.demo ? `<p class="muted" style="font-size:14px">${th('ตัวเลขตัวอย่าง — ของจริงนับจากคนที่กดลิงก์ ในหน้ารวมลิงก์ของคุณ')}</p>` : ''}</div>`;
+}
+function viewShare(){
+  const pr = D().profile, url = pubUrl();
+  return `<div class="card"><div class="sec-h" style="margin-top:0"><h2>${th('ลิงก์หน้า ของคุณ')}</h2></div>
+      <p class="muted" style="margin-bottom:10px">${th('เอาลิงก์นี้ไปใส่ ใน bio TikTok, Instagram, Facebook หรือใต้คลิปได้เลย')}</p>
+      <div class="link-box"><code>${esc(url)}</code></div>
+      <div class="grid2" style="margin-top:12px"><button class="btn soft" id="cpurl">คัดลอกลิงก์</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">เปิดดูหน้าจริง</a></div></div>
+    <div class="card"><div class="sec-h" style="margin-top:0"><h2>หัวหน้าเพจ</h2></div>
+      <label class="f"><span>ชื่อที่โชว์</span><input class="in" data-pf="name" value="${esc(pr.name)}" placeholder="เช่น ป้ายของดี by มายด์"></label>
+      <label class="f"><span>คำแนะนำสั้นๆ</span><textarea class="in" data-pf="bio" style="min-height:80px" placeholder="เช่น ของที่ใช้จริง รีวิวจริง">${esc(pr.bio)}</textarea></label>
+      <div style="margin:4px 0 8px"><span class="pill">โทนสี</span></div>
+      <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="${pr.theme===k?'on':''}" data-theme="${k}" style="background:${t.soft};color:${t.c}">${t.name}</button>`).join('')}</div>
+      <p class="muted" style="font-size:14px;margin-top:12px">${th('แก้แล้วบันทึกให้อัตโนมัติ หน้าจริงเปลี่ยนตามทันที')}</p></div>`;
+}
+
+function editSheet(it){
+  AKP.sheet('แก้ไขลิงก์', `
+    <label class="f"><span>ลิงก์สินค้า</span><input class="in" id="eu" inputmode="url" value="${esc(it.url)}"></label>
+    <label class="f"><span>ชื่อที่จะโชว์</span><input class="in" id="et" value="${esc(it.title)}"></label>
+    <div class="grid2"><label class="f"><span>ราคา</span><input class="in num" id="ep" type="number" inputmode="decimal" value="${esc(it.price || '')}"></label>
+      <label class="f"><span>หมวด</span><input class="in" id="ec" list="cats2" value="${esc(it.cat)}"><datalist id="cats2">${D().cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label></div>
+    <label class="f"><span>ลิงก์รูปสินค้า (ไม่ใส่ก็ได้)</span><input class="in" id="ei" inputmode="url" value="${esc(it.img)}" placeholder="https://…jpg"></label>
+    <div class="grid2"><label class="f"><span>ค่าคอม (%)</span><input class="in num" id="ek" type="number" inputmode="decimal" value="${esc(it.comm || '')}"></label><label class="f"><span>โปรหมดวันที่</span><input class="in" id="ee" type="date" value="${esc(it.end || '')}"></label></div>
+    <label class="f"><span>จุดเด่น / ข้อความสั้นใต้ชื่อ</span><input class="in" id="en" value="${esc(it.note)}" placeholder="เช่น ตัวที่ใช้ในคลิป · ส่งไว"></label>
+    <button class="btn block" id="ok">บันทึก</button><button class="btn rose block" id="del" style="margin-top:10px">ลบลิงก์นี้</button>`, sh => {
+    sh.querySelector('#ok').onclick = () => {
+      const url = normUrl(sh.querySelector('#eu').value); if (!url) return AKP.toast('ลิงก์ไม่ถูกต้อง');
+      Object.assign(it, {url, platform: detect(url), title: sh.querySelector('#et').value.trim(), price: Number(sh.querySelector('#ep').value) || 0, cat: sh.querySelector('#ec').value.trim(), img: normUrl(sh.querySelector('#ei').value) || '', note: sh.querySelector('#en').value.trim(), comm: Number(sh.querySelector('#ek').value) || 0, end: sh.querySelector('#ee').value});
+      syncCats(); AKP.save(); AKP.closeSheet(); render(); AKP.toast('บันทึกแล้ว');
+    };
+    sh.querySelector('#del').onclick = () => AKP.confirm('ลบลิงก์ "' + (it.title || it.url) + '"', () => { D().items = D().items.filter(x => x !== it); syncCats(); AKP.save(); render(); });
+  });
+}
+function normUrl(u){ u = String(u || '').trim().match(/https?:\/\/\S+/i)?.[0] || (/^[\w-]+\.[\w.-]+\/?\S*$/.test(String(u).trim()) ? 'https://' + String(u).trim() : ''); return u; }
+function syncCats(){ D().cats = [...new Set(D().items.map(i => i.cat).filter(Boolean))]; }
+function guessTitle(url){ try { const p = decodeURIComponent(new URL(url).pathname).split('/').filter(Boolean)[0] || ''; return /[ก-๙a-z]{3}/i.test(p) && !/^product$/i.test(p) ? p.replace(/-i\.\d+\.\d+$/, '').replace(/[-_]+/g, ' ').slice(0, 80) : ''; } catch (e) { return ''; } }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#akp-sheet')) return;
+  const find = id => D().items.find(x => x.id === id), items = D().items;
+  if (b.dataset.tab) { tab = b.dataset.tab; render(); window.scrollTo(0,0); return; }
+  if (b.id === 'add') {
+    const url = normUrl(document.getElementById('nu').value);
+    if (!url) return AKP.toast('วางลิงก์สินค้าก่อน');
+    const title = document.getElementById('nt').value.trim() || guessTitle(url);
+    items.unshift({id: uid(), title, url, platform: detect(url), cat: document.getElementById('nc').value.trim(), price: Number(document.getElementById('np').value) || 0, comm: Number(document.getElementById('nk').value) || 0, end: document.getElementById('ne').value, img: '', pin: false, hide: false, note: ''});
+    syncCats(); AKP.save(); render(); AKP.toast(title ? 'เพิ่มลิงก์แล้ว' : 'เพิ่มแล้ว อย่าลืมใส่ชื่อสินค้า', 2600);
+    return;
+  }
+  if (b.dataset.cplink) { AKP.copy(find(b.dataset.cplink).url, 'ก๊อปลิงก์แล้ว'); return; }
+  if (b.dataset.lf) { lf = b.dataset.lf; render(); return; }
+  if (b.dataset.pin) { const it = find(b.dataset.pin); it.pin = !it.pin; AKP.save(); render(); return; }
+  if (b.dataset.hide) { const it = find(b.dataset.hide); it.hide = !it.hide; AKP.save(); render(); return; }
+  if (b.dataset.up || b.dataset.down) { const id = b.dataset.up || b.dataset.down, i = items.findIndex(x => x.id === id), j = b.dataset.up ? i - 1 : i + 1; [items[i], items[j]] = [items[j], items[i]]; AKP.save(); render(); return; }
+  if (b.dataset.edit) { editSheet(find(b.dataset.edit)); return; }
+  if (b.dataset.days) { statDays = +b.dataset.days; stats = null; render(); return; }
+  if (b.dataset.theme) { D().profile.theme = b.dataset.theme; AKP.save(); render(); return; }
+  if (b.id === 'cpurl') { AKP.copy(pubUrl(), 'คัดลอกลิงก์แล้ว'); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'lq') { lq = t.value; const p = t.selectionStart; render(); const s = document.getElementById('lq'); s.focus(); s.setSelectionRange(p, p); return; }
+  if (t.dataset.pf) { D().profile[t.dataset.pf] = t.value; AKP.save(); }
+  if (t.id === 'nu') { const nt = document.getElementById('nt'); if (nt && !nt.value) { const g = guessTitle(normUrl(t.value)); if (g) nt.value = g; } }
+});
+
+AKP.start({tool:'linkhub', name:'คลังลิงก์ นายหน้า', color:'#A9787D', icon:ICON, blank, demo: window.LINKHUB_DEMO, migrate, render});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+/* AKP Tools — สไตล์กลางของทุกโปรแกรม (โทนเดียวกับหน้าขาย tools-th.html)
+   พื้นสว่าง · สีละมุน · ตัวหนังสือใหญ่และเข้ม · หัวข้อ/แท็บเป็นป้ายแคปซูล */
+:root{
+  --bg:#F2F3F7; --card:#fff; --ink:#1D2232; --ink2:#363D52; --mute:#565E75; --line:#DCE0EA;
+  --accent:#4F5F8F; --accent-soft:#E2E6F1; --sage:#3F6E5E; --sage-soft:#E3EDE8;
+  --sand:#7A5F33; --sand-soft:#F2EBDD; --rose:#8A4F55; --rose-soft:#F3E7E8; --green:#4E9A6B;
+  --shadow:0 8px 24px rgba(40,52,90,.08),0 2px 6px rgba(40,52,90,.05); --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'IBM Plex Sans Thai','Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17.5px;line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--accent)}
+.nw{white-space:nowrap}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.num{font-family:Inter,'IBM Plex Sans Thai';font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* หัวโปรแกรม */
+.app-top{position:sticky;top:0;z-index:30;background:rgba(242,243,247,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.app-top .wrap{display:flex;align-items:center;gap:12px;min-height:62px}
+.app-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
+.app-icon svg{width:22px;height:22px}
+.app-name{font-weight:700;font-size:19px;line-height:1.25}
+.app-name small{display:block;font-weight:500;font-size:13.5px;color:var(--mute)}
+.app-top .sp{flex:1}
+.save-state{font-size:13.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.save-state i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.save-state.busy i{background:#C9A96E}.save-state.err i{background:#B9646C}
+
+/* แท็บแคปซูล */
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 16px;max-width:860px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;font-weight:700;font-size:16px;background:var(--card);color:var(--ink2);border:1.5px solid var(--line)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab .b{font-family:Inter;font-size:12.5px;background:var(--rose-soft);color:var(--rose);border-radius:999px;padding:1px 8px}
+.tab.on .b{background:rgba(255,255,255,.25);color:#fff}
+
+/* ป้าย */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-weight:700;font-size:14px;line-height:1.35;background:var(--accent-soft);color:#2E3A63;white-space:nowrap}
+.pill.sage{background:var(--sage-soft);color:var(--sage)}.pill.sand{background:var(--sand-soft);color:var(--sand)}.pill.rose{background:var(--rose-soft);color:var(--rose)}
+.pill.solid{background:var(--accent);color:#fff}
+.pill.lg{font-size:15.5px;padding:7px 16px}
+
+/* การ์ด / ส่วน */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;flex-wrap:wrap}
+.sec-h h2{font-size:22px;line-height:1.35}
+.muted{color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap-r{flex-wrap:wrap}
+.grow{flex:1}
+.empty{text-align:center;padding:34px 16px;color:var(--ink2)}
+.empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+
+/* ตัวเลขสรุป */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
+.stat span{display:block;color:var(--mute);font-size:14.5px;font-weight:600}
+.stat b{font-family:Inter,'IBM Plex Sans Thai';font-size:26px;line-height:1.3}
+
+/* ปุ่ม */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:700;font-size:16.5px;background:var(--accent);color:#fff;min-height:46px;text-decoration:none}
+.btn.soft{background:var(--accent-soft);color:#2E3A63}
+.btn.green{background:var(--green)}
+.btn.rose{background:var(--rose-soft);color:var(--rose)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 14px;min-height:38px;font-size:15px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:#2E3A63;font-weight:700;font-size:22px;flex:none}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 10px 26px rgba(79,95,143,.35)}
+
+/* ฟอร์ม */
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-weight:700;font-size:15px;color:var(--ink2);margin-bottom:5px}
+.in,select.in,textarea.in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font-size:16.5px;background:#fff;min-height:46px}
+textarea.in{min-height:120px;resize:vertical;line-height:1.6}
+.in:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.search{position:relative}
+.search .in{padding-left:42px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mute)}
+
+/* แผ่นเลื่อนขึ้น (ฟอร์มแก้ไข) */
+.sheet-bg{position:fixed;inset:0;background:rgba(29,34,50,.35);z-index:60;display:none}
+.sheet-bg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--bg);border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;transform:translateY(105%);transition:transform .25s;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet-h{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:10px;padding:16px 18px 10px;z-index:1}
+.sheet-h h3{flex:1;font-size:20px}
+.sheet-b{padding:0 18px}
+@media(min-width:760px){.sheet{left:50%;right:auto;width:620px;bottom:auto;top:50%;border-radius:24px;transform:translate(-50%,-40%);opacity:0;pointer-events:none;transition:.2s}.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+
+/* แจ้งเตือน */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2E3A63;color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15.5px;box-shadow:var(--shadow);z-index:80;max-width:92vw;text-align:center;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.demo-bar{background:var(--sand-soft);color:var(--sand);text-align:center;font-weight:600;font-size:14.5px;padding:7px 14px}
+
+/* หน้าล็อก / กำลังโหลด */
+.gate{min-height:70vh;display:grid;place-items:center;padding:24px;text-align:center}
+.gate .card{max-width:420px;padding:26px}
+.gate h2{font-size:22px;margin:12px 0 8px;line-height:1.45}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--accent-soft);border-top-color:var(--accent);margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:520px){body{font-size:17px}.grid2{grid-template-columns:1fr}}
+
+.akp-bk{flex:none;width:40px;height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:18px;display:grid;place-items:center}
+@media(max-width:520px){.akp-bk{width:36px;height:36px;font-size:16px}}
+@media(max-width:520px){.app-top .save-state span{display:none}.app-top .wrap{gap:8px}.app-name{font-size:17.5px}}
+.akp-bk:disabled{opacity:.35;cursor:default}

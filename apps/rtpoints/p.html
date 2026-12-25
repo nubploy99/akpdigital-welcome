@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>เช็กแต้มสะสม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../akp-pub.css">
+<style>
+:root{--c:#8A6A44;--soft:#F2EBDD}
+.ph{font-family:Inter;font-size:26px;font-weight:700;text-align:center;letter-spacing:.06em}
+.mem{background:linear-gradient(135deg,#3A2716,#1E140D);color:#F6E8D2;border-radius:24px;padding:22px;text-align:center}
+.mem .pts{font-family:Inter;font-size:60px;font-weight:700;color:#F0D49A;line-height:1.1}
+.rw{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.rw:last-child{border:0}
+.ok{color:#2F5546;font-weight:700}
+</style>
+</head>
+<body>
+<div id="root"><div class="msg">กำลังโหลด…</div></div>
+<script src="../config.js"></script>
+<script src="../akp-pub.js"></script>
+<script>
+{
+const {esc, th, Q, CFG} = AKPPub;
+const root = document.getElementById('root');
+let P = {}, mem = null, asked = false;
+function rewards(pts){ return (P.rewards || []).map(r => `<div class="rw"><span>${th(r.name)}</span><span class="${pts != null && pts >= r.pts ? 'ok' : ''}">${r.pts} แต้ม${pts != null && pts >= r.pts ? ' ✓' : ''}</span></div>`).join(''); }
+function draw(){
+  root.innerHTML = (AKPPub.demo ? '<div class="demo">ตัวอย่างหน้าเช็กแต้ม · ลองเบอร์ 0812223333</div>' : '') +
+    `<header class="hero"><div class="pill">${th(P.name || 'สะสมแต้ม')}</div><h1 style="margin-top:10px">เช็กแต้มสะสม</h1><p>${th('ทุก ' + (P.rate || 25) + ' บาท ได้ 1 แต้ม แลกของรางวัลได้ที่ร้าน')}</p></header>
+    <main class="wrap" style="padding-top:16px">
+      <div class="card"><label class="f"><span>เบอร์โทรที่ใช้สมัคร</span><input class="in ph" id="ph" inputmode="numeric" maxlength="10" placeholder="08xxxxxxxx"></label><button class="btn" id="chk">เช็กแต้ม</button>
+      ${asked && !mem ? `<p style="text-align:center;margin-top:12px;color:var(--ink2)">${th('ยังไม่พบเบอร์นี้ สมัครสมาชิกได้ที่แคชเชียร์ ฟรีค่ะ')}</p>` : ''}</div>
+      ${mem ? `<div class="mem"><div>${th('สวัสดีค่ะ ' + mem.name)}</div><div class="pts">${mem.points}</div><div>แต้มสะสม</div></div>` : ''}
+      ${(P.rewards || []).length ? `<div class="card" style="margin-top:14px"><h2 style="font-size:19px;margin-bottom:6px">ของรางวัล</h2>${rewards(mem ? mem.points : null)}</div>` : ''}
+      <footer>ระบบสะสมแต้มโดย <a href="https://akpdigital.com/tools-th.html?tool=rtpoints&src=points" target="_blank" rel="noopener">AKP Tools</a></footer></main>`;
+}
+async function check(ph){
+  if (AKPPub.demo) {
+    let d = null; try { d = JSON.parse(localStorage.getItem('akp_demo_resto') || 'null'); } catch (e) {}
+    const m = d && (d.members || []).find(x => x.phone === ph);
+    return {ok: true, member: m ? {name: (m.name || 'สมาชิก').slice(0, 1) + '•••', points: m.points} : null};
+  }
+  try { const r = await fetch(CFG.api + '?action=t_pub&id=' + encodeURIComponent(Q.get('id')) + '&ph=' + encodeURIComponent(ph)); return await r.json(); }
+  catch (e) { return {ok: false}; }
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#chk')) return;
+  const ph = document.getElementById('ph').value.replace(/\D/g, '');
+  if (ph.length < 9) return;
+  const j = await check(ph); asked = true; mem = j.ok ? j.member : null; draw();
+  document.getElementById('ph').value = ph;
+});
+(async () => {
+  let j;
+  if (AKPPub.demo) { let d = null; try { d = JSON.parse(localStorage.getItem('akp_demo_resto') || 'null'); } catch (e) {} j = {ok: true, page: d ? d.public : {name: 'ครัวคุณแม่ คาเฟ่', rate: 25, rewards: []}}; }
+  else j = await AKPPub.load('resto', () => ({}));
+  if (!j.ok) return AKPPub.msg(root, j.closed ? 'หน้านี้ปิดชั่วคราว' : 'ไม่พบหน้านี้', j.error || '');
+  P = j.page || {}; draw();
+})();
+}
+</script>
+</body>
+</html>
