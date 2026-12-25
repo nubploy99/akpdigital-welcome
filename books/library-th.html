@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ห้องสมุด AKP — AKP Digital</title>
+  <meta name="description" content="ห้องสมุดของ AKP Digital เลือกห้องที่ใจอยากอ่าน แล้วเปิดอ่านได้ทันทีหลังสั่งซื้อ"/>
+  <meta property="og:title" content="ห้องสมุด AKP — AKP Digital"/>
+  <meta property="og:description" content="เลือกห้องที่ใจอยากอ่าน แล้วเปิดอ่านได้ทันทีหลังสั่งซื้อ"/>
+  <meta property="og:image" content="https://akpdigital.com/books/book-rainbow-th.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+Thai:wght@300;400;500;600&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* =========================================================
+       ห้องสมุด AKP (ภาษาไทย) — โทนเดียวกับ The Library of Feelings
+       แก้หนังสือ/ห้อง/ราคา ที่ส่วน "ตั้งค่า" ใน <script> ด้านล่างที่เดียว
+       ========================================================= */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #e8ddd0;
+      --cream: #f5ede0;
+      --paper: #efe4d4;
+      --title: #6b4a32;
+      --heading: #3a2510;
+      --body: #3f2817;
+      --label: #5a3e28;
+      --gold: #7a4e18;
+      --gold2: #c9a96e;
+      --wood: #8a6440;
+      --wood-dark: #5e4026;
+      --muted: rgba(63,40,23,0.72);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      font-family: 'Sarabun', sans-serif;
+      color: var(--body);
+      overflow-x: hidden; min-height: 100vh;
+      line-break: strict;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse at 10% 10%, rgba(255,240,215,0.55) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 90%, rgba(200,170,135,0.3) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    a { color: inherit; }
+    .nb { white-space: nowrap; }  /* กันคำ/วลีไทยถูกตัดกลางคำ */
+    .en { font-family: 'Cormorant Garamond', serif; font-style: italic; }
+
+    /* ---------- แถบบน ---------- */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: background .4s, box-shadow .4s;
+    }
+    .topbar.solid { background: rgba(232,221,208,0.96); box-shadow: 0 2px 18px rgba(60,35,10,0.08); }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; }
+    .logo img { height: 34px; width: auto; opacity: .85; }
+    .logo span {
+      font-family: 'Noto Serif Thai', serif; font-weight: 500; font-size: 16px;
+      color: var(--cream); text-shadow: 0 1px 10px rgba(0,0,0,.45); transition: color .4s;
+    }
+    .topbar.solid .logo span { color: var(--heading); text-shadow: none; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .pill-btn {
+      font-family: 'Sarabun', sans-serif; font-weight: 500; font-size: 14px;
+      color: var(--heading); background: rgba(245,237,224,0.92);
+      border: 1px solid rgba(122,78,24,0.35); border-radius: 50px;
+      padding: 8px 16px; cursor: pointer; text-decoration: none; white-space: nowrap;
+      transition: background .3s;
+    }
+    .pill-btn:hover { background: #fff6ea; }
+
+    /* ---------- วิดีโอห้องสมุด ---------- */
+    .library-hero { position: relative; z-index: 10; width: 100%; height: 100vh; min-height: 560px; overflow: hidden; }
+    .library-hero-video { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.55); }
+    .library-hero-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 0 24px;
+      background: linear-gradient(to bottom, transparent 30%, rgba(20,10,5,0.25) 75%, var(--bg) 100%);
+    }
+    .library-hero-quote {
+      font-family: 'Noto Serif Thai', serif; font-weight: 300;
+      font-size: clamp(20px, 3.2vw, 32px); color: rgba(250,242,230,0.97);
+      line-height: 1.85; text-shadow: 0 2px 20px rgba(0,0,0,0.55); max-width: 720px;
+      opacity: 0; animation: fade-up 1.6s ease forwards .4s;
+    }
+    .library-hero-sub {
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+      font-size: 17px; letter-spacing: .18em; color: rgba(225,195,140,0.95);
+      margin-top: 22px; opacity: 0; animation: fade-up 1.6s ease forwards 1s;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+      font-size: 14px; color: var(--label); letter-spacing: .1em; text-align: center;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    .sound-toggle {
+      position: absolute; top: 70px; right: 18px; z-index: 20;
+      display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 14px;
+      border: 1px solid rgba(201,169,110,0.55); border-radius: 50px;
+      background: rgba(245,237,224,0.15); backdrop-filter: blur(4px);
+    }
+    .sound-label { font-size: 13px; color: rgba(245,237,224,0.9); }
+    .sound-bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .sbar { width: 2px; background: rgba(201,169,110,0.8); border-radius: 1px; animation: swave 1.2s ease-in-out infinite; }
+    .sbar:nth-child(1){height:40%}.sbar:nth-child(2){height:100%;animation-delay:.2s}
+    .sbar:nth-child(3){height:60%;animation-delay:.4s}.sbar:nth-child(4){height:80%;animation-delay:.1s}
+    .sbar.muted { animation: none; height: 2px !important; }
+
+    /* ---------- หัวข้อ ---------- */
+    main { position: relative; z-index: 10; }
+    .hero { text-align: center; padding: 56px 24px 30px; }
+    .eyebrow {
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+      font-size: 16px; letter-spacing: .3em; color: var(--label); margin-bottom: 14px;
+    }
+    .hero-title {
+      font-family: 'Noto Serif Thai', serif; font-weight: 300;
+      font-size: clamp(40px, 8vw, 66px); color: var(--heading); line-height: 1.25;
+    }
+    .hero-title em { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; color: var(--title); font-size: .62em; margin-top: 4px; }
+    .hero-sub { font-size: clamp(16px, 4.4vw, 19px); color: var(--body); margin-top: 14px; line-height: 1.8; }
+    .divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 26px 0 0; }
+    .hdl { width: 50px; height: 1px; background: linear-gradient(to right, transparent, var(--gold)); opacity: .6; }
+    .hdl.r { background: linear-gradient(to left, transparent, var(--gold)); }
+    .hdd { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); opacity: .7; }
+
+    .section-label { text-align: center; padding: 34px 24px 22px; }
+    .section-label h2 {
+      font-family: 'Noto Serif Thai', serif; font-weight: 400;
+      font-size: clamp(24px, 4vw, 32px); color: var(--heading);
+    }
+    .section-label p { font-size: 17px; color: var(--muted); margin-top: 6px; }
+
+    /* ---------- ประตูห้อง (หน้าแรก) ---------- */
+    .doors {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px; padding: 0 24px 40px; max-width: 1000px; margin: 0 auto;
+    }
+    .door {
+      position: relative; overflow: hidden; cursor: pointer; min-height: 420px;
+      border-radius: 160px 160px 4px 4px;          /* ทรงประตูโค้ง */
+      box-shadow: 0 10px 36px rgba(60,35,10,0.22);
+      border: 6px solid #d9c6ab; outline: 1px solid rgba(122,78,24,.35);
+      transition: transform .5s ease, box-shadow .5s ease;
+      background: linear-gradient(160deg, #9b7550, #5e4026);
+    }
+    .door:hover { transform: translateY(-6px); box-shadow: 0 22px 60px rgba(60,35,10,0.3); }
+    .door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+    .door:hover img { transform: scale(1.05); }
+    .door-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 30px 26px; text-align: center;
+      background: linear-gradient(to top, rgba(25,14,5,0.92) 0%, rgba(25,14,5,0.35) 50%, rgba(25,14,5,0.05) 100%);
+    }
+    .door-tag { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; color: rgba(225,195,140,0.95); letter-spacing: .12em; margin-bottom: 6px; }
+    .door-title { font-family: 'Noto Serif Thai', serif; font-weight: 400; font-size: 27px; color: #fff8ee; line-height: 1.4; }
+    .door-tagline { font-size: 16px; color: rgba(240,222,195,0.95); margin: 8px 0 16px; line-height: 1.7; }
+    .door-btn {
+      align-self: center; font-size: 15px; font-weight: 500; color: var(--heading);
+      background: rgba(245,237,224,0.95); border-radius: 50px; padding: 9px 22px;
+    }
+    .door-count { font-size: 14px; color: rgba(240,222,195,0.85); margin-top: 10px; }
+
+    /* ---------- แท็บห้อง (ป้ายแคปซูล) ---------- */
+    .room-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 92px 18px 6px; }
+    .tab {
+      font-family: 'Sarabun', sans-serif; font-weight: 600; font-size: 16px;
+      padding: 10px 20px; border-radius: 50px; cursor: pointer;
+      border: 1.5px solid rgba(122,78,24,0.4); background: rgba(245,237,224,0.75); color: var(--heading);
+      transition: all .3s;
+    }
+    .tab.active { background: var(--gold); color: var(--cream); border-color: var(--gold); box-shadow: 0 4px 14px rgba(122,78,24,.25); }
+
+    /* ---------- ชั้นหนังสือ ---------- */
+    .room-head { text-align: center; padding: 26px 24px 8px; max-width: 760px; margin: 0 auto; }
+    .room-head h1 { font-family: 'Noto Serif Thai', serif; font-weight: 300; font-size: clamp(32px, 6vw, 48px); color: var(--heading); line-height: 1.35; }
+    .room-head p { font-size: 18px; color: var(--body); line-height: 1.9; margin-top: 10px; }
+
+    .shelf-wrap { max-width: 1000px; margin: 0 auto; padding: 28px 18px 10px; }
+    .shelf {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 34px 26px; align-items: end; padding: 0 18px;
+    }
+    @media (max-width: 480px) { .shelf { grid-template-columns: repeat(2, 1fr); gap: 30px 16px; padding: 0 6px; } }
+    .plank {
+      height: 16px; margin: -6px 0 44px; border-radius: 3px;
+      background: linear-gradient(to bottom, #a47c54 0%, var(--wood) 45%, var(--wood-dark) 100%);
+      box-shadow: 0 10px 18px rgba(60,35,10,0.28);
+    }
+    .book { cursor: pointer; text-align: center; padding-bottom: 8px; }
+    .cover {
+      position: relative; aspect-ratio: 3/4; width: 100%; overflow: hidden;
+      border-radius: 2px 6px 6px 2px;
+      box-shadow: -4px 6px 14px rgba(40,22,8,0.28), inset 4px 0 6px rgba(0,0,0,.12);
+      transition: transform .45s ease, box-shadow .45s ease;
+      background: var(--paper);
+    }
+    .book:hover .cover { transform: translateY(-8px) rotate(-1deg); box-shadow: -6px 16px 28px rgba(40,22,8,0.32); }
+    .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* ปกสำรองตอนยังไม่มีรูป — ปกหนังแบบหนังสือห้องสมุด */
+    .cover.blank {
+      background: linear-gradient(135deg, #7d5a3a 0%, #5a3c22 60%, #4a301b 100%);
+      display: flex; align-items: center; justify-content: center; padding: 16% 12%;
+    }
+    .cover.blank::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(214,180,120,.55); }
+    .cover.blank::after { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.18); }
+    .cover.blank b {
+      position: relative; font-family: 'Noto Serif Thai', serif; font-weight: 500;
+      font-size: 17px; line-height: 1.6; color: #ecd5a8; text-align: center;
+    }
+    .ribbon {
+      white-space: nowrap;
+      position: absolute; top: 10px; right: -30px; transform: rotate(35deg);
+      background: var(--gold); color: var(--cream); font-size: 12px; font-weight: 500;
+      padding: 4px 34px; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    .book-title { font-family: 'Noto Serif Thai', serif; font-weight: 500; font-size: 17px; color: var(--heading); margin-top: 14px; line-height: 1.5; }
+    .book-price { font-size: 16px; color: var(--label); margin-top: 4px; }
+    .empty-room { text-align: center; font-size: 18px; color: var(--muted); padding: 40px 20px 60px; line-height: 1.9; }
+
+    /* ---------- โต๊ะอ่าน (หน้าหนังสือ) ---------- */
+    .desk {
+      max-width: 1000px; margin: 0 auto; padding: 26px 22px 20px;
+      display: grid; grid-template-columns: minmax(240px, 380px) 1fr; gap: 44px; align-items: start;
+    }
+    @media (max-width: 760px) { .desk { grid-template-columns: 1fr; gap: 28px; } .desk .cover { max-width: 300px; margin: 0 auto; } }
+    .desk-cover { position: sticky; top: 90px; }
+    @media (max-width: 760px) { .desk-cover { position: static; } }
+    .desk-room { display: inline-block; font-size: 14px; font-weight: 600; color: var(--cream); background: var(--wood); border-radius: 50px; padding: 5px 14px; margin-bottom: 14px; }
+    .desk h1 { font-family: 'Noto Serif Thai', serif; font-weight: 400; font-size: clamp(30px, 5vw, 42px); color: var(--heading); line-height: 1.4; }
+    .desk .tagline { font-family: 'Noto Serif Thai', serif; font-weight: 300; font-size: 20px; color: var(--title); margin-top: 8px; line-height: 1.7; }
+    .desk .desc p { font-size: 18px; line-height: 1.95; color: var(--body); margin-top: 16px; }
+    .get-box {
+      background: var(--cream); border: 1px solid rgba(122,78,24,0.2); border-radius: 6px;
+      padding: 20px 22px; margin-top: 24px;
+    }
+    .get-box h3 { font-family: 'Noto Serif Thai', serif; font-weight: 500; font-size: 19px; color: var(--heading); margin-bottom: 8px; }
+    .get-box li { list-style: none; font-size: 17px; line-height: 1.8; padding: 4px 0 4px 26px; position: relative; }
+    .get-box li::before { content: '✦'; position: absolute; left: 0; color: var(--gold2); font-size: 14px; top: 8px; }
+    .buy-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 26px; }
+    .price { font-family: 'Noto Serif Thai', serif; font-size: 34px; font-weight: 500; color: var(--heading); }
+    .price small { font-family: 'Sarabun', sans-serif; font-size: 16px; color: var(--muted); font-weight: 400; }
+    .btn {
+      display: inline-block; text-decoration: none; text-align: center; cursor: pointer; border: none;
+      font-family: 'Sarabun', sans-serif; font-weight: 600; font-size: 18px;
+      padding: 15px 30px; border-radius: 50px; transition: background .3s, transform .2s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-main { background: var(--gold); color: var(--cream); box-shadow: 0 6px 18px rgba(122,78,24,.28); }
+    .btn-main:hover { background: var(--heading); }
+    .btn-soft { background: transparent; color: var(--heading); border: 1.5px solid rgba(122,78,24,.5); }
+    .btn-soft:hover { background: rgba(245,237,224,.8); }
+    .buy-note { font-size: 15px; color: var(--muted); margin-top: 12px; line-height: 1.8; }
+
+    .steps { max-width: 1000px; margin: 10px auto 0; padding: 0 22px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .step {
+      background: rgba(245,237,224,.7); border: 1px solid rgba(122,78,24,.18); border-radius: 6px;
+      padding: 20px; text-align: center;
+    }
+    .step-no { display: inline-flex; width: 36px; height: 36px; border-radius: 50%; align-items: center; justify-content: center; background: var(--wood); color: var(--cream); font-weight: 600; font-size: 17px; margin-bottom: 10px; }
+    .step h4 { font-family: 'Noto Serif Thai', serif; font-weight: 500; font-size: 18px; color: var(--heading); }
+    .step p { font-size: 16px; line-height: 1.8; margin-top: 6px; }
+
+    /* ---------- บัตรห้องสมุด ---------- */
+    .card-section { max-width: 640px; margin: 20px auto 30px; padding: 0 22px; }
+    .library-card {
+      position: relative; background: #f3e6cf; border-radius: 8px; padding: 30px 26px 26px;
+      border: 1px solid rgba(122,78,24,.3); box-shadow: 0 12px 34px rgba(60,35,10,.14);
+      background-image: repeating-linear-gradient(to bottom, transparent 0 33px, rgba(122,78,24,.12) 33px 34px);
+    }
+    .library-card::before {
+      content: 'LIBRARY CARD'; position: absolute; top: 12px; right: 18px;
+      font-family: 'Cormorant Garamond', serif; font-size: 13px; letter-spacing: .3em; color: var(--gold);
+    }
+    .library-card h3 { font-family: 'Noto Serif Thai', serif; font-weight: 500; font-size: 22px; color: var(--heading); }
+    .library-card p { font-size: 17px; line-height: 1.8; margin-top: 6px; }
+    .code-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .code-row input {
+      flex: 1; min-width: 180px; font-family: 'Sarabun', sans-serif; font-size: 19px; letter-spacing: .12em;
+      padding: 13px 16px; border-radius: 50px; border: 1.5px solid rgba(122,78,24,.45);
+      background: #fffaf2; color: var(--heading); text-transform: uppercase;
+    }
+    .code-row input:focus { outline: 2px solid var(--gold2); }
+
+    /* ---------- ท้ายหน้า ---------- */
+    .footer-nav { text-align: center; padding: 30px 24px 70px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .footer-line { width: 40px; height: 1px; background: rgba(90,62,40,0.35); }
+    .footer-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .footer-btn {
+      font-size: 15px; font-weight: 500; color: var(--heading); text-decoration: none;
+      background: #d8c7ad; border: 1px solid rgba(122,78,24,0.4); padding: 11px 24px; border-radius: 50px;
+    }
+    .footer-btn:hover { background: #cbb898; }
+    .footer-small { font-size: 14px; color: var(--muted); }
+
+    /* ---------- เล่มที่คนรัก (การ์ดแบบหน้าอังกฤษ) ---------- */
+    .loved-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 26px; max-width: 920px; margin: 0 auto; padding: 0 22px 40px; }
+    .ml-card { background: var(--cream); cursor: pointer; border: 1px solid rgba(122,78,24,0.15); box-shadow: 0 8px 32px rgba(60,35,10,0.1); transition: transform .4s, box-shadow .4s; overflow: hidden; border-radius: 4px; }
+    .ml-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(60,35,10,0.18); }
+    .ml-media { position: relative; height: 270px; overflow: hidden; background: #d4c4b0; }
+    .ml-media img, .ml-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ml-badge { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--cream); font-size: 13px; font-weight: 500; padding: 4px 18px; border-radius: 50px; white-space: nowrap; }
+    .ml-body { padding: 20px 22px 22px; }
+    .ml-room { font-size: 14px; font-weight: 600; color: var(--wood); }
+    .ml-title { font-family: 'Noto Serif Thai', serif; font-weight: 400; font-size: 23px; color: var(--heading); line-height: 1.45; margin-top: 4px; }
+    .ml-tagline { font-size: 16px; color: var(--label); margin-top: 4px; line-height: 1.7; }
+    .ml-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid rgba(122,78,24,0.15); padding-top: 14px; margin-top: 16px; }
+    .ml-price { font-family: 'Noto Serif Thai', serif; font-size: 22px; color: var(--heading); }
+    .ml-btn { font-size: 15px; font-weight: 600; color: var(--cream); background: var(--gold); padding: 9px 18px; border-radius: 50px; white-space: nowrap; }
+
+    /* ---------- หัวหน้าหนังสือแบบวิดีโอ (เหมือนหน้า Rainbow ภาษาอังกฤษ) ---------- */
+    .book-hero { position: relative; height: 82vh; min-height: 520px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .book-hero video, .book-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+    .book-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(20,10,5,0.25) 0%, rgba(20,10,5,0.5) 60%, var(--bg) 100%); }
+    .book-hero-content { position: relative; z-index: 2; text-align: center; padding: 0 22px; animation: fade-up 1.6s ease; }
+    .book-hero-content .eyebrow { color: rgba(240,220,190,0.9); }
+    .book-hero-content h1 { font-family: 'Noto Serif Thai', serif; font-weight: 300; font-size: clamp(36px, 8vw, 64px); color: #f8efe2; line-height: 1.35; text-shadow: 0 4px 40px rgba(20,10,5,0.6); }
+    .book-hero-content p { font-size: 18px; color: rgba(240,215,175,0.97); margin: 12px 0 30px; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+    .hero-cta { display: inline-block; font-size: 17px; font-weight: 600; color: var(--cream); border: 1.5px solid rgba(220,190,130,.85); background: rgba(245,237,224,0.12); padding: 13px 32px; border-radius: 50px; text-decoration: none; cursor: pointer; }
+    .letter-wide { position: relative; margin: 10px 0 0; }
+    .letter-wide img { width: 100%; display: block; filter: brightness(1.12) contrast(0.85) saturate(0.8); }
+    .letter-wide::after { content: ''; position: absolute; inset: 0; background: rgba(232,221,208,0.3); mix-blend-mode: multiply; pointer-events: none; }
+    .paw { text-align: center; padding: 18px 0 6px; font-size: 20px; opacity: .5; }
+
+    /* สไลด์ภาพ/วิดีโอในโต๊ะอ่าน */
+    .slideshow { position: relative; aspect-ratio: 3/4; overflow: hidden; border-radius: 4px; box-shadow: -4px 8px 20px rgba(40,22,8,0.25); background: #d4c4b0; }
+    .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; }
+    .slide.active { opacity: 1; }
+    .slide img, .slide video { width: 100%; height: 100%; object-fit: cover; }
+    .dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 2; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(245,237,224,0.5); cursor: pointer; }
+    .dot.active { background: rgba(245,237,224,0.95); }
+
+    .view { display: none; }
+    .view.show { display: block; animation: fade-up .7s ease; }
+
+    @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes swave { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.3)} }
+    @keyframes bob { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,6px)} }
+  </style>
+</head>
+<body>
+
+  <!-- แถบบน -->
+  <header class="topbar" id="topbar">
+    <a class="logo" onclick="go({})">
+      <img src="akp-logo.png" alt="AKP Digital" onerror="this.style.display='none'"/>
+      <span>ห้องสมุด AKP</span>
+    </a>
+    <div class="top-actions">
+      <a class="pill-btn" href="../reading-th.html">📖 ชั้นของฉัน</a>
+    </div>
+  </header>
+
+  <!-- ===== หน้าแรก: ทางเข้าห้องสมุด ===== -->
+  <section class="view" id="v-home">
+    <div class="library-hero">
+      <video class="library-hero-video" id="libraryVideo" muted loop playsinline autoplay preload="metadata">
+        <source src="library-hero.mp4" type="video/mp4"/>
+      </video>
+      <div class="library-hero-overlay">
+        <p class="library-hero-quote">
+          <span class="nb">บางเรื่องมาในรูปของหนังสือ</span><br>
+          <span class="nb">บางเรื่องมาในรูปของจดหมาย</span><br>
+          <span class="nb">และบางเรื่อง ก็หาทางกลับมาหาเรา</span><br>
+          <span class="nb">ในวันที่เราต้องการมันที่สุด</span>
+        </p>
+        <p class="library-hero-sub">Welcome to the AKP Library</p>
+      </div>
+      <div class="sound-toggle" onclick="toggleSound()">
+        <div class="sound-bars" id="soundBars"><div class="sbar muted"></div><div class="sbar muted"></div><div class="sbar muted"></div><div class="sbar muted"></div></div>
+        <span class="sound-label" id="soundLabel">เปิดเสียง</span>
+      </div>
+      <div class="scroll-hint">เลื่อนลงเพื่อเดินเข้าห้องสมุด ↓</div>
+    </div>
+
+    <main>
+      <div class="hero">
+        <p class="eyebrow">AKP Digital · Library</p>
+        <h1 class="hero-title">ห้องสมุด<em>of Feelings</em></h1>
+        <p class="hero-sub"><span class="nb">ทุกเล่มเริ่มต้นจากความรู้สึกหนึ่ง</span><br><span class="nb">เลือกห้องที่ใจอยากอ่าน แล้วค่อยๆ เดินเข้าไป</span></p>
+        <div class="divider"><div class="hdl"></div><div class="hdd"></div><div class="hdl r"></div></div>
+      </div>
+
+      <div class="section-label">
+        <h2>เลือกห้องที่อยากเดินเข้าไป</h2>
+        <p>แต่ละห้องมีหนังสือที่รอคนที่ใช่อยู่</p>
+      </div>
+      <div class="doors" id="doors"></div>
+
+      <div class="section-label">
+        <h2>เล่มที่คนรักมากที่สุด</h2>
+      </div>
+      <div class="loved-grid" id="lovedShelf"></div>
+
+      <div class="card-section" id="cardSection"></div>
+    </main>
+  </section>
+
+  <!-- ===== ห้อง: ชั้นหนังสือ ===== -->
+  <section class="view" id="v-room">
+    <main>
+      <div class="room-tabs" id="roomTabs"></div>
+      <div class="room-head" id="roomHead"></div>
+      <div class="shelf-wrap" id="roomShelf"></div>
+      <div class="card-section" id="cardSection2"></div>
+    </main>
+  </section>
+
+  <!-- ===== โต๊ะอ่าน: หน้าหนังสือ ===== -->
+  <section class="view" id="v-book">
+    <main>
+      <div id="bookHero"></div>
+      <div class="room-tabs" id="bookTabs"></div>
+      <div class="desk" id="desk"></div>
+      <div class="section-label"><h2>ซื้อแล้ว อ่านยังไง</h2></div>
+      <div class="steps"><div class="steps-grid" id="steps"></div></div>
+      <div class="section-label" id="moreLabel"><h2>เล่มอื่นในห้องนี้</h2></div>
+      <div class="shelf-wrap" id="moreShelf"></div>
+    </main>
+  </section>
+
+  <footer class="footer-nav">
+    <div class="footer-line"></div>
+    <div class="footer-links">
+      <a class="footer-btn" onclick="go({})">📚 หน้าห้องสมุด</a>
+      <a class="footer-btn" href="memory-wall.html">🕯️ Memory Wall</a>
+      <a class="footer-btn" id="footLine" target="_blank" rel="noopener">💬 ทักไลน์ AKP</a>
+      <a class="footer-btn" href="https://akpdigital.com/">↩ AKP Digital</a>
+    </div>
+    <p class="footer-small">© AKP Digital · ห้องสมุดสำหรับคนรักการอ่าน</p>
+  </footer>
+
+<script>
+/* =========================================================
+   ตั้งค่า — แก้ที่นี่ที่เดียว
+   ========================================================= */
+const CONFIG = {
+  lineOA: '@akpdigital',     // LINE OA ที่บอท AKP Pay อยู่
+  readingRoom: '../reading-th.html'   // ห้องอ่านส่วนตัว (ล็อกอินด้วย LINE)
+};
+
+/* ห้อง (หมวด) — เพิ่มห้องใหม่ได้ด้วยการเพิ่ม 1 บรรทัด */
+const ROOMS = [
+  { id: 'pet', name: 'ห้องสัตว์เลี้ยงที่รัก', tag: 'Pet Universe',
+    tagline: 'จดหมาย ความคิดถึง และเรื่องน่ารัก<br>ของเพื่อนตัวเล็ก ที่อยู่ในใจเราเสมอ',
+    intro: 'ห้องนี้เก็บเรื่องของน้องๆ ทั้งตัวที่ยังอยู่ ข้างเรา และตัวที่รออยู่ ที่สะพานสายรุ้ง อ่านแล้ว อาจมีน้ำตา แต่จะได้กำลังใจ กลับไปเสมอ',
+    image: 'book-rainbow-collection.png' },
+  { id: 'biz', name: 'ห้องธุรกิจและการขาย', tag: 'Business & Selling',
+    tagline: 'สำหรับคนที่อยากเริ่ม อยากขายได้<br>และอยากมีรายได้ เป็นของตัวเอง',
+    intro: 'ห้องนี้รวมหนังสือ ที่ใช้ได้จริง ตั้งแต่คำพูด ปิดการขาย ไปจนถึง เรื่องราวเบื้องหลัง คนที่สร้างตัวเองได้',
+    image: '' }   // ใส่ชื่อไฟล์รูปประตูห้องได้ภายหลัง เช่น 'room-biz.jpg'
+];
+
+/* หนังสือ — 1 เล่ม = 1 ก้อน
+   code   = รหัสสินค้าในชีต Products ของบอท (ลูกค้ากดซื้อ → บอทได้ข้อความ "สั่งซื้อ <code>")
+   price  = ราคาบาท · null = ยังไม่เปิดขาย (ขึ้น "เร็วๆ นี้")
+   cover  = รูปปก · ว่าง = ปกหนังสีน้ำตาลพร้อมชื่อเรื่อง
+   sample = ลิงก์ทดลองอ่าน (flipbook ตัวอย่าง) · ว่าง = ไม่แสดงปุ่ม
+   loved  = true → ขึ้นการ์ด "เล่มที่คนรักมากที่สุด" ในหน้าแรก
+   hero / letter / gallery (ไม่ใส่ก็ได้) = วิดีโอหัวหน้า · ภาพจดหมายเต็มจอ · สไลด์ภาพ/วิดีโอแทนปก (.mp4 = วิดีโอ) */
+const BOOKS = [
+  /* ⚠️ ราคา/รายละเอียดตอนนี้เป็น "ตัวอย่าง" ทั้งหมด (mock: true) — แก้ของจริงทีหลัง */
+  { id: 'rainbow', room: 'pet', code: 'BOOK-RB-TH', mock: true,
+    title: 'จดหมายจาก สะพานสายรุ้ง',
+    tagline: 'จดหมายจากความรัก ที่ไม่เคยจากไป',
+    desc: [
+      'จดหมาย 38 ฉบับ ที่เขียนจากมุม ของน้องที่จากไปแล้ว ถึงเจ้าของ ที่ยังคิดถึง แบ่งเป็น 8 หมวด ตามความรู้สึก',
+      'หนังสือเรื่องการสูญเสีย ส่วนใหญ่ จะพูดแทนคน แต่เล่มนี้ ให้น้อง เป็นคนพูดเอง'
+    ],
+    cover: 'book-rainbow-th.png', price: 299, sample: '', loved: true,
+    hero: 'video-windchime.mp4',          // วิดีโอหัวหน้า (ชุดเดียวกับหน้าอังกฤษ)
+    letter: 'letter-mockup.png',          // ภาพจดหมายเต็มจอ
+    gallery: ['video-flipbook.mp4', 'mockup-rainbow-1.png', 'mockup-rainbow-2.png', 'mockup-rainbow-3.png', 'mockup-rainbow-4.png', 'mockup-rainbow-5.png'] },
+  { id: 'quiet', room: 'pet', code: 'BOOK-QH-TH', mock: true,
+    title: 'จดหมายจาก หัวใจที่ไม่มีเสียง',
+    tagline: 'สำหรับความรู้สึก ที่พูดออกมา ได้เพียงเบาๆ',
+    desc: ['(ตัวอย่างคำโปรย) จดหมายอีกชุด จากน้องที่เคยอยู่ข้างเรา ทุกวัน แม้ไม่เคยพูด สักคำ'],
+    cover: '../reading-room-k7p2/qh/cv/th.jpg', price: 299, sample: '', loved: true },
+  { id: 'mini-letter', room: 'pet', code: 'BOOK-MINI-TH', mock: true,
+    title: 'จดหมาย ฉบับเล็ก',
+    tagline: 'จดหมายสั้นๆ 1 ฉบับ จากน้อง ถึงคุณ',
+    desc: ['(ตัวอย่างคำโปรย) เปิดซองจดหมาย แล้วอ่านข้อความ ที่น้องฝากไว้ ให้คุณคนเดียว'],
+    cover: 'letter-mockup.png', price: 59, sample: '', loved: false },
+  { id: 'pet-album', room: 'pet', code: 'BOOK-ALBUM-TH', mock: true,
+    title: 'สมุดความทรงจำ ของน้อง',
+    tagline: '(ตัวอย่าง) เทมเพลตอัลบั้มรูป ใส่รูปน้อง ได้เอง',
+    desc: [],
+    cover: '', price: 129, sample: '', loved: false },
+
+  { id: 'katha', room: 'biz', code: 'BOOK-KATHA', mock: true,
+    title: '1,000 คาถา สั่งโอน',
+    tagline: '(ตัวอย่าง) ประโยคปิดการขาย ที่หยิบไปใช้ได้ทันที',
+    desc: ['(ตัวอย่างคำโปรย) รวมคำพูด ที่ทำให้ลูกค้า อยากกดโอน โดยไม่ต้อง ขายแบบกดดัน'],
+    cover: '', price: 199, sample: '', loved: true },
+  { id: 'lang-lan', room: 'biz', code: 'BOOK-LLAN-1', mock: true,
+    title: 'ความลับ หลังล้าน',
+    tagline: '(ตัวอย่าง) เรื่องเบื้องหลัง ของคนที่ไปถึงล้านแรก',
+    desc: [],
+    cover: '', price: 249, sample: '', loved: false },
+  { id: 'biz-sample-3', room: 'biz', code: 'BOOK-BIZ-3', mock: true,
+    title: 'หนังสือตัวอย่าง เล่มที่ 3',
+    tagline: 'ช่องนี้ไว้ใส่ เล่มถัดไป',
+    desc: [],
+    cover: '', price: null, sample: '', loved: false }
+];
+
+/* สิ่งที่ลูกค้าได้ (ใช้กับทุกเล่ม) */
+const YOU_GET = [
+  'ห้องอ่านส่วนตัว เปิดอ่านได้ทันที บนมือถือ',
+  'หนังสือผูกกับ LINE ของคุณ เปิดอ่านซ้ำได้ ตลอด',
+  'เปลี่ยนมือถือ ก็ยังอ่านได้ แค่เข้า LINE เดิม'
+];
+const STEPS = [
+  { t: 'กดสั่งซื้อ', d: 'ระบบพาไปที่ LINE ของ AKP พร้อมข้อความ สั่งซื้อ' },
+  { t: 'สแกนจ่าย ส่งสลิป', d: 'บอทส่ง QR พร้อมเพย์ ตามยอด แล้วตรวจสลิป ให้อัตโนมัติ' },
+  { t: 'หนังสือเข้าชั้นของคุณ', d: 'บอทส่งลิงก์ห้องอ่าน กด "อนุญาต" ครั้งแรก แล้วอ่านได้เลย' }
+];
+
+/* =========================================================
+   ระบบหน้า (ไม่ต้องแก้)
+   ========================================================= */
+const params = new URLSearchParams(location.search);
+const SRC = params.get('src') || '';          // ป้ายบอกว่ามาจากคลิป/โฆษณาไหน เช่น ?src=tiktok-ep12
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roomOf = id => ROOMS.find(r => r.id === id);
+const bookOf = id => BOOKS.find(b => b.id === id);
+/* ตัดบรรทัดเฉพาะตรงช่องว่าง — กันคำไทยขาดกลางคำ */
+const th = s => esc(s).split(' ').map(w => `<span class="nb">${w}</span>`).join(' ');
+const fmt = n => n.toLocaleString('th-TH');
+
+function lineLink(text) {
+  return `https://line.me/R/oaMessage/${encodeURIComponent(CONFIG.lineOA)}/?${encodeURIComponent(text)}`;
+}
+function srcNote() { return SRC ? ` (จาก ${SRC})` : ''; }
+
+function coverHTML(b) {
+  const soon = b.price == null ? '<span class="ribbon">เร็วๆ นี้</span>' : '';
+  if (b.cover) return `<div class="cover"><img src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy"
+    onerror="this.parentNode.classList.add('blank');this.outerHTML='<b>${esc(b.title)}</b>'">${soon}</div>`;
+  return `<div class="cover blank"><b>${th(b.title)}</b>${soon}</div>`;
+}
+function bookHTML(b) {
+  return `<div class="book" onclick="go({book:'${b.id}'})">
+    ${coverHTML(b)}
+    <p class="book-title">${th(b.title)}</p>
+    <p class="book-price">${b.price == null ? 'เร็วๆ นี้' : fmt(b.price) + ' บาท'}</p>
+  </div>`;
+}
+function shelvesHTML(list) {
+  if (!list.length) return '<p class="empty-room"><span class=nb>ชั้นนี้กำลังรอ</span> <span class=nb>หนังสือเล่มแรกอยู่</span><br><span class=nb>แวะกลับมาอีกครั้งนะคะ</span></p>';
+  return `<div class="shelf">${list.map(bookHTML).join('')}</div><div class="plank"></div>`;
+}
+function tabsHTML(active) {
+  return `<span class="tab ${active ? '' : 'active'}" onclick="go({})">📚 ทั้งห้องสมุด</span>` +
+    ROOMS.map(r => `<span class="tab ${r.id === active ? 'active' : ''}" onclick="go({room:'${r.id}'})">${esc(r.name)}</span>`).join('');
+}
+function cardHTML() {
+  return `<div class="library-card">
+    <h3>ซื้อแล้ว? เปิดชั้นหนังสือของคุณ</h3>
+    <p>${th('หนังสือทุกเล่มที่ซื้อ อยู่ในชั้นของ LINE คุณ')}</p>
+    <p style="margin-top:12px"><a class="btn btn-main" href="${CONFIG.readingRoom}">📖 เปิดชั้นหนังสือของฉัน</a></p>
+    <p style="margin-top:18px">${th('มีโค้ดบนการ์ด จาก Shopee / Lazada / TikTok? ใส่ตรงนี้ได้เลย')}</p>
+    <div class="code-row">
+      <input type="text" placeholder="AKP-XXXX-XXXX" autocomplete="off" onkeydown="if(event.key==='Enter')redeem(this)"/>
+      <button class="btn btn-soft" onclick="redeem(this.previousElementSibling)">ใช้โค้ด</button>
+    </div>
+  </div>`;
+}
+
+function slideshowHTML(list) {
+  return `<div class="slideshow">${list.map((s, i) => `<div class="slide ${i ? '' : 'active'}">${/\.mp4$/i.test(s)
+    ? `<video autoplay muted loop playsinline src="${esc(s)}"></video>` : `<img src="${esc(s)}" alt="" loading="lazy">`}</div>`).join('')}
+    <div class="dots">${list.map((_, i) => `<span class="dot ${i ? '' : 'active'}" onclick="showSlide(${i})"></span>`).join('')}</div></div>`;
+}
+let slideTimer = null, slideIdx = 0;
+function showSlide(i) {
+  const sl = document.querySelectorAll('#desk .slide'), dt = document.querySelectorAll('#desk .dot');
+  if (!sl.length) return;
+  slideIdx = (i + sl.length) % sl.length;
+  sl.forEach((x, n) => x.classList.toggle('active', n === slideIdx));
+  dt.forEach((x, n) => x.classList.toggle('active', n === slideIdx));
+}
+function startSlides() {
+  clearInterval(slideTimer); slideIdx = 0;
+  if (document.querySelectorAll('#desk .slide').length > 1) slideTimer = setInterval(() => showSlide(slideIdx + 1), 3800);
+}
+
+/* ---- วาดหน้าแรก ---- */
+function renderHome() {
+  $('doors').innerHTML = ROOMS.map(r => {
+    const n = BOOKS.filter(b => b.room === r.id).length;
+    return `<div class="door" onclick="go({room:'${r.id}'})">
+      ${r.image ? `<img src="${esc(r.image)}" alt="" onerror="this.remove()">` : ''}
+      <div class="door-overlay">
+        <p class="door-tag">${esc(r.tag)}</p>
+        <h3 class="door-title">${th(r.name)}</h3>
+        <p class="door-tagline">${r.tagline.split('<br>').map(th).join('<br>')}</p>
+        <span class="door-btn">เดินเข้าห้องนี้ →</span>
+        <p class="door-count">${n} เล่มบนชั้น</p>
+      </div>
+    </div>`;
+  }).join('');
+  $('lovedShelf').innerHTML = BOOKS.filter(b => b.loved).map((b, i) => {
+    const m = b.hero || b.cover;
+    const media = !m ? `<div class="cover blank" style="height:100%;border-radius:0"><b>${th(b.title)}</b></div>`
+      : /\.mp4$/i.test(m) ? `<video autoplay muted loop playsinline preload="metadata" src="${esc(m)}"></video>` : `<img src="${esc(m)}" alt="" loading="lazy">`;
+    return `<div class="ml-card" onclick="go({book:'${b.id}'})">
+      <div class="ml-media">${media}${i === 0 ? '<span class="ml-badge">✦ เล่มที่คนรักที่สุด</span>' : ''}</div>
+      <div class="ml-body">
+        <span class="ml-room">${esc((roomOf(b.room) || {}).name || '')}</span>
+        <h3 class="ml-title">${th(b.title)}</h3>
+        ${b.tagline ? `<p class="ml-tagline">${th(b.tagline)}</p>` : ''}
+        <div class="ml-footer"><span class="ml-price">${b.price == null ? 'เร็วๆ นี้' : fmt(b.price) + ' บาท'}</span><span class="ml-btn">💌 เปิดอ่านเล่มนี้</span></div>
+      </div></div>`;
+  }).join('');
+  $('cardSection').innerHTML = cardHTML();
+}
+
+/* ---- วาดห้อง ---- */
+function renderRoom(id) {
+  const r = roomOf(id) || ROOMS[0];
+  $('roomTabs').innerHTML = tabsHTML(r.id);
+  $('roomHead').innerHTML = `<p class="eyebrow">${esc(r.tag)}</p><h1>${th(r.name)}</h1><p>${th(r.intro)}</p>
+    <div class="divider"><div class="hdl"></div><div class="hdd"></div><div class="hdl r"></div></div>`;
+  $('roomShelf').innerHTML = shelvesHTML(BOOKS.filter(b => b.room === r.id));
+  $('cardSection2').innerHTML = cardHTML();
+  document.title = `${r.name} — ห้องสมุด AKP`;
+}
+
+/* ---- วาดโต๊ะอ่าน ---- */
+function renderBook(id) {
+  const b = bookOf(id);
+  if (!b) return go({}, true);
+  const r = roomOf(b.room);
+  $('bookTabs').innerHTML = tabsHTML(b.room);
+  const open = b.price != null;
+  const buyBtn = open
+    ? `<a class="btn btn-main" href="${lineLink('สั่งซื้อ ' + b.code + srcNote())}" target="_blank" rel="noopener">📖 สั่งซื้อเล่มนี้</a>`
+    : `<a class="btn btn-main" href="${lineLink('แจ้งเตือนเมื่อเปิดขาย: ' + b.title + srcNote() + ' (ห้องสมุด AKP)')}" target="_blank" rel="noopener">🔔 แจ้งฉันเมื่อเปิดขาย</a>`;
+  const sampleBtn = b.sample ? `<a class="btn btn-soft" href="${esc(b.sample)}" target="_blank" rel="noopener">ทดลองอ่านก่อน</a>` : '';
+  $('desk').innerHTML = `
+    <div class="desk-cover">${b.gallery && b.gallery.length ? slideshowHTML(b.gallery) : coverHTML(b)}</div>
+    <div>
+      <span class="desk-room">${esc(r ? r.name : '')}</span>
+      <h1>${th(b.title)}</h1>
+      ${b.tagline ? `<p class="tagline">${th(b.tagline)}</p>` : ''}
+      <div class="desc">${(b.desc || []).map(p => `<p>${th(p)}</p>`).join('')}</div>
+      <div class="get-box"><h3>สิ่งที่คุณจะได้รับ</h3><ul>${YOU_GET.map(t => `<li>${th(t)}</li>`).join('')}</ul></div>
+      <div class="buy-row">
+        <span class="price">${open ? fmt(b.price) + ' <small>บาท</small>' : '<small>เร็วๆ นี้</small>'}</span>
+        ${buyBtn} ${sampleBtn}
+      </div>
+      <p class="buy-note">${open ? th('ชำระผ่านพร้อมเพย์ ใน LINE · หนังสือเข้าชั้นของคุณ ทันทีหลังตรวจสลิป') : th('ทักไลน์ไว้ได้เลย เปิดขายเมื่อไหร่ จะแจ้งคุณ เป็นคนแรก')}</p>
+    </div>`;
+  $('bookHero').innerHTML = b.hero ? `
+    <section class="book-hero">
+      ${/\.mp4$/i.test(b.hero) ? `<video autoplay muted loop playsinline src="${esc(b.hero)}"></video>` : `<img src="${esc(b.hero)}" alt="">`}
+      <div class="book-hero-overlay"></div>
+      <div class="book-hero-content">
+        <p class="eyebrow">AKP Digital · ${esc((r || {}).tag || '')}</p>
+        <h1>${th(b.title)}</h1>
+        ${b.tagline ? `<p>${th(b.tagline)}</p>` : ''}
+        <a class="hero-cta" onclick="document.getElementById('desk').scrollIntoView({behavior:'smooth'})">💌 รับจดหมายของคุณ</a>
+      </div>
+    </section>
+    ${b.letter ? `<div class="letter-wide"><img src="${esc(b.letter)}" alt="" loading="lazy"></div><div class="paw">🐾</div>` : ''}` : '';
+  startSlides();
+  $('steps').innerHTML = STEPS.map((s, i) => `<div class="step"><span class="step-no">${i + 1}</span><h4>${th(s.t)}</h4><p>${th(s.d)}</p></div>`).join('');
+  const more = BOOKS.filter(x => x.room === b.room && x.id !== b.id);
+  $('moreLabel').style.display = more.length ? '' : 'none';
+  $('moreShelf').innerHTML = more.length ? shelvesHTML(more) : '';
+  document.title = `${b.title} — ห้องสมุด AKP`;
+}
+
+/* ---- เปลี่ยนหน้า: ?room=pet · ?book=rainbow (เก็บ ?src ไว้เสมอ) ---- */
+function go(state, replace) {
+  const q = new URLSearchParams();
+  if (state.room) q.set('room', state.room);
+  if (state.book) q.set('book', state.book);
+  if (SRC) q.set('src', SRC);
+  const url = location.pathname + (q.toString() ? '?' + q : '');
+  history[replace ? 'replaceState' : 'pushState'](state, '', url);
+  show(state);
+  window.scrollTo({ top: 0, behavior: replace ? 'auto' : 'smooth' });
+}
+function show(state) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('show'));
+  if (state.book) { renderBook(state.book); $('v-book').classList.add('show'); }
+  else if (state.room) { renderRoom(state.room); $('v-room').classList.add('show'); }
+  else { renderHome(); $('v-home').classList.add('show'); document.title = 'ห้องสมุด AKP — AKP Digital'; }
+  onScroll();
+}
+window.addEventListener('popstate', () => show(readState()));
+function readState() {
+  const p = new URLSearchParams(location.search);
+  return { room: p.get('room') || '', book: p.get('book') || '' };
+}
+
+/* ---- บัตรห้องสมุด ---- */
+function redeem(input) {
+  const code = (input.value || '').trim().toUpperCase();
+  if (!code) { input.focus(); return; }
+  location.href = CONFIG.readingRoom + '?code=' + encodeURIComponent(code);
+}
+function scrollToCard() {
+  const vis = document.querySelector('.view.show .card-section');
+  if (vis) vis.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  else { go({}); setTimeout(() => $('cardSection').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
+}
+
+/* ---- เสียงวิดีโอ + แถบบน ---- */
+let muted = true;
+function toggleSound() {
+  muted = !muted;
+  const v = $('libraryVideo'); v.muted = muted; if (!muted) v.play();
+  document.querySelectorAll('#soundBars .sbar').forEach(b => b.classList.toggle('muted', muted));
+  $('soundLabel').textContent = muted ? 'เปิดเสียง' : 'ปิดเสียง';
+}
+function onScroll() {
+  const onHero = $('v-home').classList.contains('show') && window.scrollY < window.innerHeight * 0.7;
+  $('topbar').classList.toggle('solid', !onHero);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+$('footLine').href = `https://line.me/R/ti/p/${encodeURIComponent(CONFIG.lineOA)}`;
+show(readState());
+</script>
+</body>
+</html>
