@@ -134,6 +134,16 @@ box-shadow:0 12px 30px rgba(60,38,18,.13),0 2px 6px rgba(60,38,18,.08);transform
 @media (min-width:861px){#home .home-tx .body{padding:74px 80px 72px}}
 @media (max-width:860px){#home .home-tx .body{padding:50px 26px 48px}}
 @media (max-width:860px){#home .home-tx .body{display:block;width:100%;max-width:380px;padding:50px 30px 48px;font-size:17.5px}}@media (max-width:370px){#home .home-tx .body{font-size:16px;padding:46px 24px 44px}}
+
+/* กระดาษคลี่เปิดเมื่อเลื่อนลงมาถึง + ข้อความค่อยๆ ปรากฏทีละบรรทัด (26 ธ.ค. 2569 · พลอย) */
+#home .home-tx{perspective:1300px}
+#home .home-tx .body{--r:-.5deg;transform:rotate(var(--r))}
+@media (max-width:860px){#home .home-tx .body{--r:-.35deg}}
+#home .home-tx .body.pf{transform-origin:50% 0;transform:rotateX(-86deg) rotate(var(--r));opacity:0;transition:transform 1.5s cubic-bezier(.22,.75,.25,1),opacity .7s ease}
+#home .home-tx .body.pf.open{transform:rotateX(0) rotate(var(--r));opacity:1}
+#home .home-tx .body.pf .ln{opacity:0;transform:translateY(6px);transition:opacity .8s ease,transform .8s ease}
+#home .home-tx .body.pf.open .ln{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#home .home-tx .body.pf,#home .home-tx .body.pf .ln{transition:none;transform:rotate(var(--r));opacity:1}}
 </style>
 </head>
 <body>
@@ -216,6 +226,22 @@ var QH_ROOM = {th:{lib:'/books/library-th.html',rainbow:'/books/library-th.html?
 <script>
 (function(){var els=document.querySelectorAll('.fade');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)})})();
+</script>
+<script>
+/* กระดาษคลี่เปิดเมื่อเลื่อนมาถึง (ส่วน "เมื่อใจพร้อม") */
+(function(){
+  function go(){
+    var p=document.querySelector('#home .home-tx .body'); if(!p||!('IntersectionObserver' in window))return;
+    p.classList.add('pf');
+    var io=new IntersectionObserver(function(e){
+      if(!e[0].isIntersecting)return; io.disconnect();
+      p.querySelectorAll('.ln').forEach(function(l,k){l.style.transitionDelay=(0.85+k*0.09).toFixed(2)+'s'});
+      p.classList.add('open');
+    },{threshold:.22});
+    io.observe(p);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
 </script>
 </body>
 </html>
