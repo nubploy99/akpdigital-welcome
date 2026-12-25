@@ -118,6 +118,22 @@ html[lang=en] .bk b{font-family:Fraunces,serif;font-weight:400;font-size:21px}
 @media (min-width:861px){.row>.ph{position:sticky;top:0;height:100vh;align-self:start}}
 .bk img{max-width:none;aspect-ratio:3/4;object-fit:cover;border-radius:12px;box-shadow:0 10px 24px rgba(60,38,18,.22)}
 .bk img{aspect-ratio:3/3.75;object-position:top}.bk em{white-space:nowrap}@media (max-width:860px){.bk em{font-size:14.5px}}
+
+/* กระดาษจดหมายเก่าสีน้ำตาลจางๆ รองข้อความส่วน "เมื่อใจพร้อม" (26 ธ.ค. 2569 · พลอย) */
+#home .home-tx .body{position:relative;display:inline-block;max-width:540px;margin:6px auto 0;padding:46px 44px 44px;border-radius:4px;
+background:radial-gradient(ellipse 30% 22% at 82% 18%,rgba(140,95,45,.10),transparent 70%),radial-gradient(ellipse 26% 20% at 14% 84%,rgba(140,95,45,.09),transparent 70%),radial-gradient(ellipse at center,transparent 52%,rgba(130,88,40,.20) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(165deg,#F3E2C0 0%,#EAD3A6 55%,#EFDAB2 100%);
+box-shadow:0 12px 30px rgba(60,38,18,.13),0 2px 6px rgba(60,38,18,.08);transform:rotate(-.5deg)}
+#home .home-tx .body::before{content:'';position:absolute;left:6%;right:6%;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(120,80,35,.16),rgba(255,248,230,.5),rgba(120,80,35,.16),transparent);pointer-events:none}
+#home .home-tx .body .ln{position:relative}
+@media (max-width:860px){#home .home-tx .body{padding:32px 18px 30px;transform:rotate(-.35deg)}}
+@media (min-width:861px){#home .home-tx .body{min-width:480px;padding:52px 64px 50px}}
+
+/* กระดาษเก่าขอบไหม้ ไม่ใช่สี่เหลี่ยมตรง (26 ธ.ค. 2569 · พลอย) */
+#home .home-tx .body{background:url(img/paper-burnt.webp?v=2) center/100% 100% no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 10px 18px rgba(60,38,18,.16));padding:64px 52px 62px}
+#home .home-tx .body::before{display:none}
+@media (min-width:861px){#home .home-tx .body{padding:74px 80px 72px}}
+@media (max-width:860px){#home .home-tx .body{padding:50px 26px 48px}}
+@media (max-width:860px){#home .home-tx .body{display:block;width:100%;max-width:380px;padding:50px 30px 48px;font-size:17.5px}}@media (max-width:370px){#home .home-tx .body{font-size:16px;padding:46px 24px 44px}}
 </style>
 </head>
 <body>
