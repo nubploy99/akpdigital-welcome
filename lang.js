@@ -47,7 +47,7 @@
   document.documentElement.lang = lang;
   var on = lang !== src;
   var E = D.el || {}, T = D.t || {};
-  var OK = { SPAN: 1, BR: 1, B: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1, A: 1, U: 1, MARK: 1, SUP: 1, SUB: 1, CODE: 1 };
+  var OK = { SPAN: 1, BR: 1, WBR: 1, B: 1, I: 1, EM: 1, STRONG: 1, SMALL: 1, A: 1, U: 1, MARK: 1, SUP: 1, SUB: 1, CODE: 1 };
   var SEL = 'h1,h2,h3,h4,h5,h6,p,a,button,li,label,span,b,small,div,strong,option,td,th,dt,dd,summary,figcaption,em,i,blockquote,caption,legend';
   /* เติม 26 ธ.ค. 2569: ข้อความที่โปรแกรมต่อสตริงเอง (ไม่ตรงทั้งก้อน) → แทนทีละท่อนจากพจนานุกรม t (เฉพาะหน้าต้นฉบับไทย) */
   var RX = null, THR = /[\u0E00-\u0E7F]/;
