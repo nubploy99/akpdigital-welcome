@@ -175,6 +175,8 @@
         if (D.title && document.title !== D.title && THR.test(document.title)) document.title = tr(document.title);
       });
       mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'] });
+      var te = document.querySelector('title');
+      if (te) new MutationObserver(function () { var x = tr(document.title); if (x !== document.title) document.title = x; }).observe(te, { childList: true, characterData: true, subtree: true });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
