@@ -138,7 +138,7 @@
 
     /* ---------- ประตูห้อง (หน้าแรก) ---------- */
     .doors {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 420px)); justify-content: center;
       gap: 24px; padding: 0 24px 40px; max-width: 1000px; margin: 0 auto;
     }
     .door {
@@ -390,8 +390,8 @@
       </div>
 
       <div class="section-label">
-        <h2>เลือกห้องที่อยากเดินเข้าไป</h2>
-        <p>แต่ละห้องมีหนังสือที่รอคนที่ใช่อยู่</p>
+        <h2>ห้องที่รอคุณอยู่</h2>
+        <p><span class="nb">เรื่องราวของเพื่อนตัวเล็ก</span> <span class="nb">ที่อยู่ในใจเราเสมอ</span></p>
       </div>
       <div class="doors" id="doors"></div>
 
@@ -452,11 +452,7 @@ const ROOMS = [
   { id: 'pet', name: 'ห้องสัตว์เลี้ยงที่รัก', tag: 'Pet Universe',
     tagline: 'จดหมาย ความคิดถึง และเรื่องน่ารัก<br>ของเพื่อนตัวเล็ก ที่อยู่ในใจเราเสมอ',
     intro: 'ห้องนี้เก็บเรื่องของน้องๆ ทั้งตัวที่ยังอยู่ ข้างเรา และตัวที่รออยู่ ที่สะพานสายรุ้ง อ่านแล้ว อาจมีน้ำตา แต่จะได้กำลังใจ กลับไปเสมอ',
-    image: 'book-rainbow-collection.png' },
-  { id: 'biz', name: 'ห้องธุรกิจและการขาย', tag: 'Business & Selling',
-    tagline: 'สำหรับคนที่อยากเริ่ม อยากขายได้<br>และอยากมีรายได้ เป็นของตัวเอง',
-    intro: 'ห้องนี้รวมหนังสือ ที่ใช้ได้จริง ตั้งแต่คำพูด ปิดการขาย ไปจนถึง เรื่องราวเบื้องหลัง คนที่สร้างตัวเองได้',
-    image: '' }   // ใส่ชื่อไฟล์รูปประตูห้องได้ภายหลัง เช่น 'room-biz.jpg'
+    image: 'book-rainbow-collection.png' }
 ];
 
 /* หนังสือ — 1 เล่ม = 1 ก้อน
@@ -493,23 +489,7 @@ const BOOKS = [
     title: 'สมุดความทรงจำ ของน้อง',
     tagline: '(ตัวอย่าง) เทมเพลตอัลบั้มรูป ใส่รูปน้อง ได้เอง',
     desc: [],
-    cover: '', price: 129, sample: '', loved: false },
-
-  { id: 'katha', room: 'biz', code: 'BOOK-KATHA', mock: true,
-    title: '1,000 คาถา สั่งโอน',
-    tagline: '(ตัวอย่าง) ประโยคปิดการขาย ที่หยิบไปใช้ได้ทันที',
-    desc: ['(ตัวอย่างคำโปรย) รวมคำพูด ที่ทำให้ลูกค้า อยากกดโอน โดยไม่ต้อง ขายแบบกดดัน'],
-    cover: '', price: 199, sample: '', loved: true },
-  { id: 'lang-lan', room: 'biz', code: 'BOOK-LLAN-1', mock: true,
-    title: 'ความลับ หลังล้าน',
-    tagline: '(ตัวอย่าง) เรื่องเบื้องหลัง ของคนที่ไปถึงล้านแรก',
-    desc: [],
-    cover: '', price: 249, sample: '', loved: false },
-  { id: 'biz-sample-3', room: 'biz', code: 'BOOK-BIZ-3', mock: true,
-    title: 'หนังสือตัวอย่าง เล่มที่ 3',
-    tagline: 'ช่องนี้ไว้ใส่ เล่มถัดไป',
-    desc: [],
-    cover: '', price: null, sample: '', loved: false }
+    cover: '', price: 129, sample: '', loved: false }
 ];
 
 /* สิ่งที่ลูกค้าได้ (ใช้กับทุกเล่ม) */
