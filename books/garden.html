@@ -34,7 +34,7 @@ a{color:inherit}
 .wrap{max-width:860px;margin:0 auto;padding:0 18px}
 .state{text-align:center;padding:120px 20px;color:var(--soft)}
 .state h1{font-weight:400;font-size:30px;color:var(--deep);margin-bottom:8px}
-.sampleBar{max-width:860px;margin:6px auto 0;padding:10px 18px;text-align:center;background:rgba(255,255,255,.6);border:1.5px dashed var(--acc2);border-radius:999px;color:var(--soft);font-size:16px}
+.sampleBar{max-width:860px;margin:6px auto 0;padding:10px 18px;text-align:center;background:rgba(255,255,255,.6);border:1.5px dashed var(--acc2);border-radius:22px;color:var(--soft);font-size:16px}
 .ghero{position:relative;text-align:center;padding:6px 18px 10px;overflow:hidden}
 .ghero .art{width:min(620px,100%);display:block;margin:0 auto -64px;opacity:.95;mix-blend-mode:multiply}
 .photo{position:relative;width:min(250px,62vw);aspect-ratio:1;margin:0 auto;border-radius:50%;padding:8px;background:var(--paper);box-shadow:0 14px 40px rgba(74,52,36,.14),0 0 0 8px var(--acc2)}
@@ -42,6 +42,9 @@ a{color:inherit}
 .photo .noimg{width:100%;height:100%;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:64px}
 .ghero h1{font-weight:400;font-size:clamp(40px,7vw,58px);line-height:1.15;margin-top:22px}
 .dates{color:var(--soft);font-size:19px;margin-top:4px}
+.age{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.age span{background:rgba(255,255,255,.7);border:1.5px solid var(--acc2);border-radius:999px;padding:4px 14px;font-size:16px;color:var(--soft)}
+.letter .pic{width:100%;border-radius:14px;margin-top:10px;display:block;background:var(--bg2);cursor:zoom-in}
 .by{color:var(--muted);font-size:17px;margin-top:4px}
 .love{margin-top:20px;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--acc2);background:var(--paper);border-radius:999px;padding:12px 24px;font:400 19px 'Itim',sans-serif;color:var(--deep);cursor:pointer;box-shadow:0 4px 14px rgba(74,52,36,.07)}
 .love.lit{background:#FFF4E2;border-color:#E9C995}
@@ -71,6 +74,7 @@ section.s h2::after{content:"";display:block;width:54px;height:2px;margin:8px au
 .album figcaption{padding:8px 12px 10px;font-size:15px;color:var(--soft)}
 .letter{background:var(--paper);border-radius:20px;padding:22px 24px;margin-bottom:14px;box-shadow:0 6px 18px rgba(74,52,36,.06);position:relative}
 .letter::before{content:"✉";position:absolute;top:16px;right:20px;color:var(--acc);opacity:.45;font-size:22px}
+body.alive .letter::before{content:"🐾"}
 .letter h3{font-weight:400;font-size:22px;padding-right:30px}
 .letter .d{font-size:14px;color:var(--muted)}
 .letter .body{margin-top:8px;line-height:1.95;color:#4f3a2b;font-size:18px}
@@ -173,6 +177,30 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
       { name: { th: 'ต้นกล้า', en: 'Tonkla' }, t: '2024-07-04', msg: { th: 'ขอบคุณที่เคยวิ่งมารับทุกครั้งที่ไปหา', en: 'Thank you for always running to greet me.' } }
     ]
   };
+  const DEMO2 = {
+    id: 'demo2', demo: true, pet: 'Mochi', kind: 'alive', born: '2022-05-18', theme: 'meadow', guest: true, loves: 86,
+    cover: U('photo-1587300003388-59208cc962cb'),
+    photos: [
+      { img: U('photo-1587300003388-59208cc962cb'), cap: { th: 'ยิ้มกว้างทุกเช้า', en: 'A big smile every morning' } },
+      { img: U('photo-1583337130417-3346a1be7dee'), cap: { th: 'ชุดใหม่วันเกิด', en: 'New outfit for the birthday' } },
+      { img: U('photo-1548247416-ec66f4900b2e'), cap: { th: 'เดินเล่นสวนสาธารณะ', en: 'Walk in the park' } }
+    ],
+    by: { th: 'แม่ของโมจิ', en: 'Mochi\u2019s mum' },
+    story: { th: 'โมจิเป็นเด็กร่าเริง ตื่นมาก็กระดิกหางรอหน้าประตูห้องทุกเช้า\nชอบลูกบอลสีเหลือง กลัวเสียงไดร์เป่าผม และรักการนอนบนโซฟามากที่สุด',
+             en: 'Mochi is a cheerful boy who waits wagging at the bedroom door every morning.\nHe loves his yellow ball, is scared of the hairdryer, and adores napping on the sofa.' },
+    timeline: [
+      { d: { th: 'กรกฎาคม 2565', en: 'July 2022' }, t: { th: 'วันแรกที่มาอยู่บ้าน', en: 'His first day home' }, x: { th: 'นอนหลับในกล่องผ้าห่มทั้งคืน', en: 'Slept all night in a blanket box.' } },
+      { d: { th: 'ตุลาคม 2565', en: 'October 2022' }, t: { th: 'ฉีดวัคซีนครบ', en: 'All vaccines done' }, x: { th: 'เก่งมาก ไม่ร้องเลยสักนิด', en: 'So brave \u2014 not a single whimper.' } },
+      { d: { th: 'พฤษภาคม 2566', en: 'May 2023' }, t: { th: 'วันเกิดครบ 1 ขวบ', en: 'First birthday' }, x: { th: 'ได้เค้กฟักทองก้อนเล็ก กินหมดในสองคำ', en: 'A tiny pumpkin cake, gone in two bites.' } }
+    ],
+    letters: [
+      { t: '2026-12-20', img: U('photo-1583337130417-3346a1be7dee'), title: { th: 'วันนี้ไปอาบน้ำตัดขน', en: 'Bath and grooming day' }, body: { th: 'กลับมาตัวหอมฟุ้ง วิ่งอวดทุกคนในบ้าน', en: 'Came home smelling lovely and showed off to everyone.' } },
+      { t: '2026-12-02', title: { th: 'เรียนท่าใหม่ได้แล้ว', en: 'Learned a new trick' }, body: { th: 'วันนี้โมจินั่งรอขนมได้นานถึงสิบวินาที เก่งที่สุดเลย', en: 'Today Mochi waited for his treat for ten whole seconds. Such a good boy.' } }
+    ],
+    guestbook: [
+      { name: { th: 'น้าแก้ว', en: 'Aunt Kaew' }, t: '2026-12-21', msg: { th: 'หล่อมากเลยโมจิ ไว้น้าไปเล่นด้วยนะ', en: 'So handsome, Mochi! I\u2019ll come and play soon.' } }
+    ]
+  };
   const L = v => (v && typeof v === 'object' && 'th' in v) ? (EN() ? v.en : v.th) : v;
 
   const qs = new URLSearchParams(location.search), slug = qs.get('p') || '';
@@ -181,6 +209,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
 
   async function load() {
     if (slug === 'demo' || !slug) return show(DEMO);
+    if (slug === 'demo2') return show(DEMO2);
     if (!AKPG.api) return state('ไม่พบสวนนี้', 'ลิงก์อาจไม่ครบ หรือสวนนี้ถูกปิดไปแล้ว');
     try {
       const j = await post({ action: 'g_view', p: slug, t: token.get() });
@@ -195,7 +224,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
 
   function show(g) {
     G = g;
-    document.body.className = 't-' + (g.theme || 'rose');
+    document.body.className = 't-' + (g.theme || 'rose') + (g.kind === 'rainbow' ? '' : ' alive');
     const rb = g.kind === 'rainbow', sp = AKPG.special(g), name = L(g.pet);
     document.title = (EN() ? name + ' — Memory Garden' : 'สวนของน้อง' + name + ' — Memory Garden');
     PH = (g.photos || []).map(p => ({ img: p.img, thumb: p.thumb || p.img, cap: L(p.cap) || '' }));
@@ -205,10 +234,11 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
     const D = v => `<span class="nb">${date(v) || '…'}</span>`;
     const dates = rb ? `<span class="nb">🌷 ${D(g.born)}</span> — <span class="nb">🌈 ${D(g.rainbow)}</span>` : (g.born ? `<span class="nb">🌷 ${t('เกิด')} ${D(g.born)}</span>` : '');
     const loveTxt = rb ? t('จุดเทียนให้น้อง') : t('ส่งหัวใจให้น้อง'), ic = rb ? '🕯️' : '♡';
-    const prefix = EN() ? '' : 'น้อง';
+    const prefix = EN() ? '' : 'น้อง', bdays = AKPG.toBirthday(g.born);
 
     $('app').innerHTML = `
-      ${g.demo ? `<div class="sampleBar">🌱 ${nb('นี่คือสวนตัวอย่าง ให้เห็นว่าสวนของน้องจะเป็นแบบไหน')}</div>` : ''}
+      ${g.demo ? `<div class="sampleBar">🌱 ${nb('นี่คือสวนตัวอย่าง ให้เห็นว่าสวนของน้องจะเป็นแบบไหน')}<br>
+        <a href="?p=${rb ? 'demo2' : 'demo'}" style="color:var(--acc)">${rb ? '🌿 ' + nb('สวนของน้องที่ยังอยู่') : '🌈 ' + nb('สวนของน้องที่สะพานสายรุ้ง')} ›</a></div>` : ''}
       <section class="ghero">
         <div class="petals" id="petals"></div>
         ${sp ? `<div class="special">${sp === 'born'
@@ -219,13 +249,14 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
         <div class="photo">${g.cover ? `<img src="${esc(g.cover)}" alt="${esc(name)}">` : `<div class="noimg">🐾</div>`}</div>
         <h1>${esc(name || '…')}</h1>
         ${dates ? `<p class="dates">${dates}</p>` : ''}
+        ${!rb && g.born ? `<div class="age"><span>${esc(AKPG.age(g.born))}</span>${bdays > 0 ? `<span>🎂 ${esc(bdays === 1 ? t('พรุ่งนี้วันเกิดน้อง') : t('อีก {n} วันถึงวันเกิด').replace('{n}', bdays))}</span>` : ''}</div>` : ''}
         ${L(g.by) ? `<p class="by">${nb('สวนนี้ปลูกด้วยความรักจาก')} ${esc(L(g.by))}</p>` : ''}
         <button class="love ${LIT[g.id] ? 'lit' : ''}" id="loveBtn"><span class="flame">${ic}</span> ${loveTxt} · <span id="loveN">${g.loves || 0}</span></button>
       </section>
       <nav class="gnav">
         ${has.story ? `<a href="#story">${t('เรื่องราว')}</a>` : ''}
         ${has.album ? `<a href="#album">${t('อัลบั้ม')}</a>` : ''}
-        ${has.letters ? `<a href="#letters">${t('จดหมาย')}</a>` : ''}
+        ${has.letters ? `<a href="#letters">${t(rb ? 'จดหมาย' : 'บันทึก')}</a>` : ''}
         ${has.guest ? `<a href="#guest">${t('สมุดเยี่ยม')}</a>` : ''}
       </nav>
       <div class="wrap">
@@ -236,14 +267,15 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
         ${has.album ? `<section class="s" id="album"><h2>${t('อัลบั้มของน้อง')}</h2>
           <div class="album">${PH.map((p, i) => `<figure onclick="lbOpen(${i})"><img src="${esc(p.thumb)}" alt="${esc(p.cap)}" loading="lazy">${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`).join('')}</div>
         </section>` : ''}
-        ${has.letters ? `<section class="s" id="letters"><h2>${t('จดหมายถึงน้อง')}</h2>
+        ${has.letters ? `<section class="s" id="letters"><h2>${t(rb ? 'จดหมายถึงน้อง' : 'บันทึกของน้อง')}</h2>
           ${letters.map((l, i) => `<article class="letter">${L(l.title) ? `<h3>${esc(L(l.title))}</h3>` : ''}<div class="d">${date(l.t)}</div>
             <div class="body ${L(l.body).length > 360 ? 'cut' : ''}" id="lb${i}">${multiline(L(l.body))}</div>
-            ${L(l.body).length > 360 ? `<button class="more" onclick="lmore(${i},this)">${t('อ่านต่อ')}</button>` : ''}</article>`).join('')}
+            ${L(l.body).length > 360 ? `<button class="more" onclick="lmore(${i},this)">${t('อ่านต่อ')}</button>` : ''}
+            ${l.img ? `<img class="pic" src="${esc(l.img)}" alt="" loading="lazy" onclick="picOpen(this.src)">` : ''}</article>`).join('')}
         </section>` : ''}
         ${has.guest ? `<section class="s" id="guest"><h2>${t('สมุดเยี่ยม')}</h2>
           <div class="gb" id="gb">${gbHTML(guest)}</div>
-          ${g.guest ? `<div class="gform"><h3>${nb('ฝากข้อความถึงน้อง')}</h3>
+          ${g.guest ? `<div class="gform"><h3>${nb(rb ? 'ฝากข้อความถึงน้อง' : 'ฝากความรักถึงน้อง')}</h3>
             <input class="in" id="gName" maxlength="40" placeholder="${esc(t('ชื่อของคุณ'))}">
             <textarea class="in" id="gMsg" maxlength="300" placeholder="${esc(t('ข้อความถึงน้อง'))}"></textarea>
             <div class="err" id="gErr"></div>
@@ -269,7 +301,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
     petals(sp ? 22 : 9);
     $('loveBtn').onclick = love;
     if ($('gSend')) $('gSend').onclick = sendGuest;
-    const url = g.demo ? location.origin + location.pathname + '?p=demo' : location.origin + location.pathname + '?p=' + encodeURIComponent(g.id);
+    const url = g.demo ? location.origin + location.pathname + '?p=' + g.id : location.origin + location.pathname + '?p=' + encodeURIComponent(g.id);
     const txt = EN() ? `${name}'s little garden 🌷` : `สวนของน้อง${name} 🌷`;
     $('shLine').href = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt);
     $('shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
@@ -278,7 +310,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
   }
 
   function gbHTML(list) {
-    if (!list.length) return `<p class="empty">${nb('ยังไม่มีข้อความ เป็นคนแรกที่ฝากถึงน้องได้นะ')}</p>`;
+    if (!list.length) return `<p class="empty">${nb(G && G.kind !== 'rainbow' ? 'ยังไม่มีข้อความ เป็นคนแรกที่ฝากความรักถึงน้องได้นะ' : 'ยังไม่มีข้อความ เป็นคนแรกที่ฝากถึงน้องได้นะ')}</p>`;
     return list.filter(x => !x.hidden).map(x => `<div class="gbi"><div class="n">${esc(L(x.name))}<small>${date(x.t)}</small></div><p>${multiline(L(x.msg))}</p></div>`).join('');
   }
   window.lmore = (i, b) => { const el = $('lb' + i), cut = el.classList.toggle('cut'); b.textContent = t(cut ? 'อ่านต่อ' : 'ย่อลง'); };
@@ -314,7 +346,8 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
   }
 
   /* อัลบั้มแบบเต็มจอ */
-  window.lbOpen = i => { lbI = i; lbShow(); $('lb').classList.add('open'); };
+  window.picOpen = src => { $('lbImg').src = src; $('lbCap').textContent = ''; document.querySelectorAll('#lb .nav').forEach(b => b.hidden = true); $('lb').classList.add('open'); };
+  window.lbOpen = i => { document.querySelectorAll('#lb .nav').forEach(b => b.hidden = false); lbI = i; lbShow(); $('lb').classList.add('open'); };
   window.lbClose = () => $('lb').classList.remove('open');
   window.lbGo = d => { lbI = (lbI + d + PH.length) % PH.length; lbShow(); };
   function lbShow() { const p = PH[lbI]; $('lbImg').src = p.img; $('lbCap').textContent = p.cap || ''; }

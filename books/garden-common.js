@@ -57,6 +57,23 @@
     if (g.kind === 'rainbow' && g.rainbow && g.rainbow.slice(5) === md) return 'rainbow';
     return '';
   };
+  /* อายุน้อง และอีกกี่วันถึงวันเกิด (น้องที่ยังอยู่) */
+  G.age = born => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(born || '')) return '';
+    const now = new Date(Date.now() + 7 * 36e5), [y, m, d] = born.split('-').map(Number);
+    let mo = (now.getUTCFullYear() - y) * 12 + (now.getUTCMonth() + 1 - m) - (now.getUTCDate() < d ? 1 : 0);
+    if (mo < 0) return '';
+    const Y = Math.floor(mo / 12), M = mo % 12;
+    if (G.en()) return [Y ? Y + (Y > 1 ? ' years' : ' year') : '', M ? M + (M > 1 ? ' months' : ' month') : '', !Y && !M ? 'under a month' : ''].filter(Boolean).join(' ') + ' old';
+    return 'อายุ ' + ([Y ? Y + ' ปี' : '', M ? M + ' เดือน' : ''].filter(Boolean).join(' ') || 'ยังไม่ถึงเดือน');
+  };
+  G.toBirthday = born => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(born || '')) return -1;
+    const now = new Date(Date.now() + 7 * 36e5), t0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const [, m, d] = born.split('-').map(Number);
+    let nx = Date.UTC(now.getUTCFullYear(), m - 1, d); if (nx < t0) nx = Date.UTC(now.getUTCFullYear() + 1, m - 1, d);
+    return Math.round((nx - t0) / 864e5);
+  };
   let tt; G.toast = s => { const t = G.$('toast'); if (!t) return; t.textContent = s; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2600); };
 
   /* ---------- ข้อความภาษาอังกฤษ ---------- */
@@ -110,6 +127,14 @@
     'จุดเทียนให้น้องสักดวง บอกน้องว่ายังคิดถึงเสมอ': 'Light a candle and tell them they\u2019re still missed',
     'ปิด': 'Close',
     'สวนนี้ยังไม่มีเรื่องราว': 'No story here yet',
+    'บันทึก': 'Diary',
+    'บันทึกของน้อง': 'Their diary',
+    'ฝากความรักถึงน้อง': 'Leave some love for them',
+    'ยังไม่มีข้อความ เป็นคนแรกที่ฝากความรักถึงน้องได้นะ': 'No messages yet \u2014 you could be the first to send some love',
+    'อีก {n} วันถึงวันเกิด': '{n} days until their birthday',
+    'พรุ่งนี้วันเกิดน้อง': 'Their birthday is tomorrow',
+    'สวนของน้องที่ยังอยู่': 'A garden for a little one still with us',
+    'สวนของน้องที่สะพานสายรุ้ง': 'A garden for a little one at the Rainbow Bridge',
     'น้อง': '',
     /* เจ้าของสวน */
     'สวนของน้อง': 'Your garden',
@@ -185,6 +210,17 @@
     'อัลบั้มเต็มแล้ว': 'The album is full',
     'ยังไม่มีรูป': 'No photos yet',
     'เขียนจดหมายใหม่': 'Write a new letter',
+    'เขียนบันทึกใหม่': 'Write a new diary entry',
+    'แก้ไขบันทึก': 'Edit diary entry',
+    'วันนี้น้อง...': 'Today, they...',
+    'เก็บบันทึก': 'Keep entry',
+    'ลบบันทึกนี้ไหม': 'Delete this entry?',
+    'ยังไม่มีบันทึก': 'No diary entries yet',
+    'ใส่รูป': 'Add a photo',
+    'เอารูปออก': 'Remove photo',
+    'เช่น วันแรกที่มาอยู่บ้าน': 'e.g. Their first day home',
+    'วันสำคัญจะทำให้สวนแต่งพิเศษในวันนั้น': 'On these days the garden is specially decorated',
+    'เปลี่ยนสวนของน้องเป็นสวนที่สะพานสายรุ้งนะคะ รูป เรื่องราว และบันทึกทั้งหมดจะยังอยู่ครบ หน้าสวนจะเปลี่ยนเป็นโทนคิดถึง และปุ่มหัวใจจะเปลี่ยนเป็นจุดเทียน': 'This will turn their garden into a Rainbow Bridge garden. All photos, stories and diary entries stay. The garden takes on a gentler, remembering tone, and the heart button becomes a candle.',
     'หัวเรื่อง (ไม่ใส่ก็ได้)': 'Title (optional)',
     'ถึงน้อง...': 'Dear little one...',
     'ให้คนอื่นอ่านได้': 'Others can read it',

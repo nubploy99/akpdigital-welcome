@@ -225,7 +225,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
       <div class="head" style="margin:0 0 14px"><h1 style="font-family:Itim,sans-serif;font-size:clamp(30px,6vw,40px);margin:0">${esc(g.pet || t('สวนใหม่ ยังไม่ได้ตั้งชื่อ'))}</h1>
         <p style="margin-top:6px">${planBadge(g)} <a class="pill" href="garden.html?p=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" style="margin-left:6px">🌷 ${t('ดูสวน')}</a></p></div>
       ${g.expired ? `<div class="warn"><b>${nb('สวนรายปีของน้องครบกำหนดแล้ว')}</b><p class="note">${nb('หน้าสวนยังเปิดให้ทุกคนเข้ามาหาน้องได้ตามเดิม ต่ออายุเมื่อไหร่ ก็เพิ่มและแก้ไขได้อีกครั้ง')}</p>${buyHTML()}</div>` : ''}
-      <div class="tabs">${TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" data-tab="${k}">${t(l)}</button>`).join('')}</div>
+      <div class="tabs">${TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" data-tab="${k}">${t(k === 'letters' && g.kind !== 'rainbow' ? 'บันทึก' : l)}</button>`).join('')}</div>
       <div id="pane"></div>`;
     $('backAll').onclick = () => { if (!DIRTY || confirm(t('แก้แล้วยังไม่ได้บันทึก ออกจากหน้านี้เลยไหม'))) home(); };
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
@@ -255,12 +255,14 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
         <label><input type="radio" name="kind" value="rainbow" ${g.kind === 'rainbow' ? 'checked' : ''}><b>🌈 ${t('รออยู่ที่สะพานสายรุ้ง')}</b></label></div>
       <label class="f" for="born">🎂 ${t('วันเกิดน้อง')}</label><input class="in" id="born" type="date" value="${esc(g.born)}">
       <div id="rbBox" ${g.kind === 'rainbow' ? '' : 'hidden'}><label class="f" for="rb">🌈 ${t('วันที่น้องไปรอที่สะพานสายรุ้ง')}</label><input class="in" id="rb" type="date" value="${esc(g.rainbow)}"></div>
-      <p class="note" style="margin-top:8px">${nb('วันสำคัญจะทำให้สวนแต่งดอกไม้ในวันนั้น และส่งอีเมลเตือนคุณตอนเช้า')}</p>
+      <p class="note" style="margin-top:8px">${nb(g.kind === 'rainbow' ? 'วันสำคัญจะทำให้สวนแต่งดอกไม้ในวันนั้น และส่งอีเมลเตือนคุณตอนเช้า' : 'วันสำคัญจะทำให้สวนแต่งพิเศษในวันนั้น')}</p>
       <label class="f" for="by">${t('ชื่อคนปลูกสวน (แสดงในหน้าสวน)')}</label><input class="in" id="by" maxlength="40" value="${esc(g.by)}" placeholder="${esc(t('เช่น แม่พลอย'))}">
       </div>${saveBar()}`;
     document.querySelectorAll('input[name=kind]').forEach(r => r.onchange = () => $('rbBox').hidden = r.value !== 'rainbow' || !r.checked);
     $('save').onclick = () => {
       const pet = $('pet').value.trim(); if (!pet) return AKPG.toast(t('ชื่อน้องยังว่างอยู่'));
+      const kind = document.querySelector('input[name=kind]:checked').value;
+      if (g.kind !== 'rainbow' && kind === 'rainbow' && !confirm(t('เปลี่ยนสวนของน้องเป็นสวนที่สะพานสายรุ้งนะคะ รูป เรื่องราว และบันทึกทั้งหมดจะยังอยู่ครบ หน้าสวนจะเปลี่ยนเป็นโทนคิดถึง และปุ่มหัวใจจะเปลี่ยนเป็นจุดเทียน'))) return;
       save({ pet, kind: document.querySelector('input[name=kind]:checked').value, born: $('born').value, rainbow: $('rb').value, by: $('by').value.trim() });
     };
   }
@@ -280,7 +282,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
   function drawTl() {
     $('tl').innerHTML = TL.map((x, i) => `<div class="tlr"><div class="row">
         <input class="in d" maxlength="30" value="${esc(x.d)}" placeholder="${esc(t('เมื่อไหร่'))} · ${esc(t('เช่น ฤดูร้อน 2562'))}">
-        <input class="in t" maxlength="80" value="${esc(x.t)}" placeholder="${esc(t('หัวข้อ'))}"></div>
+        <input class="in t" maxlength="80" value="${esc(x.t)}" placeholder="${esc(t('หัวข้อ'))}${CUR.kind !== 'rainbow' ? ' · ' + esc(t('เช่น วันแรกที่มาอยู่บ้าน')) : ''}"></div>
         <textarea class="in x" maxlength="600" style="min-height:80px;margin-top:8px" placeholder="${esc(t('เล่าสั้นๆ'))}">${esc(x.x)}</textarea>
         <div class="tools"><button class="ic" data-mv="${i},-1" aria-label="up">↑</button><button class="ic" data-mv="${i},1" aria-label="down">↓</button><button class="ic" data-rm="${i}" aria-label="${esc(t('ลบ'))}">✕</button></div></div>`).join('');
     $('tl').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { readTl(); const [i, d] = b.dataset.mv.split(',').map(Number), j = i + d; if (j < 0 || j >= TL.length) return; [TL[i], TL[j]] = [TL[j], TL[i]]; drawTl(); DIRTY = true; });
@@ -325,25 +327,42 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
     AKPG.toast(t('บันทึกแล้ว')); draw();
   }
 
+  let LIMG = null;   // รูปที่เลือกใหม่ (data URL) · '' = เอารูปออก · null = ไม่เปลี่ยน
   function paneLetters(editId) {
-    const ls = CUR.letters || [], cur = editId ? ls.find(l => l.lid === editId) : null;
-    $('pane').innerHTML = `<div class="card"><h2>${t(cur ? 'แก้ไขจดหมาย' : 'เขียนจดหมายใหม่')}</h2>
+    const ls = CUR.letters || [], cur = editId ? ls.find(l => l.lid === editId) : null, rb = CUR.kind === 'rainbow';
+    LIMG = null;
+    $('pane').innerHTML = `<div class="card"><h2>${t(cur ? (rb ? 'แก้ไขจดหมาย' : 'แก้ไขบันทึก') : (rb ? 'เขียนจดหมายใหม่' : 'เขียนบันทึกใหม่'))}</h2>
       <input class="in" id="lt" maxlength="80" value="${esc(cur ? cur.title : '')}" placeholder="${esc(t('หัวเรื่อง (ไม่ใส่ก็ได้)'))}">
-      <textarea class="in" id="lb" maxlength="5000" style="min-height:200px;margin-top:10px" placeholder="${esc(t('ถึงน้อง...'))}">${esc(cur ? cur.body : '')}</textarea>
-      <div class="seg" style="margin-top:10px"><label><input type="radio" name="vis" value="public" ${cur && cur.vis === 'public' ? 'checked' : ''}><b>🌷 ${t('ให้คนอื่นอ่านได้')}</b></label>
-        <label><input type="radio" name="vis" value="private" ${!cur || cur.vis !== 'public' ? 'checked' : ''}><b>🔒 ${t('เก็บไว้อ่านคนเดียว')}</b></label></div>
-      <div class="row" style="margin-top:14px;justify-content:center"><button class="btn" id="lSave" ${lock()}>${t('เก็บจดหมาย')}</button>${cur ? `<button class="btn ghost" id="lCancel">${t('ยกเลิก')}</button>` : ''}</div></div>
-      <div class="card"><h2>${t('จดหมายถึงน้อง')}</h2>${ls.length ? ls.map(l => `<div class="lt"><h3>${esc(l.title || '✉')}</h3>
+      <textarea class="in" id="lb" maxlength="5000" style="min-height:180px;margin-top:10px" placeholder="${esc(t(rb ? 'ถึงน้อง...' : 'วันนี้น้อง...'))}">${esc(cur ? cur.body : '')}</textarea>
+      <div id="lpic" style="margin-top:10px"></div>
+      <input type="file" id="lfile" accept="image/*" hidden>
+      <div class="seg" style="margin-top:10px"><label><input type="radio" name="vis" value="public" ${cur ? (cur.vis === 'public' ? 'checked' : '') : (!rb ? 'checked' : '')}><b>🌷 ${t('ให้คนอื่นอ่านได้')}</b></label>
+        <label><input type="radio" name="vis" value="private" ${cur ? (cur.vis !== 'public' ? 'checked' : '') : (rb ? 'checked' : '')}><b>🔒 ${t('เก็บไว้อ่านคนเดียว')}</b></label></div>
+      <div class="row" style="margin-top:14px;justify-content:center"><button class="btn" id="lSave" ${lock()}>${t(rb ? 'เก็บจดหมาย' : 'เก็บบันทึก')}</button>${cur ? `<button class="btn ghost" id="lCancel">${t('ยกเลิก')}</button>` : ''}</div></div>
+      <div class="card"><h2>${t(rb ? 'จดหมายถึงน้อง' : 'บันทึกของน้อง')}</h2>${ls.length ? ls.map(l => `<div class="lt"><h3>${esc(l.title || (rb ? '✉' : '🐾'))}</h3>
         <p class="note" style="max-height:none">${date(l.t)} · ${l.vis === 'public' ? '🌷 ' + t('ทุกคนอ่านได้') : '🔒 ' + t('ส่วนตัว')}</p><p>${esc(l.body)}</p>
+        ${l.img ? `<img src="${esc(l.img)}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:12px;margin-top:8px;display:block">` : ''}
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-le="${esc(l.lid)}" ${lock()}>${t('แก้ไข')}</button><button class="btn sm ghost" data-ld="${esc(l.lid)}" ${lock()}>${t('ลบ')}</button></div></div>`).join('')
-        : `<p class="note">${t('ยังไม่มีจดหมาย')}</p>`}</div>`;
+        : `<p class="note">${t(rb ? 'ยังไม่มีจดหมาย' : 'ยังไม่มีบันทึก')}</p>`}</div>`;
+    const pic = () => {
+      const src = LIMG !== null ? LIMG : (cur && cur.img) || '';
+      $('lpic').innerHTML = src ? `<div class="row"><img src="${esc(src)}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:12px"><button class="btn sm ghost" id="lnoimg">${t('เอารูปออก')}</button></div>`
+        : `<button class="btn sm ghost" id="laddimg" ${lock()}>📷 ${t('ใส่รูป')}</button>`;
+      if ($('laddimg')) $('laddimg').onclick = () => $('lfile').click();
+      if ($('lnoimg')) $('lnoimg').onclick = () => { LIMG = ''; DIRTY = true; pic(); };
+    };
+    pic();
+    $('lfile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { LIMG = await AKPG.resize(f, 1400); DIRTY = true; pic(); } catch (x) {} };
     $('lSave').onclick = async () => {
-      const body = $('lb').value.trim(); if (!body) return;
-      await act({ action: 'g_letter', lid: cur ? cur.lid : '', title: $('lt').value.trim(), body, vis: document.querySelector('input[name=vis]:checked').value });
+      const body = $('lb').value.trim(); if (!body && !LIMG) return;
+      const req = { action: 'g_letter', lid: cur ? cur.lid : '', title: $('lt').value.trim(), body, vis: document.querySelector('input[name=vis]:checked').value };
+      if (LIMG) req.img = LIMG; else if (LIMG === '' && cur && cur.img) req.noImg = true;
+      $('lSave').disabled = true; $('lSave').textContent = t('กำลังบันทึก...');
+      await act(req);
     };
     if ($('lCancel')) $('lCancel').onclick = () => { DIRTY = false; paneLetters(); };
     document.querySelectorAll('[data-le]').forEach(b => b.onclick = () => { paneLetters(b.dataset.le); scrollTo(0, 0); });
-    document.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => confirm(t('ลบจดหมายนี้ไหม')) && act({ action: 'g_letter_del', lid: b.dataset.ld }));
+    document.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => confirm(t(rb ? 'ลบจดหมายนี้ไหม' : 'ลบบันทึกนี้ไหม')) && act({ action: 'g_letter_del', lid: b.dataset.ld }));
   }
 
   function paneGuest() {
@@ -364,11 +383,11 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
         <label><input type="radio" name="pv" value="link" ${g.privacy === 'link' ? 'checked' : ''}><b>🔗 ${t('เฉพาะคนที่มีลิงก์')}</b><small>${nb('ไม่แสดงที่ไหน คนที่คุณส่งลิงก์ให้เท่านั้นที่เข้าได้')}</small></label>
         <label><input type="radio" name="pv" value="private" ${g.privacy === 'private' ? 'checked' : ''}><b>🔒 ${t('เห็นคนเดียว')}</b><small>${nb('เปิดได้เฉพาะตอนคุณเข้าสู่ระบบ')}</small></label></div>
         <label class="toggle"><input type="checkbox" id="gOn" ${g.guest ? 'checked' : ''}><span>${t('เปิดสมุดเยี่ยม')}<small>${nb('ให้คนที่แวะมา ฝากข้อความถึงน้องได้')}</small></span></label>
-        <label class="toggle"><input type="checkbox" id="rOn" ${g.remind ? 'checked' : ''}><span>${t('อีเมลวันสำคัญ')}<small>${nb('ส่งอีเมลเตือนในวันเกิดน้อง และวันที่น้องไปรอที่สะพานสายรุ้ง')}</small></span></label></div>
+        ${g.kind === 'rainbow' ? `<label class="toggle"><input type="checkbox" id="rOn" ${g.remind ? 'checked' : ''}><span>${t('อีเมลวันสำคัญ')}<small>${nb('ส่งอีเมลเตือนในวันเกิดน้อง และวันที่น้องไปรอที่สะพานสายรุ้ง')}</small></span></label>` : ''}</div>
       <div class="card"><h2>${t('สมาชิก')}</h2><p>${g.plan === 'life' ? '∞ ' + nb('แบบครั้งเดียว อยู่ตลอดไป ไม่ต้องต่ออายุ') : '🌿 ' + t('แบบรายปี ถึงวันที่') + ' ' + date(g.expires)}</p>
         ${g.plan === 'life' ? '' : `<p class="note" style="margin-top:6px">${nb('ใส่โค้ดต่ออายุได้ที่หน้าสวนทั้งหมด')}</p>${buyHTML()}`}</div>${saveBar()}`;
     $('pane').addEventListener('change', () => DIRTY = true);
-    $('save').onclick = () => save({ theme: document.querySelector('input[name=theme]:checked').value, privacy: document.querySelector('input[name=pv]:checked').value, guest: $('gOn').checked, remind: $('rOn').checked });
+    $('save').onclick = () => save({ theme: document.querySelector('input[name=theme]:checked').value, privacy: document.querySelector('input[name=pv]:checked').value, guest: $('gOn').checked, remind: $('rOn') ? $('rOn').checked : g.remind });
   }
 
   $('outBtn').onclick = async () => { try { await post({ action: 'g_logout', t: token.get() }); } catch (e) {} token.set(''); login(); };
