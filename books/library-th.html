@@ -474,8 +474,50 @@
     @media (max-width:1240px){.d-lamp{width:210px;left:-10px}.d-cat{width:290px;right:-10px}}
     .paper-room{overflow:hidden}
     .d-fbl,.d-fr{width:230px!important}
+
+    /* ===== ของตกแต่งยึดกับตู้หนังสือ ย่อขยายตามจอ แสดงทุกขนาดจอ (แก้ 27 ธ.ค. หลังพลอยเช็กบนแท็บเล็ต) ===== */
+    .deco.d-lamp,.deco.d-cat,.deco.d-vase,.deco.d-fbl,.deco.d-fr{display:block!important}
+    .case-wrap{max-width:min(1000px,76vw)}
+    .case-wrap .bookcase{z-index:2}
+    .case-wrap .d-lamp{left:auto!important;right:calc(100% - 7vw);top:auto!important;bottom:6%;width:clamp(150px,21vw,300px)!important;z-index:1}
+    .case-wrap .d-cat{right:-12vw!important;left:auto;top:auto!important;bottom:calc(100% - 8.5vw);width:clamp(180px,27vw,390px)!important;z-index:3}
+    .lib-head{position:relative}
+    .lib-head .d-vase{left:calc(50% - min(34vw,470px))!important;top:40px!important;width:clamp(80px,10.5vw,150px)!important}
+    .d-fbl,.d-fr{width:clamp(120px,16vw,230px)!important}
+    @media (max-width:700px){
+      .case-wrap{max-width:none}
+      .case-wrap .d-lamp,.lib-head .d-vase{display:none!important}
+      .case-wrap .d-cat{right:-4px!important;bottom:calc(100% - 22px);width:46vw!important}
+      .case-medal{left:34%}
+      .d-fbl,.d-fr{width:34vw!important;opacity:.9}
+    }
+    .bk3{width:100%}.bk3-cover{width:min(100%,150px)!important;flex:0 0 auto}
+    .case-wrap .d-lamp{bottom:20%}
+    @media (max-width:700px){.case-wrap{margin-top:128px}.bk3-cover{width:min(100%,130px)!important}}
+    .case-row,.case-labels{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.case-row,.case-labels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    /* แมวกับกองหนังสือวางบนขอบบนของตู้จริงๆ + เมนูภาษาอยู่หน้าตู้ อ่านง่าย (27 ธ.ค.) */
+    .case-wrap{--cw:clamp(180px,27vw,390px)}
+    .case-wrap .d-cat{width:var(--cw)!important;bottom:auto!important;top:calc(var(--cw) * -0.421)!important;right:calc(56px - var(--cw) * 0.2)!important}
+    .case-wrap::after{content:'';position:absolute;top:-6px;right:calc(56px + var(--cw) * 0.02);width:calc(var(--cw) * 0.62);height:12px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(40,20,5,.45),transparent 70%);z-index:2;pointer-events:none}
+    @media (max-width:700px){.case-wrap{--cw:46vw}.case-wrap .d-cat{right:calc(46px - var(--cw) * 0.2)!important}.case-wrap::after{right:calc(46px + var(--cw) * 0.02)}}
+    .lib-head{z-index:20}
+    .lang-menu{z-index:50;grid-template-columns:repeat(3,1fr)}
+    .lang-menu button{display:flex;flex-direction:column;gap:1px;line-height:1.3}
+    .lang-menu button b{font-weight:600;font-size:16.5px}
+    .lang-menu button small{font-size:13px;opacity:.75}
+    .lang-menu button.on small{opacity:.9}
+    @media (max-width:560px){.lang-menu{grid-template-columns:repeat(2,1fr)!important}}
+
+    /* ม็อกอัพจริงบนชั้น + แถบ 27 ภาษาเลือกเล่มได้ (สะพานสายรุ้งก่อน) */
+    .bk3-cover.mk{aspect-ratio:3/4;border-radius:6px;width:min(100%,168px)!important;box-shadow:0 0 0 3px #f3e6cc,0 0 0 4px rgba(120,80,40,.35),8px 14px 20px rgba(0,0,0,.5)}
+    .bk3-cover.mk::before,.bk3-cover.mk::after{display:none}
+    @media (max-width:700px){.bk3-cover.mk{width:min(100%,140px)!important}}
+    .world-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+    .wtab{font:inherit;font-size:15px;padding:7px 16px;border-radius:999px;border:1px solid #c9a96e;background:#fffaf2;color:#5a3e28;cursor:pointer}
+    .wtab.on{background:#6b4423;color:#fff;border-color:#6b4423}
 </style>
-<script>window.AKP_I18N={"src": "th", "t": {"(ตัวอย่าง)": "(Sample)", "199 บาท": "199 THB", "299 บาท": "299 THB", "3 เล่มบนชั้น": "3 books on the shelf", "4 เล่มบนชั้น": "4 books on the shelf", "© AKP Digital · ห้องสมุดสำหรับคนรักการอ่าน": "© AKP Digital · A library for people who love to read", "ของเพื่อนตัวเล็ก": "of our little friends", "ความคิดถึง": "longing", "คาถา": "Magic Words", "คุณ": "you", "จดหมาย": "Letters", "จดหมายจาก": "A Letter from", "จดหมายจากความรัก": "Letters from a love", "จาก": "from", "ซื้อแล้ว อ่านยังไง": "How to read after you buy", "ซื้อแล้ว? เปิดชั้นหนังสือของคุณ": "Already bought? Open your bookshelf", "ที่พูดออกมา": "that can only be spoken", "ที่หยิบไปใช้ได้ทันที": "you can use right away", "ที่อยู่ในใจเราเสมอ": "who live in our hearts forever.", "ที่ไม่เคยจากไป": "that never left", "ทุกเล่มเริ่มต้นจากความรู้สึกหนึ่ง": "Every book begins with a feeling.", "บางเรื่องมาในรูปของจดหมาย": "some arrive as letters,", "บางเรื่องมาในรูปของหนังสือ": "Some stories arrive as books,", "ประโยคปิดการขาย": "Closing lines", "มีโค้ดบนการ์ด": "Have a code on a card", "สะพานสายรุ้ง": "the Rainbow Bridge", "สั่งโอน": "That Close the Sale", "สำหรับคนที่อยากเริ่ม": "For those ready to begin,", "สำหรับความรู้สึก": "For feelings", "หนังสือทุกเล่มที่ซื้อ": "Every book you buy", "หัวใจที่ไม่มีเสียง": "the Quiet Heart", "ห้องธุรกิจและการขาย": "Business & Selling Room", "ห้องสมุด": "The Library", "ห้องสมุด AKP": "AKP Library", "ห้องสัตว์เลี้ยงที่รัก": "Beloved Pets Room", "อยากขายได้": "ready to sell,", "อยู่ในชั้นของ": "lives on the shelf of", "เดินเข้าห้องนี้ →": "Step into this room →", "เปิดเสียง": "Sound on", "ปิดเสียง": "Sound off", "เป็นของตัวเอง": "of their own", "เลือกห้องที่อยากเดินเข้าไป": "Choose a room to step into", "ห้องที่รอคุณอยู่": "A room waiting for you", "เรื่องราวของเพื่อนตัวเล็ก": "Stories of our little companions", "เลือกห้องที่ใจอยากอ่าน แล้วค่อยๆ เดินเข้าไป": "Choose the room your heart wants to read, and step gently inside.", "เลื่อนลงเพื่อเดินเข้าห้องสมุด ↓": "Scroll down to enter the library ↓", "เล่มที่คนรักมากที่สุด": "Most loved", "เล่มอื่นในห้องนี้": "More books in this room", "แต่ละห้องมีหนังสือที่รอคนที่ใช่อยู่": "Each room holds books waiting for the right reader.", "และบางเรื่อง ก็หาทางกลับมาหาเรา": "and some find their way back to us", "และอยากมีรายได้": "and ready to earn", "และเรื่องน่ารัก": "and sweet stories", "ใช้โค้ด": "Redeem code", "ในวันที่เราต้องการมันที่สุด": "on the days we need them most.", "ใส่ตรงนี้ได้เลย": "Enter it here", "ได้เพียงเบาๆ": "in a whisper", "✦ เล่มที่คนรักที่สุด": "✦ Most loved", "💌 เปิดอ่านเล่มนี้": "💌 Read this book", "💬 ทักไลน์ AKP": "💬 Message AKP on LINE", "📖 ชั้นของฉัน": "📖 My shelf", "📖 เปิดชั้นหนังสือของฉัน": "📖 Open my bookshelf", "📚 หน้าห้องสมุด": "📚 Library entrance", "(จาก": "(from", "(ตัวอย่าง) ประโยคปิดการขาย ที่หยิบไปใช้ได้ทันที": "(Sample) Closing lines you can use right away", "(ตัวอย่าง) เทมเพลตอัลบั้มรูป ใส่รูปน้อง ได้เอง": "(Sample) A photo album template to fill with your pet's pictures", "(ตัวอย่าง) เรื่องเบื้องหลัง ของคนที่ไปถึงล้านแรก": "(Sample) The stories behind people who reached their first million", "(ตัวอย่างคำโปรย) จดหมายอีกชุด จากน้องที่เคยอยู่ข้างเรา ทุกวัน แม้ไม่เคยพูด สักคำ": "(Sample blurb) Another collection of letters, from the little one who was by our side every day — without ever saying a word.", "(ตัวอย่างคำโปรย) รวมคำพูด ที่ทำให้ลูกค้า อยากกดโอน โดยไม่ต้อง ขายแบบกดดัน": "(Sample blurb) Words that make customers want to pay — without any pushy selling.", "(ตัวอย่างคำโปรย) เปิดซองจดหมาย แล้วอ่านข้อความ ที่น้องฝากไว้ ให้คุณคนเดียว": "(Sample blurb) Open the envelope and read the message your little one left just for you.", "1,000 คาถา สั่งโอน": "1,000 Magic Words That Close the Sale", "กดสั่งซื้อ": "Tap to order", "ของเพื่อนตัวเล็ก ที่อยู่ในใจเราเสมอ": "of our little friends, who live in our hearts forever", "ความลับ หลังล้าน": "The Secrets Behind the First Million", "จดหมาย 38 ฉบับ ที่เขียนจากมุม ของน้องที่จากไปแล้ว ถึงเจ้าของ ที่ยังคิดถึง แบ่งเป็น 8 หมวด ตามความรู้สึก": "38 letters written from the heart of a pet who has passed, to the owner who still misses them — gathered into 8 chapters by feeling.", "จดหมาย ความคิดถึง และเรื่องน่ารัก": "Letters, longing and sweet stories", "จดหมาย ฉบับเล็ก": "A Little Letter", "จดหมายจาก สะพานสายรุ้ง": "A Letter from the Rainbow Bridge", "จดหมายจาก หัวใจที่ไม่มีเสียง": "Letters from the Quiet Heart", "จดหมายจากความรัก ที่ไม่เคยจากไป": "Letters from a love that never left", "จดหมายสั้นๆ 1 ฉบับ จากน้อง ถึงคุณ": "One short letter from your little one to you", "ชั้นนี้กำลังรอ": "This shelf is waiting for", "ช่องนี้ไว้ใส่ เล่มถัดไป": "This space is saved for the next book", "ตัวอย่าง": "Sample", "ทดลองอ่านก่อน": "Read a preview", "บอทส่ง QR พร้อมเพย์ ตามยอด แล้วตรวจสลิป ให้อัตโนมัติ": "Our bot sends a PromptPay QR for the exact amount and checks your slip automatically", "บอทส่งลิงก์ห้องอ่าน กด \"อนุญาต\" ครั้งแรก แล้วอ่านได้เลย": "The bot sends your reading room link — tap \"Allow\" the first time, then start reading", "ระบบพาไปที่ LINE ของ AKP พร้อมข้อความ สั่งซื้อ": "You'll be taken to AKP's LINE with your order message ready", "สมุดความทรงจำ ของน้อง": "A Memory Book for Your Little One", "สั่งซื้อ": "Order", "สำหรับคนที่อยากเริ่ม อยากขายได้": "For those ready to begin, ready to sell,", "สำหรับความรู้สึก ที่พูดออกมา ได้เพียงเบาๆ": "For feelings that can only be spoken in a whisper", "สิ่งที่คุณจะได้รับ": "What you'll receive", "สแกนจ่าย ส่งสลิป": "Scan to pay, send your slip", "หนังสือตัวอย่าง เล่มที่ 3": "Sample book No. 3", "หนังสือผูกกับ LINE ของคุณ เปิดอ่านซ้ำได้ ตลอด": "Your book is linked to your LINE account — read it again anytime", "หนังสือเข้าชั้นของคุณ": "The book lands on your shelf", "หนังสือเรื่องการสูญเสีย ส่วนใหญ่ จะพูดแทนคน แต่เล่มนี้ ให้น้อง เป็นคนพูดเอง": "Most books about loss speak for the people left behind. This one lets the little ones speak for themselves.", "หนังสือเล่มแรกอยู่": "its first book", "ห้องนี้รวมหนังสือ ที่ใช้ได้จริง ตั้งแต่คำพูด ปิดการขาย ไปจนถึง เรื่องราวเบื้องหลัง คนที่สร้างตัวเองได้": "This room gathers books you can truly use — from closing lines to the stories behind self-made people.", "ห้องนี้เก็บเรื่องของน้องๆ ทั้งตัวที่ยังอยู่ ข้างเรา และตัวที่รออยู่ ที่สะพานสายรุ้ง อ่านแล้ว อาจมีน้ำตา แต่จะได้กำลังใจ กลับไปเสมอ": "This room keeps the stories of our little ones — those still by our side, and those waiting at the Rainbow Bridge. You may shed a tear, but you'll always leave with comfort.", "ห้องสมุด AKP — AKP Digital": "AKP Library — AKP Digital", "ห้องอ่านส่วนตัว เปิดอ่านได้ทันที บนมือถือ": "A private reading room you can open instantly on your phone", "เปลี่ยนมือถือ ก็ยังอ่านได้ แค่เข้า LINE เดิม": "New phone? Just sign in to the same LINE account and keep reading", "เร็วๆ นี้": "Coming soon", "เล่มบนชั้น": "books on the shelf", "และอยากมีรายได้ เป็นของตัวเอง": "and ready to earn an income of their own", "แวะกลับมาอีกครั้งนะคะ": "Please come back and visit again soon.", "— ห้องสมุด AKP": "— AKP Library", "💌 รับจดหมายของคุณ": "💌 Receive your letter", "📖 สั่งซื้อเล่มนี้": "📖 Order this book", "📚 ทั้งห้องสมุด": "📚 Whole library", "🔔 แจ้งฉันเมื่อเปิดขาย": "🔔 Notify me when it's available", "อ่านเป็นภาษา": "Read in", "เลือกเล่มที่ใจอยากอ่าน": "Choose the book your heart wants to read,", "แล้วค่อยๆ หยิบออกมาจากชั้น": "and gently take it from the shelf.", "เรื่องเดียวกัน": "One story,", "เดินทางไปถึงหัวใจคนทั่วโลก": "travelling to hearts around the world.", "แตะปกเพื่อเปลี่ยนภาษาของหนังสือบนชั้น": "Tap a cover to change the language of the books on the shelf.", "{n} ภาษา": "{n} languages", "ฉบับภาษาไทย": "Thai edition", "ซื้อแล้ว หรือมีโค้ดจากการ์ด?": "Already bought, or have a code from a card?", "บาท": "THB"}, "el": {"ห้องสมุดof Feelings": "The Library<em> of Feelings</em>"}, "title": "AKP Library — AKP Digital", "desc": "The AKP Digital library. Choose the room your heart wants to read, and start reading the moment you order."};</script><script src="/lang.js?v=2612b"></script>
+<script>window.AKP_I18N={"src": "th", "t": {"(ตัวอย่าง)": "(Sample)", "199 บาท": "199 THB", "299 บาท": "299 THB", "3 เล่มบนชั้น": "3 books on the shelf", "4 เล่มบนชั้น": "4 books on the shelf", "© AKP Digital · ห้องสมุดสำหรับคนรักการอ่าน": "© AKP Digital · A library for people who love to read", "ของเพื่อนตัวเล็ก": "of our little friends", "ความคิดถึง": "longing", "คาถา": "Magic Words", "คุณ": "you", "จดหมาย": "Letters", "จดหมายจาก": "A Letter from", "จดหมายจากความรัก": "Letters from a love", "จาก": "from", "ซื้อแล้ว อ่านยังไง": "How to read after you buy", "ซื้อแล้ว? เปิดชั้นหนังสือของคุณ": "Already bought? Open your bookshelf", "ที่พูดออกมา": "that can only be spoken", "ที่หยิบไปใช้ได้ทันที": "you can use right away", "ที่อยู่ในใจเราเสมอ": "who live in our hearts forever.", "ที่ไม่เคยจากไป": "that never left", "ทุกเล่มเริ่มต้นจากความรู้สึกหนึ่ง": "Every book begins with a feeling.", "บางเรื่องมาในรูปของจดหมาย": "some arrive as letters,", "บางเรื่องมาในรูปของหนังสือ": "Some stories arrive as books,", "ประโยคปิดการขาย": "Closing lines", "มีโค้ดบนการ์ด": "Have a code on a card", "สะพานสายรุ้ง": "the Rainbow Bridge", "สั่งโอน": "That Close the Sale", "สำหรับคนที่อยากเริ่ม": "For those ready to begin,", "สำหรับความรู้สึก": "For feelings", "หนังสือทุกเล่มที่ซื้อ": "Every book you buy", "หัวใจที่ไม่มีเสียง": "the Quiet Heart", "ห้องธุรกิจและการขาย": "Business & Selling Room", "ห้องสมุด": "The Library", "ห้องสมุด AKP": "AKP Library", "ห้องสัตว์เลี้ยงที่รัก": "Beloved Pets Room", "อยากขายได้": "ready to sell,", "อยู่ในชั้นของ": "lives on the shelf of", "เดินเข้าห้องนี้ →": "Step into this room →", "เปิดเสียง": "Sound on", "ปิดเสียง": "Sound off", "เป็นของตัวเอง": "of their own", "เลือกห้องที่อยากเดินเข้าไป": "Choose a room to step into", "ห้องที่รอคุณอยู่": "A room waiting for you", "เรื่องราวของเพื่อนตัวเล็ก": "Stories of our little companions", "เลือกห้องที่ใจอยากอ่าน แล้วค่อยๆ เดินเข้าไป": "Choose the room your heart wants to read, and step gently inside.", "เลื่อนลงเพื่อเดินเข้าห้องสมุด ↓": "Scroll down to enter the library ↓", "เล่มที่คนรักมากที่สุด": "Most loved", "เล่มอื่นในห้องนี้": "More books in this room", "แต่ละห้องมีหนังสือที่รอคนที่ใช่อยู่": "Each room holds books waiting for the right reader.", "และบางเรื่อง ก็หาทางกลับมาหาเรา": "and some find their way back to us", "และอยากมีรายได้": "and ready to earn", "และเรื่องน่ารัก": "and sweet stories", "ใช้โค้ด": "Redeem code", "ในวันที่เราต้องการมันที่สุด": "on the days we need them most.", "ใส่ตรงนี้ได้เลย": "Enter it here", "ได้เพียงเบาๆ": "in a whisper", "✦ เล่มที่คนรักที่สุด": "✦ Most loved", "💌 เปิดอ่านเล่มนี้": "💌 Read this book", "💬 ทักไลน์ AKP": "💬 Message AKP on LINE", "📖 ชั้นของฉัน": "📖 My shelf", "📖 เปิดชั้นหนังสือของฉัน": "📖 Open my bookshelf", "📚 หน้าห้องสมุด": "📚 Library entrance", "(จาก": "(from", "(ตัวอย่าง) ประโยคปิดการขาย ที่หยิบไปใช้ได้ทันที": "(Sample) Closing lines you can use right away", "(ตัวอย่าง) เทมเพลตอัลบั้มรูป ใส่รูปน้อง ได้เอง": "(Sample) A photo album template to fill with your pet's pictures", "(ตัวอย่าง) เรื่องเบื้องหลัง ของคนที่ไปถึงล้านแรก": "(Sample) The stories behind people who reached their first million", "(ตัวอย่างคำโปรย) จดหมายอีกชุด จากน้องที่เคยอยู่ข้างเรา ทุกวัน แม้ไม่เคยพูด สักคำ": "(Sample blurb) Another collection of letters, from the little one who was by our side every day — without ever saying a word.", "(ตัวอย่างคำโปรย) รวมคำพูด ที่ทำให้ลูกค้า อยากกดโอน โดยไม่ต้อง ขายแบบกดดัน": "(Sample blurb) Words that make customers want to pay — without any pushy selling.", "(ตัวอย่างคำโปรย) เปิดซองจดหมาย แล้วอ่านข้อความ ที่น้องฝากไว้ ให้คุณคนเดียว": "(Sample blurb) Open the envelope and read the message your little one left just for you.", "1,000 คาถา สั่งโอน": "1,000 Magic Words That Close the Sale", "กดสั่งซื้อ": "Tap to order", "ของเพื่อนตัวเล็ก ที่อยู่ในใจเราเสมอ": "of our little friends, who live in our hearts forever", "ความลับ หลังล้าน": "The Secrets Behind the First Million", "จดหมาย 38 ฉบับ ที่เขียนจากมุม ของน้องที่จากไปแล้ว ถึงเจ้าของ ที่ยังคิดถึง แบ่งเป็น 8 หมวด ตามความรู้สึก": "38 letters written from the heart of a pet who has passed, to the owner who still misses them — gathered into 8 chapters by feeling.", "จดหมาย ความคิดถึง และเรื่องน่ารัก": "Letters, longing and sweet stories", "จดหมาย ฉบับเล็ก": "A Little Letter", "จดหมายจาก สะพานสายรุ้ง": "A Letter from the Rainbow Bridge", "จดหมายจาก หัวใจที่ไม่มีเสียง": "Letters from the Quiet Heart", "จดหมายจากความรัก ที่ไม่เคยจากไป": "Letters from a love that never left", "จดหมายสั้นๆ 1 ฉบับ จากน้อง ถึงคุณ": "One short letter from your little one to you", "ชั้นนี้กำลังรอ": "This shelf is waiting for", "ช่องนี้ไว้ใส่ เล่มถัดไป": "This space is saved for the next book", "ตัวอย่าง": "Sample", "ทดลองอ่านก่อน": "Read a preview", "บอทส่ง QR พร้อมเพย์ ตามยอด แล้วตรวจสลิป ให้อัตโนมัติ": "Our bot sends a PromptPay QR for the exact amount and checks your slip automatically", "บอทส่งลิงก์ห้องอ่าน กด \"อนุญาต\" ครั้งแรก แล้วอ่านได้เลย": "The bot sends your reading room link — tap \"Allow\" the first time, then start reading", "ระบบพาไปที่ LINE ของ AKP พร้อมข้อความ สั่งซื้อ": "You'll be taken to AKP's LINE with your order message ready", "สมุดความทรงจำ ของน้อง": "A Memory Book for Your Little One", "สั่งซื้อ": "Order", "สำหรับคนที่อยากเริ่ม อยากขายได้": "For those ready to begin, ready to sell,", "สำหรับความรู้สึก ที่พูดออกมา ได้เพียงเบาๆ": "For feelings that can only be spoken in a whisper", "สิ่งที่คุณจะได้รับ": "What you'll receive", "สแกนจ่าย ส่งสลิป": "Scan to pay, send your slip", "หนังสือตัวอย่าง เล่มที่ 3": "Sample book No. 3", "หนังสือผูกกับ LINE ของคุณ เปิดอ่านซ้ำได้ ตลอด": "Your book is linked to your LINE account — read it again anytime", "หนังสือเข้าชั้นของคุณ": "The book lands on your shelf", "หนังสือเรื่องการสูญเสีย ส่วนใหญ่ จะพูดแทนคน แต่เล่มนี้ ให้น้อง เป็นคนพูดเอง": "Most books about loss speak for the people left behind. This one lets the little ones speak for themselves.", "หนังสือเล่มแรกอยู่": "its first book", "ห้องนี้รวมหนังสือ ที่ใช้ได้จริง ตั้งแต่คำพูด ปิดการขาย ไปจนถึง เรื่องราวเบื้องหลัง คนที่สร้างตัวเองได้": "This room gathers books you can truly use — from closing lines to the stories behind self-made people.", "ห้องนี้เก็บเรื่องของน้องๆ ทั้งตัวที่ยังอยู่ ข้างเรา และตัวที่รออยู่ ที่สะพานสายรุ้ง อ่านแล้ว อาจมีน้ำตา แต่จะได้กำลังใจ กลับไปเสมอ": "This room keeps the stories of our little ones — those still by our side, and those waiting at the Rainbow Bridge. You may shed a tear, but you'll always leave with comfort.", "ห้องสมุด AKP — AKP Digital": "AKP Library — AKP Digital", "ห้องอ่านส่วนตัว เปิดอ่านได้ทันที บนมือถือ": "A private reading room you can open instantly on your phone", "เปลี่ยนมือถือ ก็ยังอ่านได้ แค่เข้า LINE เดิม": "New phone? Just sign in to the same LINE account and keep reading", "เร็วๆ นี้": "Coming soon", "เล่มบนชั้น": "books on the shelf", "และอยากมีรายได้ เป็นของตัวเอง": "and ready to earn an income of their own", "แวะกลับมาอีกครั้งนะคะ": "Please come back and visit again soon.", "— ห้องสมุด AKP": "— AKP Library", "💌 รับจดหมายของคุณ": "💌 Receive your letter", "📖 สั่งซื้อเล่มนี้": "📖 Order this book", "📚 ทั้งห้องสมุด": "📚 Whole library", "🔔 แจ้งฉันเมื่อเปิดขาย": "🔔 Notify me when it's available", "อ่านเป็นภาษา": "Read in", "เลือกเล่มที่ใจอยากอ่าน": "Choose the book your heart wants to read,", "แล้วค่อยๆ หยิบออกมาจากชั้น": "and gently take it from the shelf.", "เรื่องเดียวกัน": "One story,", "เดินทางไปถึงหัวใจคนทั่วโลก": "travelling to hearts around the world.", "แตะปกเพื่อเปลี่ยนภาษาของหนังสือบนชั้น": "Tap a cover to change the language of the books on the shelf.", "{n} ภาษา": "{n} languages", "ฉบับภาษาไทย": "Thai edition", "ซื้อแล้ว หรือมีโค้ดจากการ์ด?": "Already bought, or have a code from a card?", "บาท": "THB", "จดหมายจากสะพานสายรุ้ง": "A Letter from the Rainbow Bridge", "จดหมายจากหัวใจที่ไม่มีเสียง": "Letters from the Quiet Heart"}, "el": {"ห้องสมุดof Feelings": "The Library<em> of Feelings</em>"}, "title": "AKP Library — AKP Digital", "desc": "The AKP Digital library. Choose the room your heart wants to read, and start reading the moment you order."};</script><script src="/lang.js?v=2612b"></script>
 </head>
 <body>
 
@@ -509,13 +551,11 @@
 
     <main class="paper-room">
       <div class="stage">
-        <img class="deco d-lamp" src="img/lib/v2-lamp.webp?v=2" alt="" aria-hidden="true">
-        <img class="deco d-vase" src="img/lib/v2-vase.webp?v=2" alt="" aria-hidden="true">
-        <img class="deco d-cat" src="img/lib/v2-cat.webp?v=2" alt="" aria-hidden="true">
         <img class="deco d-fbl" src="img/lib/v2-flowers.webp?v=2" alt="" aria-hidden="true">
         <img class="deco d-fr" src="img/lib/v2-flowers.webp?v=2" alt="" aria-hidden="true">
 
         <div class="hero lib-head">
+          <img class="deco d-vase" src="img/lib/v2-vase.webp?v=2" alt="" aria-hidden="true">
           <p class="eyebrow"><img class="twig" src="img/lib/twig-l.webp" alt="" aria-hidden="true"> AKP Digital · Pet Universe <img class="twig" src="img/lib/twig-r.webp" alt="" aria-hidden="true"></p>
           <h1 class="hero-title">ห้องสมุด<em>of Feelings</em></h1>
           <div class="orn"><span></span><svg class="pawi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="14" cy="27" rx="6.5" ry="8.5"/><ellipse cx="25" cy="16" rx="6.5" ry="8.5"/><ellipse cx="39" cy="16" rx="6.5" ry="8.5"/><ellipse cx="50" cy="27" rx="6.5" ry="8.5"/></svg><span></span></div>
@@ -527,6 +567,8 @@
         </div>
 
         <div class="case-wrap">
+          <img class="deco d-lamp" src="img/lib/v2-lamp.webp?v=2" alt="" aria-hidden="true">
+          <img class="deco d-cat" src="img/lib/v2-cat.webp?v=2" alt="" aria-hidden="true">
           <div class="case-medal"><svg class="pawi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="14" cy="27" rx="6.5" ry="8.5"/><ellipse cx="25" cy="16" rx="6.5" ry="8.5"/><ellipse cx="39" cy="16" rx="6.5" ry="8.5"/><ellipse cx="50" cy="27" rx="6.5" ry="8.5"/></svg></div>
           <div class="bookcase" id="bookcase"></div>
         </div>
@@ -535,6 +577,7 @@
           <section class="world">
             <div class="world-head"><span class="post-lines"></span><h2 class="world-title">One story, <em style="white-space:nowrap">27 languages</em></h2><img class="stamp" src="img/lib/stamp.webp" alt="" aria-hidden="true"></div>
             <p class="world-sub"><span class="nb">เรื่องเดียวกัน</span> <span class="nb">เดินทางไปถึงหัวใจคนทั่วโลก</span> <span class="nb">แตะปกเพื่อเปลี่ยนภาษาของหนังสือบนชั้น</span></p>
+            <div class="world-tabs"><button type="button" class="wtab on" data-b="rainbow" onclick="setWorldBook('rainbow')">จดหมายจากสะพานสายรุ้ง</button><button type="button" class="wtab" data-b="quiet" onclick="setWorldBook('quiet')">จดหมายจากหัวใจที่ไม่มีเสียง</button></div>
             <div class="world-row">
               <button class="w-arrow" type="button" onclick="worldScroll(-1)" aria-label="ก่อนหน้า">‹</button>
               <div class="world-track" id="worldTrack"><div class="world-belt" id="worldBelt"></div></div>
@@ -723,12 +766,24 @@ function startSlides() {
 /* ===== ฉบับหลายภาษา (ชั้นออกแบบ · ไม่แตะข้อมูล BOOKS) ===== */
 const LANG_NAMES = {th:'ไทย',en:'English',ja:'日本語',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano','pt-BR':'Português',nl:'Nederlands',sv:'Svenska',da:'Dansk',nb:'Norsk',fi:'Suomi',pl:'Polski',cs:'Čeština',hu:'Magyar',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',hi:'हिन्दी',id:'Bahasa Indonesia',ms:'Bahasa Melayu',vi:'Tiếng Việt'};
 const ALL_L = Object.keys(LANG_NAMES);
+const LANG_TH = {th:'ไทย',en:'อังกฤษ',ja:'ญี่ปุ่น',ko:'เกาหลี','zh-CN':'จีนตัวย่อ','zh-TW':'จีนตัวเต็ม',de:'เยอรมัน',fr:'ฝรั่งเศส',es:'สเปน',it:'อิตาลี','pt-BR':'โปรตุเกส (บราซิล)',nl:'ดัตช์',sv:'สวีเดน',da:'เดนมาร์ก',nb:'นอร์เวย์',fi:'ฟินแลนด์',pl:'โปแลนด์',cs:'เช็ก',hu:'ฮังการี',el:'กรีก',ru:'รัสเซีย',tr:'ตุรกี',ar:'อาหรับ',hi:'ฮินดี',id:'อินโดนีเซีย',ms:'มาเลย์',vi:'เวียดนาม'};
+const LANG_EN = {th:'Thai',en:'English',ja:'Japanese',ko:'Korean','zh-CN':'Chinese (Simplified)','zh-TW':'Chinese (Traditional)',de:'German',fr:'French',es:'Spanish',it:'Italian','pt-BR':'Portuguese (Brazil)',nl:'Dutch',sv:'Swedish',da:'Danish',nb:'Norwegian',fi:'Finnish',pl:'Polish',cs:'Czech',hu:'Hungarian',el:'Greek',ru:'Russian',tr:'Turkish',ar:'Arabic',hi:'Hindi',id:'Indonesian',ms:'Malay',vi:'Vietnamese'};
+function langLabel(l) { return (window.AKP_LANG === 'en' ? LANG_EN : LANG_TH)[l] || LANG_NAMES[l]; }
+
 const EDITIONS = {
   quiet:   { dir: '../reading-room-k7p2/qh/cv/', langs: ALL_L },
   rainbow: { dir: '../reading-room-k7p2/rb/cv/', langs: ALL_L, th: 'book-rainbow-th.png' }
 };
 function langsOf(b) { return (EDITIONS[b.id] || {}).langs || ['th']; }
+/* ม็อกอัพจริงต่อภาษา (มีภาษาไหนใช้ภาษานั้น · ไม่มีใช้ปกเรียบของภาษานั้น) */
+const MOCKUPS = {
+  rainbow: { th: 'img/lib/mk-rainbow-th.webp', en: 'img/lib/mk-rainbow-en.webp' },
+  quiet:   { th: 'img/lib/mk-quiet.webp', en: 'img/lib/mk-quiet.webp' },
+  'mini-letter': { '*': 'img/lib/mk-letter.webp' }
+};
+function mockupFor(b, lg) { const m = MOCKUPS[b.id]; return m ? (m[lg] || m['*'] || '') : ''; }
 function coverFor(b, lg) {
+  const mk = mockupFor(b, lg); if (mk) return mk;
   const e = EDITIONS[b.id];
   if (!e) return b.cover;
   const L = e.langs.includes(lg) ? lg : (e.langs.includes('en') ? 'en' : e.langs[0]);
@@ -762,7 +817,7 @@ function bookcaseHTML(list) {
   return rows.map((r, ri) => `<div class="case-row">${ri === 0 ? '<img class="row-deco rd-l" src="img/lib/v2-lantern.webp" alt="" aria-hidden="true"><img class="row-deco rd-r" src="img/lib/v2-jar.webp?v=2" alt="" aria-hidden="true">' : ''}${r.map(b => {
       const src = coverFor(b, BOOK_LANG);
       const soon = b.price == null ? '<span class="soon">เร็วๆ นี้</span>' : '';
-      const cv = src ? `<div class="bk3-cover"><img src="${esc(src)}" alt="${esc(b.title)}" loading="lazy" onerror="this.parentNode.classList.add('blank');this.outerHTML='<b>${esc(b.title)}</b>'">${soon}</div>`
+      const cv = src ? `<div class="bk3-cover${mockupFor(b, BOOK_LANG) ? ' mk' : ''}"><img src="${esc(src)}" alt="${esc(b.title)}" loading="lazy" onerror="this.parentNode.classList.add('blank');this.outerHTML='<b>${esc(b.title)}</b>'">${soon}</div>`
                      : `<div class="bk3-cover blank"><b>${th(b.title)}</b>${soon}</div>`;
       return `<div class="bk3" onclick="go({book:'${b.id}'})">${cv}</div>`; }).join('')}</div>
     <div class="case-plank"></div>
@@ -773,16 +828,25 @@ function bookcaseHTML(list) {
         <span class="tc-lang ${n > 1 ? '' : 'one'}">${n > 1 ? '🌐 ' + th(n + ' ภาษา') : th('ฉบับภาษาไทย')}</span></div>`; }).join('')}</div>`).join('<div class="case-gap"></div>');
 }
 function worldScroll(d) { const t = $('worldTrack'); t.scrollBy({ left: d * t.clientWidth * 0.8, behavior: 'smooth' }); }
+let WORLD_BOOK = 'rainbow';
+function worldCover(id, l) {
+  if (id === 'rainbow' && l === 'th') return MOCKUPS.rainbow.th;
+  return EDITIONS[id].dir + l + '.jpg';
+}
 function worldHTML() {
-  const L = EDITIONS.quiet.langs;
-  const one = L.map(l => `<div class="wcv ${l === BOOK_LANG ? 'on' : ''}" onclick="setBookLang('${l}',true)"><img src="${EDITIONS.quiet.dir + l}.jpg" alt="${esc(LANG_NAMES[l])}" loading="lazy"><span>${esc(LANG_NAMES[l])}</span></div>`).join('');
-  return one;
+  const L = EDITIONS[WORLD_BOOK].langs;
+  return L.map(l => `<div class="wcv ${l === BOOK_LANG ? 'on' : ''}" onclick="setBookLang('${l}',true)"><img src="${worldCover(WORLD_BOOK, l)}" alt="${esc(LANG_NAMES[l])}" loading="lazy"><span>${esc(langLabel(l))}</span></div>`).join('');
+}
+function setWorldBook(id) {
+  WORLD_BOOK = id;
+  document.querySelectorAll('.wtab').forEach(t => t.classList.toggle('on', t.dataset.b === id));
+  $('worldBelt').innerHTML = worldHTML(); $('worldTrack').scrollLeft = 0;
 }
 
 /* ---- วาดหน้าแรก ---- */
 function renderHome() {
-  $('langName').textContent = LANG_NAMES[BOOK_LANG];
-  $('langMenu').innerHTML = ALL_L.map(l => `<button type="button" class="${l === BOOK_LANG ? 'on' : ''}" onclick="setBookLang('${l}')">${esc(LANG_NAMES[l])}</button>`).join('');
+  $('langName').textContent = langLabel(BOOK_LANG);
+  $('langMenu').innerHTML = ALL_L.map(l => `<button type="button" class="${l === BOOK_LANG ? 'on' : ''}" onclick="setBookLang('${l}')" data-i-skip><b>${esc(langLabel(l))}</b>${l === 'th' || l === 'en' ? '' : `<small>${esc(LANG_NAMES[l])}</small>`}</button>`).join('');
   $('bookcase').innerHTML = bookcaseHTML(BOOKS);
   $('worldBelt').innerHTML = worldHTML();
   $('cardSection').innerHTML = cardHTML(true);
