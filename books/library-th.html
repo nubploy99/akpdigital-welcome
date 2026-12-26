@@ -237,6 +237,11 @@
     .desk-room { display: inline-block; font-size: 14px; font-weight: 600; color: var(--cream); background: var(--wood); border-radius: 50px; padding: 5px 14px; margin-bottom: 14px; }
     .desk h1 { font-family: 'Noto Serif Thai', serif; font-weight: 400; font-size: clamp(30px, 5vw, 42px); color: var(--heading); line-height: 1.4; }
     .desk .tagline { font-family: 'Noto Serif Thai', serif; font-weight: 300; font-size: 20px; color: var(--title); margin-top: 8px; line-height: 1.7; }
+    @media(max-width:480px){.book-hero-content .eyebrow{letter-spacing:.12em;white-space:nowrap;font-size:12px}}
+    .poem-th{margin-top:22px;text-align:center;color:#4a3020}
+    .poem-th p{margin:0 0 18px;font-size:19px;line-height:1.9}
+    .poem-th p:first-child{font-size:23px;color:#9a5b2e}
+    .poem-th .pl{display:block;white-space:nowrap}
     .desk .desc p { font-size: 18px; line-height: 1.95; color: var(--body); margin-top: 16px; }
     .get-box {
       background: var(--cream); border: 1px solid rgba(122,78,24,0.2); border-radius: 6px;
@@ -729,6 +734,7 @@ const BOOKS = [
       'หนังสือเรื่องการสูญเสีย ส่วนใหญ่ จะพูดแทนคน แต่เล่มนี้ ให้น้อง เป็นคนพูดเอง'
     ],
     cover: 'book-rainbow-th.png', price: 299, sample: '', loved: true,
+    poemTh: [["ถ้าความคิดถึงเดินทางได้"], ["จดหมายฉบับนี้คงเป็นฉบับแรก", "ที่หนูอยากส่งถึงแม่..."], ["ในวันที่ความเงียบ... ส่งเสียงดัง", "แต่ไม่มีใครได้ยิน..."], ["หนูอยากให้แม่รู้ว่า", "แม่ไม่ได้อยู่คนเดียว", "ในความเงียบนั้นหรอกนะ"], ["หนูอยากให้จดหมายฉบับนี้", "ทำหน้าที่แทนเสียงของหนู"], ["และพาความรักกับความคิดถึง", "เดินทางกลับไปหาแม่", "อีกครั้ง..."], ["ถ้าแม่ได้ยินเสียงลมพัดเบา ๆ", "อยู่ข้างหน้าต่างสักวันหนึ่ง..."], ["นั่นอาจเป็นจดหมายของหนู", "ที่กำลังเดินทางกลับไปหาแม่"]],   // คำโปรยจาก Drive (เอกสาร "คำโปรย") แสดงเฉพาะหน้าภาษาไทย
     hero: 'video-windchime.mp4',          // วิดีโอหัวหน้า (ชุดเดียวกับหน้าอังกฤษ)
     letter: 'letter-mockup.png',          // ภาพจดหมายเต็มจอ
     gallery: ['video-flipbook.mp4', 'mockup-rainbow-1.png', 'mockup-rainbow-2.png', 'mockup-rainbow-3.png', 'mockup-rainbow-4.png', 'mockup-rainbow-5.png'] },
@@ -851,7 +857,7 @@ const MOCKUPS = {
   quiet:   { th: 'img/lib/mk-quiet.webp', en: 'img/lib/mk-quiet.webp' },
   'mini-letter': { '*': 'img/lib/mk-letter.webp' }
 };
-function mockupFor(b, lg) { const m = MOCKUPS[b.id]; return m ? (m[lg] || m['*'] || '') : ''; }
+function mockupFor(b, lg) { const k = MK_SET[b.id]; if (k) return `img/mk/${k.d}-${k.shelf}-${ALL_L.includes(lg) ? lg : 'en'}.webp`; const m = MOCKUPS[b.id]; return m ? (m[lg] || m['*'] || '') : ''; }
 function coverFor(b, lg) {
   const mk = mockupFor(b, lg); if (mk) return mk;
   const e = EDITIONS[b.id];
@@ -881,8 +887,12 @@ const STORE = { rainbow: { url: 'https://akpdigital.gumroad.com/l/yhykr', price:
 const SAMPLE_DIR = { rainbow: 'rb', quiet: 'qh' };
 function samplesFor(b) { const d = SAMPLE_DIR[b.id]; return d && BOOK_LANG !== 'th' && ALL_L.includes(BOOK_LANG) ? [1, 2, 3, 4].map(i => `img/sample/${d}/${BOOK_LANG}-${i}.webp`) : []; }
 /* ม็อกอัพหน้าเล่ม ต่อภาษา (ภาษาไหนยังไม่มีม็อกอัพ ใช้ปกของภาษานั้นไปก่อน) */
+/* ม็อกอัพชุดมาตรฐาน (ฉากของพี่อุ่นใหญ่ · วางชื่อเรื่องแต่ละภาษาลงบนปก) อยู่ที่ img/mk/<เล่ม>-<ฉาก>-<ภาษา>.webp */
+const MK_SET = { rainbow: { d: 'rb', s: ['s4', 's6', 's3', 's2'], shelf: 's3' }, quiet: { d: 'qh', s: ['s1', 's5'], shelf: 's5' } };
+function mkLang() { return ALL_L.includes(BOOK_LANG) ? BOOK_LANG : 'en'; }
 function galleryFor(b) {
-  if (b.id === 'rainbow') return BOOK_LANG === 'en' ? b.gallery : BOOK_LANG === 'th' ? [MOCKUPS.rainbow.th] : [EDITIONS.rainbow.dir + BOOK_LANG + '.jpg'];
+  const m = MK_SET[b.id];
+  if (m) { const g = m.s.map(x => `img/mk/${m.d}-${x}-${mkLang()}.webp`); return BOOK_LANG === 'en' && b.id === 'rainbow' ? g.concat(['video-flipbook.mp4']) : g; }
   const one = coverFor(b, BOOK_LANG); return one ? [one] : [];
 }
 let LB = [], LBI = 0;
@@ -974,7 +984,8 @@ function renderBook(id) {
       <h1>${th(b.title)}</h1>
       ${b.tagline ? `<p class="tagline">${th(b.tagline)}</p>` : ''}
       ${getBox}
-      <div class="desc">${(b.desc || []).map(p => `<p>${th(p)}</p>`).join('')}</div>
+      ${!INTL && b.poemTh ? `<div class="poem-th">${b.poemTh.map(st => `<p>${st.map(l => `<span class="pl">${esc(l)}</span>`).join('')}</p>`).join('')}</div>`
+        : `<div class="desc">${(b.desc || []).map(p => `<p>${th(p)}</p>`).join('')}</div>`}
       <div class="get-box"><h3>สิ่งที่คุณจะได้รับ</h3><ul>${(INTL ? [FX.g1, FX.g2, FX.g3].map(esc) : YOU_GET.map(th)).map(t => `<li>${t}</li>`).join('')}</ul></div>
       ${sampleBtn ? `<div class="buy-row">${sampleBtn}</div>` : ''}
     </div>`;
