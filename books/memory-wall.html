@@ -125,11 +125,11 @@ window.AKP_I18N = {"src":"th","t":{
 "อยากให้น้องของคุณ อยู่บนกำแพงนี้ด้วยไหม":"Would you like your little one on this wall too?",
 "ฝากความทรงจำของน้อง ♡":"Leave a memory ♡",
 "อีกไม่นาน":"Coming soon",
-"สวนความทรงจำของน้อง":"Your Little One's Memory Garden",
+
 "อีกไม่นาน... น้องแต่ละตัวจะมีมุมเล็กๆ ของตัวเอง":"Soon, each little one will have a small corner of their own,",
 "ที่เก็บรูป เรื่องราว และจดหมายถึงน้องไว้ด้วยกัน":"keeping their photos, stories and letters together,",
 "ให้คนที่รักน้อง แวะมาเยี่ยมได้เสมอ":"where everyone who loves them can always visit.",
-"ให้เราบอกคุณ เมื่อสวนเปิด ♡":"Let me know when it opens ♡",
+"ให้เราบอกคุณ เมื่อ Memory Garden เปิด ♡":"Let me know when it opens ♡",
 "ทุกความทรงจำ คือส่วนหนึ่งของหัวใจ ที่ไม่เคยจากไป":"Every memory is a part of the heart that never leaves.",
 "↩ กลับสู่ AKP Digital":"↩ Back to AKP Digital","© AKP Digital · ห้องสมุดแห่งความรู้สึก":"© AKP Digital · The Library of Feelings",
 "ฝากความทรงจำของน้อง":"Leave a memory of your little one",
@@ -198,9 +198,9 @@ window.AKP_I18N = {"src":"th","t":{
 <section class="garden" id="garden">
   <img src="cta.png" alt="" loading="lazy">
   <p class="soon">อีกไม่นาน</p>
-  <h2>สวนความทรงจำของน้อง</h2>
+  <h2>Memory Garden</h2>
   <p><span class="ln">อีกไม่นาน... น้องแต่ละตัวจะมีมุมเล็กๆ ของตัวเอง</span><span class="ln">ที่เก็บรูป เรื่องราว และจดหมายถึงน้องไว้ด้วยกัน</span><span class="ln">ให้คนที่รักน้อง แวะมาเยี่ยมได้เสมอ</span></p>
-  <p style="margin-top:20px"><a class="quiet-btn" id="gardenBtn" target="_blank" rel="noopener">ให้เราบอกคุณ เมื่อสวนเปิด ♡</a></p>
+  <p style="margin-top:20px"><a class="quiet-btn" id="gardenBtn" target="_blank" rel="noopener">ให้เราบอกคุณ เมื่อ Memory Garden เปิด ♡</a></p>
 </section>
 
 <footer>
@@ -422,7 +422,7 @@ function thaiSafe() {
 }
 function start() {
   thaiSafe();
-  $('gardenBtn').href = lineLink('อยากให้แจ้งเมื่อสวนความทรงจำของน้องเปิดค่ะ (ห้องสมุด AKP)');
+  $('gardenBtn').href = lineLink('อยากให้แจ้งเมื่อ Memory Garden เปิดค่ะ (ห้องสมุด AKP)');
   render(); openFromUrl(); load();
   if (new URLSearchParams(location.search).get('post') === '1') openPost();
 }
