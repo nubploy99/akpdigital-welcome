@@ -226,7 +226,7 @@ html[lang=en] .ln{white-space:normal;text-wrap:balance}html[lang=en] .body b,htm
 </section>
 
 
-<a class="mark" id="mark" href="#home" data-i-skip><img data-cv="rb" src="/reading-room-k7p2/qh/cv/en.jpg" alt=""><span data-i="mark"></span></a>
+<a class="mark" id="mark" href="#home" data-i-skip><img data-cv="rb" src="/books/img/cv/qh/en.jpg" alt=""><span data-i="mark"></span></a>
 
 <footer><a href="/" data-i="back">← AKP Digital</a><div data-i="foot">© AKP Digital. All rights reserved.</div></footer>
 
@@ -239,7 +239,7 @@ var QH_ROOM = {th:{lib:'/books/library-th.html',rainbow:'/books/library-th.html?
   var st=null; try{st=localStorage.getItem('akp_lang')}catch(e){}
   var lg=(st==='th'||st==='en')?st:(/(^|,)th/.test((navigator.languages||[navigator.language||'']).join(',').toLowerCase())?'th':'en');
   document.querySelectorAll('[data-room]').forEach(function(a){a.href=QH_ROOM[lg][a.getAttribute('data-room')||'lib']});
-  document.querySelectorAll('[data-cv]').forEach(function(i){var b=i.getAttribute('data-cv')||'qh';i.src='/reading-room-k7p2/'+b+'/cv/'+(lg==='th'&&b==='qh'?'th':'en')+'.jpg'});
+  document.querySelectorAll('[data-cv]').forEach(function(i){var b=i.getAttribute('data-cv')||'qh';i.src='/books/img/cv/'+b+'/'+(lg==='th'&&b==='qh'?'th':'en')+'.jpg'});
   var MK={rb:{th:'/books/quiet-heart/img/mk-rb-th.jpg',en:'/home/book-rainbow.jpg'},qh:{th:'/home/book-quiet.jpg',en:'/home/book-quiet.jpg'}};
   document.querySelectorAll('[data-mk]').forEach(function(i){i.src=MK[i.getAttribute('data-mk')][lg]});
   document.addEventListener('DOMContentLoaded',function(){

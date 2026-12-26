@@ -175,21 +175,8 @@
   <div id="app"></div>
 
   <script>
-    const products = {
-      'rainbowbridge-en': {
-        id: 'rainbowbridge-en',
-        titleTh: 'A Letter from the Rainbow Bridge',
-        titleEn: 'จดหมายจากสะพานสายรุ้ง',
-        cover: 'book-rainbow-en.png',
-        bg: '1000014923.png',
-        files: {
-          flipbook: 'https://heyzine.com/flip-book/56835756a0.html',
-          audio: null,
-          video: null,
-          audiobook: null,
-        }
-      },
-    };
+    const ENC = {"s": "m+UxZ8qXj8gNZ9F7yhCgaA==", "iv": "1HXbe2oRh09jlSpg", "c": "ocpb6Jxs1tW0sqgU9D7wSewiyNvZEi5SVuyyv9qkrHgw0ULZ3Y4ag/F4CnagX4tXy6g8Et7r2Fq0qLB3B6tgdh9gjnZu9WAAjLnzb1FKKSKV5tq3B9fibiunhE9f/EeLbU8fnRDnh6GKXQZwMj3gbGpkGNs7U1LAk2iUXGwJB2kU7pobz4ZWDnRywU+cE9CMkpt5vMA14lnLIww9b7RXo4J6lMoHkjDqB2bQhDJ74Aaw6SxcjPhtj+dLWMLEQON7u1x9LG/JGkfjrOPq2znSUSu3nyRF1SyfehsoaCOK8gMkeTW8dDFVYg6D9U604ge/s8o37UTUo+TpQXRu8BLMAA3SsC7BJv4Qi2c4FQS+hfcRqMjNIErreS+F8C/S6i4D9L5E0lBGE4vb7XfzdiaUYN5IHD9F1Xli9v4p4vS3qtb6BLDvtrVSO02P9DEEcwDJH5TdcjjvHp5LaxY="};
+    let products = {};
 
     const typeConfig = {
       flipbook:  { icon: '✉️', title: 'Open the Letter',  sub: 'A page-by-page experience' },
@@ -210,14 +197,22 @@
     const typeParam = params.get('type') || 'all';
     const token = params.get('token') || '';
 
-    // ถ้าไม่มี token ถูกต้อง ต้องใส่รหัสผ่าน
-    if (token !== 'AKP4102') {
-      const password = prompt('กรุณาใส่รหัสผ่านค่ะ\nPlease enter your access code:');
-      if (password !== 'AKP4102') {
-        document.body.innerHTML = '<div style="color:#f5ede0;text-align:center;padding:80px 24px;font-family:Cormorant Garamond,serif"><h2>Access Denied</h2><p style="margin-top:12px">รหัสผ่านไม่ถูกต้องค่ะ</p><a href="https://akpdigital.com/books/" style="color:#c9a96e;display:block;margin-top:20px">กลับสู่ AKP Digital →</a></div>';
-        throw new Error('Access denied');
-      }
+    // รหัสไม่ได้เขียนไว้ในหน้าแล้ว: ข้อมูลสินค้า/ลิงก์ถูกเข้ารหัส เปิดได้เฉพาะคนที่มีรหัส (ลิงก์ ?token= ของลูกค้า หรือพิมพ์รหัส)
+    const deny = () => { document.body.innerHTML = '<div style="color:#f5ede0;text-align:center;padding:80px 24px;font-family:Cormorant Garamond,serif"><h2>Access Denied</h2><p style="margin-top:12px">รหัสผ่านไม่ถูกต้องค่ะ</p><a href="https://akpdigital.com/books/" style="color:#c9a96e;display:block;margin-top:20px">กลับสู่ AKP Digital →</a></div>'; };
+    const b64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0));
+    async function unlock(code) {
+      try {
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(ENC.s), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(ENC.iv) }, key, b64(ENC.c));
+        return JSON.parse(new TextDecoder().decode(out));
+      } catch (e) { return null; }
     }
+    (async () => {
+    let got = token ? await unlock(token) : null;
+    if (!got) { const password = prompt('กรุณาใส่รหัสผ่านค่ะ\nPlease enter your access code:'); got = password ? await unlock(password) : null; }
+    if (!got) { deny(); return; }
+    products = got;
 
     const product = products[productId];
     const app = document.getElementById('app');
@@ -290,7 +285,8 @@
         </div>
       `;
     }
-  </script>
+    })();
+</script>
 
 <script src="/books/i18n-th.js"></script>
 <script src="/lang.js?v=2612b"></script>
