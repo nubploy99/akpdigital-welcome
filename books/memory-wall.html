@@ -1,444 +1,598 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Memory Wall — AKP Digital</title>
-<meta property="og:title" content="Memory Wall — AKP Digital">
-<meta property="og:description" content="A collection of moments, big and small. For every pawprint, every adventure, and every memory that stays with us.">
-<meta property="og:image" content="https://akpdigital.com/hero.png">
+<title>Memory Wall — ห้องสมุด AKP</title>
+<meta name="description" content="Memory Wall ที่ที่ความทรงจำของน้องได้อยู่ต่อ ทั้งน้องที่ยังอยู่ข้างเรา และน้องที่รออยู่ที่สะพานสายรุ้ง โพสต์รูปน้อง จุดเทียน แล้วแชร์ให้คนที่รักน้อง">
+<meta property="og:title" content="Memory Wall — ความทรงจำของน้อง">
+<meta property="og:description" content="ทั้งน้องที่ยังอยู่ข้างเรา และน้องที่รออยู่ที่สะพานสายรุ้ง · โพสต์รูปน้อง จุดเทียน แล้วแชร์ให้คนที่รักน้อง">
+<meta property="og:image" content="https://akpdigital.com/books/hero.png">
 <meta property="og:url" content="https://akpdigital.com/books/memory-wall.html">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://akpdigital.com/hero.png">
+<meta name="twitter:image" content="https://akpdigital.com/books/hero.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z1EV02L2ND"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-Z1EV02L2ND');
-</script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Z1EV02L2ND');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Itim&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --cream: #EADDCA; --warm: #e2d5c0; --parchment: #d9ccbb;
-    --bark: #8b6f4e; --dusk: #6b5540; --shadow: #3d2f22;
-    --gold: #c9a96e; --honey: #b8834a;
-  }
-  html { scroll-behavior: smooth; }
-  body { background: var(--cream); color: var(--shadow); font-family: 'Jost', sans-serif; font-weight: 300; overflow-x: hidden; }
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--cream:#F3E9DA;--paper:#FBF6EE;--bark:#7A5A3C;--deep:#4A3424;--gold:#C49A5E;--honey:#B8834A;--rose:#C98B7B;--ink:#3B2A1E}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:'Sarabun',sans-serif;font-size:17px;overflow-x:hidden}
+.nb{white-space:nowrap}
+a{color:inherit}
+/* แถบบน */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 96px 12px 18px;background:linear-gradient(rgba(60,40,25,.55),transparent)}
+.logo{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:#fff;text-decoration:none}
+.top nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:9px 16px;font:600 15px 'Sarabun',sans-serif;text-decoration:none;border:1.5px solid rgba(255,255,255,.6);color:#fff;background:rgba(255,255,255,.14);cursor:pointer;white-space:nowrap}
+.pill.on{background:#fff;color:var(--deep);border-color:#fff}
+/* ส่วนหัว */
+.hero{min-height:88vh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:110px 20px 60px}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(40,25,15,.45),rgba(40,25,15,.25) 45%,rgba(40,25,15,.62))}
+.hero .in{position:relative;z-index:1;color:#fff;max-width:760px}
+.eyebrow{font-size:13px;letter-spacing:.35em;text-transform:uppercase;opacity:.9}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(52px,9vw,96px);line-height:1;margin:12px 0 14px}
+.hero p.lead{font-family:'Itim',sans-serif;font-size:clamp(19px,2.4vw,23px);line-height:1.8;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hero .ln{display:block}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:15px 26px;font:700 18px 'Sarabun',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-main{background:linear-gradient(180deg,#8a5a2e,#6b4423);color:#fff;box-shadow:0 8px 22px rgba(107,68,35,.35)}
+.btn-soft{background:rgba(255,255,255,.92);color:var(--deep)}
+.btn-line{background:#06C755;color:#fff}
+/* ทำอะไรได้บ้าง */
+.how{max-width:1080px;margin:-40px auto 0;position:relative;z-index:2;padding:0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how .c{background:var(--paper);border-radius:22px;padding:22px 20px;box-shadow:0 10px 30px rgba(74,52,36,.12);text-align:center}
+.how .ic{font-size:34px}
+.how h3{font-size:20px;color:var(--deep);margin:6px 0 6px}
+.how p{font-size:16px;line-height:1.7;color:#5b4433}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+/* หัวข้อส่วน */
+.sec{max-width:1120px;margin:56px auto 0;padding:0 18px}
+.sec-h{text-align:center;margin-bottom:20px}
+.sec-h h2{font-family:'Itim',sans-serif;font-weight:400;font-size:clamp(28px,4vw,38px);color:var(--deep)}
+.sec-h p{color:#5b4433;margin-top:6px;line-height:1.7}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.tab{border-radius:999px;padding:10px 18px;font:700 16px 'Sarabun',sans-serif;border:1.5px solid #d9bf98;background:#fff;color:var(--deep);cursor:pointer}
+.tab.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+/* การ์ด */
+.grid{columns:3 280px;column-gap:16px}
+.card{break-inside:avoid;margin-bottom:16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(74,52,36,.12);cursor:pointer;position:relative;transition:transform .25s}
+.card:hover{transform:translateY(-3px)}
+.card img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;background:#eadcc8}
+.card .b{padding:14px 16px 14px}
+.card .pet{font-family:'Itim',sans-serif;font-size:22px;color:var(--deep)}
+.card .msg{font-size:16px;line-height:1.7;color:#4d3a2c;margin-top:4px}
+.card .from{font-size:14px;color:#8a6f58;margin-top:4px}
+.card .act{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.kind{font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;background:#F4EADB;color:#6b4a2e;white-space:nowrap}
+.kind.rainbow{background:#EFE6F6;color:#6a4f86}
+.mini{display:flex;gap:6px}
+.icon-btn{border:1.5px solid #e3cfb1;background:#fff;border-radius:999px;padding:7px 12px;font:700 15px 'Sarabun',sans-serif;color:var(--deep);cursor:pointer;white-space:nowrap}
+.icon-btn.lit{background:#FFF3DC;border-color:#E9C27A}
+.sample{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:var(--deep);font-size:13px;font-weight:700;border-radius:999px;padding:5px 11px}
+.empty{text-align:center;color:#6b5240;padding:20px}
+.more{display:flex;justify-content:center;margin-top:10px}
+/* สวนความทรงจำของน้อง */
+.garden{max-width:1080px;margin:64px auto 0;padding:0 18px}
+.garden .box{display:grid;grid-template-columns:1fr 1.1fr;gap:0;background:var(--paper);border-radius:26px;overflow:hidden;box-shadow:0 14px 40px rgba(74,52,36,.14)}
+.garden img{width:100%;height:100%;object-fit:cover;min-height:280px}
+.garden .t{padding:30px 28px}
+.badge{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;background:var(--deep);color:#fff}
+.garden h2{font-family:'Itim',sans-serif;font-weight:400;font-size:clamp(28px,3.6vw,36px);color:var(--deep);margin:12px 0 8px}
+.garden p{line-height:1.8;color:#4d3a2c}
+.garden ul{list-style:none;margin:14px 0 18px;display:grid;gap:9px}
+.garden li{display:flex;gap:10px;line-height:1.6}
+.garden li b{color:var(--deep)}
+@media(max-width:760px){.garden .box{grid-template-columns:1fr}.garden img{min-height:220px;max-height:260px}}
+footer{margin-top:64px;padding:34px 18px 40px;text-align:center;background:#EADBC6;color:#5b4433}
+footer .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+footer .links a{border:1.5px solid #cdb08a;border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:600;color:var(--deep)}
+/* หน้าต่าง */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(40,26,16,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.open{display:flex}
+.sheet{background:var(--paper);border-radius:24px;width:min(560px,100%);max-height:92vh;overflow:auto;position:relative;padding:26px 22px 22px}
+.x{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:999px;border:none;background:#efe3d2;font-size:20px;cursor:pointer;color:var(--deep)}
+.sheet h3{font-family:'Itim',sans-serif;font-weight:400;font-size:28px;color:var(--deep);padding-right:40px}
+.sheet .sub{color:#5b4433;line-height:1.7;margin:6px 0 14px}
+label.f{display:block;font-weight:700;color:var(--deep);margin:12px 0 6px}
+.in-t{width:100%;border:1.5px solid #dcc4a2;border-radius:14px;padding:12px 14px;font:16px 'Sarabun',sans-serif;background:#fff;color:var(--ink)}
+textarea.in-t{min-height:86px;resize:vertical}
+.drop{border:2px dashed #d2b48c;border-radius:16px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;background:#fff center/cover no-repeat;color:#6b5240;padding:14px}
+.drop.has span{display:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1;min-width:150px;border:1.5px solid #dcc4a2;border-radius:14px;padding:11px 12px;cursor:pointer;background:#fff;font-weight:600;color:var(--deep);text-align:center}
+.seg input{display:none}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--deep);border-color:var(--deep);color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;line-height:1.6;font-size:15px;color:#4d3a2c}
+.chk input{width:20px;height:20px;margin-top:3px;flex:none}
+.count{float:right;font-weight:400;color:#8a6f58;font-size:14px}
+.err{color:#a8443a;font-weight:600;margin-top:10px;min-height:1em}
+.send{width:100%;margin-top:14px}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:46px}
+/* ดูความทรงจำ */
+.view img{width:100%;border-radius:16px;display:block;max-height:58vh;object-fit:contain;background:#efe3d2}
+.view .pet{font-family:'Itim',sans-serif;font-size:30px;color:var(--deep);margin-top:12px}
+.view .msg{font-size:18px;line-height:1.8;margin-top:4px}
+.share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.share-row .btn{flex:1;min-width:140px;padding:12px 14px;font-size:16px}
+.candle-big{width:100%;margin-top:14px}
+.flame{display:inline-block;animation:fl 1.4s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:999px;padding:12px 20px;font-weight:600;z-index:200;display:none}
+  .pill .sm{display:none}
+/* แชร์แล้วได้อะไร */
+.rewards{max-width:1080px;margin:56px auto 0;padding:0 18px}
+.rw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rw{background:#fff;border-radius:22px;padding:20px;box-shadow:0 8px 24px rgba(74,52,36,.10);border:1.5px solid #f0e2cc}
+.rw .ic{font-size:34px}.rw h3{font-size:19px;color:var(--deep);margin:6px 0}.rw p{font-size:16px;line-height:1.7;color:#5b4433}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lvl span{font-size:13px;font-weight:700;border-radius:999px;padding:5px 10px;background:#FFF3DC;color:#7a5a20}
+@media(max-width:760px){.rw-grid{grid-template-columns:1fr}}
+.badge-s{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:#FFF3DC;color:#7a5a20}
+/* สมาชิก */
+.vip{max-width:1080px;margin:64px auto 0;padding:0 18px}
+.vip-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;align-items:stretch}
+.tier{border-radius:24px;padding:24px 22px;background:#fff;box-shadow:0 10px 30px rgba(74,52,36,.12)}
+.tier.gold{background:linear-gradient(160deg,#5a3e28,#7a5636);color:#fff;position:relative;overflow:hidden}
+.tier.gold::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(rgba(255,220,150,.35),transparent 70%);pointer-events:none}
+.tier h3{font-family:'Itim',sans-serif;font-weight:400;font-size:28px}
+.tier .who{font-size:15px;opacity:.9;margin-top:2px;line-height:1.6}
+.tier ul{list-style:none;margin:14px 0 18px;display:grid;gap:10px}
+.tier li{display:flex;gap:10px;line-height:1.6}
+.tier.gold li b{color:#FFE2A8}
+.tier .tag{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;background:#F4EADB;color:var(--deep)}
+.tier.gold .tag{background:#FFE2A8;color:#5a3e28}
+@media(max-width:760px){.vip-grid{grid-template-columns:1fr}}
+/* การ์ดความทรงจำ */
+.kcard{width:100%;border-radius:16px;box-shadow:0 10px 26px rgba(74,52,36,.2);margin:10px 0 12px}
+/* น้องไกด์ (ตัวการ์ตูนถือป้าย) */
+.guide{position:fixed;left:10px;bottom:10px;z-index:60;display:flex;align-items:flex-end;cursor:pointer;animation:walk 28s ease-in-out infinite;user-select:none}
+.guide svg{width:86px;height:86px;flex:none;animation:hop .6s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(60,40,20,.25))}
+.guide .sign{background:#fff;border:2.5px solid #8a5a2e;border-radius:16px;padding:9px 13px;font:700 15px 'Sarabun',sans-serif;color:var(--deep);max-width:210px;line-height:1.45;margin-bottom:54px;margin-left:-6px;box-shadow:0 6px 16px rgba(60,40,20,.18);position:relative}
+.guide .sign::before{content:"";position:absolute;left:-9px;bottom:14px;border:8px solid transparent;border-right-color:#8a5a2e;border-left:0}
+.guide .gx{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:none;background:#8a5a2e;color:#fff;font-size:13px;cursor:pointer}
+.guide.hide{display:none}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes walk{0%,8%{transform:translateX(0)}46%,58%{transform:translateX(calc(100vw - 340px))}96%,100%{transform:translateX(0)}}
+@media(max-width:560px){.guide svg{width:68px;height:68px}.guide .sign{font-size:14px;max-width:180px;margin-bottom:42px}@keyframes walk{0%,100%{transform:translateX(0)}50%{transform:translateX(calc(100vw - 290px))}}}
+@media(prefers-reduced-motion:reduce){.guide{animation:none}.guide svg{animation:none}}
 
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 24px 64px;
-    background: linear-gradient(to bottom, rgba(61,47,34,0.5) 0%, transparent 100%);
-  }
-  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-style: italic; color: var(--cream); text-decoration: none; }
-  .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
-  .nav-links a { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,240,232,0.8); text-decoration: none; transition: color 0.3s; }
-  .nav-links a:hover, .nav-links a.active { color: var(--cream); }
-  .nav-links a.active { border-bottom: 1px solid var(--gold); padding-bottom: 2px; }
-  .nav-btn { background: rgba(245,240,232,0.15); border: 1px solid rgba(245,240,232,0.4); padding: 10px 24px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--cream); cursor: pointer; transition: background 0.3s; border-radius: 40px; }
-  .nav-btn:hover { background: rgba(245,240,232,0.25); }
-
-  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
-  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
-  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(30,20,10,0.45) 0%, rgba(30,20,10,0.2) 40%, rgba(30,20,10,0.5) 100%); }
-  .hero-content { position: relative; z-index: 2; color: var(--cream); }
-  .hero-eyebrow { font-size: 10px; letter-spacing: 0.5em; text-transform: uppercase; opacity: 0.8; margin-bottom: 16px; animation: fadeUp 1s 0.3s both; }
-  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(56px, 8vw, 100px); font-weight: 300; line-height: 1; margin-bottom: 16px; animation: fadeUp 1s 0.5s both; }
-  .hero-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; animation: fadeUp 1s 0.6s both; }
-  .hero-divider-line { width: 48px; height: 1px; background: rgba(245,240,232,0.5); }
-  .hero-divider-heart { font-size: 12px; opacity: 0.7; }
-  .hero-sub { font-size: 15px; line-height: 1.8; opacity: 0.85; max-width: 480px; margin: 0 auto 12px; animation: fadeUp 1s 0.7s both; }
-  .hero-sub2 { font-size: 13px; opacity: 0.65; max-width: 420px; margin: 0 auto 48px; animation: fadeUp 1s 0.8s both; }
-  .btn-primary { display: inline-flex; align-items: center; gap: 10px; background: rgba(245,240,232,0.15); border: 1px solid rgba(245,240,232,0.6); backdrop-filter: blur(8px); padding: 16px 40px; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cream); cursor: pointer; border-radius: 40px; transition: all 0.3s; animation: fadeUp 1s 0.9s both; text-decoration: none; }
-  .btn-primary:hover { background: rgba(245,240,232,0.25); border-color: rgba(245,240,232,0.9); }
-
-  .filters { padding: 48px 64px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-  .filter-tab { padding: 10px 20px; border: 1px solid var(--parchment); background: transparent; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--dusk); cursor: pointer; border-radius: 40px; transition: all 0.3s; }
-  .filter-tab:hover, .filter-tab.active { background: var(--shadow); border-color: var(--shadow); color: var(--cream); }
-  .share-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--honey); border: none; padding: 12px 28px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--cream); cursor: pointer; border-radius: 40px; transition: background 0.3s; white-space: nowrap; }
-  .share-btn:hover { background: var(--bark); }
-
-  .gallery { padding: 40px 64px 80px; }
-  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .memory-card { background: #f2ead9; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 20px rgba(61,47,34,0.08); transition: transform 0.3s ease, box-shadow 0.3s; cursor: pointer; display: flex; flex-direction: column; }
-  .memory-card:hover { transform: translateY(-4px); box-shadow: 0 8px 40px rgba(61,47,34,0.15); }
-  .memory-card img { width: 100%; height: 240px; display: block; object-fit: cover; filter: saturate(0.9) sepia(5%); transition: filter 0.4s; }
-  .memory-card:hover img { filter: saturate(1) sepia(0%); }
-  .memory-card-body { padding: 16px 20px 20px; }
-  .memory-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: #4a3728; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-  .memory-name .heart-icon { font-size: 14px; color: var(--honey); }
-  .memory-text { line-height: 1.7; color: #6b5540; margin-bottom: 14px; font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 15px; }
-  .memory-footer { display: flex; justify-content: space-between; align-items: center; }
-  .memory-tag { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bark); display: flex; align-items: center; gap: 4px; }
-  .memory-hearts { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #b8834a; background: rgba(184,131,74,0.12); border: 1px solid rgba(184,131,74,0.3); padding: 6px 14px; border-radius: 40px; cursor: pointer; transition: all 0.2s; font-weight: 400; }
-  .memory-hearts:hover { background: rgba(184,131,74,0.25); border-color: #b8834a; color: #8b6f4e; }
-  .memory-hearts.liked { background: #fce8e8; border-color: #f0b8b8; color: #c0556a; }
-
-  .cta-section { margin: 0 64px 80px; border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 1fr 1.6fr; min-height: 420px; background: #c4a882; }
-  .cta-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; order: 2; }
-  .cta-overlay { display: none; }
-  .cta-content { padding: 56px 48px; display: flex; flex-direction: column; justify-content: center; order: 1; background: #c4a882; }
-  .cta-eyebrow { font-size: 9px; letter-spacing: 0.5em; text-transform: uppercase; color: rgba(245,240,232,0.7); margin-bottom: 20px; }
-  .cta-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 3vw, 42px); font-weight: 300; line-height: 1.1; color: #f5f0e8; margin-bottom: 16px; }
-  .cta-title em { font-style: italic; color: #f5f0e8; }
-  .cta-text { font-size: 13px; line-height: 1.9; color: rgba(245,240,232,0.75); margin-bottom: 28px; }
-  .btn-dark { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 1px solid rgba(245,240,232,0.6); padding: 12px 28px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #f5f0e8; cursor: pointer; border-radius: 40px; transition: all 0.3s; text-decoration: none; align-self: flex-start; }
-  .btn-dark:hover { background: rgba(245,240,232,0.15); border-color: #f5f0e8; }
-
-  .modal-overlay { position: fixed; inset: 0; background: rgba(30,20,10,0.6); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-  .modal-overlay.open { opacity: 1; pointer-events: all; }
-  .modal { background: var(--cream); border-radius: 16px; padding: 48px; max-width: 520px; width: 90%; position: relative; transform: translateY(24px); transition: transform 0.3s; }
-  .modal-overlay.open .modal { transform: translateY(0); }
-  .modal-close { position: absolute; top: 20px; right: 24px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--dusk); }
-  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: var(--shadow); margin-bottom: 8px; }
-  .modal-sub { font-size: 12px; color: var(--dusk); margin-bottom: 32px; line-height: 1.7; }
-  .form-group { margin-bottom: 20px; }
-  .form-label { display: block; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--bark); margin-bottom: 8px; }
-  .form-input, .form-textarea { width: 100%; background: white; border: 1px solid var(--parchment); padding: 14px 16px; font-family: 'Jost', sans-serif; font-size: 13px; color: var(--shadow); outline: none; border-radius: 8px; transition: border-color 0.3s; }
-  .form-input:focus, .form-textarea:focus { border-color: var(--bark); }
-  .form-textarea { resize: none; height: 80px; }
-  .char-count { font-size: 10px; color: var(--parchment); text-align: right; margin-top: 4px; }
-  .file-upload { border: 1px dashed var(--parchment); border-radius: 8px; padding: 32px; text-align: center; cursor: pointer; transition: border-color 0.3s, background 0.3s; background: white; }
-  .file-upload:hover { border-color: var(--bark); background: var(--warm); }
-  .file-upload-icon { font-size: 28px; margin-bottom: 8px; }
-  .file-upload-text { font-size: 12px; color: var(--dusk); }
-  .file-upload input { display: none; }
-  .form-submit { width: 100%; background: var(--shadow); border: none; padding: 16px; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cream); cursor: pointer; border-radius: 40px; transition: background 0.3s; margin-top: 8px; }
-  .form-submit:hover { background: var(--bark); }
-
-  footer { background: var(--shadow); padding: 48px 64px; display: flex; justify-content: space-between; align-items: center; }
-  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--cream); }
-  .footer-tagline { font-size: 11px; color: var(--parchment); opacity: 0.6; letter-spacing: 0.1em; }
-  .footer-copy { font-size: 10px; color: var(--parchment); opacity: 0.4; }
-
-  .share-memory-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 0.15em; color: var(--bark); background: transparent; border: none; cursor: pointer; padding: 4px 0; transition: color 0.2s; font-family: 'Jost', sans-serif; }
-  .share-memory-btn:hover { color: var(--shadow); }
-  .card-actions { display: flex; justify-content: space-between; align-items: center; }
-
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  @media (max-width: 768px) {
-    nav { padding: 20px 24px; }
-    .nav-links { display: none; }
-    .filters { padding: 32px 24px 0; flex-direction: column; align-items: flex-start; }
-    .gallery { padding: 32px 24px 60px; }
-    .gallery-grid { grid-template-columns: 1fr; }
-    .cta-section { margin: 0 24px 60px; grid-template-columns: 1fr; }
-    .cta-content { padding: 40px 32px; }
-    footer { flex-direction: column; gap: 16px; text-align: center; padding: 40px 24px; }
-    .modal { padding: 32px 24px; }
-  }
+@media(max-width:440px){.logo{display:none}.top nav{justify-content:flex-start}}
+@media(max-width:560px){.pill .lg{display:none}.pill .sm{display:inline}.top{padding:10px 96px 10px 12px}.pill{padding:8px 12px;font-size:14px}.logo{font-size:17px}.btn{padding:14px 20px;font-size:17px}}
 </style>
+<script>
+window.AKP_I18N = {"src":"th","t":{
+"Memory Wall — ห้องสมุด AKP":"Memory Wall — AKP Library",
+"📚 ห้องสมุดแห่งความรู้สึก":"📚 The Library of Feelings","📚 ห้องสมุด":"📚 Library",
+"📷 โพสต์รูปน้อง":"📷 Post your pet's photo",
+"ที่ที่ความทรงจำของน้องได้อยู่ต่อ":"A place where your little one's memories live on —",
+"ทั้งน้องที่ยังอยู่ข้างเรา":"for the ones still by our side,",
+"และน้องที่รออยู่ที่สะพานสายรุ้ง":"and the ones waiting at the Rainbow Bridge.",
+"ดูความทรงจำทั้งหมด ↓":"See all memories ↓",
+"โพสต์รูปน้อง":"Post a photo",
+"ฟรี ทั้งน้องที่ยังอยู่ข้างกัน และน้องที่จากไปแล้ว เขียนถึงน้องสั้นๆ หนึ่งประโยค":"Free — for little ones still with you and those who've passed. Add one short line about them.",
+"จุดเทียนให้น้อง":"Light a candle",
+"ส่งหัวใจ จุดเทียน":"Hearts & candles","ส่งหัวใจให้น้องที่ยังอยู่ข้างกัน จุดเทียนให้น้องที่สะพานสายรุ้ง ทุกดวงนับจริงจากคนที่แวะมา":"Send hearts to little ones still with us, light candles for those at the Rainbow Bridge — every one is real.",
+"แชร์ให้คนที่รักน้อง":"Share with those who love them",
+"ทุกความทรงจำมีลิงก์ของตัวเอง ส่งต่อใน LINE หรือ Facebook ให้ครอบครัวและเพื่อนมาจุดเทียนด้วยกัน":"Every memory has its own link — send it on LINE or Facebook so family and friends can light a candle too.",
+"ความทรงจำบนกำแพง":"Memories on the wall",
+"แตะที่รูปเพื่อเปิดดู จุดเทียน หรือแชร์":"Tap a photo to open it, light a candle, or share.",
+"ทั้งหมด":"All",
+"🌿 ยังอยู่ข้างกัน":"🌿 Still by our side",
+"🌈 รออยู่ที่สะพานสายรุ้ง":"🌈 Waiting at the Rainbow Bridge",
+"ดูเพิ่ม":"See more",
+"ตัวอย่าง":"Example",
+"ยังไม่มีความทรงจำในหมวดนี้ มาเป็นคนแรกที่แชร์น้องกันนะ":"No memories here yet — be the first to share your little one.",
+"🕯️ จุดเทียน":"🕯️ Light a candle",
+"↗ แชร์":"↗ Share",
+"สำหรับสมาชิก · เร็วๆ นี้":"For members · Coming soon",
+"สวนความทรงจำของน้อง":"Your Little One's Memory Garden",
+"หน้าส่วนตัวของน้องหนึ่งตัว ที่เก็บทุกอย่างไว้ด้วยกัน รอให้คุณกลับมาเยี่ยมได้เสมอ":"A private page for one little one, keeping everything together — always waiting for you to visit.",
+"อัลบั้มรูปของน้อง":"A photo album for your little one",
+"ตั้งแต่วันแรกที่พบกัน จนถึงวันนี้":"from the first day you met until today",
+"เรื่องเล่าและจดหมายถึงน้อง":"Stories and letters to them",
+"เขียนเก็บไว้ได้เรื่อยๆ":"written whenever you like",
+"เทียนจากครอบครัวและเพื่อน":"Candles from family and friends",
+"ส่งลิงก์ให้มาเยี่ยมน้องได้":"share the link so they can visit",
+"เตือนวันสำคัญของน้อง":"Reminders for their special days",
+"วันเกิด วันที่ได้พบกัน":"birthdays, the day you met",
+"💬 สนใจ ลงชื่อรอไว้ก่อน":"💬 Interested? Join the waitlist",
+"ส่งความทรงจำของน้อง":"Share your little one's memory",
+"รูปจะขึ้นกำแพงหลังทีมงานตรวจ ภายใน 24 ชั่วโมง":"Your photo appears on the wall after a quick review, within 24 hours.",
+"รูปน้อง":"Photo",
+"แตะเพื่อเลือกรูป":"Tap to choose a photo",
+"รูปแนวตั้งหรือสี่เหลี่ยมจะสวยที่สุด":"Portrait or square photos look best",
+"ชื่อน้อง":"Pet's name",
+"อยากบอกน้องว่า":"What you'd like to tell them",
+"น้องตอนนี้":"Right now, they are",
+"ยังอยู่ข้างกัน":"Still by my side",
+"รออยู่ที่สะพานสายรุ้ง":"Waiting at the Rainbow Bridge",
+"ชื่อคุณ (ไม่ใส่ก็ได้)":"Your name (optional)",
+"ฉันยินยอมให้แสดงรูปและข้อความนี้บน Memory Wall และให้ AKP Digital แชร์ต่อในเพจของ AKP ได้":"I agree to show this photo and message on the Memory Wall, and for AKP Digital to share it on AKP's pages.",
+"ส่งความทรงจำ 🕯️":"Share memory 🕯️",
+"กำลังส่ง...":"Sending...",
+"ส่งเรียบร้อยแล้ว":"Sent with love",
+"ขอบคุณที่แบ่งปันน้องให้เราได้รู้จัก รูปจะขึ้นกำแพงหลังตรวจเสร็จ ภายใน 24 ชั่วโมง":"Thank you for letting us meet your little one. The photo will appear after review, within 24 hours.",
+"ปิด":"Close",
+"💚 ส่งใน LINE":"💚 Send on LINE",
+"Facebook":"Facebook",
+"🔗 คัดลอกลิงก์":"🔗 Copy link",
+"คัดลอกลิงก์แล้ว":"Link copied",
+"จุดเทียนแล้ว ขอบคุณที่ส่งความคิดถึงให้น้อง":"Candle lit — thank you for sending your love",
+"© AKP Digital · ห้องสมุดแห่งความรู้สึก":"© AKP Digital · The Library of Feelings",
+"ทุกความทรงจำ คือส่วนหนึ่งของหัวใจที่ไม่เคยจากไป":"Every memory is a part of the heart that never leaves.",
+"↩ กลับสู่ AKP Digital":"↩ Back to AKP Digital",
+"กรุณาเลือกรูปน้อง":"Please choose a photo",
+"กรุณาใส่ชื่อน้องและข้อความ":"Please add the name and a message",
+"กรุณาติ๊กยินยอมก่อนส่ง":"Please tick the consent box first",
+"ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ":"Couldn't send — please try again",
+"เปิด LINE เพื่อส่งรูปน้องให้ทีมงาน":"Opening LINE to send the photo to our team","แชร์น้องแล้ว ได้อะไร":"What you get when you share","ทุกครั้งที่คุณแชร์ คนที่รักน้องจะได้แวะมาส่งความรักให้น้องด้วยกัน":"Every time you share, the people who love your little one can stop by and send love together.","การ์ดความทรงจำของน้อง":"A keepsake memory card","โพสต์เสร็จ ได้การ์ดสวยๆ ที่มีรูปและคำพูดถึงน้อง บันทึกไว้หรือลงสตอรี่ได้ทันที ฟรี":"Right after posting, get a beautiful card with their photo and your words — save it or post it to your story. Free.","ยิ่งแชร์ น้องยิ่งได้ป้ายพิเศษ":"More shares, special badges","เพื่อนกดหัวใจหรือจุดเทียนให้น้องครบตามจำนวน น้องจะได้ป้ายติดบนรูป ให้ทุกคนเห็น":"When friends send enough hearts or candles, your little one earns a badge on their photo for everyone to see.","💛 10 · เป็นที่รักของทุกคน":"💛 10 · Loved by all","🌟 50 · ดาวของกำแพง":"🌟 50 · Star of the wall","💛 เป็นที่รักของทุกคน":"💛 Loved by all","🌟 ดาวของกำแพง":"🌟 Star of the wall","ความทรงจำแห่งเดือน":"Memory of the Month","ทุกเดือน ห้องสมุด AKP จะเลือกเรื่องราวของน้องที่อบอุ่นที่สุด ไปเล่าต่อในเพจของ AKP":"Each month, AKP Library picks the warmest story and shares it on AKP's page.","ฟรีสำหรับทุกคน และพิเศษสำหรับสมาชิก":"Free for everyone, special for members","เริ่มจากโพสต์รูปน้องบนกำแพงได้เลย แล้วถ้าอยากมีบ้านส่วนตัวให้น้อง รอพบกับสวนความทรงจำได้เร็วๆ นี้":"Start by posting on the wall today. And if you'd like a private home for your little one, the Memory Garden is coming soon.","ฟรี · ใช้ได้เลยวันนี้":"Free · Available today","กำแพงความทรงจำของทุกคน":"A memory wall for everyone","โพสต์รูปน้อง พร้อมคำพูดถึงน้อง 1 ประโยค":"Post a photo with one line about them","ให้เพื่อนส่งหัวใจ และจุดเทียนให้น้อง":"Friends can send hearts and light candles","น้องมีลิงก์ของตัวเอง แชร์ใน LINE หรือ Facebook ได้":"Their own link to share on LINE or Facebook","รับการ์ดความทรงจำของน้อง ไว้ลงสตอรี่":"A keepsake card for your story","VIP · เร็วๆ นี้":"VIP · Coming soon","บ้านส่วนตัวของน้องหนึ่งตัว ที่เก็บทุกอย่างไว้ด้วยกัน รอให้คุณกลับมาเยี่ยมได้เสมอ":"A private home for one little one, keeping everything together — always waiting for you.","หน้าส่วนตัวของน้อง":"Their own page","มีชื่อ วันเกิด และเรื่องราวของน้องอยู่ในหน้าเดียว":"name, birthday and story, all in one place","จดหมายถึงน้อง":"Letters to them","เขียนเก็บไว้ได้เรื่อยๆ ในวันที่คิดถึง":"write whenever you miss them","สมุดเยี่ยมน้อง":"A visitors' book","ครอบครัวและเพื่อนมาจุดเทียน ฝากข้อความถึงน้องได้":"family and friends can light candles and leave messages","เตือนวันสำคัญทาง LINE":"LINE reminders for special days","วันเกิดน้อง วันที่ได้พบกัน":"their birthday, the day you met","สิทธิ์พิเศษสมาชิก":"Member perks","ส่วนลดหนังสือในห้องสมุด AKP และได้ขึ้นกำแพงก่อนใคร":"discounts on AKP Library books and priority on the wall","อัลบั้มรูปของน้อง":"A photo album","ตั้งแต่วันแรกที่พบกัน จนถึงวันนี้":"from the first day you met until today","🎁 การ์ดความทรงจำของน้อง สำหรับคุณ":"🎁 A keepsake card, just for you","↗ แชร์การ์ด":"↗ Share card","⬇️ บันทึกการ์ด":"⬇️ Save card","ส่งหัวใจให้น้อง":"Send a heart","จุดเทียนให้น้อง":"Light a candle","แชร์ให้คนที่รักน้อง มาส่งความรักให้น้องด้วยกัน":"Share so everyone who loves them can send love too","ส่งหัวใจแล้ว ขอบคุณที่ส่งความรักให้น้อง":"Heart sent — thank you for the love","ความทรงจำของน้อง บน Memory Wall 🕯️":"A little one's memory on the Memory Wall 🕯️","สวัสดี! โพสต์รูปน้องได้ฟรีนะ 📷":"Hi! Post your pet's photo for free 📷","แตะรูปน้อง ส่งหัวใจ ❤️ หรือจุดเทียน 🕯️ ได้":"Tap a photo to send a heart ❤️ or light a candle 🕯️","แชร์ให้เพื่อน น้องจะได้ป้ายพิเศษ 🌟":"Share with friends to earn special badges 🌟","โพสต์แล้ว รับการ์ดความทรงจำฟรี 🎁":"Post and get a free keepsake card 🎁","อยากมีบ้านส่วนตัวให้น้อง? ดูสวนความทรงจำ 🏡":"Want a private home for them? See the Memory Garden 🏡"
+},"title":"Memory Wall — AKP Library","desc":"A place where your little one's memories live on. Post a photo, light a candle, and share with those who love them."};
+</script>
+<script src="/lang.js?v=2612b" defer></script>
 </head>
 <body>
 
-<nav>
-  <a href="https://akpdigital.com/books/" class="nav-logo">AKP Digital</a>
-  <ul class="nav-links">
-    <li><a href="https://akpdigital.com/books/library.html">Library</a></li>
-    <li><a href="https://akpdigital.com/books/product-rainbow-en.html">Rainbow Bridge Letters</a></li>
-    <li><a href="#" class="active">Memory Wall</a></li>
-    <li><a href="https://akpdigital.com/books/">About</a></li>
-    <li><button class="nav-btn" onclick="openModal()">My Memory Garden</button></li>
-  </ul>
-</nav>
+<header class="top">
+  <a class="logo" href="/">AKP Digital</a>
+  <nav>
+    <a class="pill" href="library-th.html"><span class="lg">📚 ห้องสมุดแห่งความรู้สึก</span><span class="sm">📚 ห้องสมุด</span></a>
+    <a class="pill on" href="memory-wall.html">🕯️ Memory Wall</a>
+  </nav>
+</header>
 
 <section class="hero">
-  <img src="hero.png" alt="Dog and cat looking out the window together" class="hero-img">
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <p class="hero-eyebrow">Welcome to</p>
-    <h1 class="hero-title">Memory Wall</h1>
-    <div class="hero-divider">
-      <div class="hero-divider-line"></div>
-      <span class="hero-divider-heart">♥</span>
-      <div class="hero-divider-line"></div>
-    </div>
-    <p class="hero-sub">A collection of moments, big and small.</p>
-    <p class="hero-sub2">For every pawprint, every adventure,<br>and every memory that stays with us.</p>
-    <a href="#" class="btn-primary" onclick="openModal(); return false;">♥ Share a Memory</a>
-  </div>
-</section>
-
-<div class="filters reveal">
-  <div class="filter-tabs">
-    <button class="filter-tab active" onclick="filterCards(this, 'all')">🐾 All Memories</button>
-    <button class="filter-tab" onclick="filterCards(this, 'everyday')">🌿 Everyday Moments</button>
-    <button class="filter-tab" onclick="filterCards(this, 'home')">🏡 Home Life</button>
-    <button class="filter-tab" onclick="filterCards(this, 'birthday')">🎂 Birthdays</button>
-    <button class="filter-tab" onclick="filterCards(this, 'forever')">🌈 Forever Loved</button>
-  </div>
-  <button class="share-btn" onclick="openModal()">♥ Share a Memory</button>
-</div>
-
-<section class="gallery">
-  <div class="gallery-grid" id="gallery">
-    <div class="memory-card reveal" data-category="everyday">
-      <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80" alt="Mochi">
-      <div class="memory-card-body">
-        <div class="memory-name">Mochi <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"Thank you for making every day matter."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🌿 Everyday Moments</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Mochi')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>128</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="home" style="transition-delay:0.1s">
-      <img src="https://images.unsplash.com/photo-1548247416-ec66f4900b2e?w=600&q=80" alt="Lucky">
-      <div class="memory-card-body">
-        <div class="memory-name">Lucky <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"Always in my heart, never truly gone."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🏡 Home Life</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Lucky')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>94</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="forever" style="transition-delay:0.2s">
-      <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&q=80" alt="Nala">
-      <div class="memory-card-body">
-        <div class="memory-name">Nala <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"You were the sunshine on my hardest days."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🌈 Forever Loved</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Nala')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>67</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="birthday" style="transition-delay:0.1s">
-      <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600&q=80" alt="Cocoa">
-      <div class="memory-card-body">
-        <div class="memory-name">Cocoa <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"Thank you for always being by my side."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🎂 Birthdays</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Cocoa')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>52</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="everyday" style="transition-delay:0.2s">
-      <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=600&q=80" alt="Choco">
-      <div class="memory-card-body">
-        <div class="memory-name">Choco <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"I still miss that smile and the sound of your little paws."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🌿 Everyday Moments</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Choco')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>89</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="forever" style="transition-delay:0.3s">
-      <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=600&q=80" alt="Mimi">
-      <div class="memory-card-body">
-        <div class="memory-name">Mimi <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"Our little cat, forever held in memory."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🌈 Forever Loved</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Mimi')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>73</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="home" style="transition-delay:0.1s">
-      <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600&q=80" alt="Benji">
-      <div class="memory-card-body">
-        <div class="memory-name">Benji <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"A true friend, now and always."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🏡 Home Life</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Benji')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>41</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="everyday" style="transition-delay:0.2s">
-      <img src="https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=600&q=80" alt="Pudding">
-      <div class="memory-card-body">
-        <div class="memory-name">Pudding <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"The joy of this home."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🌿 Everyday Moments</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Pudding')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>116</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="memory-card reveal" data-category="birthday" style="transition-delay:0.3s">
-      <img src="https://images.unsplash.com/photo-1453227588063-bb302b62f50b?w=600&q=80" alt="Latte">
-      <div class="memory-card-body">
-        <div class="memory-name">Latte <span class="heart-icon">♥</span></div>
-        <p class="memory-text">"Happy birthday my little sunshine."</p>
-        <div class="card-actions">
-          <span class="memory-tag">🎂 Birthdays</span>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <button class="share-memory-btn" onclick="shareMemory(this, 'Latte')">↗ Share</button>
-            <button class="memory-hearts" onclick="toggleHeart(this)">♥ <span>58</span></button>
-          </div>
-        </div>
-      </div>
+  <img class="bg" src="hero.png" alt="">
+  <div class="in">
+    <p class="eyebrow">AKP Digital · Pet Universe</p>
+    <h1>Memory Wall</h1>
+    <p class="lead"><span class="ln">ที่ที่ความทรงจำของน้องได้อยู่ต่อ</span><span class="ln">ทั้งน้องที่ยังอยู่ข้างเรา</span><span class="ln">และน้องที่รออยู่ที่สะพานสายรุ้ง</span></p>
+    <div class="cta-row">
+      <button class="btn btn-main" onclick="openPost()">📷 โพสต์รูปน้อง</button>
+      <a class="btn btn-soft" href="#wall">ดูความทรงจำทั้งหมด ↓</a>
     </div>
   </div>
 </section>
 
-<div style="text-align:center; padding: 0 64px 60px;">
-  <button id="loadMoreBtn" onclick="loadMore()" style="display:flex;align-items:center;gap:10px;margin:0 auto;background:transparent;border:1px solid #d9ccbb;padding:16px 48px;font-family:Jost,sans-serif;font-size:10px;letter-spacing:0.35em;text-transform:uppercase;color:#6b5540;cursor:pointer;border-radius:40px;transition:all 0.3s;">♥ Load More Memories</button>
-</div>
+<section class="how">
+  <div class="c"><div class="ic">📷</div><h3>โพสต์รูปน้อง</h3><p id="h1"></p></div>
+  <div class="c"><div class="ic">❤️ 🕯️</div><h3>ส่งหัวใจ จุดเทียน</h3><p id="h2"></p></div>
+  <div class="c"><div class="ic">💌</div><h3>แชร์ให้คนที่รักน้อง</h3><p id="h3"></p></div>
+</section>
 
-<div class="cta-section reveal">
-  <img src="cta.png" alt="Memory garden" class="cta-img">
-  <div class="cta-overlay"></div>
-  <div class="cta-content">
-    <p class="cta-eyebrow">A quiet space, just for you</p>
-    <h2 class="cta-title">Create Your Private<br><em>Memory Garden</em></h2>
-    <p class="cta-text">A personal space to keep photos, stories, letters, and treasured moments together. Your own corner of the world — softly waiting, always.</p>
-    <a href="#" class="btn-dark">Learn More →</a>
+<section class="rewards" id="rewards">
+  <div class="sec-h"><h2>แชร์น้องแล้ว ได้อะไร</h2><p>ทุกครั้งที่คุณแชร์ คนที่รักน้องจะได้แวะมาส่งความรักให้น้องด้วยกัน</p></div>
+  <div class="rw-grid">
+    <div class="rw"><div class="ic">🎁</div><h3>การ์ดความทรงจำของน้อง</h3><p>โพสต์เสร็จ ได้การ์ดสวยๆ ที่มีรูปและคำพูดถึงน้อง บันทึกไว้หรือลงสตอรี่ได้ทันที ฟรี</p></div>
+    <div class="rw"><div class="ic">💛</div><h3>ยิ่งแชร์ น้องยิ่งได้ป้ายพิเศษ</h3><p>เพื่อนกดหัวใจหรือจุดเทียนให้น้องครบตามจำนวน น้องจะได้ป้ายติดบนรูป ให้ทุกคนเห็น</p><div class="lvl"><span>💛 10 · เป็นที่รักของทุกคน</span><span>🌟 50 · ดาวของกำแพง</span></div></div>
+    <div class="rw"><div class="ic">🌟</div><h3>ความทรงจำแห่งเดือน</h3><p>ทุกเดือน ห้องสมุด AKP จะเลือกเรื่องราวของน้องที่อบอุ่นที่สุด ไปเล่าต่อในเพจของ AKP</p></div>
   </div>
-</div>
+</section>
+
+<section class="sec" id="wall">
+  <div class="sec-h"><h2>ความทรงจำบนกำแพง</h2><p>แตะที่รูปเพื่อเปิดดู จุดเทียน หรือแชร์</p></div>
+  <div class="tabs">
+    <button class="tab on" data-k="all" onclick="setTab(this)">ทั้งหมด</button>
+    <button class="tab" data-k="alive" onclick="setTab(this)">🌿 ยังอยู่ข้างกัน</button>
+    <button class="tab" data-k="rainbow" onclick="setTab(this)">🌈 รออยู่ที่สะพานสายรุ้ง</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="more"><button class="btn btn-soft" id="moreBtn" onclick="more()" style="display:none;border:1.5px solid #d9bf98">ดูเพิ่ม</button></div>
+  <div class="cta-row"><button class="btn btn-main" onclick="openPost()">📷 โพสต์รูปน้อง</button></div>
+</section>
+
+<section class="vip" id="garden">
+  <div class="sec-h"><h2>ฟรีสำหรับทุกคน และพิเศษสำหรับสมาชิก</h2><p>เริ่มจากโพสต์รูปน้องบนกำแพงได้เลย แล้วถ้าอยากมีบ้านส่วนตัวให้น้อง รอพบกับสวนความทรงจำได้เร็วๆ นี้</p></div>
+  <div class="vip-grid">
+    <div class="tier">
+      <span class="tag">ฟรี · ใช้ได้เลยวันนี้</span>
+      <h3 style="margin-top:10px;color:var(--deep)">Memory Wall</h3>
+      <p class="who" style="color:#5b4433">กำแพงความทรงจำของทุกคน</p>
+      <ul>
+        <li>📷 <span>โพสต์รูปน้อง พร้อมคำพูดถึงน้อง 1 ประโยค</span></li>
+        <li>❤️ <span>ให้เพื่อนส่งหัวใจ และจุดเทียนให้น้อง</span></li>
+        <li>🔗 <span>น้องมีลิงก์ของตัวเอง แชร์ใน LINE หรือ Facebook ได้</span></li>
+        <li>🎁 <span>รับการ์ดความทรงจำของน้อง ไว้ลงสตอรี่</span></li>
+      </ul>
+      <button class="btn btn-main" onclick="openPost()">📷 โพสต์รูปน้อง</button>
+    </div>
+    <div class="tier gold">
+      <span class="tag">VIP · เร็วๆ นี้</span>
+      <h3 style="margin-top:10px">สวนความทรงจำของน้อง</h3>
+      <p class="who">บ้านส่วนตัวของน้องหนึ่งตัว ที่เก็บทุกอย่างไว้ด้วยกัน รอให้คุณกลับมาเยี่ยมได้เสมอ</p>
+      <ul>
+        <li>🏡 <span><b>หน้าส่วนตัวของน้อง</b> มีชื่อ วันเกิด และเรื่องราวของน้องอยู่ในหน้าเดียว</span></li>
+        <li>📸 <span><b>อัลบั้มรูปของน้อง</b> ตั้งแต่วันแรกที่พบกัน จนถึงวันนี้</span></li>
+        <li>💌 <span><b>จดหมายถึงน้อง</b> เขียนเก็บไว้ได้เรื่อยๆ ในวันที่คิดถึง</span></li>
+        <li>🕯️ <span><b>สมุดเยี่ยมน้อง</b> ครอบครัวและเพื่อนมาจุดเทียน ฝากข้อความถึงน้องได้</span></li>
+        <li>🎂 <span><b>เตือนวันสำคัญทาง LINE</b> วันเกิดน้อง วันที่ได้พบกัน</span></li>
+        <li>✨ <span><b>สิทธิ์พิเศษสมาชิก</b> ส่วนลดหนังสือในห้องสมุด AKP และได้ขึ้นกำแพงก่อนใคร</span></li>
+      </ul>
+      <a class="btn btn-soft" id="gardenBtn" target="_blank" rel="noopener">💬 สนใจ ลงชื่อรอไว้ก่อน</a>
+    </div>
+  </div>
+</section>
 
 <footer>
-  <div class="footer-logo">AKP Digital</div>
-  <p class="footer-tagline">A quiet space for stories, feelings & digital things.</p>
-  <p class="footer-copy">© AKP Digital. All rights reserved.</p>
+  <p>ทุกความทรงจำ คือส่วนหนึ่งของหัวใจที่ไม่เคยจากไป</p>
+  <div class="links"><a href="library-th.html">📚 ห้องสมุดแห่งความรู้สึก</a><a href="/">↩ กลับสู่ AKP Digital</a></div>
+  <p style="margin-top:14px;font-size:14px">© AKP Digital · ห้องสมุดแห่งความรู้สึก</p>
 </footer>
 
-<div style="text-align:center; padding: 24px 24px 48px; background: var(--cream); display:flex; flex-direction:column; align-items:center; gap:12px;">
-  <a href="https://akpdigital.com/books/library.html" style="display:inline-block; font-family:'Jost',sans-serif; font-weight:300; font-size:11px; letter-spacing:0.35em; text-transform:uppercase; color:var(--shadow); background:#ddd0bc; border:1px solid rgba(122,78,24,0.3); padding:12px 32px; border-radius:40px; text-decoration:none;">📚 The Library of Feelings</a>
-  <a href="https://akpdigital.com/books/" style="display:inline-block; font-family:'Jost',sans-serif; font-weight:300; font-size:11px; letter-spacing:0.35em; text-transform:uppercase; color:var(--shadow); background:#ddd0bc; border:1px solid rgba(122,78,24,0.3); padding:12px 32px; border-radius:40px; text-decoration:none;">↩ Return to AKP Digital</a>
+<!-- ส่งความทรงจำ -->
+<div class="ov" id="postOv" onclick="if(event.target===this)closeOv('postOv')">
+  <div class="sheet">
+    <button class="x" onclick="closeOv('postOv')" aria-label="close">✕</button>
+    <div id="postForm">
+      <h3>ส่งความทรงจำของน้อง</h3>
+      <p class="sub">รูปจะขึ้นกำแพงหลังทีมงานตรวจ ภายใน 24 ชั่วโมง</p>
+      <label class="f">รูปน้อง</label>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*" hidden onchange="pick(this)"><span style="font-size:34px">📷</span><span><b>แตะเพื่อเลือกรูป</b></span><span style="font-size:14px">รูปแนวตั้งหรือสี่เหลี่ยมจะสวยที่สุด</span></label>
+      <label class="f" for="pet">ชื่อน้อง</label>
+      <input class="in-t" id="pet" maxlength="40" autocomplete="off">
+      <label class="f" for="msg">อยากบอกน้องว่า <span class="count"><span id="cnt">0</span> / 120</span></label>
+      <textarea class="in-t" id="msg" maxlength="120" oninput="cnt.textContent=this.value.length"></textarea>
+      <label class="f">น้องตอนนี้</label>
+      <div class="seg">
+        <label><input type="radio" name="kind" value="alive" checked><span>🌿 ยังอยู่ข้างกัน</span></label>
+        <label><input type="radio" name="kind" value="rainbow"><span>🌈 รออยู่ที่สะพานสายรุ้ง</span></label>
+      </div>
+      <label class="f" for="from">ชื่อคุณ (ไม่ใส่ก็ได้)</label>
+      <input class="in-t" id="from" maxlength="40" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="consent"><span>ฉันยินยอมให้แสดงรูปและข้อความนี้บน Memory Wall และให้ AKP Digital แชร์ต่อในเพจของ AKP ได้</span></label>
+      <p class="err" id="err"></p>
+      <button class="btn btn-main send" id="sendBtn" onclick="send()">ส่งความทรงจำ 🕯️</button>
+    </div>
+    <div class="done" id="postDone" hidden>
+      <div class="big">🕯️</div>
+      <h3 style="padding:0">ส่งเรียบร้อยแล้ว</h3>
+      <p class="sub">ขอบคุณที่แบ่งปันน้องให้เราได้รู้จัก รูปจะขึ้นกำแพงหลังตรวจเสร็จ ภายใน 24 ชั่วโมง</p>
+      <p style="font-weight:700;color:var(--deep);margin-top:6px">🎁 การ์ดความทรงจำของน้อง สำหรับคุณ</p>
+      <img class="kcard" id="kcard" alt="">
+      <div class="share-row">
+        <button class="btn btn-main" onclick="shareCard()">↗ แชร์การ์ด</button>
+        <a class="btn btn-soft" style="border:1.5px solid #d9bf98" id="kdl" download="memory-card.jpg">⬇️ บันทึกการ์ด</a>
+      </div>
+      <button class="btn btn-soft" style="border:1.5px solid #d9bf98;margin-top:10px;width:100%" onclick="closeOv('postOv')">ปิด</button>
+    </div>
+  </div>
 </div>
 
-<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h2 class="modal-title">Share a Memory</h2>
-    <p class="modal-sub">Upload a photo of your pet and write one sentence about them.<br>Every memory will be reviewed before it appears on the wall.</p>
-    <div class="form-group">
-      <label class="form-label">Photo of your pet</label>
-      <div class="file-upload" onclick="document.getElementById('fileInput').click()">
-        <div class="file-upload-icon">📷</div>
-        <p class="file-upload-text">Click to upload a photo</p>
-        <p style="font-size:10px;color:var(--bark);margin-top:8px;letter-spacing:0.05em;">📐 Best with square or portrait photos</p>
-        <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this)">
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Pet name</label>
-      <input type="text" class="form-input" placeholder="e.g. Mochi">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Your memory (max 120 characters)</label>
-      <textarea class="form-textarea" placeholder="e.g. Still stealing my pillow every night." maxlength="120" oninput="updateCount(this)" id="memoryText"></textarea>
-      <p class="char-count"><span id="charCount">0</span> / 120</p>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Category</label>
-      <select class="form-input">
-        <option>🌿 Everyday Moments</option>
-        <option>🏡 Home Life</option>
-        <option>🎂 Birthdays</option>
-        <option>🌈 Forever Loved</option>
-      </select>
-    </div>
-    <button class="form-submit">Submit Memory ♥</button>
+<!-- ดูความทรงจำ -->
+<div class="ov" id="viewOv" onclick="if(event.target===this)closeView()">
+  <div class="sheet view">
+    <button class="x" onclick="closeView()" aria-label="close">✕</button>
+    <div id="viewBody"></div>
   </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="guide" id="guide" onclick="guideGo()" aria-label="guide">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><g>
+    <ellipse cx="60" cy="108" rx="30" ry="5" fill="rgba(60,40,20,.15)"/>
+    <ellipse cx="60" cy="80" rx="30" ry="24" fill="#F1D9B5"/>
+    <ellipse cx="60" cy="86" rx="16" ry="14" fill="#FBEBD3"/>
+    <rect x="38" y="94" width="10" height="14" rx="5" fill="#E8C99C"/><rect x="72" y="94" width="10" height="14" rx="5" fill="#E8C99C"/>
+    <circle cx="60" cy="48" r="28" fill="#F1D9B5"/>
+    <ellipse cx="34" cy="48" rx="10" ry="18" fill="#C99A68" transform="rotate(18 34 48)"/>
+    <ellipse cx="86" cy="48" rx="10" ry="18" fill="#C99A68" transform="rotate(-18 86 48)"/>
+    <ellipse cx="60" cy="58" rx="14" ry="11" fill="#FBEBD3"/>
+    <circle cx="49" cy="46" r="4" fill="#3B2A1E"/><circle cx="71" cy="46" r="4" fill="#3B2A1E"/>
+    <circle cx="50.5" cy="44.5" r="1.4" fill="#fff"/><circle cx="72.5" cy="44.5" r="1.4" fill="#fff"/>
+    <ellipse cx="60" cy="55" rx="4.5" ry="3.2" fill="#3B2A1E"/>
+    <path d="M55 60 Q60 65 65 60" stroke="#3B2A1E" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="42" cy="56" r="4" fill="#F5B7A5" opacity=".7"/><circle cx="78" cy="56" r="4" fill="#F5B7A5" opacity=".7"/>
+    <path d="M86 84 q16 -10 12 -26" stroke="#E8C99C" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M60 104 m-4 0 a4 4 0 1 0 8 0" fill="#E8A1A1"/>
+  </g></svg>
+  <div class="sign" id="gsign"></div>
+  <button class="gx" onclick="event.stopPropagation();guideHide()" aria-label="hide">✕</button>
 </div>
 
 <script>
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => observer.observe(el));
+/* ===== ตั้งค่า ===== */
+const CONFIG = {
+  api: '',                     // Web app URL ของ MemoryWall.gs (ใส่หลังพลอย Deploy) · ว่าง = ส่งรูปผ่าน LINE แทน
+  line: '@akpdigital'
+};
+const EN = () => window.AKP_LANG === 'en';
+const T = s => (EN() && window.AKP_T) ? window.AKP_T(s) : s;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const lineLink = text => 'https://line.me/R/oaMessage/' + encodeURIComponent(CONFIG.line) + '/?' + encodeURIComponent(text);
 
-  function openModal() { document.getElementById('modal').classList.add('open'); document.body.style.overflow = 'hidden'; }
-  function closeModal() { document.getElementById('modal').classList.remove('open'); document.body.style.overflow = ''; }
-  function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
-  function toggleHeart(btn) { const span = btn.querySelector('span'); const count = parseInt(span.textContent); span.textContent = btn.classList.toggle('liked') ? count + 1 : count - 1; }
+/* ===== น้องตัวอย่าง (ป้าย "ตัวอย่าง" · ไม่มีตัวเลขเทียน) ===== */
+const SAMPLES = [
+  { id: 's1', pet: 'Mochi', kind: 'alive', msg: 'ขอบคุณที่ทำให้ทุกวันของเรามีความหมาย', img: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80' },
+  { id: 's2', pet: 'Nala', kind: 'rainbow', msg: 'หนูคือแสงแดดในวันที่แม่เหนื่อยที่สุด', img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=600&q=80' },
+  { id: 's3', pet: 'Lucky', kind: 'rainbow', msg: 'อยู่ในใจเสมอ ไม่เคยจากไปไหนเลย', img: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=600&q=80' },
+  { id: 's4', pet: 'Pudding', kind: 'alive', msg: 'ความสุขของบ้านหลังนี้', img: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600&q=80' },
+  { id: 's5', pet: 'Mimi', kind: 'rainbow', msg: 'แมวตัวน้อยของเรา ที่ยังอยู่ในความทรงจำตลอดไป', img: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&q=80' },
+  { id: 's6', pet: 'Cocoa', kind: 'alive', msg: 'ขอบคุณที่อยู่ข้างกันเสมอนะ', img: 'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?w=600&q=80' }
+].map(x => Object.assign(x, { sample: true }));
+const SAMPLE_EN = { s1: 'Thank you for making every day matter.', s2: 'You were the sunshine on my hardest days.', s3: 'Always in my heart, never truly gone.', s4: 'The joy of this home.', s5: 'Our little cat, forever held in memory.', s6: 'Thank you for always being by my side.' };
 
-  const CARDS_PER_PAGE = 6;
-  let currentCategory = 'all';
-  let visibleCount = CARDS_PER_PAGE;
+let REAL = [], TAB = 'all', SHOW = 9;
+const LIT = (() => { try { return JSON.parse(localStorage.getItem('akp_mw_lit') || '{}'); } catch (e) { return {}; } })();
+const all = () => REAL.concat(SAMPLES);
+const msgOf = m => m.sample && EN() ? SAMPLE_EN[m.id] : m.msg;
+const loveIc = m => m.kind === 'rainbow' ? '🕯️' : '❤️';
+const loveTxt = m => m.kind === 'rainbow' ? T('จุดเทียนให้น้อง') : T('ส่งหัวใจให้น้อง');
+const badgeOf = m => m.sample ? '' : (m.candles || 0) >= 50 ? T('🌟 ดาวของกำแพง') : (m.candles || 0) >= 10 ? T('💛 เป็นที่รักของทุกคน') : '';
+const kindTxt = k => k === 'rainbow' ? T('🌈 รออยู่ที่สะพานสายรุ้ง') : T('🌿 ยังอยู่ข้างกัน');
 
-  function getFilteredCards() {
-    return Array.from(document.querySelectorAll('.memory-card')).filter(card => currentCategory === 'all' || card.dataset.category === currentCategory);
-  }
-  function renderCards() {
-    const filtered = getFilteredCards();
-    filtered.forEach((card, i) => { card.style.display = i < visibleCount ? 'block' : 'none'; });
-    document.getElementById('loadMoreBtn').style.display = visibleCount >= filtered.length ? 'none' : 'flex';
-  }
-  function filterCards(btn, category) {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    currentCategory = category;
-    visibleCount = CARDS_PER_PAGE;
-    renderCards();
-  }
-  function loadMore() {
-    visibleCount += CARDS_PER_PAGE;
-    renderCards();
-    document.querySelectorAll('.memory-card').forEach(card => { if (card.style.display !== 'none') card.classList.add('visible'); });
-  }
-  renderCards();
+function cardHTML(m) {
+  const lit = LIT[m.id];
+  const cnt = m.sample ? '' : ' ' + (m.candles || 0);
+  return `<div class="card" onclick="openView('${esc(m.id)}')">
+    ${m.sample ? `<span class="sample">${T('ตัวอย่าง')}</span>` : ''}
+    <img src="${esc(m.img)}" alt="${esc(m.pet)}" loading="lazy">
+    <div class="b"><div class="pet">${esc(m.pet)}</div><p class="msg">“${esc(msgOf(m))}”</p>${m.from ? `<p class="from">— ${esc(m.from)}</p>` : ''}${badgeOf(m) ? `<span class="badge-s">${badgeOf(m)}</span>` : ''}
+      <div class="act"><span class="kind ${m.kind}">${kindTxt(m.kind)}</span>
+        <span class="mini"><button class="icon-btn ${lit ? 'lit' : ''}" onclick="event.stopPropagation();candle('${esc(m.id)}')">${loveIc(m)}${cnt}</button><button class="icon-btn" onclick="event.stopPropagation();share('${esc(m.id)}')">↗</button></span></div></div></div>`;
+}
+function render() {
+  const list = all().filter(m => TAB === 'all' || m.kind === TAB);
+  $('grid').innerHTML = list.slice(0, SHOW).map(cardHTML).join('') || `<p class="empty">${T('ยังไม่มีความทรงจำในหมวดนี้ มาเป็นคนแรกที่แชร์น้องกันนะ')}</p>`;
+  $('moreBtn').style.display = list.length > SHOW ? '' : 'none';
+}
+function setTab(b) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b)); TAB = b.dataset.k; SHOW = 9; render(); }
+function more() { SHOW += 9; render(); }
 
-  function updateCount(el) { document.getElementById('charCount').textContent = el.value.length; }
-  function handleFile(input) {
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        const upload = input.closest('.file-upload');
-        upload.style.backgroundImage = `url(${e.target.result})`;
-        upload.style.backgroundSize = 'cover';
-        upload.style.backgroundPosition = 'center';
-        upload.querySelector('.file-upload-icon').style.display = 'none';
-        upload.querySelector('.file-upload-text').style.display = 'none';
-      };
-      reader.readAsDataURL(input.files[0]);
+/* ===== โหลดความทรงจำจริง ===== */
+async function load() {
+  if (!CONFIG.api) return;
+  try { const r = await fetch(CONFIG.api + '?action=list'); const j = await r.json(); if (j.ok) { REAL = j.items || []; render(); openFromUrl(); } } catch (e) {}
+}
+
+/* ===== ดู / แชร์ ===== */
+const byId = id => all().find(m => m.id === id);
+const linkOf = m => location.origin + location.pathname + '?m=' + encodeURIComponent(m.id);
+function openView(id) {
+  const m = byId(id); if (!m) return;
+  const lit = LIT[m.id], url = linkOf(m);
+  const txt = (EN() ? `A memory of ${m.pet} 🕯️ Light a candle for them:` : `ความทรงจำของน้อง${m.pet} 🕯️ แวะมาจุดเทียนให้น้องกันนะ`);
+  $('viewBody').innerHTML = `<img src="${esc(m.img)}" alt="${esc(m.pet)}">
+    <div class="pet">${esc(m.pet)} ${m.sample ? `<span class="kind" style="font-family:Sarabun">${T('ตัวอย่าง')}</span>` : ''}</div>
+    <p class="msg">“${esc(msgOf(m))}”</p>${m.from ? `<p class="from" style="color:#8a6f58">— ${esc(m.from)}</p>` : ''}
+    <p style="margin-top:8px"><span class="kind ${m.kind}">${kindTxt(m.kind)}</span></p>
+    ${badgeOf(m) ? `<p><span class="badge-s">${badgeOf(m)}</span></p>` : ''}
+    <button class="btn btn-main candle-big" onclick="candle('${esc(m.id)}',true)"><span class="flame">${loveIc(m)}</span> ${loveTxt(m)}${m.sample ? '' : ` · ${m.candles || 0}`}</button>
+    <p style="font-size:15px;color:#6b5240;margin-top:10px;text-align:center">${T('แชร์ให้คนที่รักน้อง มาส่งความรักให้น้องด้วยกัน')}</p>
+    <div class="share-row">
+      <a class="btn btn-line" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${T('💚 ส่งใน LINE')}</a>
+      <a class="btn btn-soft" style="border:1.5px solid #d9bf98" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a>
+      <button class="btn btn-soft" style="border:1.5px solid #d9bf98" onclick="copyLink('${esc(m.id)}')">${T('🔗 คัดลอกลิงก์')}</button>
+    </div>`;
+  $('viewOv').classList.add('open');
+  if (!m.sample) history.replaceState(null, '', '?m=' + encodeURIComponent(m.id));
+}
+function closeView() { $('viewOv').classList.remove('open'); history.replaceState(null, '', location.pathname); }
+function share(id) {
+  const m = byId(id); if (!m) return;
+  const url = linkOf(m), title = EN() ? `${m.pet} — Memory Wall` : `น้อง${m.pet} — Memory Wall`;
+  if (navigator.share) navigator.share({ title, text: EN() ? 'Light a candle for them 🕯️' : 'แวะมาจุดเทียนให้น้องกันนะ 🕯️', url }).catch(() => {});
+  else openView(id);
+}
+function copyLink(id) { const m = byId(id); navigator.clipboard && navigator.clipboard.writeText(linkOf(m)).then(() => toast(T('คัดลอกลิงก์แล้ว'))); }
+function openFromUrl() { const id = new URLSearchParams(location.search).get('m'); if (id && byId(id)) openView(id); }
+
+/* ===== จุดเทียน (นับจริง 1 เครื่อง 1 ครั้งต่อน้อง) ===== */
+async function candle(id, fromView) {
+  const m = byId(id); if (!m) return;
+  if (!LIT[id]) {
+    LIT[id] = 1; try { localStorage.setItem('akp_mw_lit', JSON.stringify(LIT)); } catch (e) {}
+    if (!m.sample && CONFIG.api) {
+      m.candles = (m.candles || 0) + 1;
+      fetch(CONFIG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'candle', id }) }).catch(() => {});
     }
   }
-  function shareMemory(btn, petName) {
-    const url = window.location.href.split('#')[0] + '?ref=share&pet=' + encodeURIComponent(petName);
-    if (navigator.share) {
-      navigator.share({ title: petName + ' — Memory Wall | AKP Digital', text: 'A memory shared with love 🐾', url: url });
-    } else {
-      navigator.clipboard.writeText(url).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = '✓ Copied!';
-        setTimeout(() => btn.textContent = orig, 2000);
-      });
-    }
+  toast(m.kind === 'rainbow' ? T('จุดเทียนแล้ว ขอบคุณที่ส่งความคิดถึงให้น้อง') : T('ส่งหัวใจแล้ว ขอบคุณที่ส่งความรักให้น้อง'));
+  render(); if (fromView) openView(id);
+}
+
+/* ===== ส่งความทรงจำ ===== */
+let IMG = '';
+function openPost() { $('postForm').hidden = false; $('postDone').hidden = true; $('err').textContent = ''; $('postOv').classList.add('open'); }
+function closeOv(id) { $(id).classList.remove('open'); }
+function pick(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    IMG = c.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(url);
+    const d = $('drop'); d.style.backgroundImage = `url(${IMG})`; d.classList.add('has');
+  };
+  img.src = url;
+}
+async function send() {
+  const pet = $('pet').value.trim(), msg = $('msg').value.trim(), from = $('from').value.trim();
+  const kind = document.querySelector('input[name=kind]:checked').value;
+  if (!IMG) return $('err').textContent = T('กรุณาเลือกรูปน้อง');
+  if (!pet || !msg) return $('err').textContent = T('กรุณาใส่ชื่อน้องและข้อความ');
+  if (!$('consent').checked) return $('err').textContent = T('กรุณาติ๊กยินยอมก่อนส่ง');
+  if (!CONFIG.api) {   // ยังไม่ได้ติดตั้งระบบหลังบ้าน → ส่งผ่าน LINE ให้ทีมงานลงให้
+    toast(T('เปิด LINE เพื่อส่งรูปน้องให้ทีมงาน'));
+    window.open(lineLink(`Memory Wall: ชื่อน้อง ${pet} · ${kind === 'rainbow' ? 'รออยู่ที่สะพานสายรุ้ง' : 'ยังอยู่ข้างกัน'} · "${msg}"${from ? ' · จาก ' + from : ''} (ยินยอมให้แสดงและแชร์) จะส่งรูปน้องตามไปในแชตนี้ค่ะ (ห้องสมุด AKP)`), '_blank');
+    return;
   }
+  const b = $('sendBtn'); b.disabled = true; b.textContent = T('กำลังส่ง...'); $('err').textContent = '';
+  try {
+    const r = await fetch(CONFIG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'submit', pet, msg, from, kind, img: IMG, consent: true }) });
+    const j = await r.json();
+    if (!j.ok) throw 0;
+    await makeCard(IMG, pet, msg, kind);
+    $('postForm').hidden = true; $('postDone').hidden = false;
+    IMG = ''; ['pet', 'msg', 'from'].forEach(i => $(i).value = ''); $('cnt').textContent = '0'; $('consent').checked = false;
+    const d = $('drop'); d.style.backgroundImage = ''; d.classList.remove('has');
+  } catch (e) { $('err').textContent = T('ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ'); }
+  b.disabled = false; b.textContent = T('ส่งความทรงจำ 🕯️');
+}
+
+/* ===== การ์ดความทรงจำ (ของขวัญหลังโพสต์) ===== */
+let CARD = '';
+async function makeCard(src, pet, msg, kind) {
+  try { await Promise.all([document.fonts.load('48px Itim'), document.fonts.load('600 30px Sarabun')]); } catch (e) {}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FBF6EE'); g.addColorStop(1, '#EADBC6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+  const bx = 90, by = 90, bw = 900, bh = 860, rr = 40;
+  x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, rr); x.clip();
+  const s = Math.max(bw / img.width, bh / img.height); x.drawImage(img, bx + (bw - img.width * s) / 2, by + (bh - img.height * s) / 2, img.width * s, img.height * s); x.restore();
+  x.strokeStyle = '#C49A5E'; x.lineWidth = 6; x.beginPath(); x.roundRect(bx, by, bw, bh, rr); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#4A3424'; x.font = '78px Itim'; x.fillText((kind === 'rainbow' ? '🌈 ' : '🌿 ') + pet, W / 2, 1050);
+  x.fillStyle = '#5b4433'; x.font = '40px Itim';
+  const words = ('“' + msg + '”').split(''); let line = '', y = 1125, lines = [];
+  for (const ch of words) { if (x.measureText(line + ch).width > 860) { lines.push(line); line = ch; } else line += ch; }
+  lines.push(line); lines.slice(0, 2).forEach((l, i) => x.fillText(l, W / 2, y + i * 56));
+  x.fillStyle = '#8a6f58'; x.font = '600 28px Sarabun'; x.fillText('Memory Wall · akpdigital.com', W / 2, 1290);
+  CARD = c.toDataURL('image/jpeg', 0.9); $('kcard').src = CARD; $('kdl').href = CARD;
+}
+async function shareCard() {
+  try {
+    const blob = await (await fetch(CARD)).blob(), file = new File([blob], 'memory-card.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: T('ความทรงจำของน้อง บน Memory Wall 🕯️') + ' ' + location.origin + location.pathname });
+  } catch (e) {}
+  const a = document.createElement('a'); a.href = CARD; a.download = 'memory-card.jpg'; a.click();
+}
+
+/* ===== น้องไกด์ถือป้าย: บอกว่าทำอะไรได้ แตะแล้วพาไปทำเลย ===== */
+const GUIDE = [
+  { t: 'สวัสดี! โพสต์รูปน้องได้ฟรีนะ 📷', go: () => openPost() },
+  { t: 'แตะรูปน้อง ส่งหัวใจ ❤️ หรือจุดเทียน 🕯️ ได้', go: () => location.hash = '#wall' },
+  { t: 'แชร์ให้เพื่อน น้องจะได้ป้ายพิเศษ 🌟', go: () => location.hash = '#rewards' },
+  { t: 'โพสต์แล้ว รับการ์ดความทรงจำฟรี 🎁', go: () => openPost() },
+  { t: 'อยากมีบ้านส่วนตัวให้น้อง? ดูสวนความทรงจำ 🏡', go: () => location.hash = '#garden' }
+];
+let GI = 0, GT;
+function guideShow() { $('gsign').textContent = T(GUIDE[GI].t); }
+function guideGo() { GUIDE[GI].go(); }
+function guideHide() { $('guide').classList.add('hide'); clearInterval(GT); try { sessionStorage.setItem('akp_mw_guide', 'off'); } catch (e) {} }
+function guideStart() {
+  try { if (sessionStorage.getItem('akp_mw_guide') === 'off') return guideHide(); } catch (e) {}
+  guideShow(); GT = setInterval(() => { GI = (GI + 1) % GUIDE.length; guideShow(); }, 5000);
+}
+
+let tt; function toast(s) { const t = $('toast'); t.textContent = s; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2400); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeOv('postOv'); closeView(); } });
+
+/* ===== เริ่ม ===== */
+function start() {
+  $('h1').textContent = T('ฟรี ทั้งน้องที่ยังอยู่ข้างกัน และน้องที่จากไปแล้ว เขียนถึงน้องสั้นๆ หนึ่งประโยค');
+  $('h2').textContent = T('ส่งหัวใจให้น้องที่ยังอยู่ข้างกัน จุดเทียนให้น้องที่สะพานสายรุ้ง ทุกดวงนับจริงจากคนที่แวะมา');
+  $('h3').textContent = T('ทุกความทรงจำมีลิงก์ของตัวเอง ส่งต่อใน LINE หรือ Facebook ให้ครอบครัวและเพื่อนมาจุดเทียนด้วยกัน');
+  $('gardenBtn').href = lineLink('สนใจสวนความทรงจำของน้อง ขอลงชื่อรอไว้ก่อนค่ะ (ห้องสมุด AKP)');
+  render(); openFromUrl(); load(); guideStart();
+  if (new URLSearchParams(location.search).get('post') === '1') openPost();
+}
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 </script>
-<script src="/books/i18n-th.js"></script>
-<script src="/lang.js?v=2612b"></script>
 </body>
 </html>
