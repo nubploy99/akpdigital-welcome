@@ -859,7 +859,7 @@ function worldCover(id, l) {
 }
 function worldHTML() {
   const L = EDITIONS[WORLD_BOOK].langs;
-  return L.map(l => `<div class="wcv ${l === BOOK_LANG ? 'on' : ''}" onclick="setBookLang('${l}',true)"><img src="${worldCover(WORLD_BOOK, l)}" alt="${esc(LANG_NAMES[l])}" loading="lazy"><span>${esc(langLabel(l))}</span></div>`).join('');
+  return L.map(l => `<div class="wcv ${l === BOOK_LANG ? 'on' : ''}" onclick="setBookLang('${l}',true)"><img src="${worldCover(WORLD_BOOK, l)}" alt="${esc(LANG_NAMES[l])}" loading="lazy"><span>${esc(LANG_EN[l])}</span></div>`).join('');
 }
 function setWorldBook(id) {
   WORLD_BOOK = id;
