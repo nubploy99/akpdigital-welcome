@@ -241,7 +241,10 @@
     .poem-th{margin-top:22px;text-align:center;color:#4a3020}
     .poem-th p{margin:0 0 18px;font-size:19px;line-height:1.9}
     .poem-th p:first-child{font-size:23px;color:#9a5b2e}
-    .poem-th .pl{display:block;white-space:nowrap}
+    .poem-th .pl{display:block}
+    .poem-th p.pn{font-size:17px;color:#6b4a2e;font-style:normal}
+    .poem-th p.pn:first-of-type{font-size:inherit}
+    .poem-th .pn-paw{margin:6px 0 14px;opacity:.55;font-size:18px}
     .poem-th.intl .pl{white-space:normal;text-wrap:balance;line-break:strict}
     html[data-book-lang=ko] .poem-th.intl .pl,html[data-book-lang=ja] .poem-th.intl .pl,html[data-book-lang^=zh] .poem-th.intl .pl{word-break:keep-all;overflow-wrap:anywhere}
     html[data-book-lang=ja] .poem-th.intl p,html[data-book-lang^=zh] .poem-th.intl p{font-size:clamp(14px,4.3vw,19px)}
@@ -588,7 +591,7 @@ var s=q;if(q){try{localStorage.setItem('akp_book_lang',q);}catch(e){}}else{try{s
 var g=s;if(!g){var nl=navigator.languages||[navigator.language||'en'];for(var i=0;i<nl.length&&!g;i++)g=ok(nl[i]);}
 if(!g)g='en';window.AKP_BOOK_LANG=g;window.AKP_LIB_LANGS=L;
 try{localStorage.setItem('akp_lang',g==='th'?'th':'en');}catch(e){}
-if(g!=='th'&&g!=='en')document.write('<script src="i18n/lib-'+g+'.js?v=5"><\/script>');
+if(g!=='th'&&g!=='en')document.write('<script src="i18n/lib-'+g+'.js?v=6"><\/script>');
 document.documentElement.setAttribute('data-book-lang',g);
 var GF={th:'Itim',ja:'Zen+Maru+Gothic:wght@400;500',el:'Zen+Maru+Gothic:wght@400;500',ko:'Gowun+Dodum',ar:'Baloo+Bhaijaan+2:wght@400;500;600',hi:'Baloo+2:wght@400;500;600'};
 var fu=g==='zh-CN'?'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css':g==='zh-TW'?'https://cdn.jsdelivr.net/npm/lxgw-wenkai-tc-webfont@1.2.0/lxgwwenkaitc-regular.css':'https://fonts.googleapis.com/css2?family='+(GF[g]||'Pangolin')+(GF[g]?'':'')+'&family=Pangolin&display=swap';
@@ -684,8 +687,8 @@ var fl=document.createElement('link');fl.rel='stylesheet';fl.href=fu;document.he
       <div id="bookHero"></div>
       <div class="room-tabs" id="bookTabs"></div>
       <div class="desk" id="desk"></div>
-      <div class="section-label"><h2>ซื้อแล้ว อ่านยังไง</h2></div>
       <div id="peek"></div>
+      <div class="section-label"><h2>ซื้อแล้ว อ่านยังไง</h2></div>
       <div class="steps"><div class="steps-grid" id="steps"></div></div>
       <div class="section-label" id="moreLabel"><h2>เล่มอื่นในห้องสมุด</h2></div>
       <div class="shelf-wrap" id="moreShelf"></div>
@@ -745,6 +748,7 @@ const BOOKS = [
     title: 'จดหมายจาก หัวใจที่ไม่มีเสียง',
     tagline: 'สำหรับความรู้สึก ที่พูดออกมา ได้เพียงเบาๆ',
     desc: ['(ตัวอย่างคำโปรย) จดหมายอีกชุด จากน้องที่เคยอยู่ข้างเรา ทุกวัน แม้ไม่เคยพูด สักคำ'],
+    poemTh: [{"l": ["โลกของหนู… ไม่ได้กว้างมากหรอกนะ", "มีแค่แม่… ก็พอแล้ว"]}, {"l": ["แม่จำวันแรก​ที่เราสบตากันได้ไหมจ๊ะ...", "วินาทีนั้น โลกของหนูที่เคยเหงา...", "ก็สว่างไสว​ขึ้นมาทันตา"]}, {"l": ["ในวันที่แม่เหนื่อย... ไม่ต้องพูดอะไรก็ได้จ้ะ", "แค่ได้ยินเสียงลมหายใจ​ของกันและกัน...", "หนูก็รู้แล้วว่า​แม่รักหนูแค่ไหน"]}, {"l": ["ไม่ว่าหนูจะอยู่ที่ไหน", "ขอให้แม่รู้ไว้นะจ๊ะ…", "ทุกวันที่มีแม่อยู่ข้างๆ", "คือวันที่หนู​มีความสุขที่สุดเลย"]}, {"n": 1, "l": ["สมุดภาพสีน้ำมันเล่มนี้", "เล่าเรื่องราวของน้องตัวเล็ก", "ตั้งแต่วันแรกที่ได้พบกัน", "จนถึงวันที่เดินทาง​ไปรอที่สะพานสายรุ้ง"]}, {"n": 1, "l": ["ทุกหน้า​คือภาพวาดสีน้ำมันอบอุ่น", "คู่กับถ้อยคำจากหัวใจของน้อง", "ที่อยากบอกแม่...", "แม้ไม่เคยพูดออกมาสักคำ"]}],   // คำโปรยจากถ้อยคำในเล่ม (Drive) + บอกว่าเป็นสมุดภาพสีน้ำมัน
     cover: 'img/cv/qh/th.jpg', price: 299, sample: '', loved: true },
   { id: 'mini-letter', room: 'pet', code: 'BOOK-MINI-TH', mock: true,
     title: 'จดหมาย ฉบับเล็ก',
@@ -885,6 +889,7 @@ function pickLang() {
 let BOOK_LANG = window.AKP_BOOK_LANG || pickLang();
 const FX = Object.assign({"buy": "Get this book", "peek": "Take a peek inside", "peekHint": "Tap a page to see it up close", "pdfOnly": "Or just the PDF edition", "buyNote": "Secure checkout in USD through our international store", "soon": "Coming soon in your language", "notify": "Tell me when it's ready", "thaiOnly": "For now, this book is available in Thai only", "getH": "When your letter arrives", "g1": "Your letters are waiting for you the moment you check out", "g2": "Read them on your phone, tablet or computer, whenever your heart is ready", "g3": "Yours to keep, to return to every time you miss them", "s1t": "Tap “Get this book”", "s1d": "You'll be taken to our secure international checkout", "s2t": "Pay by card", "s2d": "Currency and receipts are handled for you", "s3t": "Start reading", "s3d": "Your download link arrives by email right away", "how": "How it works"}, (window.AKP_LIB_X || {}).fx || {});
 const INTL = BOOK_LANG !== 'th';
+const POEM_QH = BOOK_LANG === 'en' ? [{"l": ["My world isn't vast at all…", "having you, Mom, is everything to me."]}, {"l": ["Do you remember the first time our eyes met, Mom?", "In that very second,", "my lonely world was suddenly filled with light."]}, {"l": ["On your tired days, Mom, we don't need words…", "just the sound of us breathing together", "tells me everything about your love."]}, {"l": ["No matter where I am, please know this, Mom…", "every single day with you by my side", "has been the happiest day of my life."]}, {"n": 1, "l": ["This oil-painted picture book", "follows a little one's story,", "from the very first day you met", "to the day they went ahead to wait at the Rainbow Bridge."]}, {"n": 1, "l": ["Every page is a warm oil painting,", "paired with words from your little one's heart —", "everything they wanted to tell you,", "even though they never said a word."]}] : ((window.AKP_LIB_X || {}).poemQh || null);
 const POEM_RB = BOOK_LANG === 'en' ? [["If longing could travel,"], ["this would be the very first letter", "I'd send to you, Mom..."], ["On the days when silence speaks so loudly,", "yet no one else can hear..."], ["I want you to know", "you are not alone in that silence."], ["I want this letter to speak for me,", "and carry my love and longing", "back to you once more..."], ["And if one day", "you hear a gentle breeze by the window..."], ["perhaps that is my letter", "finding its way back to you."]] : ((window.AKP_LIB_X || {}).poemRb || null);
 /* ร้านต่างประเทศ: กดแล้วไปหน้าจ่ายเงินทันที (ฉบับ Flipbook + PDF) */
 const STORE = { rainbow: { url: 'https://akpdigital.gumroad.com/l/yhykr', price: '$39.90', alt: { url: 'https://akpdigital.gumroad.com/l/nzwglt', price: '$29.90' } } };
@@ -899,6 +904,14 @@ function galleryFor(b) {
   const m = MK_SET[b.id];
   if (m) { const g = m.s.map(x => `img/mk/${m.d}-${x}-${mkLang()}.webp`); return BOOK_LANG === 'en' && b.id === 'rainbow' ? g.concat(['video-flipbook.mp4']) : g; }
   const one = coverFor(b, BOOK_LANG); return one ? [one] : [];
+}
+function poemOf(b) { return INTL ? (b.id === 'rainbow' ? POEM_RB : b.id === 'quiet' ? POEM_QH : null) : b.poemTh; }
+/* ย่อหน้าเป็น [บรรทัด] หรือ {l:[บรรทัด], n:1 = ส่วนบอกเล่ม} · ไทยตัดบรรทัดเฉพาะช่องว่าง */
+function poemHTML(P) {
+  let noteStarted = false;
+  return P.map(st => { const n = !Array.isArray(st) && st.n, L = Array.isArray(st) ? st : st.l;
+    const pre = n && !noteStarted ? (noteStarted = true, '<div class="pn-paw" aria-hidden="true">🐾</div>') : '';
+    return pre + `<p class="${n ? 'pn' : ''}">${L.map(l => `<span class="pl">${INTL ? esc(l) : l.split(' ').map(w => w.split('\u200b').map(x => `<span class="nb">${esc(x)}</span>`).join('<wbr>')).join(' ')}</span>`).join('')}</p>`; }).join('');
 }
 let LB = [], LBI = 0;
 function lbOpen(i) { LBI = i; $('lbImg').src = LB[i]; $('lb').classList.add('open'); }
@@ -989,7 +1002,7 @@ function renderBook(id) {
       <h1>${th(b.title)}</h1>
       ${b.tagline ? `<p class="tagline">${th(b.tagline)}</p>` : ''}
       ${getBox}
-      ${(INTL ? (b.id === 'rainbow' && POEM_RB) : b.poemTh) ? `<div class="poem-th${INTL ? ' intl' : ''}">${(INTL ? POEM_RB : b.poemTh).map(st => `<p>${st.map(l => `<span class="pl">${esc(l)}</span>`).join('')}</p>`).join('')}</div>`
+      ${poemOf(b) ? `<div class="poem-th${INTL ? ' intl' : ''}">${poemHTML(poemOf(b))}</div>`
         : `<div class="desc">${(b.desc || []).map(p => `<p>${th(p)}</p>`).join('')}</div>`}
       <div class="get-box"><h3>${INTL ? esc(FX.getH) : th(YOU_GET_H)}</h3><ul>${(INTL ? [FX.g1, FX.g2, FX.g3].map(esc) : YOU_GET.map(th)).map(t => `<li>${t}</li>`).join('')}</ul></div>
       ${sampleBtn ? `<div class="buy-row">${sampleBtn}</div>` : ''}
