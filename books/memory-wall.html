@@ -61,8 +61,8 @@ a{color:inherit}
 .quiet-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:11px 22px;font:400 18px 'Itim',sans-serif;color:var(--deep);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .leave{text-align:center;margin:30px auto 0}
 .garden{max-width:860px;margin:80px auto 0;padding:0 20px;text-align:center}
-.garden{background:radial-gradient(ellipse at 50% 30%,#FBF3E6,transparent 70%);padding-top:10px}
-.g-emblem{width:min(320px,80%);height:auto;display:block;margin:0 auto}
+.garden{padding-top:10px}
+.g-art{width:min(700px,100%);height:auto;display:block;margin:0 auto}
 .g-flame{animation:gfl 1.8s ease-in-out infinite;transform-origin:center}
 .g-heart{animation:gfloat 4s ease-in-out infinite}
 @keyframes gfl{0%,100%{opacity:.85}50%{opacity:1}}
@@ -70,7 +70,8 @@ a{color:inherit}
 @media(prefers-reduced-motion:reduce){.g-flame,.g-heart{animation:none}}
 .garden h2{font-family:'Itim',sans-serif;font-weight:400;font-size:clamp(28px,3.8vw,36px);margin:6px 0 10px}
 .garden p{font-family:'Itim',sans-serif;font-size:clamp(18px,2.2vw,21px);line-height:1.95;color:var(--soft)}
-.garden .soon{display:inline-block;font-size:15px;color:#9a8470;letter-spacing:.08em;margin-top:26px}
+.garden .soon{display:inline-block;font-size:15px;color:#8a6a58;letter-spacing:.06em;margin-top:6px;background:#F3DCD3;padding:3px 16px;border-radius:999px}
+.garden h2{color:#594334}
 footer{margin-top:80px;padding:34px 18px 40px;text-align:center;background:#ECDFCC;color:var(--soft)}
 footer p.q{font-family:'Itim',sans-serif;font-size:19px}
 footer .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -132,10 +133,10 @@ window.AKP_I18N = {"src":"th","t":{
 "ฝากความทรงจำของน้อง ♡":"Leave a memory ♡",
 "เร็วๆ นี้":"Coming soon",
 
-"อีกไม่นาน... น้องแต่ละตัวจะมีมุมเล็กๆ ของตัวเอง":"Soon, each little one will have a small corner of their own,",
-"ที่เก็บรูป เรื่องราว และจดหมายถึงน้องไว้ด้วยกัน":"keeping their photos, stories and letters together,",
-"ให้คนที่รักน้อง แวะมาเยี่ยมได้เสมอ":"where everyone who loves them can always visit.",
-"ให้เราบอกคุณ เมื่อ Memory Garden เปิด ♡":"Let me know when it opens ♡",
+"มุมเล็กๆ ของน้องทุกตัว ไม่ว่าน้องจะอยู่ที่ไหน":"A little corner for every beloved pet, wherever they may be.",
+"เก็บรูป เรื่องราว และจดหมายถึงน้อง":"A home for photos, stories, and letters to them.",
+"ให้เราได้แวะมาเติมความรักได้เสมอ":"A place to return to, with love, anytime.",
+"บอกเราด้วยนะ ♡":"Let me know ♡",
 "ทุกความทรงจำ คือส่วนหนึ่งของหัวใจ ที่ไม่เคยจากไป":"Every memory is a part of the heart that never leaves.",
 "↩ กลับสู่ AKP Digital":"↩ Back to AKP Digital","© AKP Digital · ห้องสมุดแห่งความรู้สึก":"© AKP Digital · The Library of Feelings",
 "ฝากความทรงจำของน้อง":"Leave a memory of your little one",
@@ -202,46 +203,11 @@ window.AKP_I18N = {"src":"th","t":{
 </section>
 
 <section class="garden" id="garden">
-  <svg class="g-emblem" viewBox="0 0 360 300" role="img" aria-label="Memory Garden">
-  <defs>
-    <radialGradient id="gglow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF1D6"/><stop offset="1" stop-color="#FFF1D6" stop-opacity="0"/></radialGradient>
-    <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E9D6"/><stop offset="1" stop-color="#EEDDC4"/></linearGradient>
-  </defs>
-  <ellipse cx="180" cy="150" rx="170" ry="140" fill="url(#gglow)"/>
-  <!-- ซุ้มประตูสวน -->
-  <path d="M110 250 V140 a70 70 0 0 1 140 0 V250" fill="none" stroke="#B89270" stroke-width="7" stroke-linecap="round"/>
-  <path d="M124 250 V142 a56 56 0 0 1 112 0 V250" fill="url(#gsky)" stroke="#D6BC9A" stroke-width="2"/>
-  <!-- ทางเดินรอยเท้า -->
-  <g fill="#C9A982" opacity=".85">
-    <ellipse cx="180" cy="236" rx="9" ry="6"/><circle cx="171" cy="227" r="2.6"/><circle cx="177" cy="224" r="2.6"/><circle cx="183" cy="224" r="2.6"/><circle cx="189" cy="227" r="2.6"/>
-    <ellipse cx="166" cy="206" rx="7" ry="5"/><circle cx="159" cy="199" r="2"/><circle cx="164" cy="197" r="2"/><circle cx="169" cy="197" r="2"/><circle cx="174" cy="199" r="2"/>
-    <ellipse cx="190" cy="182" rx="5.5" ry="4"/><circle cx="185" cy="177" r="1.6"/><circle cx="189" cy="175.5" r="1.6"/><circle cx="193" cy="175.5" r="1.6"/><circle cx="197" cy="177" r="1.6"/>
-  </g>
-  <!-- ดอกไม้เลื้อยบนซุ้ม -->
-  <g>
-    <circle cx="112" cy="168" r="7" fill="#E9B8A8"/><circle cx="118" cy="124" r="6" fill="#D9C2E6"/><circle cx="134" cy="94" r="7" fill="#F2D29B"/>
-    <circle cx="160" cy="76" r="6" fill="#E9B8A8"/><circle cx="200" cy="76" r="6" fill="#D9C2E6"/><circle cx="226" cy="94" r="7" fill="#E9B8A8"/>
-    <circle cx="242" cy="124" r="6" fill="#F2D29B"/><circle cx="248" cy="168" r="7" fill="#D9C2E6"/><circle cx="180" cy="70" r="7" fill="#F2D29B"/>
-    <g fill="#A9B88F"><ellipse cx="104" cy="150" rx="7" ry="3.5" transform="rotate(-40 104 150)"/><ellipse cx="124" cy="108" rx="7" ry="3.5" transform="rotate(-60 124 108)"/><ellipse cx="146" cy="82" rx="7" ry="3.5" transform="rotate(-20 146 82)"/><ellipse cx="214" cy="82" rx="7" ry="3.5" transform="rotate(20 214 82)"/><ellipse cx="236" cy="108" rx="7" ry="3.5" transform="rotate(60 236 108)"/><ellipse cx="256" cy="150" rx="7" ry="3.5" transform="rotate(40 256 150)"/></g>
-  </g>
-  <!-- ตะเกียงเล็กข้างซุ้ม -->
-  <g transform="translate(276 196)">
-    <rect x="-1.5" y="-30" width="3" height="58" fill="#B89270"/>
-    <path d="M-12 -30 h24 l-4 -8 h-16 z" fill="#B89270"/>
-    <rect x="-10" y="-30" width="20" height="24" rx="3" fill="#FFF3D8" stroke="#B89270" stroke-width="2"/>
-    <ellipse cx="0" cy="-18" rx="3.5" ry="6" fill="#F4B860" class="g-flame"/>
-  </g>
-  <!-- หญ้าและดอกไม้ที่พื้น -->
-  <path d="M60 252 Q180 238 300 252" stroke="#C7B08E" stroke-width="2" fill="none"/>
-  <g fill="#A9B88F"><path d="M88 252 q4 -16 8 0"/><path d="M98 252 q3 -12 6 0"/><path d="M256 252 q4 -16 8 0"/><path d="M266 252 q3 -12 6 0"/></g>
-  <circle cx="92" cy="236" r="4.5" fill="#E9B8A8"/><circle cx="262" cy="236" r="4.5" fill="#D9C2E6"/>
-  <!-- หัวใจเล็กลอย -->
-  <path d="M180 120 c-6 -9 -18 -2 -12 7 l12 11 l12 -11 c6 -9 -6 -16 -12 -7z" fill="#E7A99A" opacity=".85" class="g-heart"/>
-</svg>
+  <img class="g-art" src="img/garden.webp" alt="Memory Garden" width="976" height="364" loading="lazy">
   <p class="soon">เร็วๆ นี้</p>
   <h2>Memory Garden</h2>
-  <p><span class="ln">อีกไม่นาน... น้องแต่ละตัวจะมีมุมเล็กๆ ของตัวเอง</span><span class="ln">ที่เก็บรูป เรื่องราว และจดหมายถึงน้องไว้ด้วยกัน</span><span class="ln">ให้คนที่รักน้อง แวะมาเยี่ยมได้เสมอ</span></p>
-  <p style="margin-top:20px"><a class="quiet-btn" id="gardenBtn" target="_blank" rel="noopener">ให้เราบอกคุณ เมื่อ Memory Garden เปิด ♡</a></p>
+  <p><span class="ln">มุมเล็กๆ ของน้องทุกตัว ไม่ว่าน้องจะอยู่ที่ไหน</span><span class="ln">เก็บรูป เรื่องราว และจดหมายถึงน้อง</span><span class="ln">ให้เราได้แวะมาเติมความรักได้เสมอ</span></p>
+  <p style="margin-top:20px"><a class="quiet-btn" id="gardenBtn" target="_blank" rel="noopener">บอกเราด้วยนะ ♡</a></p>
 </section>
 
 <footer>
