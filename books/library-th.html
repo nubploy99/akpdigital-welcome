@@ -969,7 +969,6 @@ function renderBook(id) {
   $('desk').innerHTML = `
     <div class="desk-cover">${gal.length > 1 ? slideshowHTML(gal) : gal.length ? `<img class="desk-single" src="${esc(gal[0])}" alt="${esc(b.title)}">` : coverHTML(b)}</div>
     <div>
-      <a class="desk-room" href="memory-wall.html" data-i-skip>🕯️ Memory Wall</a>
       <h1>${th(b.title)}</h1>
       ${b.tagline ? `<p class="tagline">${th(b.tagline)}</p>` : ''}
       ${getBox}
