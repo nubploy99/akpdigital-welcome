@@ -72,6 +72,11 @@ a{color:inherit}
 .garden p{font-family:'Itim',sans-serif;font-size:clamp(18px,2.2vw,21px);line-height:1.95;color:var(--soft)}
 .garden .soon{display:inline-block;font-size:15px;color:#8a6a58;letter-spacing:.06em;margin-top:6px;background:#F3DCD3;padding:3px 16px;border-radius:999px}
 .garden h2{color:#594334}
+.garden .quiet-btn{margin:4px}
+.glist{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:28px auto 0;max-width:720px}
+.glist a{width:130px}
+.glist a{text-decoration:none;text-align:center;font-family:'Itim',sans-serif;font-size:18px;color:var(--deep)}
+.glist img{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;border:5px solid #fff;box-shadow:0 6px 16px rgba(74,52,36,.12);background:#eadcc8}
 footer{margin-top:80px;padding:34px 18px 40px;text-align:center;background:#ECDFCC;color:var(--soft)}
 footer p.q{font-family:'Itim',sans-serif;font-size:19px}
 footer .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -137,6 +142,7 @@ window.AKP_I18N = {"src":"th","t":{
 "เก็บรูป เรื่องราว และจดหมายถึงน้อง":"A home for photos, stories, and letters to them.",
 "ให้เราได้แวะมาเติมความรักได้เสมอ":"A place to return to, with love, anytime.",
 "บอกเราด้วยนะ ♡":"Let me know ♡",
+"🌱 ดูสวนตัวอย่าง":"🌱 See a sample garden",
 "ทุกความทรงจำ คือส่วนหนึ่งของหัวใจ ที่ไม่เคยจากไป":"Every memory is a part of the heart that never leaves.",
 "↩ กลับสู่ AKP Digital":"↩ Back to AKP Digital","© AKP Digital · ห้องสมุดแห่งความรู้สึก":"© AKP Digital · The Library of Feelings",
 "ฝากความทรงจำของน้อง":"Leave a memory of your little one",
@@ -161,6 +167,7 @@ window.AKP_I18N = {"src":"th","t":{
 "เปิด LINE เพื่อส่งรูปน้องให้ทีมงาน":"Opening LINE to send the photo to our team"
 },"title":"Memory Wall — AKP Library","desc":"A place where their memories live on — for little ones still by our side, and those waiting at the Rainbow Bridge."};
 </script>
+<script src="mw-config.js"></script>
 <script src="/lang.js?v=2612b" defer></script>
 </head>
 <body>
@@ -207,7 +214,8 @@ window.AKP_I18N = {"src":"th","t":{
   <p class="soon">เร็วๆ นี้</p>
   <h2>Memory Garden</h2>
   <p><span class="ln">มุมเล็กๆ ของน้องทุกตัว ไม่ว่าน้องจะอยู่ที่ไหน</span><span class="ln">เก็บรูป เรื่องราว และจดหมายถึงน้อง</span><span class="ln">ให้เราได้แวะมาเติมความรักได้เสมอ</span></p>
-  <p style="margin-top:20px"><a class="quiet-btn" id="gardenBtn" target="_blank" rel="noopener">บอกเราด้วยนะ ♡</a></p>
+  <p style="margin-top:20px"><a class="quiet-btn" id="gardenBtn" target="_blank" rel="noopener">บอกเราด้วยนะ ♡</a> <a class="quiet-btn" href="garden.html?p=demo">🌱 ดูสวนตัวอย่าง</a></p>
+  <div class="glist" id="glist" hidden></div>
 </section>
 
 <footer>
@@ -264,7 +272,7 @@ window.AKP_I18N = {"src":"th","t":{
 
 <script>
 const CONFIG = {
-  api: '',                     // Web app URL ของ MemoryWall.gs (ใส่หลังพลอย Deploy) · ว่าง = ส่งรูปผ่าน LINE แทน
+  api: window.AKP_MW_API || '',   // Web app URL ของ MemoryWall.gs ใส่ที่ไฟล์ mw-config.js ที่เดียว · ว่าง = ส่งรูปผ่าน LINE แทน
   line: '@akpdigital'
 };
 const EN = () => window.AKP_LANG === 'en';
@@ -308,6 +316,16 @@ function render() {
 function setTab(b) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b)); TAB = b.dataset.k; SHOW = 9; render(); }
 function more() { SHOW += 9; render(); }
 
+/* สวนของน้องที่เจ้าของเปิดให้ทุกคนเห็น */
+async function gardens() {
+  if (!CONFIG.api) return;
+  try {
+    const j = await (await fetch(CONFIG.api + '?action=gardens')).json();
+    if (!j.ok || !j.items || !j.items.length) return;
+    $('glist').innerHTML = j.items.slice(0, 12).map(g => `<a href="garden.html?p=${encodeURIComponent(g.id)}">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy">` : ''}${esc(g.pet)}</a>`).join('');
+    $('glist').hidden = false;
+  } catch (e) {}
+}
 async function load() {
   if (!CONFIG.api) return;
   try { const r = await fetch(CONFIG.api + '?action=list'); const j = await r.json(); if (j.ok) { REAL = j.items || []; render(); openFromUrl(); } } catch (e) {}
@@ -430,7 +448,7 @@ function thaiSafe() {
 function start() {
   thaiSafe();
   $('gardenBtn').href = lineLink('อยากให้แจ้งเมื่อ Memory Garden เปิดค่ะ (ห้องสมุด AKP)');
-  render(); openFromUrl(); load();
+  render(); openFromUrl(); load(); gardens();
   if (new URLSearchParams(location.search).get('post') === '1') openPost();
 }
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

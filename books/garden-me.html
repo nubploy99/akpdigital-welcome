@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สวนของน้อง — Memory Garden</title>
+<meta name="description" content="ดูแลสวนของน้องใน Memory Garden">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Itim&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F4ECDF;--paper:#FFFBF6;--deep:#3E2A1C;--soft:#5A4332;--muted:#7A6150;--line:#DCC9AE;--acc:#9C6B5E;--acc2:#F0DCD6;--ok:#5E7F58}
+body{background:var(--bg);color:var(--deep);font-family:'Itim',sans-serif;font-size:19px;line-height:1.65}
+a{color:inherit}
+.nb{white-space:nowrap}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:10px;padding:12px 96px 12px 16px;flex-wrap:wrap}
+.logo{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 15px;font:400 16px 'Itim',sans-serif;text-decoration:none;border:1.5px solid var(--line);background:rgba(255,255,255,.6);white-space:nowrap;cursor:pointer;color:var(--deep)}
+.wrap{max-width:820px;margin:0 auto;padding:6px 16px 80px}
+.head{text-align:center;margin:10px 0 22px}
+.head img{width:min(420px,90%);display:block;margin:0 auto}
+.head h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(38px,7vw,52px);line-height:1.1;margin-top:-6px}
+.card{background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 6px 22px rgba(62,42,28,.08);margin-bottom:18px}
+.card h2{font-weight:400;font-size:25px;margin-bottom:6px}
+.card .sub{color:var(--soft);margin-bottom:10px}
+label.f{display:block;font-size:18px;margin:14px 0 6px;color:var(--deep)}
+.in{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:19px 'Itim',sans-serif;background:#fff;color:var(--deep)}
+.in:focus{outline:none;border-color:var(--acc)}
+textarea.in{min-height:120px;resize:vertical;line-height:1.7}
+.otp{letter-spacing:10px;font-size:28px;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--deep);background:var(--deep);color:#fff;border-radius:999px;padding:12px 24px;font:400 19px 'Itim',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--deep);border-color:var(--line)}
+.btn.sm{padding:8px 16px;font-size:17px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.full{width:100%;margin-top:14px}
+.err{color:#9B3A30;margin-top:10px;min-height:1em;font-size:18px}
+.note{color:var(--soft);font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.glist{display:grid;gap:14px}
+.gi{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px}
+.gi img,.gi .ph{width:78px;height:78px;border-radius:50%;object-fit:cover;flex:none;background:var(--acc2);display:flex;align-items:center;justify-content:center;font-size:30px}
+.gi .nm{font-size:22px}
+.gi .b{flex:1;min-width:0}
+.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:15px;background:var(--acc2);color:var(--deep)}
+.badge.end{background:#F3D9D3;color:#8A3A2E}
+.badge.life{background:#E3ECD9;color:#3F5A38}
+.gi .acts{display:flex;gap:8px;flex-wrap:wrap}
+.buy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.buy a{display:block;text-align:center;border:2px solid var(--line);border-radius:18px;padding:16px 10px;background:#fff;text-decoration:none;font-size:19px}
+.buy a small{display:block;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 18px}
+.tab{border:2px solid var(--deep);background:#fff;color:var(--deep);border-radius:999px;padding:9px 18px;font:400 18px 'Itim',sans-serif;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--deep);color:#fff}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg label{flex:1;min-width:180px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;background:#fff}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--deep);background:#FFF3E8;box-shadow:inset 0 0 0 1px var(--deep)}
+.seg label b{display:block;font-weight:400;font-size:19px}
+.seg label small{display:block;color:var(--muted);font-size:15px;line-height:1.5}
+.sw{display:inline-block;width:100%;height:34px;border-radius:10px;margin-bottom:8px}
+.tlr{border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;background:#fff}
+.tlr .row .in{flex:1;min-width:140px}
+.tlr .tools{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.ic{border:1.5px solid var(--line);background:#fff;border-radius:999px;width:40px;height:40px;font-size:17px;cursor:pointer;color:var(--deep)}
+.drop{display:block;border:2.5px dashed #CDB089;border-radius:18px;padding:26px 14px;text-align:center;cursor:pointer;background:#fff;color:var(--soft)}
+.prog{height:10px;border-radius:999px;background:#EFE3D2;overflow:hidden;margin-top:10px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+.pi{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.pi.cover{border-color:var(--acc)}
+.pi img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#EFE3D2}
+.pi .c{padding:8px}
+.pi .c .in{font-size:16px;padding:8px 10px}
+.pi .tools{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pi .tag{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;border-radius:999px;padding:1px 10px;font-size:14px}
+.lt{border:2px solid var(--line);border-radius:16px;padding:14px;background:#fff;margin-top:10px}
+.lt h3{font-weight:400;font-size:20px}
+.lt p{color:var(--soft);white-space:pre-wrap;max-height:5.2em;overflow:hidden}
+.gbi{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;margin-top:10px}
+.gbi.hid{opacity:.6;border-style:dashed}
+.toggle{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;margin-top:10px;cursor:pointer}
+.toggle input{width:24px;height:24px;margin-top:3px;flex:none;accent-color:var(--deep)}
+.toggle small{display:block;color:var(--muted);font-size:15px}
+.warn{background:#FBEAE4;border:2px solid #EBC3B8;border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.warn b{font-weight:400;font-size:20px;display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:999px;padding:12px 22px;font-size:18px;z-index:200;display:none;max-width:90vw;text-align:center}
+.save-bar{position:sticky;bottom:12px;display:flex;justify-content:center;margin-top:18px}
+.save-bar .btn{box-shadow:0 8px 22px rgba(62,42,28,.25);min-width:200px}
+@media(max-width:520px){.buy{grid-template-columns:1fr}.gi{flex-wrap:wrap}.gi .acts{width:100%}.logo{display:none}}
+</style>
+<script src="mw-config.js"></script>
+<script>
+window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","desc":"Look after your little one's Memory Garden."};
+</script>
+<script src="/lang.js?v=2612b" defer></script>
+<script src="garden-common.js?v=1" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/">AKP Digital</a>
+  <a class="pill" href="memory-wall.html">🕯️ Memory Wall</a>
+  <button class="pill" id="outBtn" hidden></button>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function boot() {
+  if (!window.AKPG) return setTimeout(boot, 30);
+  const { t, nb, esc, $, date, post, token } = AKPG;
+  const EN = AKPG.en;
+  const qs = new URLSearchParams(location.search);
+  let ME = null, CUR = null, TAB = 'info', DIRTY = false, EMAIL = '';
+  const head = `<div class="head"><img src="img/garden.webp" alt=""><h1>Memory Garden</h1></div>`;
+  const ERR = { email: 'อีเมลไม่ถูกต้อง', busy: 'ขอรหัสบ่อยเกินไป ลองใหม่ในอีก 1 ชั่วโมง', wrong: 'รหัสไม่ถูกต้อง', expired: 'รหัสหมดอายุแล้ว ขอรหัสใหม่ได้เลย', tries: 'ใส่ผิดหลายครั้งเกินไป ขอรหัสใหม่ได้เลย', code: 'โค้ดไม่ถูกต้อง ตรวจตัวสะกดอีกครั้งนะคะ', used: 'โค้ดนี้ถูกใช้ไปแล้ว' };
+  const errText = e => t(ERR[e] || 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้งนะคะ');
+  const busy = (b, on, label) => { b.disabled = on; if (label) b.textContent = t(label); };
+  window.addEventListener('beforeunload', e => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- เข้าสู่ระบบ ---------- */
+  function login(step) {
+    $('outBtn').hidden = true;
+    if (!AKPG.api) {
+      $('app').innerHTML = head + `<div class="card" style="text-align:center"><h2>${nb('ระบบยังไม่เปิดใช้งาน')}</h2><p class="sub" style="margin-top:8px"><a class="btn ghost" href="garden.html?p=demo">🌱 ${t('สวนตัวอย่าง')}</a></p></div>`;
+      return;
+    }
+    $('app').innerHTML = head + (step !== 'otp'
+      ? `<div class="card"><h2>${nb('เข้าสู่ Memory Garden')}</h2><p class="sub">${nb('ใส่อีเมลของคุณ เราจะส่งรหัส 6 หลักไปให้')}</p>
+          <label class="f" for="em">${t('อีเมล')}</label><input class="in" id="em" type="email" autocomplete="email" inputmode="email" value="${esc(EMAIL)}">
+          <div class="err" id="err"></div><button class="btn full" id="go">${t('ส่งรหัสให้ฉัน')}</button></div>`
+      : `<div class="card"><h2>${nb('รหัส 6 หลักจากอีเมล')}</h2><p class="sub">${t('ส่งรหัสไปที่')} <b style="font-weight:400">${esc(EMAIL)}</b><br>${nb('ไม่เห็นอีเมล ลองดูในกล่องจดหมายขยะนะคะ')}</p>
+          <input class="in otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          <div class="err" id="err"></div><button class="btn full" id="go">${t('เข้าสู่สวน')}</button>
+          <p style="text-align:center;margin-top:12px"><button class="pill" id="back">${t('ใช้อีเมลอื่น')}</button></p></div>`);
+    const go = $('go');
+    if (step !== 'otp') {
+      const f = $('em'); f.focus(); f.onkeydown = e => e.key === 'Enter' && go.click();
+      go.onclick = async () => {
+        EMAIL = f.value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(EMAIL)) return $('err').textContent = errText('email');
+        busy(go, true, 'กำลังส่ง...');
+        try { const j = await post({ action: 'g_otp', email: EMAIL, lang: EN() ? 'en' : 'th' }); if (!j.ok) throw j.error; login('otp'); }
+        catch (e) { $('err').textContent = errText(e); busy(go, false, 'ส่งรหัสให้ฉัน'); }
+      };
+    } else {
+      const f = $('otp'); f.focus(); f.oninput = () => { f.value = f.value.replace(/\D/g, ''); if (f.value.length === 6) go.click(); };
+      $('back').onclick = () => login();
+      go.onclick = async () => {
+        if (f.value.length !== 6) return;
+        busy(go, true, 'กำลังส่ง...');
+        try { const j = await post({ action: 'g_verify', email: EMAIL, otp: f.value }); if (!j.ok) throw j.error; token.set(j.token); home(); }
+        catch (e) { $('err').textContent = errText(e); busy(go, false, 'เข้าสู่สวน'); }
+      };
+    }
+  }
+
+  async function api(body) {
+    const j = await post(Object.assign({ t: token.get() }, body));
+    if (!j.ok && j.error === 'login') { token.set(''); login(); throw 'login'; }
+    return j;
+  }
+
+  /* ---------- สวนทั้งหมดของฉัน ---------- */
+  async function home(msg) {
+    DIRTY = false;
+    if (!token.get()) return login();
+    $('outBtn').hidden = false; $('outBtn').textContent = t('ออกจากระบบ');
+    $('app').innerHTML = head + `<div class="card"><p class="note">${t('กำลังเปิดสวนของน้อง...')}</p></div>`;
+    try { ME = await api({ action: 'g_me' }); } catch (e) { return; }
+    if (!ME.ok) return $('app').innerHTML = head + `<div class="card"><p class="err">${errText()}</p></div>`;
+    const gs = ME.gardens || [], code = (qs.get('code') || '').toUpperCase();
+    const years = gs.filter(g => g.plan === 'year');
+    $('app').innerHTML = head + `
+      <div class="card"><h2>${t('สวนของฉัน')}</h2><p class="note">${esc(ME.email)}</p>
+        <div class="glist" style="margin-top:12px">${gs.length ? gs.map(g => `<div class="gi">
+          ${g.cover ? `<img src="${esc(g.cover)}" alt="">` : `<div class="ph">🌱</div>`}
+          <div class="b"><div class="nm">${esc(g.pet || t('สวนใหม่ ยังไม่ได้ตั้งชื่อ'))}</div>${planBadge(g)}</div>
+          <div class="acts"><button class="btn sm" data-edit="${esc(g.id)}">✏️ ${t('แก้ไข')}</button><a class="btn sm ghost" href="garden.html?p=${encodeURIComponent(g.id)}" target="_blank" rel="noopener">${t('ดูสวน')}</a></div></div>`).join('')
+          : `<p class="note">${nb('ยังไม่มีสวน')}</p>`}</div></div>
+      <div class="card" id="redeem"><h2>${nb('มีโค้ดสวนของน้อง')}</h2><p class="sub">${nb('ใส่โค้ดที่ได้จาก LINE หลังชำระเงิน')}</p>
+        <input class="in" id="code" placeholder="AKP-XXXX-XXXX" value="${esc(code)}" autocapitalize="characters" style="text-transform:uppercase">
+        ${years.length ? `<div class="seg" style="margin-top:12px">
+          <label><input type="radio" name="tgt" value="" checked><b>🌱 ${t('สร้างสวนใหม่')}</b></label>
+          ${years.map(g => `<label><input type="radio" name="tgt" value="${esc(g.id)}"><b>🔁 ${t('ต่ออายุสวนของ')} ${esc(g.pet || '…')}</b>${planBadge(g)}</label>`).join('')}</div>` : ''}
+        <div class="err" id="cErr"></div><button class="btn full" id="cGo">${t('ใช้โค้ด')}</button></div>
+      <div class="card"><h2>${nb('ปลูกสวนเล็กๆ ให้น้อง')}</h2><p class="sub">${nb('สั่งซื้อผ่าน LINE ชำระด้วยพร้อมเพย์ แล้วรับโค้ดได้ทันที')}</p>${buyHTML()}
+        <p style="text-align:center;margin-top:14px"><a class="pill" href="garden.html?p=demo" target="_blank" rel="noopener">🌱 ${t('สวนตัวอย่าง')}</a></p></div>`;
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(b.dataset.edit));
+    $('cGo').onclick = redeem;
+    if (msg) AKPG.toast(msg);
+    if (qs.get('g') && gs.some(g => g.id === qs.get('g'))) { const id = qs.get('g'); history.replaceState(null, '', location.pathname); edit(id); }
+    else if (code) $('redeem').scrollIntoView({ block: 'center' });
+  }
+  const planBadge = g => g.plan === 'life' ? `<span class="badge life">∞ ${t('ตลอดไป')}</span>`
+    : g.expired ? `<span class="badge end">${t('ครบกำหนดแล้ว')}</span>` : `<span class="badge">${t('ถึง')} ${date(g.expires)}</span>`;
+  const buyHTML = () => `<div class="buy">
+      <a href="${AKPG.lineLink('สั่งซื้อ GARDEN-LIFE (ห้องสมุด AKP)')}" target="_blank" rel="noopener">∞ ${nb('แบบครั้งเดียว อยู่ตลอดไป')}</a>
+      <a href="${AKPG.lineLink('สั่งซื้อ GARDEN-YEAR (ห้องสมุด AKP)')}" target="_blank" rel="noopener">🌿 ${nb('แบบรายปี')}</a></div>`;
+
+  async function redeem() {
+    const b = $('cGo'), code = $('code').value.trim().toUpperCase(), tg = document.querySelector('input[name=tgt]:checked');
+    if (!code) return;
+    busy(b, true, 'กำลังส่ง...'); $('cErr').textContent = '';
+    try {
+      const j = await api({ action: 'g_redeem', code, id: tg ? tg.value : '' });
+      if (!j.ok) throw j.error;
+      history.replaceState(null, '', location.pathname); qs.delete('code');
+      if (j.renewed) return home(t('ต่ออายุสวนแล้ว ♡'));
+      AKPG.toast(t('สร้างสวนให้น้องแล้ว ♡')); edit(j.id);
+    } catch (e) { if (e === 'login') return; $('cErr').textContent = errText(e); busy(b, false, 'ใช้โค้ด'); }
+  }
+
+  /* ---------- แก้ไขสวน ---------- */
+  async function edit(id) {
+    try { const j = await api({ action: 'g_get', id }); if (!j.ok) return home(); CUR = j.garden; } catch (e) { return; }
+    TAB = 'info'; DIRTY = false; draw(); scrollTo(0, 0);
+  }
+  const TABS = [['info', 'ข้อมูลน้อง'], ['story', 'เรื่องราว'], ['album', 'อัลบั้ม'], ['letters', 'จดหมาย'], ['guest', 'สมุดเยี่ยม'], ['settings', 'ตั้งค่า']];
+  function draw() {
+    const g = CUR;
+    $('app').innerHTML = `
+      <p style="margin:6px 0 14px"><button class="pill" id="backAll">‹ ${t('กลับไปที่สวนทั้งหมด')}</button></p>
+      <div class="head" style="margin:0 0 14px"><h1 style="font-family:Itim,sans-serif;font-size:clamp(30px,6vw,40px);margin:0">${esc(g.pet || t('สวนใหม่ ยังไม่ได้ตั้งชื่อ'))}</h1>
+        <p style="margin-top:6px">${planBadge(g)} <a class="pill" href="garden.html?p=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" style="margin-left:6px">🌷 ${t('ดูสวน')}</a></p></div>
+      ${g.expired ? `<div class="warn"><b>${nb('สวนรายปีของน้องครบกำหนดแล้ว')}</b><p class="note">${nb('หน้าสวนยังเปิดให้ทุกคนเข้ามาหาน้องได้ตามเดิม ต่ออายุเมื่อไหร่ ก็เพิ่มและแก้ไขได้อีกครั้ง')}</p>${buyHTML()}</div>` : ''}
+      <div class="tabs">${TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" data-tab="${k}">${t(l)}</button>`).join('')}</div>
+      <div id="pane"></div>`;
+    $('backAll').onclick = () => { if (!DIRTY || confirm(t('แก้แล้วยังไม่ได้บันทึก ออกจากหน้านี้เลยไหม'))) home(); };
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      if (DIRTY && !confirm(t('แก้แล้วยังไม่ได้บันทึก ออกจากหน้านี้เลยไหม'))) return;
+      DIRTY = false; TAB = b.dataset.tab;
+      if (TAB === 'guest') return api({ action: 'g_get', id: CUR.id }).then(j => { if (j.ok) CUR = j.garden; draw(); }).catch(() => {});
+      draw();
+    });
+    ({ info: paneInfo, story: paneStory, album: paneAlbum, letters: paneLetters, guest: paneGuest, settings: paneSettings })[TAB]();
+    $('pane').addEventListener('input', () => DIRTY = true);
+  }
+  const lock = () => CUR.expired ? 'disabled' : '';
+  const saveBar = () => `<div class="save-bar"><button class="btn" id="save" ${lock()}>${t('บันทึก')}</button></div>`;
+  async function save(f) {
+    if (CUR.expired) return AKPG.toast(t('สวนครบกำหนดแล้ว ต่ออายุก่อนแก้ไขนะคะ'));
+    const b = $('save'); if (b) busy(b, true, 'กำลังบันทึก...');
+    try { const j = await api({ action: 'g_save', id: CUR.id, f }); if (!j.ok) throw j.error; CUR = j.garden; DIRTY = false; AKPG.toast(t('บันทึกแล้ว')); draw(); }
+    catch (e) { if (e !== 'login') AKPG.toast(e === 'expired' ? t('สวนครบกำหนดแล้ว ต่ออายุก่อนแก้ไขนะคะ') : errText()); if (b) busy(b, false, 'บันทึก'); }
+  }
+
+  function paneInfo() {
+    const g = CUR;
+    $('pane').innerHTML = `<div class="card">
+      <label class="f" for="pet">${t('ชื่อน้อง')}</label><input class="in" id="pet" maxlength="40" value="${esc(g.pet)}">
+      <label class="f">${t('ตอนนี้น้อง')}</label>
+      <div class="seg"><label><input type="radio" name="kind" value="alive" ${g.kind !== 'rainbow' ? 'checked' : ''}><b>🌿 ${t('ยังอยู่ข้างกัน')}</b></label>
+        <label><input type="radio" name="kind" value="rainbow" ${g.kind === 'rainbow' ? 'checked' : ''}><b>🌈 ${t('รออยู่ที่สะพานสายรุ้ง')}</b></label></div>
+      <label class="f" for="born">🎂 ${t('วันเกิดน้อง')}</label><input class="in" id="born" type="date" value="${esc(g.born)}">
+      <div id="rbBox" ${g.kind === 'rainbow' ? '' : 'hidden'}><label class="f" for="rb">🌈 ${t('วันที่น้องไปรอที่สะพานสายรุ้ง')}</label><input class="in" id="rb" type="date" value="${esc(g.rainbow)}"></div>
+      <p class="note" style="margin-top:8px">${nb('วันสำคัญจะทำให้สวนแต่งดอกไม้ในวันนั้น และส่งอีเมลเตือนคุณตอนเช้า')}</p>
+      <label class="f" for="by">${t('ชื่อคนปลูกสวน (แสดงในหน้าสวน)')}</label><input class="in" id="by" maxlength="40" value="${esc(g.by)}" placeholder="${esc(t('เช่น แม่พลอย'))}">
+      </div>${saveBar()}`;
+    document.querySelectorAll('input[name=kind]').forEach(r => r.onchange = () => $('rbBox').hidden = r.value !== 'rainbow' || !r.checked);
+    $('save').onclick = () => {
+      const pet = $('pet').value.trim(); if (!pet) return AKPG.toast(t('ชื่อน้องยังว่างอยู่'));
+      save({ pet, kind: document.querySelector('input[name=kind]:checked').value, born: $('born').value, rainbow: $('rb').value, by: $('by').value.trim() });
+    };
+  }
+
+  let TL = [];
+  function paneStory() {
+    TL = (CUR.timeline || []).map(x => Object.assign({}, x));
+    $('pane').innerHTML = `<div class="card"><h2>${nb('เล่าเรื่องของน้อง')}</h2>
+      <textarea class="in" id="story" maxlength="4000" style="min-height:200px" placeholder="${esc(t('น้องเป็นเด็กแบบไหน ชอบอะไร มีเรื่องไหนที่อยากเก็บไว้'))}">${esc(CUR.story)}</textarea></div>
+      <div class="card"><h2>${nb('ช่วงเวลาสำคัญ')}</h2><div id="tl"></div>
+      <button class="btn ghost full" id="addTl">＋ ${t('เพิ่มช่วงเวลา')}</button></div>${saveBar()}`;
+    drawTl();
+    $('addTl').onclick = () => { if (TL.length >= 40) return; TL.push({ d: '', t: '', x: '' }); drawTl(); DIRTY = true; };
+    $('save').onclick = () => { readTl(); save({ story: $('story').value, timeline: TL }); };
+  }
+  function readTl() { document.querySelectorAll('.tlr').forEach((r, i) => { TL[i] = { d: r.querySelector('.d').value, t: r.querySelector('.t').value, x: r.querySelector('.x').value }; }); }
+  function drawTl() {
+    $('tl').innerHTML = TL.map((x, i) => `<div class="tlr"><div class="row">
+        <input class="in d" maxlength="30" value="${esc(x.d)}" placeholder="${esc(t('เมื่อไหร่'))} · ${esc(t('เช่น ฤดูร้อน 2562'))}">
+        <input class="in t" maxlength="80" value="${esc(x.t)}" placeholder="${esc(t('หัวข้อ'))}"></div>
+        <textarea class="in x" maxlength="600" style="min-height:80px;margin-top:8px" placeholder="${esc(t('เล่าสั้นๆ'))}">${esc(x.x)}</textarea>
+        <div class="tools"><button class="ic" data-mv="${i},-1" aria-label="up">↑</button><button class="ic" data-mv="${i},1" aria-label="down">↓</button><button class="ic" data-rm="${i}" aria-label="${esc(t('ลบ'))}">✕</button></div></div>`).join('');
+    $('tl').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { readTl(); const [i, d] = b.dataset.mv.split(',').map(Number), j = i + d; if (j < 0 || j >= TL.length) return; [TL[i], TL[j]] = [TL[j], TL[i]]; drawTl(); DIRTY = true; });
+    $('tl').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readTl(); TL.splice(Number(b.dataset.rm), 1); drawTl(); DIRTY = true; });
+  }
+
+  function paneAlbum() {
+    const ph = CUR.photos || [];
+    $('pane').innerHTML = `<div class="card">
+      <label class="drop" for="files" ${lock() ? 'style="opacity:.5;pointer-events:none"' : ''}>📷 <b style="font-weight:400;font-size:21px">${t('เพิ่มรูปน้อง')}</b><br><span class="note">${nb('เลือกได้ทีละหลายรูป')}</span></label>
+      <input type="file" id="files" accept="image/*" multiple hidden>
+      <div class="prog" id="prog"><i></i></div><p class="note" id="progT"></p>
+      <div class="pgrid">${ph.length ? ph.map(p => `<div class="pi ${CUR.coverId && p.img.indexOf(CUR.coverId) >= 0 ? 'cover' : ''}">
+          ${CUR.coverId && p.img.indexOf(CUR.coverId) >= 0 ? `<span class="tag">${t('รูปหน้าสวน')}</span>` : ''}
+          <img src="${esc(p.thumb)}" alt="" loading="lazy">
+          <div class="c"><input class="in" maxlength="120" value="${esc(p.cap)}" placeholder="${esc(t('คำบรรยายรูป'))}" data-cap="${esc(p.pid)}" ${lock()}>
+            <div class="tools"><button class="btn sm ghost" data-cover="${esc(p.pid)}" ${lock()}>${t('ตั้งเป็นรูปหน้าสวน')}</button><button class="btn sm ghost" data-del="${esc(p.pid)}" ${lock()}>${t('ลบ')}</button></div></div></div>`).join('')
+        : `<p class="note">${t('ยังไม่มีรูป')}</p>`}</div></div>`;
+    $('files').onchange = e => upload([...e.target.files]);
+    document.querySelectorAll('[data-cap]').forEach(f => f.onchange = () => act({ action: 'g_photo_cap', pid: f.dataset.cap, cap: f.value }, true));
+    document.querySelectorAll('[data-cover]').forEach(b => b.onclick = () => act({ action: 'g_cover', pid: b.dataset.cover }));
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirm(t('ลบรูปนี้ไหม')) && act({ action: 'g_photo_del', pid: b.dataset.del }));
+  }
+  async function act(body, quiet) {
+    try { const j = await api(Object.assign({ id: CUR.id }, body)); if (!j.ok) throw j.error; CUR = j.garden; DIRTY = false; AKPG.toast(t('บันทึกแล้ว')); if (!quiet) draw(); }
+    catch (e) { if (e !== 'login') AKPG.toast(e === 'expired' ? t('สวนครบกำหนดแล้ว ต่ออายุก่อนแก้ไขนะคะ') : e === 'full' ? t('อัลบั้มเต็มแล้ว') : errText()); }
+  }
+  async function upload(files) {
+    if (!files.length) return;
+    const bar = $('prog'), fill = bar.querySelector('i'); bar.style.display = 'block';
+    let done = 0;
+    for (const f of files) {
+      $('progT').textContent = `${t('กำลังอัปโหลด')} ${done + 1}/${files.length}`;
+      try {
+        const img = await AKPG.resize(f);
+        const j = await api({ action: 'g_photo', id: CUR.id, img, cap: '' });
+        if (!j.ok) { AKPG.toast(j.error === 'full' ? t('อัลบั้มเต็มแล้ว') : errText(j.error)); if (j.error === 'full' || j.error === 'expired') break; }
+        else CUR = j.garden;
+      } catch (e) { if (e === 'login') return; }
+      done++; fill.style.width = (done / files.length * 100) + '%';
+    }
+    AKPG.toast(t('บันทึกแล้ว')); draw();
+  }
+
+  function paneLetters(editId) {
+    const ls = CUR.letters || [], cur = editId ? ls.find(l => l.lid === editId) : null;
+    $('pane').innerHTML = `<div class="card"><h2>${t(cur ? 'แก้ไขจดหมาย' : 'เขียนจดหมายใหม่')}</h2>
+      <input class="in" id="lt" maxlength="80" value="${esc(cur ? cur.title : '')}" placeholder="${esc(t('หัวเรื่อง (ไม่ใส่ก็ได้)'))}">
+      <textarea class="in" id="lb" maxlength="5000" style="min-height:200px;margin-top:10px" placeholder="${esc(t('ถึงน้อง...'))}">${esc(cur ? cur.body : '')}</textarea>
+      <div class="seg" style="margin-top:10px"><label><input type="radio" name="vis" value="public" ${cur && cur.vis === 'public' ? 'checked' : ''}><b>🌷 ${t('ให้คนอื่นอ่านได้')}</b></label>
+        <label><input type="radio" name="vis" value="private" ${!cur || cur.vis !== 'public' ? 'checked' : ''}><b>🔒 ${t('เก็บไว้อ่านคนเดียว')}</b></label></div>
+      <div class="row" style="margin-top:14px;justify-content:center"><button class="btn" id="lSave" ${lock()}>${t('เก็บจดหมาย')}</button>${cur ? `<button class="btn ghost" id="lCancel">${t('ยกเลิก')}</button>` : ''}</div></div>
+      <div class="card"><h2>${t('จดหมายถึงน้อง')}</h2>${ls.length ? ls.map(l => `<div class="lt"><h3>${esc(l.title || '✉')}</h3>
+        <p class="note" style="max-height:none">${date(l.t)} · ${l.vis === 'public' ? '🌷 ' + t('ทุกคนอ่านได้') : '🔒 ' + t('ส่วนตัว')}</p><p>${esc(l.body)}</p>
+        <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-le="${esc(l.lid)}" ${lock()}>${t('แก้ไข')}</button><button class="btn sm ghost" data-ld="${esc(l.lid)}" ${lock()}>${t('ลบ')}</button></div></div>`).join('')
+        : `<p class="note">${t('ยังไม่มีจดหมาย')}</p>`}</div>`;
+    $('lSave').onclick = async () => {
+      const body = $('lb').value.trim(); if (!body) return;
+      await act({ action: 'g_letter', lid: cur ? cur.lid : '', title: $('lt').value.trim(), body, vis: document.querySelector('input[name=vis]:checked').value });
+    };
+    if ($('lCancel')) $('lCancel').onclick = () => { DIRTY = false; paneLetters(); };
+    document.querySelectorAll('[data-le]').forEach(b => b.onclick = () => { paneLetters(b.dataset.le); scrollTo(0, 0); });
+    document.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => confirm(t('ลบจดหมายนี้ไหม')) && act({ action: 'g_letter_del', lid: b.dataset.ld }));
+  }
+
+  function paneGuest() {
+    const gb = CUR.guestbook || [];
+    $('pane').innerHTML = `<div class="card"><h2>${t('สมุดเยี่ยม')}</h2><p class="note">${nb('ข้อความที่ซ่อนไว้ จะไม่แสดงในหน้าสวน')}</p>
+      ${gb.length ? gb.map(x => `<div class="gbi ${x.hidden ? 'hid' : ''}"><div class="row" style="justify-content:space-between"><span>${esc(x.name)} <small class="note">${date(x.t)}</small>${x.hidden ? ` <span class="badge">${t('ซ่อนอยู่')}</span>` : ''}</span>
+        <button class="btn sm ghost" data-hide="${esc(x.gid)}" data-v="${x.hidden ? 0 : 1}">${t(x.hidden ? 'แสดง' : 'ซ่อน')}</button></div><p style="white-space:pre-wrap;color:var(--soft)">${esc(x.msg)}</p></div>`).join('')
+        : `<p class="note" style="margin-top:10px">${t('ยังไม่มีใครฝากข้อความ')}</p>`}</div>`;
+    document.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => act({ action: 'g_guest_hide', gid: b.dataset.hide, hide: b.dataset.v === '1' }));
+  }
+
+  function paneSettings() {
+    const g = CUR, TH = AKPG.THEMES;
+    const sw = { rose: 'linear-gradient(90deg,#F6ECE6,#E8B9B3,#D9C2DE)', meadow: 'linear-gradient(90deg,#EEF0E3,#D9C9E6,#F2DC9E)', dusk: 'linear-gradient(90deg,#F4E8DA,#F0C9A2,#E7B8A6)', sky: 'linear-gradient(90deg,#EBEFF2,#CFDCEB,#E3D8EC)' };
+    $('pane').innerHTML = `<div class="card"><h2>${t('ธีมสวน')}</h2><div class="seg">${Object.keys(TH).map(k => `<label><input type="radio" name="theme" value="${k}" ${g.theme === k ? 'checked' : ''}><span class="sw" style="background:${sw[k]}"></span><b>${esc(AKPG.themeName(k))}</b></label>`).join('')}</div></div>
+      <div class="card"><h2>${nb('ใครเห็นสวนนี้ได้บ้าง')}</h2><div class="seg" style="flex-direction:column">
+        <label><input type="radio" name="pv" value="public" ${g.privacy === 'public' ? 'checked' : ''}><b>🌍 ${t('ทุกคน')}</b><small>${nb('ทุกคนเข้าได้ และสวนอาจแสดงในหน้า Memory Wall')}</small></label>
+        <label><input type="radio" name="pv" value="link" ${g.privacy === 'link' ? 'checked' : ''}><b>🔗 ${t('เฉพาะคนที่มีลิงก์')}</b><small>${nb('ไม่แสดงที่ไหน คนที่คุณส่งลิงก์ให้เท่านั้นที่เข้าได้')}</small></label>
+        <label><input type="radio" name="pv" value="private" ${g.privacy === 'private' ? 'checked' : ''}><b>🔒 ${t('เห็นคนเดียว')}</b><small>${nb('เปิดได้เฉพาะตอนคุณเข้าสู่ระบบ')}</small></label></div>
+        <label class="toggle"><input type="checkbox" id="gOn" ${g.guest ? 'checked' : ''}><span>${t('เปิดสมุดเยี่ยม')}<small>${nb('ให้คนที่แวะมา ฝากข้อความถึงน้องได้')}</small></span></label>
+        <label class="toggle"><input type="checkbox" id="rOn" ${g.remind ? 'checked' : ''}><span>${t('อีเมลวันสำคัญ')}<small>${nb('ส่งอีเมลเตือนในวันเกิดน้อง และวันที่น้องไปรอที่สะพานสายรุ้ง')}</small></span></label></div>
+      <div class="card"><h2>${t('สมาชิก')}</h2><p>${g.plan === 'life' ? '∞ ' + nb('แบบครั้งเดียว อยู่ตลอดไป ไม่ต้องต่ออายุ') : '🌿 ' + t('แบบรายปี ถึงวันที่') + ' ' + date(g.expires)}</p>
+        ${g.plan === 'life' ? '' : `<p class="note" style="margin-top:6px">${nb('ใส่โค้ดต่ออายุได้ที่หน้าสวนทั้งหมด')}</p>${buyHTML()}`}</div>${saveBar()}`;
+    $('pane').addEventListener('change', () => DIRTY = true);
+    $('save').onclick = () => save({ theme: document.querySelector('input[name=theme]:checked').value, privacy: document.querySelector('input[name=pv]:checked').value, guest: $('gOn').checked, remind: $('rOn').checked });
+  }
+
+  $('outBtn').onclick = async () => { try { await post({ action: 'g_logout', t: token.get() }); } catch (e) {} token.set(''); login(); };
+  token.get() ? home() : login();
+})();
+</script>
+</body>
+</html>
