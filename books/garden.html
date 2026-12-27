@@ -116,6 +116,7 @@ footer{margin-top:60px;padding:28px 18px 40px;text-align:center;color:var(--mute
 @media(prefers-reduced-motion:reduce){.petals,.flame{display:none!important;animation:none}}
 </style>
 <script src="mw-config.js"></script>
+<script src="candle-fx.js?v=1" defer></script>
 <script>
 /* lang.js ทำแค่ปุ่มภาษาและชื่อหน้า · ข้อความในหน้า แปลด้วย garden-common.js (GEN) */
 window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's garden","desc":"A little garden for a beloved pet — photos, stories and letters, a place to return to with love."};
@@ -341,7 +342,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
       G.loves = (G.loves || 0) + 1; $('loveN').textContent = G.loves; $('loveBtn').classList.add('lit');
       if (!G.demo && AKPG.api) post({ action: 'g_love', p: G.id }).catch(() => {});
     }
-    AKPG.toast(rb ? t('จุดเทียนให้น้องแล้ว') : t('ส่งหัวใจให้น้องแล้ว ♡'));
+    if (rb && window.AKPCandle) AKPCandle.play(t('จุดเทียนให้น้องแล้ว')); else AKPG.toast(rb ? t('จุดเทียนให้น้องแล้ว') : t('ส่งหัวใจให้น้องแล้ว ♡'));
   }
 
   async function sendGuest() {
