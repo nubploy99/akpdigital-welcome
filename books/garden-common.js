@@ -6,7 +6,8 @@
   G.api = window.AKP_MW_API || '';
   G.line = '@akpdigital';
   G.en = () => window.AKP_LANG === 'en';
-  G.t = s => (G.en() && GEN[s] != null) ? GEN[s] : s;
+  /* คีย์ที่ลงท้าย ·xxx ใช้แยกคำไทยเดียวกันที่แปลต่างกัน (เช่น บันทึก = Diary / Save) · ภาษาไทยตัดท้ายออก */
+  G.t = s => (G.en() && GEN[s] != null) ? GEN[s] : String(s).replace(/·\w+$/, '');
   G.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   G.$ = id => document.getElementById(id);
   G.lineLink = text => 'https://line.me/R/oaMessage/' + encodeURIComponent(G.line) + '/?' + encodeURIComponent(text);
@@ -127,7 +128,7 @@
     'จุดเทียนให้น้องสักดวง บอกน้องว่ายังคิดถึงเสมอ': 'Light a candle and tell them they\u2019re still missed',
     'ปิด': 'Close',
     'สวนนี้ยังไม่มีเรื่องราว': 'No story here yet',
-    'บันทึก': 'Diary',
+    'บันทึก·diary': 'Diary',
     'บันทึกของน้อง': 'Their diary',
     'ฝากความรักถึงน้อง': 'Leave some love for them',
     'ยังไม่มีข้อความ เป็นคนแรกที่ฝากความรักถึงน้องได้นะ': 'No messages yet \u2014 you could be the first to send some love',
@@ -211,6 +212,32 @@
     'ยังไม่มีรูป': 'No photos yet',
     'เขียนจดหมายใหม่': 'Write a new letter',
     'เขียนบันทึกใหม่': 'Write a new diary entry',
+    'สุขภาพ': 'Health',
+    'สมุดสุขภาพของน้อง': 'Health record',
+    'เห็นเฉพาะคุณ ไม่แสดงในหน้าสวน': 'Only you can see this \u2014 it never appears on the garden',
+    'เพิ่มรายการ': 'Add a record',
+    'แก้ไขรายการ': 'Edit record',
+    'วัคซีน': 'Vaccine',
+    'ตรวจสุขภาพ': 'Check-up',
+    'ยา / ถ่ายพยาธิ': 'Medicine / deworming',
+    'อื่นๆ': 'Other',
+    'วันที่': 'Date',
+    'เช่น วัคซีนรวม 5 โรค': 'e.g. 5-in-1 vaccine',
+    'คลินิก / โรงพยาบาล': 'Clinic / hospital',
+    'หมายเหตุ': 'Notes',
+    'นัดครั้งถัดไป': 'Next appointment',
+    'รูปใบวัคซีน / ใบเสร็จ (ถ้ามี)': 'Photo of vaccine card / receipt (optional)',
+    'เก็บรายการ': 'Save record',
+    'ลบรายการนี้ไหม': 'Delete this record?',
+    'ยังไม่มีบันทึกสุขภาพ': 'No health records yet',
+    'นัดถัดไป': 'Next',
+    'นัดที่ใกล้ที่สุด': 'Coming up',
+    'วันนี้': 'Today',
+    'อีก {n} วัน': 'In {n} days',
+    'เลยนัดมาแล้ว': 'Overdue',
+    'อีเมลเตือนนัดของน้อง': 'Appointment reminder emails',
+    'ส่งอีเมลก่อนนัด 3 วัน และเช้าวันนัด เหมาะกับวันที่คุณไม่ได้อยู่บ้าน': 'An email 3 days before and on the morning of each appointment \u2014 handy when you\u2019re away',
+    'เดือนของรูป': 'Month',
     'แก้ไขบันทึก': 'Edit diary entry',
     'วันนี้น้อง...': 'Today, they...',
     'เก็บบันทึก': 'Keep entry',

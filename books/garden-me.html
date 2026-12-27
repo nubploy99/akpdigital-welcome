@@ -217,7 +217,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
     try { const j = await api({ action: 'g_get', id }); if (!j.ok) return home(); CUR = j.garden; } catch (e) { return; }
     TAB = 'info'; DIRTY = false; draw(); scrollTo(0, 0);
   }
-  const TABS = [['info', 'ข้อมูลน้อง'], ['story', 'เรื่องราว'], ['album', 'อัลบั้ม'], ['letters', 'จดหมาย'], ['guest', 'สมุดเยี่ยม'], ['settings', 'ตั้งค่า']];
+  const TABS = [['info', 'ข้อมูลน้อง'], ['story', 'เรื่องราว'], ['album', 'อัลบั้ม'], ['health', 'สุขภาพ'], ['letters', 'จดหมาย'], ['guest', 'สมุดเยี่ยม'], ['settings', 'ตั้งค่า']];
   function draw() {
     const g = CUR;
     $('app').innerHTML = `
@@ -225,7 +225,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
       <div class="head" style="margin:0 0 14px"><h1 style="font-family:Itim,sans-serif;font-size:clamp(30px,6vw,40px);margin:0">${esc(g.pet || t('สวนใหม่ ยังไม่ได้ตั้งชื่อ'))}</h1>
         <p style="margin-top:6px">${planBadge(g)} <a class="pill" href="garden.html?p=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" style="margin-left:6px">🌷 ${t('ดูสวน')}</a></p></div>
       ${g.expired ? `<div class="warn"><b>${nb('สวนรายปีของน้องครบกำหนดแล้ว')}</b><p class="note">${nb('หน้าสวนยังเปิดให้ทุกคนเข้ามาหาน้องได้ตามเดิม ต่ออายุเมื่อไหร่ ก็เพิ่มและแก้ไขได้อีกครั้ง')}</p>${buyHTML()}</div>` : ''}
-      <div class="tabs">${TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" data-tab="${k}">${t(k === 'letters' && g.kind !== 'rainbow' ? 'บันทึก' : l)}</button>`).join('')}</div>
+      <div class="tabs">${TABS.filter(([k]) => k !== 'health' || g.kind !== 'rainbow').map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" data-tab="${k}">${t(k === 'letters' && g.kind !== 'rainbow' ? 'บันทึก·diary' : l)}</button>`).join('')}</div>
       <div id="pane"></div>`;
     $('backAll').onclick = () => { if (!DIRTY || confirm(t('แก้แล้วยังไม่ได้บันทึก ออกจากหน้านี้เลยไหม'))) home(); };
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
@@ -234,7 +234,8 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
       if (TAB === 'guest') return api({ action: 'g_get', id: CUR.id }).then(j => { if (j.ok) CUR = j.garden; draw(); }).catch(() => {});
       draw();
     });
-    ({ info: paneInfo, story: paneStory, album: paneAlbum, letters: paneLetters, guest: paneGuest, settings: paneSettings })[TAB]();
+    if (TAB === 'health' && g.kind === 'rainbow') TAB = 'info';
+    ({ info: paneInfo, story: paneStory, album: paneAlbum, health: paneHealth, letters: paneLetters, guest: paneGuest, settings: paneSettings })[TAB]();
     $('pane').addEventListener('input', () => DIRTY = true);
   }
   const lock = () => CUR.expired ? 'disabled' : '';
@@ -299,10 +300,12 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
           ${CUR.coverId && p.img.indexOf(CUR.coverId) >= 0 ? `<span class="tag">${t('รูปหน้าสวน')}</span>` : ''}
           <img src="${esc(p.thumb)}" alt="" loading="lazy">
           <div class="c"><input class="in" maxlength="120" value="${esc(p.cap)}" placeholder="${esc(t('คำบรรยายรูป'))}" data-cap="${esc(p.pid)}" ${lock()}>
+            ${CUR.kind !== 'rainbow' ? `<label class="note" style="display:block;margin-top:6px;font-size:15px">${t('เดือนของรูป')}<input class="in" type="month" value="${esc(p.taken || '')}" data-taken="${esc(p.pid)}" ${lock()} style="margin-top:4px"></label>` : ''}
             <div class="tools"><button class="btn sm ghost" data-cover="${esc(p.pid)}" ${lock()}>${t('ตั้งเป็นรูปหน้าสวน')}</button><button class="btn sm ghost" data-del="${esc(p.pid)}" ${lock()}>${t('ลบ')}</button></div></div></div>`).join('')
         : `<p class="note">${t('ยังไม่มีรูป')}</p>`}</div></div>`;
     $('files').onchange = e => upload([...e.target.files]);
     document.querySelectorAll('[data-cap]').forEach(f => f.onchange = () => act({ action: 'g_photo_cap', pid: f.dataset.cap, cap: f.value }, true));
+    document.querySelectorAll('[data-taken]').forEach(f => f.onchange = () => { const c = document.querySelector(`[data-cap="${f.dataset.taken}"]`); act({ action: 'g_photo_cap', pid: f.dataset.taken, cap: c ? c.value : '', taken: f.value }, true); });
     document.querySelectorAll('[data-cover]').forEach(b => b.onclick = () => act({ action: 'g_cover', pid: b.dataset.cover }));
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirm(t('ลบรูปนี้ไหม')) && act({ action: 'g_photo_del', pid: b.dataset.del }));
   }
@@ -365,6 +368,51 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
     document.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => confirm(t(rb ? 'ลบจดหมายนี้ไหม' : 'ลบบันทึกนี้ไหม')) && act({ action: 'g_letter_del', lid: b.dataset.ld }));
   }
 
+  const HT = { vaccine: ['💉', 'วัคซีน'], checkup: ['🩺', 'ตรวจสุขภาพ'], medicine: ['💊', 'ยา / ถ่ายพยาธิ'], other: ['📌', 'อื่นๆ'] };
+  const daysTo = d => { const n = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); return Math.round((Date.parse(d) - Date.parse(n)) / 864e5); };
+  const dueText = d => { const x = daysTo(d); return x === 0 ? t('วันนี้') : x > 0 ? t('อีก {n} วัน').replace('{n}', x) : t('เลยนัดมาแล้ว'); };
+  let HIMG = null;
+  function paneHealth(editId) {
+    const hs = CUR.health || [], cur = editId ? hs.find(h => h.hid === editId) : null;
+    HIMG = null;
+    const up = hs.filter(h => h.next && daysTo(h.next) >= -14).sort((a, b) => a.next.localeCompare(b.next))[0];
+    $('pane').innerHTML = `
+      ${up ? `<div class="warn" style="background:#EEF3E8;border-color:#CFDDC2"><b>🗓️ ${t('นัดที่ใกล้ที่สุด')}: ${HT[up.type] ? HT[up.type][0] : ''} ${esc(up.title || t(HT[up.type][1]))}</b><p class="note"><span class="nb">${date(up.next)}</span> · <span class="nb">${dueText(up.next)}</span></p></div>` : ''}
+      <div class="card"><h2>${t(cur ? 'แก้ไขรายการ' : 'เพิ่มรายการ')}</h2><p class="sub">🔒 ${nb('เห็นเฉพาะคุณ ไม่แสดงในหน้าสวน')}</p>
+      <div class="seg">${Object.keys(HT).map(k => `<label style="min-width:130px"><input type="radio" name="ht" value="${k}" ${(cur ? cur.type : 'vaccine') === k ? 'checked' : ''}><b>${HT[k][0]} ${nb(HT[k][1])}</b></label>`).join('')}</div>
+      <div class="row" style="margin-top:6px"><label class="f" style="flex:1;min-width:150px">${t('วันที่')}<input class="in" type="date" id="hd" value="${esc(cur ? cur.date : new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10))}"></label>
+        <label class="f" style="flex:1;min-width:150px">🗓️ ${t('นัดครั้งถัดไป')}<input class="in" type="date" id="hn" value="${esc(cur ? cur.next : '')}"></label></div>
+      <input class="in" id="htt" maxlength="80" value="${esc(cur ? cur.title : '')}" placeholder="${esc(t('เช่น วัคซีนรวม 5 โรค'))}" style="margin-top:10px">
+      <input class="in" id="hp" maxlength="80" value="${esc(cur ? cur.place : '')}" placeholder="${esc(t('คลินิก / โรงพยาบาล'))}" style="margin-top:10px">
+      <textarea class="in" id="hno" maxlength="1000" style="min-height:80px;margin-top:10px" placeholder="${esc(t('หมายเหตุ'))}">${esc(cur ? cur.note : '')}</textarea>
+      <p class="note" style="margin-top:10px">${t('รูปใบวัคซีน / ใบเสร็จ (ถ้ามี)')}</p><div id="hpic" style="margin-top:6px"></div><input type="file" id="hfile" accept="image/*" hidden>
+      <div class="row" style="margin-top:14px;justify-content:center"><button class="btn" id="hSave" ${lock()}>${t('เก็บรายการ')}</button>${cur ? `<button class="btn ghost" id="hCancel">${t('ยกเลิก')}</button>` : ''}</div></div>
+      <div class="card"><h2>${t('สมุดสุขภาพของน้อง')}</h2>${hs.length ? hs.map(h => `<div class="lt"><h3>${HT[h.type] ? HT[h.type][0] : '📌'} ${esc(h.title || t((HT[h.type] || HT.other)[1]))}</h3>
+        <p class="note" style="max-height:none"><span class="nb">${date(h.date)}</span>${h.place ? ' · ' + esc(h.place) : ''}${h.next ? ` · <span class="nb">🗓️ ${t('นัดถัดไป')} ${date(h.next)}</span> <span class="nb">(${dueText(h.next)})</span>` : ''}</p>${h.note ? `<p>${esc(h.note)}</p>` : ''}
+        ${h.img ? `<a href="${esc(h.img)}" target="_blank" rel="noopener"><img src="${esc(h.img)}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:12px;margin-top:8px;display:block"></a>` : ''}
+        <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-he="${esc(h.hid)}" ${lock()}>${t('แก้ไข')}</button><button class="btn sm ghost" data-hdel="${esc(h.hid)}" ${lock()}>${t('ลบ')}</button></div></div>`).join('')
+        : `<p class="note">${t('ยังไม่มีบันทึกสุขภาพ')}</p>`}</div>`;
+    const pic = () => {
+      const src = HIMG !== null ? HIMG : (cur && cur.img) || '';
+      $('hpic').innerHTML = src ? `<div class="row"><img src="${esc(src)}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:12px"><button class="btn sm ghost" id="hnoimg">${t('เอารูปออก')}</button></div>`
+        : `<button class="btn sm ghost" id="haddimg" ${lock()}>📷 ${t('ใส่รูป')}</button>`;
+      if ($('haddimg')) $('haddimg').onclick = () => $('hfile').click();
+      if ($('hnoimg')) $('hnoimg').onclick = () => { HIMG = ''; DIRTY = true; pic(); };
+    };
+    pic();
+    $('hfile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { HIMG = await AKPG.resize(f, 1600); DIRTY = true; pic(); } catch (x) {} };
+    $('hSave').onclick = async () => {
+      const req = { action: 'g_health', hid: cur ? cur.hid : '', type: document.querySelector('input[name=ht]:checked').value, date: $('hd').value, next: $('hn').value, title: $('htt').value.trim(), place: $('hp').value.trim(), note: $('hno').value.trim() };
+      if (!req.title && !req.date) return;
+      if (HIMG) req.img = HIMG; else if (HIMG === '' && cur && cur.img) req.noImg = true;
+      $('hSave').disabled = true; $('hSave').textContent = t('กำลังบันทึก...');
+      await act(req);
+    };
+    if ($('hCancel')) $('hCancel').onclick = () => { DIRTY = false; paneHealth(); };
+    document.querySelectorAll('[data-he]').forEach(b => b.onclick = () => { paneHealth(b.dataset.he); scrollTo(0, 0); });
+    document.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => confirm(t('ลบรายการนี้ไหม')) && act({ action: 'g_health_del', hid: b.dataset.hdel }));
+  }
+
   function paneGuest() {
     const gb = CUR.guestbook || [];
     $('pane').innerHTML = `<div class="card"><h2>${t('สมุดเยี่ยม')}</h2><p class="note">${nb('ข้อความที่ซ่อนไว้ จะไม่แสดงในหน้าสวน')}</p>
@@ -383,11 +431,12 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Your garden — Memory Garden","de
         <label><input type="radio" name="pv" value="link" ${g.privacy === 'link' ? 'checked' : ''}><b>🔗 ${t('เฉพาะคนที่มีลิงก์')}</b><small>${nb('ไม่แสดงที่ไหน คนที่คุณส่งลิงก์ให้เท่านั้นที่เข้าได้')}</small></label>
         <label><input type="radio" name="pv" value="private" ${g.privacy === 'private' ? 'checked' : ''}><b>🔒 ${t('เห็นคนเดียว')}</b><small>${nb('เปิดได้เฉพาะตอนคุณเข้าสู่ระบบ')}</small></label></div>
         <label class="toggle"><input type="checkbox" id="gOn" ${g.guest ? 'checked' : ''}><span>${t('เปิดสมุดเยี่ยม')}<small>${nb('ให้คนที่แวะมา ฝากข้อความถึงน้องได้')}</small></span></label>
-        ${g.kind === 'rainbow' ? `<label class="toggle"><input type="checkbox" id="rOn" ${g.remind ? 'checked' : ''}><span>${t('อีเมลวันสำคัญ')}<small>${nb('ส่งอีเมลเตือนในวันเกิดน้อง และวันที่น้องไปรอที่สะพานสายรุ้ง')}</small></span></label>` : ''}</div>
+        ${g.kind === 'rainbow' ? `<label class="toggle"><input type="checkbox" id="rOn" ${g.remind ? 'checked' : ''}><span>${t('อีเมลวันสำคัญ')}<small>${nb('ส่งอีเมลเตือนในวันเกิดน้อง และวันที่น้องไปรอที่สะพานสายรุ้ง')}</small></span></label>`
+          : `<label class="toggle"><input type="checkbox" id="hOn" ${g.hremind ? 'checked' : ''}><span>${t('อีเมลเตือนนัดของน้อง')}<small>${nb('ส่งอีเมลก่อนนัด 3 วัน และเช้าวันนัด เหมาะกับวันที่คุณไม่ได้อยู่บ้าน')}</small></span></label>`}</div>
       <div class="card"><h2>${t('สมาชิก')}</h2><p>${g.plan === 'life' ? '∞ ' + nb('แบบครั้งเดียว อยู่ตลอดไป ไม่ต้องต่ออายุ') : '🌿 ' + t('แบบรายปี ถึงวันที่') + ' ' + date(g.expires)}</p>
         ${g.plan === 'life' ? '' : `<p class="note" style="margin-top:6px">${nb('ใส่โค้ดต่ออายุได้ที่หน้าสวนทั้งหมด')}</p>${buyHTML()}`}</div>${saveBar()}`;
     $('pane').addEventListener('change', () => DIRTY = true);
-    $('save').onclick = () => save({ theme: document.querySelector('input[name=theme]:checked').value, privacy: document.querySelector('input[name=pv]:checked').value, guest: $('gOn').checked, remind: $('rOn') ? $('rOn').checked : g.remind });
+    $('save').onclick = () => save({ theme: document.querySelector('input[name=theme]:checked').value, privacy: document.querySelector('input[name=pv]:checked').value, guest: $('gOn').checked, remind: $('rOn') ? $('rOn').checked : g.remind, hremind: $('hOn') ? $('hOn').checked : g.hremind });
   }
 
   $('outBtn').onclick = async () => { try { await post({ action: 'g_logout', t: token.get() }); } catch (e) {} token.set(''); login(); };

@@ -69,6 +69,8 @@ section.s h2::after{content:"";display:block;width:54px;height:2px;margin:8px au
 .tl .tt{font-size:21px}
 .tl .x{color:var(--soft);line-height:1.85}
 .album{columns:3 200px;column-gap:12px}
+.mon{font-weight:400;font-size:20px;color:var(--soft);margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+.mon::after{content:"";flex:1;height:1.5px;background:var(--acc2)}
 .album figure{break-inside:avoid;margin-bottom:12px;border-radius:16px;overflow:hidden;background:var(--paper);cursor:zoom-in;box-shadow:0 4px 16px rgba(74,52,36,.08)}
 .album img{width:100%;display:block;background:var(--bg2)}
 .album figcaption{padding:8px 12px 10px;font-size:15px;color:var(--soft)}
@@ -181,9 +183,9 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
     id: 'demo2', demo: true, pet: 'Mochi', kind: 'alive', born: '2022-05-18', theme: 'meadow', guest: true, loves: 86,
     cover: U('photo-1587300003388-59208cc962cb'),
     photos: [
-      { img: U('photo-1587300003388-59208cc962cb'), cap: { th: 'ยิ้มกว้างทุกเช้า', en: 'A big smile every morning' } },
-      { img: U('photo-1583337130417-3346a1be7dee'), cap: { th: 'ชุดใหม่วันเกิด', en: 'New outfit for the birthday' } },
-      { img: U('photo-1548247416-ec66f4900b2e'), cap: { th: 'เดินเล่นสวนสาธารณะ', en: 'Walk in the park' } }
+      { img: U('photo-1587300003388-59208cc962cb'), taken: '2026-12', cap: { th: 'ยิ้มกว้างทุกเช้า', en: 'A big smile every morning' } },
+      { img: U('photo-1583337130417-3346a1be7dee'), taken: '2026-11', cap: { th: 'ชุดใหม่วันเกิด', en: 'New outfit for the birthday' } },
+      { img: U('photo-1548247416-ec66f4900b2e'), taken: '2026-11', cap: { th: 'เดินเล่นสวนสาธารณะ', en: 'Walk in the park' } }
     ],
     by: { th: 'แม่ของโมจิ', en: 'Mochi\u2019s mum' },
     story: { th: 'โมจิเป็นเด็กร่าเริง ตื่นมาก็กระดิกหางรอหน้าประตูห้องทุกเช้า\nชอบลูกบอลสีเหลือง กลัวเสียงไดร์เป่าผม และรักการนอนบนโซฟามากที่สุด',
@@ -227,7 +229,17 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
     document.body.className = 't-' + (g.theme || 'rose') + (g.kind === 'rainbow' ? '' : ' alive');
     const rb = g.kind === 'rainbow', sp = AKPG.special(g), name = L(g.pet);
     document.title = (EN() ? name + ' — Memory Garden' : 'สวนของน้อง' + name + ' — Memory Garden');
-    PH = (g.photos || []).map(p => ({ img: p.img, thumb: p.thumb || p.img, cap: L(p.cap) || '' }));
+    PH = (g.photos || []).map(p => ({ img: p.img, thumb: p.thumb || p.img, cap: L(p.cap) || '', m: String(p.taken || p.t || '').slice(0, 7) }));
+    if (g.kind !== 'rainbow') PH.sort((a, b) => b.m.localeCompare(a.m));   // น้องที่ยังอยู่: อัลบั้มรายเดือน ใหม่สุดก่อน
+    const monthName = m => /^\d{4}-\d{2}$/.test(m) ? new Date(m + '-15T12:00:00Z').toLocaleDateString(EN() ? 'en-GB' : 'th-TH', { month: 'long', year: 'numeric' }) : '';
+    const albumHTML = () => {
+      const fig = (p, i) => `<figure onclick="lbOpen(${i})"><img src="${esc(p.thumb)}" alt="${esc(p.cap)}" loading="lazy">${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`;
+      if (g.kind === 'rainbow') return `<div class="album">${PH.map(fig).join('')}</div>`;
+      let out = '', cur = null, buf = [];
+      const flush = () => { if (buf.length) out += `${cur ? `<h3 class="mon">${esc(monthName(cur))}</h3>` : ''}<div class="album">${buf.join('')}</div>`; buf = []; };
+      PH.forEach((p, i) => { if (p.m !== cur) { flush(); cur = p.m; } buf.push(fig(p, i)); });
+      flush(); return out;
+    };
     const story = L(g.story) || '', tl = (g.timeline || []).map(x => ({ d: L(x.d), t: L(x.t), x: L(x.x) }));
     const letters = g.letters || [], guest = g.guestbook || [];
     const has = { story: story || tl.length, album: PH.length, letters: letters.length, guest: g.guest || guest.length };
@@ -256,7 +268,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
       <nav class="gnav">
         ${has.story ? `<a href="#story">${t('เรื่องราว')}</a>` : ''}
         ${has.album ? `<a href="#album">${t('อัลบั้ม')}</a>` : ''}
-        ${has.letters ? `<a href="#letters">${t(rb ? 'จดหมาย' : 'บันทึก')}</a>` : ''}
+        ${has.letters ? `<a href="#letters">${t(rb ? 'จดหมาย' : 'บันทึก·diary')}</a>` : ''}
         ${has.guest ? `<a href="#guest">${t('สมุดเยี่ยม')}</a>` : ''}
       </nav>
       <div class="wrap">
@@ -265,7 +277,7 @@ window.AKP_I18N = {"src":"th","t":{},"title":"Memory Garden — A little one's g
           ${tl.length ? `<ul class="tl">${tl.map(x => `<li>${x.d ? `<div class="d">${esc(x.d)}</div>` : ''}${x.t ? `<div class="tt">${esc(x.t)}</div>` : ''}${x.x ? `<div class="x">${multiline(x.x)}</div>` : ''}</li>`).join('')}</ul>` : ''}
         </section>` : ''}
         ${has.album ? `<section class="s" id="album"><h2>${t('อัลบั้มของน้อง')}</h2>
-          <div class="album">${PH.map((p, i) => `<figure onclick="lbOpen(${i})"><img src="${esc(p.thumb)}" alt="${esc(p.cap)}" loading="lazy">${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`).join('')}</div>
+          ${albumHTML()}
         </section>` : ''}
         ${has.letters ? `<section class="s" id="letters"><h2>${t(rb ? 'จดหมายถึงน้อง' : 'บันทึกของน้อง')}</h2>
           ${letters.map((l, i) => `<article class="letter">${L(l.title) ? `<h3>${esc(L(l.title))}</h3>` : ''}<div class="d">${date(l.t)}</div>
